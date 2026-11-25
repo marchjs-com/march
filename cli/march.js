@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 // March CLI
+//   march create <dir> [--ai tools | --no-ai]         a new app pinned to this version: pages, a test, AGENTS.md and
+//                                                    the AI tools' rule files (cli/ai-files.js)
+//   march init-ai [--ai tools] [--force]             AGENTS.md and the rule files in an existing app (again after an
+//                                                    update: only March's marked block changes)
 //   march dev [--port 5173] [--mock [openapi.json]]  dev server: rebuild on change, live reload, error overlay, optional mock API
 //                                                    (--mock also sets globalThis.MARCH_MOCK for net.mock in the app)
 //   march build [--release] [--no-minify]            release bundle (code splitting, chunk planning with the 10 KB floor,
@@ -618,13 +622,49 @@ async function seo() {
   if (errors) process.exitCode = 1;
 }
 
+/** `--ai agents,cursor` (default: every tool), `--no-ai` (none). */
+async function aiTools() {
+  const { AI_TOOLS } = await import("./ai-files.js");
+  if (flag("--no-ai") === true) return [];
+  const list = typeof flag("--ai") === "string" ? flag("--ai").split(",").map((s) => s.trim()).filter(Boolean) : Object.keys(AI_TOOLS);
+  const bad = list.filter((t) => !AI_TOOLS[t]);
+  if (bad.length) fail(`unknown --ai ${bad.join(", ")} (${Object.keys(AI_TOOLS).join(", ")})`);
+  return list;
+}
+const printAi = (rows) => { for (const r of rows) console.log(`${r.action === "unchanged" ? " " : "\x1b[32m+\x1b[0m"} ${r.file} (${r.action})`); };
+
+/** `march create <dir>`: a new app pinned to this March version, with AGENTS.md and the editors' rule files. */
+async function create() {
+  const name = argv[1];
+  if (!name || name.startsWith("--")) fail("usage: march create <dir> [--ai agents,claude,gemini,copilot,cursor,windsurf | --no-ai]");
+  const dir = resolve(cwd, name);
+  if (existsSync(dir) && readdirSync(dir).length) fail(`${name} exists and is not empty (march init-ai adds the AI files to an existing project)`);
+  const { projectFiles } = await import("./templates.js");
+  const own = JSON.parse(readFileSync(join(MARCH_ROOT, "package.json"), "utf8")).devDependencies ?? {};
+  const files = projectFiles(basename(dir), marchVersion(), { esbuild: own.esbuild, typescript: own.typescript });
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+    console.log(`\x1b[32m+\x1b[0m ${rel}`);
+  }
+  const { writeAiFiles } = await import("./ai-files.js");
+  printAi(writeAiFiles(dir, marchVersion(), { tools: await aiTools() }));
+  console.log(`\nnext:\n  cd ${relative(cwd, dir) || "."}\n  npm install\n  npm run dev`);
+}
+
+/** `march init-ai`: AGENTS.md and the editors' rule files for this project's March version (again after an update). */
+async function initAi() {
+  const { writeAiFiles } = await import("./ai-files.js");
+  printAi(writeAiFiles(cwd, marchVersion(), { tools: await aiTools(), force: flag("--force") === true }));
+}
+
 const cmd = argv[0];
 const icons = async () => (await import("./icons.js")).main(argv.slice(1));
 // `march build` and `march build --release`: the release build (chunk planning, 10 KB floor, budgets, prerender).
 // `march build --dev [--watch]`: the fast build (buildDev).
-const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, seo, icons }[cmd];
+const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, seo, icons, create, "init-ai": initAi }[cmd];
 if (!run) {
-  console.log("March\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--src src]   (type-check, full March syntax)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)");
+  console.log("March\n  march create <dir>   (a new app with AGENTS.md and editor rule files)\n  march init-ai [--ai agents,cursor…] [--force]   (AGENTS.md and editor rule files for this March version)\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--src src]   (type-check, full March syntax)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)");
   process.exit(cmd ? 1 : 0);
 }
 await run();

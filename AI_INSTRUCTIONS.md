@@ -1,6 +1,8 @@
 # MarchJS — instructions for AI assistants
 
 Read this before writing code with March. It is the contract; when in doubt, prefer the patterns here.
+The two-page short form (30 rules, 20 mistakes) is [docs/ai-rules.md](docs/ai-rules.md); every release publishes both,
+with one Markdown page per component and per module, at `https://cdn.marchjs.com/<version>/ai/llms.txt`.
 
 ## 1. Mental model (6 concepts)
 
