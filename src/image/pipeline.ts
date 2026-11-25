@@ -99,7 +99,7 @@ export function render(src: Raster, ops: readonly ImageOp[], o: RenderOptions = 
 export async function renderAsync(src: Raster, ops: readonly ImageOp[], o: RenderOptions & { signal?: AbortSignal | undefined; yieldEvery?: number | undefined } = {}): Promise<Raster | null> {
   const ctx = ctxFor(src, o);
   const list = o.upTo != null ? ops.slice(0, o.upTo) : ops;
-  const pause = (): Promise<void> => new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = () => res(); ch.port2.postMessage(0); });
+  const pause = (): Promise<void> => new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); res(); }; ch.port2.postMessage(0); });
   let r = cloneRaster(src);
   const rows = Math.max(16, Math.floor((o.yieldEvery ?? 400_000) / Math.max(1, r.width)));
   for (const s of plan(list, ctx, o.lutSize)) {

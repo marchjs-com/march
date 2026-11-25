@@ -890,6 +890,20 @@ March must stay faster and smaller than the other libraries in the site's compar
 | StereoVu | experimental | A stereo VU-meter pair on one panel: two needle VU meters (Gauge vu) for left and right from a march/audio source or two numbers, peak lights that hold or latch, a 0 VU reference, metal / dark / wood panels. | Gauge, IconButton, StatusDot |
 | Waveform | experimental | The bars of a sound (voice message, podcast): from peaks, an audio file (decoded lazily) or a live march/audio source; playhead with played bars, chapter regions, seek by pointer and keyboard; decorative recording bars. | — |
 
+### Photo — `march/photo`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AdjustSlider | experimental | Photo adjustment slider: fill from the neutral point, painted tracks (temperature, tint, hue, saturation, light, own stops), signed live value, reset by double-click / Delete / button, onChange on every move and onCommit when the move ends. | Slider, IconButton |
+| CropBox | experimental | A crop frame over any content: 0–1 rect plus angle, 8 handles keeping the aspect, draw a new frame, aspect presets, circle shape, thirds / golden / diagonal guides, auto-straighten (detectHorizon), spring into place on release, keyboard. | Segmented, Button, IconButton |
+| CurveEditor | experimental | Tone curves for march/image's curves op (RGB and each channel): add, drag and remove points, keyboard editing, the op's own spline drawn, histogram behind, glides back on reset. | Segmented, IconButton |
+| FilterStrip | experimental | Look picker: live thumbnails of your photo through each march/image look (drawn lazily when visible), hover / focus preview, roving-focus listbox, a gliding selection ring, strength slider. | AdjustSlider |
+| ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | ImageView, CropBox, FilterStrip, AdjustSlider, ToolRail, UndoRedo, Button, Chip |
+| ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | IconButton |
+| ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original. | BeforeAfter, Badge |
+| ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | IconButton, Tooltip, Badge |
+| ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, IconButton, Button |
+
 ### Motion — `march/motion`
 
 | Component | Status | What | Composed of |

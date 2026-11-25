@@ -1,0 +1,42 @@
+/* March — ToolRail. Imported by its component module; tokens.css provides the variables. */
+.m-rail { --m-rail-accent: var(--m-accent, var(--m-primary)); --m-rail-btn: 2.5rem; position: relative; display: inline-flex; gap: 2px; padding: 4px;
+  border-radius: calc(var(--m-radius-3, .75rem) + 2px); background: var(--m-surface-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 8%, transparent); isolation: isolate; }
+.m-rail-v { flex-direction: column; }
+.m-rail-h { flex-direction: row; }
+.m-rail-sm { --m-rail-btn: 2rem; }
+.m-rail-lg { --m-rail-btn: 3rem; }
+.m-rail .m-tip-anchor { display: flex; }
+.m-rail-v .m-tip-anchor { inline-size: 100%; }
+
+/* a tool: the icon, its name (shown, hidden or flying out) and a badge on the corner */
+.m-rail-btn.m-icon-btn { position: relative; z-index: 1; flex-direction: column; justify-content: center; gap: 2px; min-inline-size: var(--m-rail-btn); min-block-size: var(--m-rail-btn); inline-size: 100%;
+  padding: 0 4px; border-radius: var(--m-radius-3, .75rem); color: var(--m-muted); background: transparent; transition: color var(--m-dur-fast) var(--m-ease), scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-rail-btn.m-icon-btn:hover:not(:disabled) { color: var(--m-text); background: color-mix(in srgb, var(--m-text) 6%, transparent); }
+.m-rail-btn.m-icon-btn:active:not(:disabled) { scale: .92; }
+.m-rail-btn.m-icon-btn.is-pressed { color: var(--m-on-primary-fill, var(--m-surface)); background: transparent; }
+.m-rail-btn .m-icon, .m-rail-btn .m-svg { inline-size: calc(var(--m-rail-btn) * .45); block-size: calc(var(--m-rail-btn) * .45); }
+.m-rail-text { display: none; font-size: .6875rem; line-height: 1.1; white-space: nowrap; }
+.m-rail-labels-show .m-rail-text { display: block; }
+.m-rail-labels-show .m-rail-btn.m-icon-btn { min-block-size: calc(var(--m-rail-btn) + 1rem); padding-inline: 6px; }
+.m-rail-badge { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; pointer-events: none; }
+
+/* hover: the names fly out beside the rail, one after another (opacity and translate only) */
+.m-rail-labels-hover .m-rail-text { display: block; position: absolute; z-index: 2; padding: 4px 8px; border-radius: var(--m-radius-2); pointer-events: none;
+  background: var(--m-inverse-bg); color: var(--m-inverse-text, var(--m-surface)); font-size: var(--m-text-xs); box-shadow: var(--m-shadow-2);
+  opacity: 0; transition: opacity var(--m-dur-fast) var(--m-ease), translate var(--m-dur) var(--m-ease-spring); transition-delay: calc(var(--m-rail-i, 0) * 25ms); }
+.m-rail-v.m-rail-labels-hover .m-rail-text { inset-inline-start: calc(100% + 10px); inset-block-start: 50%; translate: -8px -50%; }
+:dir(rtl) .m-rail-v.m-rail-labels-hover .m-rail-text { translate: 8px -50%; }
+.m-rail-h.m-rail-labels-hover .m-rail-text { inset-block-end: calc(100% + 10px); inset-inline-start: 50%; translate: -50% 6px; }
+.m-rail-labels-hover:hover .m-rail-text, .m-rail-labels-hover:focus-within .m-rail-text { opacity: 1; }
+.m-rail-v.m-rail-labels-hover:hover .m-rail-text, .m-rail-v.m-rail-labels-hover:focus-within .m-rail-text { translate: 0 -50%; }
+.m-rail-h.m-rail-labels-hover:hover .m-rail-text, .m-rail-h.m-rail-labels-hover:focus-within .m-rail-text { translate: -50% 0; }
+:dir(rtl) .m-rail-h.m-rail-labels-hover:hover .m-rail-text, :dir(rtl) .m-rail-h.m-rail-labels-hover:focus-within .m-rail-text { translate: 50% 0; }
+:dir(rtl) .m-rail-h.m-rail-labels-hover .m-rail-text { translate: 50% 6px; }
+
+/* the pill under the active tool: placed at the start corner, moved by transform (slidingIndicator) */
+.m-rail-ind { position: absolute; z-index: 0; inset-block-start: 0; inset-inline-start: 0; opacity: 0; pointer-events: none; border-radius: var(--m-radius-3, .75rem);
+  background: var(--m-rail-accent); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--m-rail-accent) 70%, transparent); }
+.m-rail-v .m-rail-ind { inset-inline: 4px; block-size: var(--m-rail-size, 0px); }
+.m-rail-h .m-rail-ind { inset-block: 4px; inline-size: var(--m-rail-size, 0px); }
+.m-rail.no-ind .m-rail-btn.m-icon-btn.is-pressed { background: var(--m-rail-accent); }
+.m-rail.is-still .m-rail-btn, .m-rail.is-still .m-rail-text { transition: none; }

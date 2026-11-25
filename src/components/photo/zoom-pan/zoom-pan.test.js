@@ -1,0 +1,104 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+locale.set("en");
+const { ZoomPan } = await import("./index.ts");
+
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const key = (el, k, more = {}) => el.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more }));
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+
+test("ZoomPan: a labelled, described view; + − 0 1 change the zoom (bind:zoom), the layer follows", async () => {
+  const z = signal(null), seen = [];
+  const { el, dispose } = mount(() => h(ZoomPan, { contentWidth: 400, contentHeight: 300, "bind:zoom": z, onZoom: (x) => seen.push(x), motion: false }, h("canvas", { width: 400, height: 300 })));
+  const view = el.querySelector(".m-zp-view");
+  assert.equal(view.getAttribute("tabindex"), "0");
+  assert.equal(view.getAttribute("aria-label"), "Image view");
+  assert.equal(view.getAttribute("aria-roledescription"), "zoomable view");
+  assert.match(el.querySelector(`#${view.getAttribute("aria-describedby")}`).textContent, /0 fits/);
+  const layer = el.querySelector(".m-zp-layer");
+  assert.equal(layer.style.getPropertyValue("width"), "400px");
+  key(view, "+");
+  assert.ok(near(z(), 1.25), `zoom in: ${z()}`);
+  assert.match(layer.style.getPropertyValue("transform"), /scale\(1\.25\)/);
+  key(view, "-"); key(view, "-");
+  assert.ok(near(z(), 0.8));
+  key(view, "1");
+  assert.equal(z(), 1);
+  key(view, "+");
+  key(view, "0");
+  assert.equal(z(), 1, "fit: without a measured view the fit is 1");
+  assert.ok(seen.length >= 4);
+  await tick(450);
+  assert.match(el.querySelector("[role=status]").textContent, /^Zoom 100%$/, "the zoom is announced once it settles");
+  dispose();
+});
+
+test("ZoomPan: the zoom prop drives the view; min / max clamp it; the zoom bar works", () => {
+  const z = signal(2);
+  const { el, dispose } = mount(() => h(ZoomPan, { contentWidth: 100, contentHeight: 100, "bind:zoom": z, min: 0.5, max: 4, motion: false }));
+  const layer = el.querySelector(".m-zp-layer");
+  assert.match(layer.style.getPropertyValue("transform"), /scale\(2\)/);
+  z.set(10);
+  assert.equal(z(), 4, "clamped to max and written back");
+  const btn = (name) => el.querySelectorAll(".m-zp-bar button").find((b) => b.getAttribute("aria-label")?.startsWith(name));
+  assert.equal(btn("Zoom in").disabled, true, "at the max");
+  btn("Zoom out").click();
+  assert.ok(near(z(), 4 / 1.5));
+  btn("Fit").click();
+  assert.equal(z(), 1);
+  assert.equal(btn("Fit").getAttribute("aria-pressed"), "true");
+  btn("Zoom:").click();
+  assert.equal(z(), 2, "the percent toggles fit ↔ 100 % (2× when the fit is 100 %)");
+  btn("Actual size").click();
+  assert.equal(z(), 1);
+  assert.equal(btn("Actual size").getAttribute("aria-pressed"), "true");
+  assert.equal(el.querySelector(".m-zp-pct").textContent, "100%");
+  dispose();
+});
+
+test("ZoomPan: wheel zooms (or scrolls with wheel=\"scroll\"), double-click toggles, pixel grid from 8×", () => {
+  const z = signal(null);
+  const { el, dispose } = mount(() => h(ZoomPan, { contentWidth: 100, contentHeight: 100, "bind:zoom": z, max: 16, motion: false }));
+  const view = el.querySelector(".m-zp-view");
+  view.dispatchEvent(new globalThis.Event("wheel", { bubbles: true, cancelable: true, deltaY: -300 }));
+  assert.ok(z() > 1, "wheel up zooms in");
+  view.dispatchEvent(new globalThis.Event("dblclick", { bubbles: true, cancelable: true }));
+  assert.equal(z(), 1, "double-click goes back to fit");
+  z.set(8);
+  assert.ok(view.classList.contains("is-grid") && view.classList.contains("is-pixels"));
+  dispose();
+  const z2 = signal(null);
+  const b = mount(() => h(ZoomPan, { contentWidth: 100, contentHeight: 100, "bind:zoom": z2, wheel: "scroll", pixelGrid: false, controls: ["fit"], labels: { view: "Photo", fit: "Whole" }, class: "mine", motion: false }));
+  const v2 = b.el.querySelector(".m-zp-view");
+  v2.dispatchEvent(new globalThis.Event("wheel", { bubbles: true, cancelable: true, deltaY: -300 }));
+  assert.equal(z2(), 1, "a plain wheel does not zoom in scroll mode");
+  v2.dispatchEvent(new globalThis.Event("wheel", { bubbles: true, cancelable: true, deltaY: -300, ctrlKey: true }));
+  assert.ok(z2() > 1, "Ctrl + wheel zooms");
+  z2.set(9);
+  assert.ok(!v2.classList.contains("is-grid"), "pixel grid off");
+  assert.equal(v2.getAttribute("aria-label"), "Photo");
+  assert.ok(b.el.querySelector(".m-zp").classList.contains("mine"));
+  assert.deepEqual(b.el.querySelectorAll(".m-zp-bar button").map((x) => x.getAttribute("aria-label")), ["Whole"]);
+  b.dispose();
+  const c = mount(() => h(ZoomPan, { contentWidth: 10, contentHeight: 10, controls: false }));
+  assert.equal(c.el.querySelector(".m-zp-bar"), null);
+  c.dispose();
+});
+
+test("ZoomPan: api zooms, fits and pans", async () => {
+  let api;
+  const { dispose } = mount(() => h(ZoomPan, { contentWidth: 100, contentHeight: 100, api: (a) => { api = a; }, motion: false }));
+  await tick();
+  api.zoomTo(3);
+  assert.equal(api.zoom(), 3);
+  api.fit();
+  assert.equal(api.zoom(), 1);
+  api.actual();
+  assert.equal(api.zoom(), 1);
+  dispose();
+});

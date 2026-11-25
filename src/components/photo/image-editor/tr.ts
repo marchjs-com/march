@@ -1,0 +1,20 @@
+// Turkish texts of ImageEditor.
+export default {
+  "Photo editor": "Fotoğraf düzenleyici",
+  "Crop": "Kırp",
+  "Filter": "Filtre",
+  "Adjust": "Ayarla",
+  "Done": "Bitti",
+  "Cancel": "İptal",
+  "Saving…": "Kaydediliyor…",
+  "about": "yaklaşık",
+  "Editing steps": "Düzenleme adımları",
+  "Exposure": "Pozlama",
+  "Contrast": "Kontrast",
+  "Highlights": "Parlak alanlar",
+  "Shadows": "Gölgeler",
+  "Warmth": "Sıcaklık",
+  "Saturation": "Doygunluk",
+  "Vibrance": "Canlılık",
+  "Clarity": "Netlik",
+};

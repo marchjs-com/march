@@ -1,0 +1,32 @@
+/* March — CropBox. The frame is placed by --m-cb-x / -y / -w / -h (0–1 shares of the content), written each frame of
+   its spring; outside it the content is dimmed by the frame's own wide shadow (round with the circle shape). */
+.m-cb { --m-cb-accent: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-3); max-inline-size: 100%; }
+.m-cb-stage { position: relative; overflow: hidden; border-radius: var(--m-radius-3); background: var(--m-surface-2); touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; isolation: isolate; }
+.m-cb-content { display: block; rotate: var(--m-cb-rot, 0deg); scale: var(--m-cb-scale, 1); pointer-events: none; }
+.m-cb-content > :is(img, canvas, svg, video, picture) { display: block; inline-size: 100%; block-size: auto; }
+.m-cb-frame { position: absolute; z-index: 1; inset-block-start: calc(var(--m-cb-y, 0) * 100%); left: calc(var(--m-cb-x, 0) * 100%);
+  inline-size: calc(var(--m-cb-w, 1) * 100%); block-size: calc(var(--m-cb-h, 1) * 100%); outline: none; cursor: move;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--m-inverse-bg) 52%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--m-surface) 90%, transparent); }
+.m-cb-circle { border-radius: 50%; }
+.m-cb-frame:focus-visible { box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--m-inverse-bg) 52%, transparent), inset 0 0 0 2px var(--m-cb-accent), 0 0 0 3px var(--m-focus); }
+.m-cb-grid { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; opacity: .45; transition: opacity var(--m-dur) var(--m-ease); }
+.m-cb-circle .m-cb-grid { clip-path: circle(50%); }
+.m-cb-grid line { stroke: var(--m-surface); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.m-cb-stage.is-dragging .m-cb-grid, .m-cb-frame:focus-visible .m-cb-grid { opacity: 1; }
+
+/* the 8 handles: corners are L-shaped, edges short bars; they grow under the pointer */
+.m-cb-h { position: absolute; inline-size: 1.5rem; block-size: 1.5rem; margin: -.75rem; touch-action: none; transition: scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-cb-h::before { content: ""; position: absolute; inset: .5rem; border-radius: 2px; background: var(--m-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-inverse-bg) 35%, transparent), var(--m-shadow-1); }
+.m-cb-h:hover, .m-cb-stage.is-dragging .m-cb-h:active { scale: 1.25; }
+.m-cb-h-ts { top: 0; left: 0; cursor: nwse-resize; } .m-cb-h-te { top: 0; left: 100%; cursor: nesw-resize; }
+.m-cb-h-bs { top: 100%; left: 0; cursor: nesw-resize; } .m-cb-h-be { top: 100%; left: 100%; cursor: nwse-resize; }
+.m-cb-h-tm { top: 0; left: 50%; cursor: ns-resize; } .m-cb-h-bm { top: 100%; left: 50%; cursor: ns-resize; }
+.m-cb-h-ms { top: 50%; left: 0; cursor: ew-resize; } .m-cb-h-me { top: 50%; left: 100%; cursor: ew-resize; }
+.m-cb-h-tm::before, .m-cb-h-bm::before { inset: .62rem .2rem; }
+.m-cb-h-ms::before, .m-cb-h-me::before { inset: .2rem .62rem; }
+.m-cb-circle .m-cb-h-edge { display: none; }
+
+.m-cb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-cb-aspects { flex: 0 1 auto; max-inline-size: 100%; overflow-x: auto; }
+.m-cb.is-readonly .m-cb-stage, .m-cb.is-readonly .m-cb-frame { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .m-cb-h, .m-cb-grid { transition: none; } }

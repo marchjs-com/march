@@ -1,0 +1,26 @@
+/* March — FilterStrip. Thumbnails in a scrolling row (or a wrapping grid); the ring around the picked one glides on
+   the sliding indicator; thumbnails fade in once drawn. */
+.m-fs { --m-fs-size: 72px; --m-fs-accent: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-fs-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 4px 2px; scroll-padding-inline: var(--m-space-4); }
+.m-fs-grid .m-fs-scroll { overflow: visible; }
+.m-fs-track { position: relative; display: flex; gap: var(--m-space-2); inline-size: max-content; outline: none; }
+.m-fs-grid .m-fs-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--m-fs-size), 1fr)); inline-size: auto; }
+.m-fs-item { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); inline-size: var(--m-fs-size); cursor: pointer; outline: none; border-radius: var(--m-radius-2); -webkit-tap-highlight-color: transparent; }
+.m-fs-grid .m-fs-item { inline-size: auto; }
+.m-fs-thumb { display: block; inline-size: var(--m-fs-size); aspect-ratio: 1; overflow: hidden; border-radius: var(--m-radius-2); background: var(--m-surface-2); box-shadow: inset 0 0 0 1px var(--m-border);
+  transition: scale var(--m-dur-fast) var(--m-ease-spring), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-fs-grid .m-fs-thumb { inline-size: 100%; }
+.m-fs-canvas { display: block; inline-size: 100%; block-size: 100%; opacity: 0; }
+.m-fs-canvas.is-ready { opacity: 1; }
+.m-fs-item:hover .m-fs-thumb { scale: 1.05; }
+.m-fs-item:active .m-fs-thumb { scale: .97; }
+.m-fs-item:focus-visible .m-fs-thumb { box-shadow: 0 0 0 3px var(--m-focus); }
+.m-fs-name { max-inline-size: 100%; overflow: hidden; color: var(--m-muted); font-size: var(--m-text-xs); white-space: nowrap; text-overflow: ellipsis; transition: color var(--m-dur-fast) var(--m-ease); }
+.m-fs-item.is-on .m-fs-name { color: var(--m-text); font-weight: var(--m-weight-semibold); }
+/* the ring: the shared sliding indicator, at the start corner, sized to a thumbnail */
+.m-fs-ring { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 1; inline-size: var(--m-fs-size); block-size: var(--m-fs-size); border-radius: var(--m-radius-2); pointer-events: none; opacity: 0; transform-origin: 0 0;
+  box-shadow: 0 0 0 2px var(--m-fs-accent), 0 0 0 5px color-mix(in srgb, var(--m-fs-accent) 25%, transparent); }
+.m-fs-ring.is-on { opacity: 1; }
+.m-fs.is-locked .m-fs-item { cursor: default; }
+.m-fs-strength { max-inline-size: 24rem; }
+@media (prefers-reduced-motion: reduce) { .m-fs-thumb, .m-fs-name { transition: none; } }

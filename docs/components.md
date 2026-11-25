@@ -213,6 +213,20 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | StereoVu | experimental | A stereo VU-meter pair on one panel: two needle VU meters (Gauge vu) for left and right from a march/audio source or two numbers, peak lights that hold or latch, a 0 VU reference, metal / dark / wood panels. | [Gauge](#gauge), [IconButton](#iconbutton), [StatusDot](#statusdot) |
 | Waveform | experimental | The bars of a sound (voice message, podcast): from peaks, an audio file (decoded lazily) or a live march/audio source; playhead with played bars, chapter regions, seek by pointer and keyboard; decorative recording bars. | — |
 
+### Photo — `march/photo`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AdjustSlider | experimental | Photo adjustment slider: fill from the neutral point, painted tracks (temperature, tint, hue, saturation, light, own stops), signed live value, reset by double-click / Delete / button, onChange on every move and onCommit when the move ends. | [Slider](#slider), [IconButton](#iconbutton) |
+| CropBox | experimental | A crop frame over any content: 0–1 rect plus angle, 8 handles keeping the aspect, draw a new frame, aspect presets, circle shape, thirds / golden / diagonal guides, auto-straighten (detectHorizon), spring into place on release, keyboard. | [Segmented](#segmented), [Button](#button), [IconButton](#iconbutton) |
+| CurveEditor | experimental | Tone curves for march/image's curves op (RGB and each channel): add, drag and remove points, keyboard editing, the op's own spline drawn, histogram behind, glides back on reset. | [Segmented](#segmented), [IconButton](#iconbutton) |
+| FilterStrip | experimental | Look picker: live thumbnails of your photo through each march/image look (drawn lazily when visible), hover / focus preview, roving-focus listbox, a gliding selection ring, strength slider. | [AdjustSlider](#adjustslider) |
+| ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | [ImageView](#imageview), [CropBox](#cropbox), [FilterStrip](#filterstrip), [AdjustSlider](#adjustslider), [ToolRail](#toolrail), [UndoRedo](#undoredo), [Button](#button), [Chip](#chip) |
+| ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | [IconButton](#iconbutton) |
+| ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original. | [BeforeAfter](#beforeafter), [Badge](#badge) |
+| ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | [IconButton](#iconbutton), [Tooltip](#tooltip), [Badge](#badge) |
+| ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, [IconButton](#iconbutton), [Button](#button) |
+
 ### Motion — `march/motion`
 
 | Component | Status | What | Composed of |
@@ -343,6 +357,20 @@ Composed of: [Tabs](#tabs), [Badge](#badge), [Tooltip](#tooltip)
 ```
 
 Full page: src/components/navigation/activity-bar/docs.md
+
+## AdjustSlider
+
+The slider of a photo editor. It fills from the neutral point (0 for exposure or contrast, so −30 fills to the left and +30 to the right), paints its track when the scale is a colour (temperature, tint, hue, saturation, light or your own stops), shows the signed value with its unit (+12, −0.50 EV) and goes back to the neutral value on a double-click, on Delete / Backspace or with its reset button. `onChange` runs on every move (a cheap preview), `onCommit` once when the move ends: the pointer is released or the key comes up (the full-resolution render).
+
+Composed of: [Slider](#slider), [IconButton](#iconbutton)
+
+```tsx
+<AdjustSlider label="Exposure" bind:value={$ev} min={-5} max={5} step={0.01} unit="EV" onCommit={renderFull} />
+<AdjustSlider label="Temperature" bind:value={$temp} gradient="temperature" />
+<AdjustSlider label="Vignette" bind:value={$vig} min={0} max={100} unit="%" parts={["label", "value"]} />
+```
+
+Full page: src/components/photo/adjust-slider/docs.md
 
 ## Alert
 
@@ -1042,6 +1070,21 @@ Composed of: [CountRoll](#countroll)
 
 Full page: src/components/landing/counter/docs.md
 
+## CropBox
+
+A crop frame laid over any content: a picture, an ImageView, a canvas. The value is `{ x, y, w, h }` as 0–1 shares of the content plus `angle` in degrees: the content turns under the frame and grows so it still covers its box. Drag the frame to move it, one of its 8 handles to resize it (the aspect is kept, the opposite side stays), or press outside it to draw a new frame. While dragging, the frame may stretch a little past the edges or below the smallest size; on release it springs into place. Below the area: aspect presets, an auto-straighten button (reads `source` with `detectHorizon`) and a reset. Keys on the frame: arrows move it by 1 %, Shift + arrows resize it, `[` `]` turn the picture by 0.5°. The geometry is physical (an image is not mirrored in right-to-left pages); the controls follow the writing direction.
+
+Composed of: [Segmented](#segmented), [Button](#button), [IconButton](#iconbutton)
+
+```tsx
+import { CropBox } from "march/photo";
+<CropBox bind:value={$crop} aspect={1} grid="golden" source={raster} onCommit={(c) => save(c)}>
+  <ImageView src={raster} />
+</CropBox>
+```
+
+Full page: src/components/photo/crop-box/docs.md
+
 ## CtaBand
 
 The "ready to start?" band near the end of a page: a rounded panel with a title, a lead and actions over a themed background — `gradient` (brand colours), `mesh`, `glass`, `plain` or `video`. A light follows the pointer; the panel scales in when it scrolls into view.
@@ -1056,6 +1099,18 @@ Composed of: [SiteSection](#sitesection), [Reveal](#reveal), [VideoBackground](#
 ```
 
 Full page: src/components/landing/cta-band/docs.md
+
+## CurveEditor
+
+Tone curves the way photo editors draw them: one master RGB curve and one per channel. The value is exactly the params of march/image's `curves` op (`{ rgb, r, g, b }`, each a list of `[input, output]` points in 0–1), and the line drawn is the op's own monotone spline (`curveTable`), so the curve you see is the curve applied. Press the plot to add a point and drag it, double-click a point to remove it; the two end points stay (move them for black and white points). A histogram can sit behind the curve; the other channels' changed curves show faintly. Reset, a channel switch or a new value from outside glide the curve on the motion engine.
+
+Composed of: [Segmented](#segmented), [IconButton](#iconbutton)
+
+```tsx
+<CurveEditor bind:value={$curves} bind:channel={$channel} histogram={hist} onCommit={(v) => doc.set("curves", v)} />
+```
+
+Full page: src/components/photo/curve-editor/docs.md
 
 ## DataGrid
 
@@ -1379,6 +1434,18 @@ Composed of: [Odometer](#odometer), [SplitFlap](#splitflap)
 ```
 
 Full page: src/components/data/flip-clock/docs.md
+## FilterStrip
+
+Pick a look from live thumbnails of your own photo. Each thumbnail is the photo run through that look (`march/image` `render`), drawn once, lazily, when it scrolls into view, and fades in. Hover or focus previews a look (`onPreview`: the editor shows it live), a press or Enter picks it, and the ring glides to the picked one. Once a look is picked, a strength slider (AdjustSlider) sets how much of it is applied. The looks are ordinary edit lists (`march/image/looks`), so a picked look stays editable.
+
+Composed of: [AdjustSlider](#adjustslider)
+
+import { FilterStrip } from "march/photo";
+import { look } from "march/image/looks";
+<FilterStrip source={raster} bind:value={$look} bind:strength={$amount} onPreview={(l) => $hover = l} />
+<ImageView src={raster} ops={look($hover?.id ?? $look ?? "", $amount / 100)} />
+
+Full page: src/components/photo/filter-strip/docs.md
 
 ## FlowCanvas
 
@@ -1668,6 +1735,47 @@ const blob = await cropper.toBlob("image/webp", 0.9, 512)
 ```
 
 Full page: src/components/composite/image-cropper/docs.md
+
+## ImageEditor
+
+A photo editor made of the photo parts. The **quick** variant is the profile / post flow: crop, pick a look and how strong it is, nudge the light and colour, Done. Each step is one panel under the photo; a step rail at the bottom moves between them and the panel slides in from that side. Nothing is baked until Done: the edit is a list of `march/image` ops (crop, the look's ops at its strength, the adjustments), so undo / redo (Ctrl+Z, Ctrl+Shift+Z or the buttons) walks back any step, and press-and-hold on the photo shows the original. Hovering a look shows it live before you pick it. Beside Done the predicted file size updates a moment after each change.
+
+Composed of: [ImageView](#imageview), [CropBox](#cropbox), [FilterStrip](#filterstrip), [AdjustSlider](#adjustslider), [ToolRail](#toolrail), [UndoRedo](#undoredo), [Button](#button), [Chip](#chip)
+
+```tsx
+<ImageEditor src={file} aspect={1} shape="circle" onDone={(blob, ops) => upload(blob)} onCancel={close} />
+```
+
+Full page: src/components/photo/image-editor/docs.md
+
+## ImageHistogram
+
+The tones of a picture, the way photo editors show them: the red, green and blue channels blended (screen on a dark ground, multiply on a light one), the luminance as a line over them, or one row per channel. Give it a march/image `Raster`, its `histogram()` or an `ImageData`: the bins are counted once per source (throttled while the source changes fast, e.g. while a slider moves) and morph to their new shape on the motion engine. Two warning buttons at the ends light up when shadows or highlights clip; pressing one asks the editor to show the clipped pixels.
+
+Composed of: [IconButton](#iconbutton)
+
+```tsx
+<ImageHistogram source={$preview} mode="overlay" onClip={(side, on) => side === "high" ? $showHighs = on : $showLows = on} />
+```
+
+Full page: src/components/photo/image-histogram/docs.md
+
+## ImageView
+
+Shows an image through an edit list (`march/image` ops), fast enough to follow a slider. The source is decoded once into a base raster (long edge capped by `maxSide`). The ops up to the last non-colour op (crop, blur, clarity, vignette…) run on the CPU in slices and are cached by their JSON; the colour ops after them fuse into one 3D LUT drawn on the GPU (WebGL2), so moving a colour slider redraws the full image every frame. Without WebGL2 the same runs on a Canvas 2D; while the CPU is busy a CSS-filter preview stands in. While `dragging` (or between `api.beginDrag()` and `api.endDrag()`) a smaller preview raster is used, then the full one. Every new render crossfades over the last.
+
+Composed of: [BeforeAfter](#beforeafter), [Badge](#badge)
+
+```tsx
+import { ImageView } from "march/photo";
+import { imageDoc } from "march/image";
+import { exposure } from "march/image/ops/exposure";
+const doc = imageDoc(); doc.add(exposure(0.4));
+<ImageView src={file} doc={doc} alt="Beach at noon" api={(v) => view = v} />
+const blob = await view.toBlob({ type: "image/webp", quality: 0.85 })
+```
+
+Full page: src/components/photo/image-view/docs.md
 
 ## Joined
 
@@ -3556,6 +3664,24 @@ An on / off switch for settings that apply at once. The thumb slides toward the 
 
 Full page: src/components/forms/toggle/docs.md
 
+## ToolRail
+
+The tool picker of an editor: crop, adjust, filters, brush… A toolbar of toggle buttons where one tool is active; a pill glides to it. Each tool can carry a shortcut (it picks the tool from anywhere on the page, never while typing in a field) and a badge. The names sit in tooltips (default), under the icons, or fly out beside the rail while the pointer is over it.
+
+Composed of: [IconButton](#iconbutton), [Tooltip](#tooltip), [Badge](#badge)
+
+```tsx
+const TOOLS = [
+  { id: "crop", label: "Kırp", icon: crop, shortcut: "c" },
+  { id: "adjust", label: "Ayarla", icon: sliders, shortcut: "a" },
+  { id: "filters", label: "Filtreler", icon: sun, shortcut: "f", badge: "Yeni" },
+]
+<ToolRail tools={TOOLS} bind:value={$tool} />
+<ToolRail tools={TOOLS} bind:value={$tool} orientation="horizontal" labelMode="show" />   // a phone's bottom bar
+```
+
+Full page: src/components/photo/tool-rail/docs.md
+
 ## Tooltip
 
 A short hint for the element it wraps. It appears on hover after a short delay and at once on keyboard focus, hides on leave, blur or Esc, and is linked to the element with `aria-describedby`. The popover engine places it and flips it when there is no room.
@@ -3758,3 +3884,16 @@ Composed of: [Steps](#steps), [Progress](#progress), [Button](#button), [Alert](
 ```
 
 Full page: src/components/composite/wizard/docs.md
+
+## ZoomPan
+
+A view that zooms and pans what is inside it: a photo, a canvas, a video frame. It fits the content at first (and keeps fitting while the view resizes), the wheel zooms at the cursor (a trackpad pinch too), a drag moves the content, two fingers pinch, a double-click switches between fit and 100 %. Fit and 100 % glide on a spring of the motion engine; wheel, drag and pinch follow the hand at once. The content moves as one compositor transform. From 8× the pixels are drawn sharp with a one-pixel grid on their borders.
+
+Composed of: Toolbar, [IconButton](#iconbutton), [Button](#button)
+
+```tsx
+<ZoomPan contentWidth={4000} contentHeight={3000} bind:zoom={$zoom}><Picture src={url} alt="Hills at dusk" /></ZoomPan>
+<ZoomPan bind:zoom={$zoom} wheel="scroll" drag={false} controls={["out", "percent", "in"]}>{canvas}</ZoomPan>
+```
+
+Full page: src/components/photo/zoom-pan/docs.md
