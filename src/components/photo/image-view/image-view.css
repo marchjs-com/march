@@ -1,0 +1,47 @@
+/* March — ImageView. The view keeps the image's ratio (--m-iv-ratio, or the `ratio` prop); its layers share one box:
+   the renderer's canvas, the snapshot that fades out over it, and the original (shown while held; the CSS-filter
+   preview while the CPU works). */
+.m-iv { --m-iv-ratio: 3 / 2; position: relative; display: block; inline-size: 100%; border-radius: var(--m-radius-3); outline: none; touch-action: manipulation; }
+.m-iv:focus-visible { box-shadow: 0 0 0 3px var(--m-focus); }
+.m-iv-pane { position: relative; inline-size: 100%; aspect-ratio: var(--m-iv-ratio); overflow: hidden; border-radius: inherit; background: var(--m-surface-2); }
+.m-iv-stack { position: absolute; inset: 0; }
+.m-iv-canvas, .m-iv-fade, .m-iv-orig { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.m-iv-fit-cover :is(.m-iv-canvas, .m-iv-fade, .m-iv-orig) { object-fit: cover; }
+.m-iv-fade { opacity: 0; pointer-events: none; }
+/* the original sits above the edit, hidden until held (or standing in for it as the CSS preview) */
+.m-iv-hold .m-iv-orig, .m-iv-off .m-iv-orig { opacity: 0; transition: opacity var(--m-dur-fast) var(--m-ease); }
+.m-iv.is-original .m-iv-orig, .m-iv.is-css .m-iv-orig { opacity: 1; }
+.m-iv-hold { cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.m-iv-hold.is-original { cursor: default; }
+.m-iv-still .m-iv-orig { transition: none; }
+
+/* zoom: ZoomPan fills the pane (its bar floats at the bottom); the edit and the original share its layer */
+.m-iv-zoomed > .m-iv-zoom { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.m-iv-zoomed .m-zp-view { flex: 1 1 auto; min-block-size: 0; block-size: 100%; }
+.m-iv-zoomed .m-zp-bar { position: absolute; inset-block-end: var(--m-space-2); inset-inline: 0; margin-inline: auto; inline-size: max-content; z-index: 3; border-radius: var(--m-radius-full); background: color-mix(in srgb, var(--m-bg) 88%, transparent); box-shadow: var(--m-shadow-2); }
+.m-iv-zoom-body { position: relative; inline-size: 100%; block-size: 100%; }
+.m-iv-zoomed :is(.m-iv-canvas, .m-iv-fade, .m-iv-orig) { object-fit: fill; }
+.m-iv-zoomed.m-iv-pane { cursor: grab; }
+
+/* corner chips */
+.m-iv-chip { position: absolute; inset-block-start: var(--m-space-3); inset-inline-start: var(--m-space-3); z-index: 2; display: inline-flex; pointer-events: none; }
+.m-iv-chip .m-badge { background: var(--m-bg); color: var(--m-text); font-weight: var(--m-weight-semibold); box-shadow: var(--m-shadow-1); }
+.m-iv-chip-hold { opacity: 0; scale: .9; transition: opacity var(--m-dur-fast) var(--m-ease), scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-iv.is-original .m-iv-chip-hold { opacity: 1; scale: 1; }
+.m-iv-still .m-iv-chip-hold { transition: none; }
+
+/* split: BeforeAfter's two layers keep the ratio; side: two panes */
+.m-iv-split .m-ba { aspect-ratio: var(--m-iv-ratio); border-radius: var(--m-radius-3); }
+.m-iv-split .m-ba-layer { position: relative; }
+.m-iv-split .m-ba-layer > .m-iv-orig, .m-iv-split .m-ba-layer > .m-iv-stack { position: absolute; inset: 0; }
+.m-iv-side .m-iv-side { display: grid; grid-template-columns: 1fr 1fr; gap: var(--m-space-2); }
+.m-iv-side .m-iv-pane { border-radius: var(--m-radius-3); }
+
+/* loading and errors */
+.m-iv-status { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--m-space-4); color: var(--m-muted); font-size: var(--m-text-sm); text-align: center; }
+.m-iv-error { color: var(--m-danger-text); }
+.m-iv.is-loading .m-iv-pane { background: linear-gradient(100deg, var(--m-surface-2) 40%, var(--m-surface-3) 50%, var(--m-surface-2) 60%) 0 0 / 300% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .m-iv.is-loading:not(.m-iv-still) .m-iv-pane { animation: m-iv-shimmer 1.4s linear infinite; }
+}
+@keyframes m-iv-shimmer { to { background-position: -150% 0; } }
