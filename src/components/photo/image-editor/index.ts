@@ -151,7 +151,8 @@ export function ImageEditor(props: ImageEditorProps): Element {
     const prev = state.peek(), next = { ...prev, ...patch };
     history.run(label, () => state.set(next), () => state.set(prev), merge);
   };
-  const tool = signal<EditorTool>(props.start ?? untrack(tools)[0] ?? "crop");
+  // a start step the editor does not offer falls back to the first one
+  const tool = signal<EditorTool>(props.start && untrack(tools).includes(props.start) ? props.start : untrack(tools)[0] ?? "crop");
   const adjusting = signal<string>(untrack(adjustments)[0]?.id ?? "exposure");
   const dragging = signal(false);
   const preview = signal<Look | null>(null);
@@ -167,7 +168,9 @@ export function ImageEditor(props: ImageEditorProps): Element {
     const view: ImageEditorState = tool() === "crop" ? { ...s, crop: FULL_CROP } : s;
     return editorOps(p ? { ...view, look: p.id, strength: 100 } : view, size(), adjustments(), p ? [...looks(), p] : looks(), tool() === "crop" ? "rect" : shape());
   });
-  effect(() => { const o = ops(), s = state(); untrack(() => props.onChange?.(o, s)); });
+  // onChange: every change after the start (not the first run)
+  let started = false;
+  effect(() => { const o = ops(), s = state(); if (started) untrack(() => props.onChange?.(o, s)); started = true; });
 
   // predicted file size (re-measured a moment after the edit settles)
   const bytes = signal<number | null>(null);

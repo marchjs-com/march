@@ -389,6 +389,34 @@
    "limit": 40960,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
   },
+  "march/components/photo/crop-box": {
+   "limit": 46080,
+   "why": "a photo-editing tool on the motion engine and the march/image pipeline (LUT, renderer, ops): its weight is its job"
+  },
+  "march/components/photo/curve-editor": {
+   "limit": 40960,
+   "why": "a photo-editing tool on the motion engine and the march/image pipeline (LUT, renderer, ops): its weight is its job"
+  },
+  "march/components/photo/filter-strip": {
+   "limit": 40960,
+   "why": "a photo-editing tool on the motion engine and the march/image pipeline (LUT, renderer, ops): its weight is its job; renders every look thumbnail"
+  },
+  "march/components/photo/image-editor": {
+   "limit": 94208,
+   "why": "a full photo editor built from the photo parts (view, crop, looks, sliders, rail, undo): its weight is its job"
+  },
+  "march/components/photo/image-histogram": {
+   "limit": 30720,
+   "why": "the histogram morph runs on the motion engine (animateValue)"
+  },
+  "march/components/photo/image-view": {
+   "limit": 48128,
+   "why": "a photo-editing tool on the motion engine and the march/image pipeline (LUT, renderer, ops): its weight is its job; composes BeforeAfter and ZoomPan"
+  },
+  "march/components/photo/zoom-pan": {
+   "limit": 30720,
+   "why": "the zoom glide is a motion-engine spring (track)"
+  },
   "march/components/social/chat-bubble": {
    "limit": 30720,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
@@ -440,6 +468,10 @@
   "march/navigation": {
    "limit": 102400,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
+  },
+  "march/photo": {
+   "limit": 102400,
+   "why": "the photo category barrel: every photo-editing part and the editor in one entry (pages use the per-component entries)"
   },
   "march/table": {
    "limit": 76800,
