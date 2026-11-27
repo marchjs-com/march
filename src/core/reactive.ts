@@ -104,7 +104,10 @@ function unlink(x: Source, c: Computation): void {
 function markObservers(node: Source, state: State): void {
   // the computation running now still holds last run's subscriptions: a source it has not read again in this run does
   // not wake it (as when it unsubscribed before running)
-  forObservers(node.observers, (o) => { if (o !== Listener || readAgain(o, node)) mark(o, state); });
+  // (a plain loop: no callback per write)
+  const o = node.observers;
+  if (o instanceof Set) { for (const c of o) if (c !== Listener || readAgain(c, node)) mark(c, state); }
+  else if (o && (o !== Listener || readAgain(o, node))) mark(o, state);
 }
 function readAgain(o: Computation, node: Source): boolean {
   const k = o.sources ? o.sources.indexOf(node) : -1;
@@ -181,19 +184,20 @@ function update(c: Computation): void {
 }
 
 function run(c: Computation): void {
-  disposeChildren(c);
+  if (c.owned || c.cleanups) disposeChildren(c);
   const prevL = Listener, prevO = Owner;
   Listener = c; Owner = c; c.si = 0;
   let next: unknown;
   try {
     next = c.fn(c.value);
   } catch (e) {
-    Listener = prevL; Owner = prevO; settle(c);
+    Listener = prevL; Owner = prevO; if (c.sources && c.si < c.sources.length) settle(c);
     c.state = CLEAN;
     handleError(e, c);
     return;
   }
-  Listener = prevL; Owner = prevO; settle(c);
+  Listener = prevL; Owner = prevO;
+  if (c.sources && c.si < c.sources.length) settle(c);
   if (!c.effect && !c.equals(c.value, next)) {
     c.value = next;
     // the same marking as a written signal: an observer already DIRTY was marked (its effects queued, its own observers
@@ -218,7 +222,7 @@ function flush(): void {
       if (i > 100_000) throw new Error(globalThis.__MARCH_DEV__ !== false ? "March: effect loop did not settle (an effect writes a signal it reads)." : "March: effect loop");
     }
   } finally {
-    queue = [];
+    queue.length = 0; // the same array next time: no new array per flush
     flushing = false;
   }
 }

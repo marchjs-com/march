@@ -47,7 +47,7 @@ export function setClass(el: MarchEl, v: unknown): void {
   if (typeof v === "string" && el.__mClass === undefined) {
     // unchanged (a row that is not selected: "" on an element without a class) → no write, no style invalidation
     if (typeof (el as HTMLElement).className !== "string") el.setAttribute("class", v);
-    else if ((el as HTMLElement).className !== v) (el as HTMLElement).className = v;
+    else if ((el as HTMLElement).className !== v) el.setAttribute("class", v); // setAttribute: ~2x faster than className = for a new string
     return;
   }
   el.__mUser = v;
@@ -97,7 +97,7 @@ export function _st(t: Part | null, parent: Node, before: Node | null, v: unknow
  * DOM is never read. Returns the new `prev`.
  */
 export function _scl(el: Element, v: unknown, prev: unknown): unknown {
-  if (typeof v === "string") { if (v !== prev) (el as HTMLElement).className = v; return v; }
+  if (typeof v === "string") { if (v !== prev) el.setAttribute("class", v); return v; }
   setClass(el as MarchEl, v);
   return undefined;
 }
