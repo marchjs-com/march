@@ -35,7 +35,9 @@ import { tmpdir } from "node:os";
 // core 17.0 KB, minimal 5.15 KB since a computation keeps its subscriptions when it runs again (a source read at the same
 // place costs one comparison instead of an unsubscribe and a new subscription; +~175 bytes, measured 16.95 / 5.13 KB):
 // one update step of the realistic scenarios takes 11% less script time (theme, grid) to 30% less (deep).
-export const BUDGET = { core: 17.0 * 1024, minimal: 5.15 * 1024 };
+// minimal 5.2 KB since the marking loop walks observers without a callback and run() skips empty cleanups (+~40 bytes,
+// measured 5.17 KB; theme step -9%).
+export const BUDGET = { core: 17.0 * 1024, minimal: 5.2 * 1024 };
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const ENTRIES = { core: "src/index.ts", router: "src/router/index.ts", data: "src/data/index.ts", schema: "src/schema/index.ts", ui: "src/ui/index.ts", table: "src/table/index.ts", charts: "src/charts/index.ts" };
 
@@ -110,8 +112,9 @@ render(() => <App />, document.body);
 // m:parts={{ Spinner: … }} reaches): Spinner brings i18n (its default "Loading" label) and the colour lists
 // typicalJs 9.3 KB since a computation's sources are kept in exact-size arrays (a push onto a one-element array allocates
 // room for 17: ~5% less memory for 1,000 list rows; +15 bytes).
-// typicalJs 9.45 KB since a computation keeps its subscriptions when it runs again (measured 9.44 KB; see BUDGET above).
-export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.45 * 1024 };
+// typicalJs 9.5 KB since a computation keeps its subscriptions when it runs again and the marking loop has no callback
+// (measured 9.49 KB; see BUDGET above).
+export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.5 * 1024 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const s = await sizes();
