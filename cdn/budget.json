@@ -1,9 +1,9 @@
 {
- "//": "CDN size budget (tools/cdn-size.mjs): gzip bytes a page downloads for one entry on top of the core; component: march/components/<category>/<name>; entry: every other entry; core: march itself (its whole closure; a compiled page does not load this barrel; 25.5 KB since components take compiler-ready props, _cp: +~100 bytes in the barrel, component mounts 7-28% faster); runtime: what every page that renders loads and modulepreloads (march/mod/dom/render and its closure; the rest of the core loads when a page uses it); limits: an entry past its default, with the reason",
+ "//": "CDN size budget (tools/cdn-size.mjs): gzip bytes a page downloads for one entry on top of the core; component: march/components/<category>/<name>; entry: every other entry; core: march itself (its whole closure; a compiled page does not load this barrel; 25.5 KB since components take compiler-ready props, _cp: +~100 bytes in the barrel, component mounts 7-28% faster; 25.7 KB since a computation keeps its subscriptions when it runs again: +~175 bytes, an update step of the realistic scenarios 11-30% less script time); runtime: what every page that renders loads and modulepreloads (march/mod/dom/render and its closure; the rest of the core loads when a page uses it; 4.2 KB since a computation keeps its subscriptions when it runs again); limits: an entry past its default, with the reason",
  "component": 25600,
  "entry": 61440,
- "core": 26112,
- "runtime": 4096,
+ "core": 26317,
+ "runtime": 4301,
  "limits": {
   "march/app-ui": {
    "limit": 215040,

@@ -32,7 +32,10 @@ import { tmpdir } from "node:os";
 // the browser's style, layout and paint work for 1,000 new rows drops ~20% against making them all first.
 // core 16.8 KB since a list row is its own owner and the reactive core allocates less per row (an owner keeps one child
 // without an array, selector keys share one drop(), delegated event keys are built once; +~65 bytes).
-export const BUDGET = { core: 16.8 * 1024, minimal: 5.05 * 1024 };
+// core 17.0 KB, minimal 5.15 KB since a computation keeps its subscriptions when it runs again (a source read at the same
+// place costs one comparison instead of an unsubscribe and a new subscription; +~175 bytes, measured 16.95 / 5.13 KB):
+// one update step of the realistic scenarios takes 11% less script time (theme, grid) to 30% less (deep).
+export const BUDGET = { core: 17.0 * 1024, minimal: 5.15 * 1024 };
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const ENTRIES = { core: "src/index.ts", router: "src/router/index.ts", data: "src/data/index.ts", schema: "src/schema/index.ts", ui: "src/ui/index.ts", table: "src/table/index.ts", charts: "src/charts/index.ts" };
 
@@ -107,7 +110,8 @@ render(() => <App />, document.body);
 // m:parts={{ Spinner: … }} reaches): Spinner brings i18n (its default "Loading" label) and the colour lists
 // typicalJs 9.3 KB since a computation's sources are kept in exact-size arrays (a push onto a one-element array allocates
 // room for 17: ~5% less memory for 1,000 list rows; +15 bytes).
-export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.3 * 1024 };
+// typicalJs 9.45 KB since a computation keeps its subscriptions when it runs again (measured 9.44 KB; see BUDGET above).
+export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.45 * 1024 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const s = await sizes();
