@@ -13,11 +13,20 @@ export interface Accessor<T> { (): T; peek(): T }
 export interface Signal<T> extends Accessor<T> { set(v: T): T; update(fn: (v: T) => T): T; readonly signal: true; displayName?: string }
 export type Cleanup = () => void;
 
+declare global {
+  /**
+   * False in a production build: the March esbuild plugin defines `globalThis.__MARCH_DEV__` from process.env.NODE_ENV
+   * (march build and the CDN build set it), and development-only code guarded by `globalThis.__MARCH_DEV__ !== false`
+   * (warnings, argument checks, component names on errors) is left out of the bundle. Unset anywhere else: kept.
+   */
+  var __MARCH_DEV__: boolean | undefined;
+}
 /** Development switches: `enabled` turns on dev warnings, `warn` is where they go. */
 export const DEV: { enabled: boolean; warn: (...a: unknown[]) => void } = { warn: (...a) => console.warn("[march]", ...a), enabled: true };
 
 class OwnerNode {
-  owned: OwnerNode[] | null = null;
+  /** What it owns: one owner as is (a list row's one effect: no array), more in an array. */
+  owned: OwnerNode | OwnerNode[] | null = null;
   cleanups: Cleanup[] | null = null;
   context: Map<symbol, unknown> | null = null;
   disposed = false;
@@ -40,6 +49,8 @@ class Computation extends OwnerNode implements Source {
   state: State = DIRTY;
   /** What it read last run (an array: the observer set of each source already rules out duplicates). */
   sources: Source[] | null = null;
+  /** While it runs: how many of `sources` it has read so far (the rest: the last run's, not read again yet). */
+  si = 0;
   observers: Observers = null;
   equals: (a: unknown, b: unknown) => boolean = Object.is;
   fn: (prev: unknown) => unknown;
@@ -62,19 +73,53 @@ let queue: Computation[] = [];
 let flushing = false;
 let batchEnd: Array<() => void> = [];
 
+// A computation keeps its subscriptions while it runs again: a source read at the same place as last time costs one
+// comparison (no unsubscribe and subscribe again, no new array). When the reads take another order, the last run's
+// sources not read again yet are dropped (the one being read stays: a selector key must not leave its map).
+/** Reads tracked so far (any computation): a template's one effect compares it around a part on its first run, and a
+ * part that read nothing is not run again (as a part with its own effect, it would never run again). */
+let reads = 0;
+/** Compiler helper (not for direct use): the count of tracked reads. */
+export const _rd = (): number => reads;
 function track(node: Source): void {
   const l = Listener;
   if (!l) return;
+  reads++;
+  let src = l.sources;
+  const i = l.si;
+  // the same source at the same place as last run: one comparison
+  if (src && src[i] === node) { l.si = i + 1; return; }
   const obs = node.observers;
-  if (!obs) node.observers = l;
-  else if (obs === l) return;
-  else if (obs instanceof Set) { if (obs.has(l)) return; obs.add(l); }
-  else node.observers = new Set([obs, l]);
-  if (l.sources) l.sources.push(node); else l.sources = [node];
+  if (src && i < src.length) {
+    const k = src.indexOf(node);
+    if (k >= 0 && k < i) return; // read before in this run
+    for (let j = i; j < src.length; j++) if (src[j] !== node) unlink(src[j]!, l);
+    src = l.sources = i ? (src.length = i, src) : null;
+    if (k < 0) node.observers = !obs ? l : obs instanceof Set ? obs.add(l) : new Set([obs, l]);
+  } else if (obs === l || (obs instanceof Set && obs.has(l))) return; // read before in this run
+  else node.observers = !obs ? l : obs instanceof Set ? obs.add(l) : new Set([obs, l]);
+  // exact-size arrays for the first two sources (a push onto a one-element array would allocate room for 17)
+  if (src && src.length > 1) src.push(node); else l.sources = src ? [src[0] as Source, node] : [node];
+  l.si = (l.sources as Source[]).length;
+}
+/** `c` stops reading `x`. */
+function unlink(x: Source, c: Computation): void {
+  const o = x.observers;
+  if (o === c || (o instanceof Set && o.delete(c) && !o.size)) x.observers = null;
+  if (x.drop && !x.observers) x.drop();
 }
 
 function markObservers(node: Source, state: State): void {
-  forObservers(node.observers, (o) => mark(o, state));
+  // the computation running now still holds last run's subscriptions: a source it has not read again in this run does
+  // not wake it (as when it unsubscribed before running)
+  // (a plain loop: no callback per write)
+  const o = node.observers;
+  if (o instanceof Set) { for (const c of o) if (c !== Listener || readAgain(c, node)) mark(c, state); }
+  else if (o && (o !== Listener || readAgain(o, node))) mark(o, state);
+}
+function readAgain(o: Computation, node: Source): boolean {
+  const k = o.sources ? o.sources.indexOf(node) : -1;
+  return k >= 0 && k < o.si;
 }
 function mark(o: Computation, state: State): void {
   const was = o.state;
@@ -88,19 +133,17 @@ function mark(o: Computation, state: State): void {
 function cleanNode(c: Computation): void {
   if (c.sources) {
     const src = c.sources;
-    for (let i = 0; i < src.length; i++) {
-      const x = src[i]!, o = x.observers;
-      if (o === c || (o instanceof Set && o.delete(c) && !o.size)) x.observers = null;
-      if (x.drop && !x.observers) x.drop();
-    }
+    for (let i = 0; i < src.length; i++) unlink(src[i]!, c);
     c.sources = null;
   }
   disposeChildren(c);
 }
 
 function disposeChildren(o: OwnerNode): void {
-  if (o.owned) {
-    for (let i = o.owned.length - 1; i >= 0; i--) disposeOwner(o.owned[i] as OwnerNode);
+  const w = o.owned;
+  if (w) {
+    if (Array.isArray(w)) for (let i = w.length - 1; i >= 0; i--) disposeOwner(w[i] as OwnerNode);
+    else disposeOwner(w);
     o.owned = null;
   }
   if (o.cleanups) {
@@ -123,7 +166,11 @@ function disposeOwner(o: OwnerNode): void {
   } else disposeChildren(o);
 }
 
-function adopt(o: OwnerNode): void { if (Owner) (Owner.owned ??= []).push(o); }
+/** The current owner owns `o` (disposed with it). */
+function adopt(o: OwnerNode): void {
+  const p = Owner;
+  if (p) { const w = p.owned; if (!w) p.owned = o; else if (Array.isArray(w)) w.push(o); else p.owned = [w, o]; }
+}
 
 /** Bring a computation up to date (pull). */
 function update(c: Computation): void {
@@ -145,19 +192,20 @@ function update(c: Computation): void {
 }
 
 function run(c: Computation): void {
-  cleanNode(c);
+  if (c.owned || c.cleanups) disposeChildren(c);
   const prevL = Listener, prevO = Owner;
-  Listener = c; Owner = c;
+  Listener = c; Owner = c; c.si = 0;
   let next: unknown;
   try {
     next = c.fn(c.value);
   } catch (e) {
-    Listener = prevL; Owner = prevO;
+    Listener = prevL; Owner = prevO; if (c.sources && c.si < c.sources.length) settle(c);
     c.state = CLEAN;
     handleError(e, c);
     return;
   }
   Listener = prevL; Owner = prevO;
+  if (c.sources && c.si < c.sources.length) settle(c);
   if (!c.effect && !c.equals(c.value, next)) {
     c.value = next;
     // the same marking as a written signal: an observer already DIRTY was marked (its effects queued, its own observers
@@ -166,17 +214,25 @@ function run(c: Computation): void {
   } else c.value = next;
 }
 
+/** After a run: drop the last run's sources it did not read again. */
+function settle(c: Computation): void {
+  const src = c.sources, n = c.si;
+  if (src && n < src.length) { for (let i = n; i < src.length; i++) unlink(src[i]!, c); c.sources = n ? (src.length = n, src) : null; }
+}
+
 function flush(): void {
-  if (flushing || batchDepth) return;
+  if (flushing || batchDepth || !queue.length) return; // nothing queued: no try/finally, no new queue array
   flushing = true;
   try {
     for (let i = 0; i < queue.length; i++) {
       const e = queue[i] as Computation;
-      if (e.state !== CLEAN && !e.disposed) update(e);
-      if (i > 100_000) throw new Error("March: effect loop did not settle (an effect writes a signal it reads).");
+      // an effect marked by a write runs here (no update() call); one marked CHECK by a computed is pulled first
+      if (e.state === DIRTY) { if (!e.disposed) { e.state = CLEAN; run(e); } }
+      else if (e.state !== CLEAN && !e.disposed) update(e);
+      if (i > 100_000) throw new Error(globalThis.__MARCH_DEV__ !== false ? "March: effect loop did not settle (an effect writes a signal it reads)." : "March: effect loop");
     }
   } finally {
-    queue = [];
+    queue.length = 0; // the same array next time: no new array per flush
     flushing = false;
   }
 }
@@ -197,7 +253,7 @@ export function signal<T>(value: T, opts?: { equals?: Equals<T>; name?: string }
   const read = _cell(value, opts?.equals as Equals<unknown> | undefined) as unknown as Signal<T>, node = (read as unknown as Cell<T>).n;
   const w = read as unknown as Record<string | symbol, unknown>;
   w["set"] = (v: T): T => {
-    if (Listener && !Listener.effect && DEV.enabled) DEV.warn(`writing signal${opts?.name ? ` "${opts.name}"` : ""} in computed(); use an effect.`);
+    if (Listener && !Listener.effect && (globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(`writing signal${opts?.name ? ` "${opts.name}"` : ""} in computed(); use an effect.`);
     write(node, v);
     return v;
   };
@@ -229,6 +285,13 @@ export function _cell<T>(value: T, equals?: Equals<unknown>): Cell<T> {
 }
 export function _setCell<T>(f: Cell<T>, v: T, force?: boolean): void { write(f.n, v, force); }
 
+/** A selector's node for one key (no closure per key: it leaves its map through the shared drop()). */
+class SelectorKey implements Source {
+  observers: Observers = null;
+  m: Map<unknown, SelectorKey>; k: unknown;
+  constructor(m: Map<unknown, SelectorKey>, k: unknown) { this.m = m; this.k = k; }
+  drop(): void { this.m.delete(this.k); }
+}
 /**
  * Selector: `const isSelected = selector(() => $selected)`, then `isSelected(row.id)` in each row. A row reading it
  * re-runs only when its own answer changes (the old and the new key), not on every change of the source: choosing one
@@ -236,7 +299,7 @@ export function _setCell<T>(f: Cell<T>, v: T, force?: boolean): void { write(f.n
  */
 export function selector<T>(source: () => T, equals: (key: T, value: T) => boolean = Object.is): (key: T) => boolean {
   // one source node per key that is read; a node leaves the map when its last reader goes
-  const map = new Map<unknown, Source>();
+  const map = new Map<unknown, SelectorKey>();
   let prev: T;
   effect(() => {
     const v = source(), p = prev;
@@ -246,7 +309,7 @@ export function selector<T>(source: () => T, equals: (key: T, value: T) => boole
   return (key: T): boolean => {
     if (Listener) {
       let n = map.get(key);
-      if (!n) map.set(key, (n = { observers: null, drop: () => map.delete(key) }));
+      if (!n) map.set(key, (n = new SelectorKey(map, key)));
       track(n);
     }
     return equals(key, prev);
@@ -303,7 +366,7 @@ export function untrack<T>(fn: () => T): T {
 /** Register a callback that runs when the current owner is disposed or re-runs. */
 export function onCleanup(fn: Cleanup): Cleanup {
   if (Owner) (Owner.cleanups ??= []).push(fn);
-  else if (DEV.enabled) DEV.warn("onCleanup() outside a component or effect never runs.");
+  else if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn("onCleanup() outside a component or effect never runs.");
   return fn;
 }
 
@@ -317,6 +380,12 @@ export function createRoot<T>(fn: (dispose: Cleanup) => T, parent: Owner | null 
 
 /** The current reactive owner (capture it before an await, resume with runWithOwner). */
 export const getOwner = (): Owner | null => Owner;
+/** runWithOwner for a function of two arguments (not for direct use): no closure per call (a keyed list's rows). */
+export function _runIn<A, B, T>(owner: Owner | null, fn: (a: A, b: B) => T, a: A, b: B): T {
+  const prevO = Owner, prevL = Listener;
+  Owner = owner; Listener = null;
+  try { return fn(a, b); } finally { Owner = prevO; Listener = prevL; }
+}
 /** Run `fn` with a previously captured owner (async continuations). */
 export function runWithOwner<T>(owner: Owner | null, fn: () => T): T {
   const prevO = Owner, prevL = Listener;
@@ -377,8 +446,8 @@ export function context<T>(defaultValue?: T): Context<T> {
 }
 /** Provide a context value for everything created after this call in the current owner. */
 export function provide<T>(ctx: { id: symbol }, value: T): void {
-  if (!Owner) throw new Error("March: provide() needs a component or root.");
-  (Owner.context ??= new Map()).set(ctx.id, value);
+  if (globalThis.__MARCH_DEV__ !== false && !Owner) throw new Error("March: provide() needs a component or root.");
+  ((Owner as OwnerNode).context ??= new Map()).set(ctx.id, value);
 }
 /** Read the nearest provided value (or the default). */
 export function useContext<T>(ctx: { id: symbol; defaultValue: T }): T {
@@ -392,4 +461,4 @@ export const read = <T>(v: T | (() => T)): T => (isReactive(v) ? (v as () => T)(
 export const _internal = { Computation, disposeOwner };
 /** A bare owner for a list row (<For>): run code in it with runWithOwner, dispose it with _dispose. */
 export const _owner = (parent: Owner | null): Owner => new OwnerNode(parent);
-export { disposeOwner as _dispose };
+export { disposeOwner as _dispose, adopt as _adopt, OwnerNode as _OwnerNode };

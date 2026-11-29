@@ -96,6 +96,21 @@ test("min-chunks: start-up pieces (budget.boot) group only with each other, neve
   assert.equal(smallFiles(meta, { cwd: process.cwd(), minSize: 10240, entryKey: "dist/main.js", boot: ["src/shell-a.tsx"], plan }).length, 0);
 });
 
+test("min-chunks: a cached plan's group that this build did not make is not measured (no crash on a stale plan.json)", async () => {
+  const { planSmallLazy } = await import("../compiler/min-chunks.js");
+  const out = (entryPoint, bytes) => ({ entryPoint, bytes, imports: [], inputs: { [entryPoint]: {} } });
+  const meta = {
+    outputs: { "dist/main.js": { entryPoint: "src/main.tsx", bytes: 40000, imports: [], inputs: { "src/main.tsx": {} } }, "dist/page.js": out("src/pages/page.tsx", 20000) },
+    inputs: { "src/main.tsx": { imports: [{ path: "src/pages/page.tsx", kind: "dynamic-import", original: "./pages/page.tsx" }] } },
+  };
+  // the previous build grouped two modules that this build's code no longer has: no "march-group:old" output
+  const prev = { inline: {}, groups: { old: [{ key: "src/gone-a.ts" }, { key: "src/gone-b.ts" }] }, boot: [], keep: [], est: { old: 9000 } };
+  let plan;
+  assert.doesNotThrow(() => { plan = planSmallLazy(meta, { cwd: process.cwd(), entryKey: "dist/main.js", minSize: 10240, maxLoad: 61440, prev }); });
+  // nothing to change: the group stays as planned (not measured, not taken apart)
+  assert.equal(plan, null);
+});
+
 test("min-chunks: a lazy module that a start-up piece loads stays lazy (idle extras, a breadcrumb): never inlined into start-up", async () => {
   const { planSmallLazy } = await import("../compiler/min-chunks.js");
   const out = (entryPoint, bytes, imports = []) => ({ entryPoint, bytes, imports: imports.map((p) => ({ path: p, kind: "import-statement" })), inputs: { [entryPoint]: {} } });
@@ -240,4 +255,15 @@ test("packLoop: a pass with fewer small files but a row over budget is not the b
   const small = [12, 3, 7], over = [0, 1, 0];
   const res = await packLoop({ build: async (p, s) => { disk = { p, s }; return true; }, left: () => small[disk.p], overBudget: () => over[disk.p], next: (p) => (p ?? 0) + 1, strategies: 3, start: { plan: 0, strategy: 0, small: 12 }, maxBuilds: 3, log: () => {} });
   assert.deepEqual([res.plan, disk.p], [2, 2], "pass 3 (7 small, nothing over budget) wins over pass 2 (3 small, a group over budget)");
+});
+
+test("packLoop: a planner that settles on a plan with a row over budget gets an earlier pass with none back", async () => {
+  const { packLoop } = await import("../compiler/pack-loop.js");
+  let disk = null;
+  const lines = [];
+  // passes 1-3; the planner settles after pass 3 (next → null), whose plan has a row over budget; pass 2 had none
+  const small = [133, 6, 9], over = [3, 0, 1];
+  const res = await packLoop({ build: async (p, s) => { disk = { p, s }; return true; }, left: () => small[disk.p], overBudget: () => over[disk.p], next: (p) => ((p ?? 0) < 2 ? (p ?? 0) + 1 : null), strategies: 1, maxBuilds: 3, log: (l) => lines.push(l) });
+  assert.deepEqual([res.plan, res.small, disk.p], [1, 6, 1], "pass 2 (6 small, nothing over budget) is back on disk");
+  assert.ok(lines.some((l) => /best again/.test(l)), "rebuilt as the best");
 });

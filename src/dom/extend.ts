@@ -5,8 +5,9 @@
 // as before (no hook installed). Once something is registered, each component goes through one ordered pipeline:
 //   raw props ─► m:extend filter ─► props interceptors (outer → inner) ─► built-ins (m:parts) ─► callbacks (on)
 //            ─► render interceptors around Comp(props) ─► output ─► setup (after render, with the root elements)
-import { computed, untrack, getOwner, runWithOwner, isReactive, reactive, provide, useContext, signal, DEV, onCleanup, _owner, type Owner } from "../core/reactive.ts";
-import { _componentHook, insert, Fragment, type Component } from "./h.ts";
+import { computed, untrack, getOwner, runWithOwner, isReactive, reactive, provide, useContext, signal, DEV, onCleanup, _owner, _adopt, type Owner } from "../core/reactive.ts";
+import { insert } from "./insert.ts";
+import { _componentHook, createComponent, Fragment, type Component } from "./component.ts";
 import { If, Else, Try } from "./flow.ts";
 import { For } from "./for.ts";
 import { Switch, Match } from "./switch.ts";
@@ -144,13 +145,13 @@ const wantsPath = (t: Target): boolean => isPath(t) || (isTest(t) && ((t as unkn
 function changed(): void {
   cache = new WeakMap();
   tracking = scopedPaths || entries.some((e) => wantsPath(e.target));
-  _componentHook(entries.length || scopes ? pipeline : undefined);
+  _componentHook(entries.length || scopes ? pipeline : undefined, createComponent);
   version.update((v) => v + 1);
 }
 
 function add(target: Target, ext: Extension, builtin?: Builtin): () => void {
   const keys = builtin ? builtin.keys : declared(ext);
-  if (DEV.enabled && keys && !builtin) {
+  if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled) && keys && !builtin) {
     for (const e of entries) {
       if (e.builtin || !e.keys || !overlaps(e.target, target)) continue;
       for (const k of keys) if (e.keys.has(k)) DEV.warn(`extensions "${e.ext.name}" and "${ext.name}" both add the prop "${k}"`);
@@ -270,8 +271,8 @@ const CLEAR = new Set<unknown>([Fragment, If, Else, Try, For, Switch, Match, Awa
 /** Run a component under an owner of its own that carries its path (disposed with the owner it was created in). */
 function underPath(fn: Component<Props>, path: readonly AnyComp[]): Component<Props> {
   return (p) => {
-    const parent = getOwner(), o = _owner(parent) as Owner & { owned: Owner[] | null; context: Map<symbol, unknown> | null };
-    if (parent) ((parent as typeof o).owned ??= []).push(o);
+    const o = _owner(getOwner()) as Owner & { context: Map<symbol, unknown> | null };
+    _adopt(o);
     o.context = new Map([[PathCtx.id, path]]);
     return runWithOwner(o, () => untrack(() => fn(p)));
   };
@@ -341,7 +342,7 @@ class Ctx implements ExtensionContext {
 }
 const RAW = /^(children$|ref$|on[A-Z:]|bind:|use:)/;
 function fail(e: Entry, c: AnyComp, err: unknown): void {
-  console.error(`[march] extension "${e.ext.name}" failed on <${infoOf(c).name}>${DEV.enabled ? " (skipped)" : ""}:`, err);
+  console.error(`[march] extension "${e.ext.name}" failed on <${infoOf(c).name}>${(globalThis.__MARCH_DEV__ !== false && DEV.enabled) ? " (skipped)" : ""}:`, err);
 }
 /** A live view over props: compiler thunks read as their value (tracked), the rest as they are. */
 function view(src: () => Props): Props {
@@ -369,7 +370,19 @@ function rootsOf(v: unknown, into: Element[] = []): Element[] {
 }
 const snap = (p: Props): Props => { const o: Props = {}; for (const k of Object.keys(p)) { const v = p[k]; o[k] = isReactive(v) && !RAW.test(k) ? untrack(v) : v; } return o; };
 
-function pipeline(Comp: Component<Props>, raw0: Props): [Component<Props>, Props] {
+/** Compiler-ready props (dom/component.ts › _cp) in the form h() gives them: a live getter becomes a reactive thunk; the
+ * children getter stays a getter (copied as one). Extensions read props as they always did. */
+function thunked(ready: Props): Props {
+  const raw: Props = {};
+  for (const key of Object.keys(ready)) {
+    const d = Object.getOwnPropertyDescriptor(ready, key)!;
+    if (!d.get || key === "children") Object.defineProperty(raw, key, d);
+    else raw[key] = reactive(() => (d.get as () => unknown).call(ready));
+  }
+  return raw;
+}
+function pipeline(Comp: Component<Props>, raw0: Props, ready?: boolean): [Component<Props>, Props] {
+  if (ready) raw0 = thunked(raw0);
   if (!tracking) return runPipeline(Comp, raw0);
   // a path target is registered: every instance runs under an owner of its own that knows its component ancestors
   const parent = useContext(PathCtx);
@@ -401,7 +414,7 @@ function runPipeline(Comp: Component<Props>, raw0: Props, path?: readonly AnyCom
   if (!active.length) return [Comp, cur];
 
   const info = infoOf(c);
-  const trace: ExtensionTrace | null = DEV.enabled ? { component: info.name, steps: [] } : null;
+  const trace: ExtensionTrace | null = (globalThis.__MARCH_DEV__ !== false && DEV.enabled) ? { component: info.name, steps: [] } : null;
   const step = (e: Entry, did: string): ExtensionTrace["steps"][number] | undefined => {
     if (!trace || e.builtin) return undefined;
     let s = trace.steps.find((x) => x.name === e.ext.name);

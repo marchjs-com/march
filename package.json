@@ -102,6 +102,7 @@
     "./managers/clipboard": "./src/managers/clipboard/index.ts",
     "./managers/undo": "./src/managers/undo/index.ts",
     "./flow": "./src/flow/index.ts",
+    "./led": "./src/led/index.ts",
     "./context-menu": "./src/components/overlays/context-menu/index.ts",
     "./managers/undo/history": "./src/managers/undo/history.ts",
     "./managers/dirty": "./src/managers/dirty/index.ts",
@@ -363,7 +364,12 @@
     "./components/data/split-flap": "./src/components/data/split-flap/index.ts",
     "./components/media/stereo-vu": "./src/components/media/stereo-vu/index.ts",
     "./components/data/stopwatch": "./src/components/data/stopwatch/index.ts",
-    "./components/data/thermometer": "./src/components/data/thermometer/index.ts"
+    "./components/data/thermometer": "./src/components/data/thermometer/index.ts",
+    "./components/media/led-board": "./src/components/media/led-board/index.ts",
+    "./components/media/led-eyes": "./src/components/media/led-eyes/index.ts",
+    "./components/media/led-matrix": "./src/components/media/led-matrix/index.ts",
+    "./components/media/pixel-font": "./src/components/media/pixel-font/index.ts",
+    "./components/media/pixel-sprite": "./src/components/media/pixel-sprite/index.ts"
   },
   "bin": {
     "march": "./cli/march.js"
@@ -384,6 +390,7 @@
     "test:release": "node tools/run-tests.mjs --release",
     "test:all": "node tools/run-tests.mjs --all",
     "bench": "node bench/run.js",
+    "bench:work": "node bench/work.js",
     "size": "node bench/size.js",
     "typecheck": "tsc -p tsconfig.json",
     "build:lib": "node tools/build-lib.js",
