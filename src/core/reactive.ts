@@ -76,13 +76,21 @@ let batchEnd: Array<() => void> = [];
 // A computation keeps its subscriptions while it runs again: a source read at the same place as last time costs one
 // comparison (no unsubscribe and subscribe again, no new array). When the reads take another order, the last run's
 // sources not read again yet are dropped (the one being read stays: a selector key must not leave its map).
+/** Reads tracked so far (any computation): a template's one effect compares it around a part on its first run, and a
+ * part that read nothing is not run again (as a part with its own effect, it would never run again). */
+let reads = 0;
+/** Compiler helper (not for direct use): the count of tracked reads. */
+export const _rd = (): number => reads;
 function track(node: Source): void {
   const l = Listener;
   if (!l) return;
+  reads++;
   let src = l.sources;
-  const i = l.si, obs = node.observers;
+  const i = l.si;
+  // the same source at the same place as last run: one comparison
+  if (src && src[i] === node) { l.si = i + 1; return; }
+  const obs = node.observers;
   if (src && i < src.length) {
-    if (src[i] === node) { l.si = i + 1; return; }
     const k = src.indexOf(node);
     if (k >= 0 && k < i) return; // read before in this run
     for (let j = i; j < src.length; j++) if (src[j] !== node) unlink(src[j]!, l);
@@ -218,7 +226,9 @@ function flush(): void {
   try {
     for (let i = 0; i < queue.length; i++) {
       const e = queue[i] as Computation;
-      if (e.state !== CLEAN && !e.disposed) update(e);
+      // an effect marked by a write runs here (no update() call); one marked CHECK by a computed is pulled first
+      if (e.state === DIRTY) { if (!e.disposed) { e.state = CLEAN; run(e); } }
+      else if (e.state !== CLEAN && !e.disposed) update(e);
       if (i > 100_000) throw new Error(globalThis.__MARCH_DEV__ !== false ? "March: effect loop did not settle (an effect writes a signal it reads)." : "March: effect loop");
     }
   } finally {

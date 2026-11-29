@@ -20,6 +20,7 @@
   "_cls": "Derleyici yardımcısı (doğrudan kullanım için değil): şablon kopyasındaki bir öğeye class bağlar (dizgi, dizi ya da nesne; değişmediyse yazmaz).",
   "_on": "Derleyici yardımcısı (doğrudan kullanım için değil): değiştiricisiz bir olay işleyicisi (onClick) bağlar; render() ağacında belgeye devredilir, değilse doğrudan dinleyici.",
   "_prop": "Derleyici yardımcısı (doğrudan kullanım için değil): şablon kopyasındaki bir öğeye tek bir JSX özelliğini h() gibi uygular (bağlı öznitelik, olay, ref, yönerge).",
+  "_rd": "Derleyici yardımcısı (doğrudan kullanım için değil): şimdiye dek izlenen okuma sayısı; şablonun tek etkisi ilk çalışmasında hiçbir şey okumayan parçayı bir daha çalıştırmaz.",
   "_sattr": "Derleyici yardımcısı (doğrudan kullanım için değil): şablonun tek etkisi içinde düz bir özniteliği yazar (değişince).",
   "_scl": "Derleyici yardımcısı (doğrudan kullanım için değil): başka sınıf kaynağı olmayan bir öğenin class değerini şablonun tek etkisi içinde yazar; son yazılanla JS içinde karşılaştırır (DOM okunmaz).",
   "_scls": "Derleyici yardımcısı (doğrudan kullanım için değil): şablonun tek etkisi içinde class değerini yazar (değişmediyse yazmaz).",
