@@ -47,7 +47,7 @@ export function setClass(el: MarchEl, v: unknown): void {
   if (typeof v === "string" && el.__mClass === undefined) {
     // unchanged (a row that is not selected: "" on an element without a class) → no write, no style invalidation
     if (typeof (el as HTMLElement).className !== "string") el.setAttribute("class", v);
-    else if ((el as HTMLElement).className !== v) (el as HTMLElement).className = v;
+    else if ((el as HTMLElement).className !== v) el.setAttribute("class", v); // setAttribute: ~2x faster than className = for a new string
     return;
   }
   el.__mUser = v;
@@ -63,8 +63,8 @@ export function setClass(el: MarchEl, v: unknown): void {
 // One effect per template clone: the compiler gathers a template's class, plain-attribute and text parts into one
 // effect (fewer computations per row, as Svelte 5's template effects). A text part joins only when its expression cannot
 // create nodes (compiler/index.js › textSafe); the others keep their own region.
-/** A text part: its end marker once it holds nodes; `v` the text last written by an update (compared in JS, not read
- * back from the DOM; until the first update the node's own data is compared). */
+/** A text part: its end marker once it holds nodes; `v` its text, kept from the first time its effect runs again
+ * (compared in JS, not read back from the DOM; a part that is never updated keeps no property). */
 type Part = Text & { e?: Comment; v?: string };
 /** Compiler helper (not for direct use): an empty text part placed up front (when a sibling region needs the order). */
 export const _txt = (parent: Node, before: Node | null): Text => parent.insertBefore(doc().createTextNode(""), before);
@@ -78,7 +78,12 @@ export function _st(t: Part | null, parent: Node, before: Node | null, v: unknow
     // made with its value, nothing kept on the node: a row's texts add no property to their nodes until they change
     if (typeof v === "string" || typeof v === "number") return parent.insertBefore(doc().createTextNode("" + v), before);
     t = parent.insertBefore(doc().createTextNode(""), before);
-  } else if (!t.e && (typeof v === "string" || typeof v === "number")) { const s = "" + v; if ((t.v ?? t.data) !== s) t.data = t.v = s; return t; }
+  } else if (!t.e && (typeof v === "string" || typeof v === "number")) {
+    // the text is read from the DOM once, when the effect first runs again; after that it is compared in JS
+    const s = "" + v;
+    if ((t.v ??= t.data) !== s) t.data = t.v = s;
+    return t;
+  }
   const host = t.parentNode;
   if (!host) return t;
   if (!t.e) { t.data = t.v = ""; host.insertBefore((t.e = doc().createComment("")), t.nextSibling); }
@@ -92,7 +97,7 @@ export function _st(t: Part | null, parent: Node, before: Node | null, v: unknow
  * DOM is never read. Returns the new `prev`.
  */
 export function _scl(el: Element, v: unknown, prev: unknown): unknown {
-  if (typeof v === "string") { if (v !== prev) (el as HTMLElement).className = v; return v; }
+  if (typeof v === "string") { if (v !== prev) el.setAttribute("class", v); return v; }
   setClass(el as MarchEl, v);
   return undefined;
 }

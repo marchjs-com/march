@@ -49,6 +49,8 @@ class Computation extends OwnerNode implements Source {
   state: State = DIRTY;
   /** What it read last run (an array: the observer set of each source already rules out duplicates). */
   sources: Source[] | null = null;
+  /** While it runs: how many of `sources` it has read so far (the rest: the last run's, not read again yet). */
+  si = 0;
   observers: Observers = null;
   equals: (a: unknown, b: unknown) => boolean = Object.is;
   fn: (prev: unknown) => unknown;
@@ -71,21 +73,45 @@ let queue: Computation[] = [];
 let flushing = false;
 let batchEnd: Array<() => void> = [];
 
+// A computation keeps its subscriptions while it runs again: a source read at the same place as last time costs one
+// comparison (no unsubscribe and subscribe again, no new array). When the reads take another order, the last run's
+// sources not read again yet are dropped (the one being read stays: a selector key must not leave its map).
 function track(node: Source): void {
   const l = Listener;
   if (!l) return;
-  const obs = node.observers;
-  if (!obs) node.observers = l;
-  else if (obs === l) return;
-  else if (obs instanceof Set) { if (obs.has(l)) return; obs.add(l); }
-  else node.observers = new Set([obs, l]);
+  let src = l.sources;
+  const i = l.si, obs = node.observers;
+  if (src && i < src.length) {
+    if (src[i] === node) { l.si = i + 1; return; }
+    const k = src.indexOf(node);
+    if (k >= 0 && k < i) return; // read before in this run
+    for (let j = i; j < src.length; j++) if (src[j] !== node) unlink(src[j]!, l);
+    src = l.sources = i ? (src.length = i, src) : null;
+    if (k < 0) node.observers = !obs ? l : obs instanceof Set ? obs.add(l) : new Set([obs, l]);
+  } else if (obs === l || (obs instanceof Set && obs.has(l))) return; // read before in this run
+  else node.observers = !obs ? l : obs instanceof Set ? obs.add(l) : new Set([obs, l]);
   // exact-size arrays for the first two sources (a push onto a one-element array would allocate room for 17)
-  const src = l.sources;
   if (src && src.length > 1) src.push(node); else l.sources = src ? [src[0] as Source, node] : [node];
+  l.si = (l.sources as Source[]).length;
+}
+/** `c` stops reading `x`. */
+function unlink(x: Source, c: Computation): void {
+  const o = x.observers;
+  if (o === c || (o instanceof Set && o.delete(c) && !o.size)) x.observers = null;
+  if (x.drop && !x.observers) x.drop();
 }
 
 function markObservers(node: Source, state: State): void {
-  forObservers(node.observers, (o) => mark(o, state));
+  // the computation running now still holds last run's subscriptions: a source it has not read again in this run does
+  // not wake it (as when it unsubscribed before running)
+  // (a plain loop: no callback per write)
+  const o = node.observers;
+  if (o instanceof Set) { for (const c of o) if (c !== Listener || readAgain(c, node)) mark(c, state); }
+  else if (o && (o !== Listener || readAgain(o, node))) mark(o, state);
+}
+function readAgain(o: Computation, node: Source): boolean {
+  const k = o.sources ? o.sources.indexOf(node) : -1;
+  return k >= 0 && k < o.si;
 }
 function mark(o: Computation, state: State): void {
   const was = o.state;
@@ -99,11 +125,7 @@ function mark(o: Computation, state: State): void {
 function cleanNode(c: Computation): void {
   if (c.sources) {
     const src = c.sources;
-    for (let i = 0; i < src.length; i++) {
-      const x = src[i]!, o = x.observers;
-      if (o === c || (o instanceof Set && o.delete(c) && !o.size)) x.observers = null;
-      if (x.drop && !x.observers) x.drop();
-    }
+    for (let i = 0; i < src.length; i++) unlink(src[i]!, c);
     c.sources = null;
   }
   disposeChildren(c);
@@ -162,25 +184,32 @@ function update(c: Computation): void {
 }
 
 function run(c: Computation): void {
-  cleanNode(c);
+  if (c.owned || c.cleanups) disposeChildren(c);
   const prevL = Listener, prevO = Owner;
-  Listener = c; Owner = c;
+  Listener = c; Owner = c; c.si = 0;
   let next: unknown;
   try {
     next = c.fn(c.value);
   } catch (e) {
-    Listener = prevL; Owner = prevO;
+    Listener = prevL; Owner = prevO; if (c.sources && c.si < c.sources.length) settle(c);
     c.state = CLEAN;
     handleError(e, c);
     return;
   }
   Listener = prevL; Owner = prevO;
+  if (c.sources && c.si < c.sources.length) settle(c);
   if (!c.effect && !c.equals(c.value, next)) {
     c.value = next;
     // the same marking as a written signal: an observer already DIRTY was marked (its effects queued, its own observers
     // CHECK) when it became so, and it is clean again only after re-reading this value; a clean effect is queued once
     markObservers(c, DIRTY);
   } else c.value = next;
+}
+
+/** After a run: drop the last run's sources it did not read again. */
+function settle(c: Computation): void {
+  const src = c.sources, n = c.si;
+  if (src && n < src.length) { for (let i = n; i < src.length; i++) unlink(src[i]!, c); c.sources = n ? (src.length = n, src) : null; }
 }
 
 function flush(): void {
@@ -193,7 +222,7 @@ function flush(): void {
       if (i > 100_000) throw new Error(globalThis.__MARCH_DEV__ !== false ? "March: effect loop did not settle (an effect writes a signal it reads)." : "March: effect loop");
     }
   } finally {
-    queue = [];
+    queue.length = 0; // the same array next time: no new array per flush
     flushing = false;
   }
 }
