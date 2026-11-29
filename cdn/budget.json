@@ -145,6 +145,18 @@
    "limit": 81920,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
+  "march/components/data/altimeter": {
+   "limit": 28672,
+   "why": "built on Gauge (its dial and needle motion) plus three hands and the pressure window"
+  },
+  "march/components/data/analog-clock": {
+   "limit": 30720,
+   "why": "built on Gauge (its dial and needle motion) plus hands, ticking and time zones"
+  },
+  "march/components/data/attitude-indicator": {
+   "limit": 28672,
+   "why": "built on Gauge (its dial) plus the tilting horizon card"
+  },
   "march/components/data/bar-chart": {
    "limit": 29696,
    "why": "a chart animates every data change on the motion engine (enter, update, exit) and carries the shared chart parts (axes, tooltip, legend, data table, reference marks); measured 26 Nov 2026"
@@ -169,6 +181,10 @@
    "limit": 30720,
    "why": "a chart animates every data change on the motion engine (enter, update, exit) and carries the shared chart parts (axes, tooltip, legend, data table, reference marks); measured 26 Nov 2026; Turkey's provinces load as their own chunk and are not counted here"
   },
+  "march/components/data/compass": {
+   "limit": 28672,
+   "why": "built on Gauge (its dial and needle motion) plus the rose and heading readout"
+  },
   "march/components/data/data-grid": {
    "limit": 102400,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
@@ -176,6 +192,10 @@
   "march/components/data/gantt": {
    "limit": 40960,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
+  },
+  "march/components/data/gauge": {
+   "limit": 27648,
+   "why": "a dial with needle, arcs, ticks and tweening readout, the base every meter and dial is built on"
   },
   "march/components/data/heatmap": {
    "limit": 28160,
@@ -212,6 +232,10 @@
   "march/components/data/stat": {
    "limit": 27136,
    "why": "a chart animates every data change on the motion engine (enter, update, exit) and carries the shared chart parts (axes, tooltip, legend, data table, reference marks); measured 26 Nov 2026"
+  },
+  "march/components/data/stopwatch": {
+   "limit": 33792,
+   "why": "built on Gauge (its dial and needle motion) plus laps list and start / lap / reset buttons"
   },
   "march/components/data/stream-graph": {
    "limit": 36352,
@@ -329,6 +353,14 @@
    "limit": 56320,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
   },
+  "march/components/media/loudness-graph": {
+   "limit": 41984,
+   "why": "LUFS history on LineChart (its axes, lines, target lines) plus the correlation bar"
+  },
+  "march/components/media/stereo-vu": {
+   "limit": 32768,
+   "why": "two Gauge VU meters on one panel plus peak lights (StatusDot) and reset (IconButton)"
+  },
   "march/components/motion/easing-curve-editor": {
    "limit": 38912,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job; typing on march/mask (caret mapping, real date / time validation while typing, own undo): the shared mask engine is part of its job"
@@ -373,6 +405,10 @@
    "limit": 189440,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
+  "march/data": {
+   "limit": 83968,
+   "why": "the barrel of the data components with the meters and dials (gauges, clocks, displays); pages load one component entry, not this barrel"
+  },
   "march/flow": {
    "limit": 97280,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
@@ -393,6 +429,10 @@
    "limit": 107520,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
   },
+  "march/media": {
+   "limit": 92160,
+   "why": "the barrel of the media components with the audio meters (StereoVu, LoudnessGraph) and LED parts; pages load one component entry, not this barrel"
+  },
   "march/motion": {
    "limit": 87040,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
@@ -406,7 +446,7 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/ui": {
-   "limit": 496640,
+   "limit": 528384,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
   }
  }
