@@ -37,7 +37,9 @@ import { tmpdir } from "node:os";
 // one update step of the realistic scenarios takes 11% less script time (theme, grid) to 30% less (deep).
 // minimal 5.2 KB since the marking loop walks observers without a callback and run() skips empty cleanups (+~40 bytes,
 // measured 5.17 KB; theme step -9%).
-export const BUDGET = { core: 17.0 * 1024, minimal: 5.2 * 1024 };
+// core 17.1 KB since a template's one effect skips the parts that read nothing on its first run (a count of tracked
+// reads, _rd) and an effect marked by a write runs without update() (measured 17.01 KB; theme step -19%).
+export const BUDGET = { core: 17.1 * 1024, minimal: 5.2 * 1024 };
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const ENTRIES = { core: "src/index.ts", router: "src/router/index.ts", data: "src/data/index.ts", schema: "src/schema/index.ts", ui: "src/ui/index.ts", table: "src/table/index.ts", charts: "src/charts/index.ts" };
 
@@ -114,7 +116,8 @@ render(() => <App />, document.body);
 // room for 17: ~5% less memory for 1,000 list rows; +15 bytes).
 // typicalJs 9.5 KB since a computation keeps its subscriptions when it runs again and the marking loop has no callback
 // (measured 9.49 KB; see BUDGET above).
-export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.5 * 1024 };
+// typicalJs 9.6 KB since a template's one effect skips its constant parts (measured 9.56 KB; see BUDGET above).
+export const APP_BUDGET = { buttonJs: 7.75 * 1024, buttonCss: 5.5 * 1024, typicalJs: 9.6 * 1024 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const s = await sizes();

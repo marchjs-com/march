@@ -56,3 +56,38 @@ test("an f() text part joins the template's effect when f is a signal or compute
   assert.equal(_acc(() => document.createElement("i")), null, "a plain function keeps its own region");
   void root;
 });
+
+test("a part that reads nothing on the effect's first run is not run again when another part changes", async () => {
+  const { compile } = await import("../compiler/index.js");
+  const { writeFileSync, mkdtempSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { pathToFileURL } = await import("node:url");
+  const RT = new URL("../src/index.ts", import.meta.url).href;
+  const src = `export const Card = (props) => { const c = props.c; return <div><h3>{c.title}</h3><p>{c.n()}</p><span class={props.cls()}>x</span></div> }`;
+  const code = compile(src, { runtime: RT }).code;
+  assert.match(code, /_\$rd\(\)/, "the parts are guarded");
+  const dir = mkdtempSync(join(tmpdir(), "tfx-"));
+  try {
+    const f = join(dir, "card.mjs");
+    writeFileSync(f, code);
+    const { Card } = await import(pathToFileURL(f).href);
+    const { render, signal } = await import(RT);
+    const cls = signal("a"), n = signal(1);
+    let titleReads = 0;
+    const c = { get title() { titleReads++; return "T"; }, n };
+    const host = document.createElement("div");
+    const dispose = render(() => Card({ c, cls }), host);
+    assert.equal(titleReads, 1);
+    cls.set("b");
+    assert.equal(host.querySelector("span").getAttribute("class"), "b");
+    assert.equal(titleReads, 1, "the constant text is not read again");
+    n.set(2);
+    assert.equal(host.querySelector("p").textContent, "2", "a part that read a signal stays live");
+    cls.set("c");
+    assert.equal(host.querySelector("span").getAttribute("class"), "c");
+    assert.equal(host.querySelector("h3").textContent, "T");
+    assert.equal(titleReads, 1);
+    dispose();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

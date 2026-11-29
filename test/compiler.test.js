@@ -126,7 +126,9 @@ test("compile errors point at the source", () => {
 
 test("templates: one effect per clone for its classes, attributes and text parts that cannot create nodes", () => {
   const out = c(`const r = (row) => <tr class={sel() === row().id ? "on" : ""} title={row().label}><td>{row().id}</td><td>{view()}</td><td>{$n}</td></tr>`);
-  assert.match(out, /_\$fx\(\(\) => \{ _k\d+ = _\$scl\(_r, sel\(\) === row\(\)\.id \? "on" : "", _k\d+\); _\$sattr\(_r, "tr", "title", row\(\)\.label\); _x\d+ = _\$st\(_x\d+, _\d+, null, row\(\)\.id\); if \(_a\d+\) _x\d+ = _\$st\(_x\d+, _\d+, null, _a\d+\(\)\); _x\d+ = _\$st\(_x\d+, _\d+, null, \$n\); \}\)/, "class, attribute and text parts in one effect");
+  // each part is guarded: one that reads nothing on the effect's first run is not run again (a live bit per part)
+  const g = (b, part) => String.raw`if \(_m\d+ & ${b}\) \{ if \(_n\d+ < 0\) _q\d+ = _\$rd\(\); ${part}; if \(_n\d+ < 0 && _q\d+ === _\$rd\(\)\) _m\d+ \^= ${b}; \}`;
+  assert.match(out, new RegExp(String.raw`_\$fx\(\(\) => \{ const _n\d+ = _m\d+; ${g(1, String.raw`_k\d+ = _\$scl\(_r, sel\(\) === row\(\)\.id \? "on" : "", _k\d+\)`)}; ${g(2, String.raw`_\$sattr\(_r, "tr", "title", row\(\)\.label\)`)}; ${g(4, String.raw`_x\d+ = _\$st\(_x\d+, _\d+, null, row\(\)\.id\)`)}; if \(_a\d+\) _x\d+ = _\$st\(_x\d+, _\d+, null, _a\d+\(\)\); ${g(8, String.raw`_x\d+ = _\$st\(_x\d+, _\d+, null, \$n\)`)}; if \(_n\d+ < 0\) _m\d+ &= 0x7fffffff; \}\)`), "class, attribute and text parts in one effect");
   assert.match(out, /let _x\d+ = null;/, "a text part's node is made by the effect, with its first value");
   assert.match(c(`const e = <td>{a()} {view()}</td>`.replace("a()", "$a")), /let _x\d+ = _\$txt\(/, "next to a region, a text part is placed up front (order)");
   assert.match(out, /const _a\d+ = _\$acc\(view\); let _x\d+ = _a\d+ \? _\$txt\(_\d+, null\) : \(_\$ins\(_\d+, \(\) => \(view\(\)\), null, 1\), null\);/, "{view()} joins the effect only if view is a signal or computed; else it keeps its own region");

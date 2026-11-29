@@ -19,8 +19,8 @@ const { sx: resolveSx } = await importTs(new URL("../src/core/sx.ts", import.met
 const TEXT_ATTRS = new Set(["title", "placeholder", "label", "alt", "aria-label", "aria-description", "description", "hint", "message"]);
 // an object's fields whose string is read by people (lang.json collects them): `{ label: "Enerjik", hint: "…" }`
 const TEXT_KEYS = new Set(["label", "title", "text", "message", "description", "placeholder", "hint", "caption", "subtitle", "heading", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
-const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr" };
-const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr" };
+const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd" };
+const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr", rd: "_rd" };
 // Templates: a native element subtree is built once (DOM calls, no HTML strings) and cloned; only its dynamic parts
 // (bound attributes, events, refs, directives, {expressions}, components) are wired on the clone. Not templated:
 // SVG (namespace), forbidden tags (h() throws for them), spreads.
@@ -975,7 +975,7 @@ class Transformer {
           // f(): a reactive accessor joins the template's effect; any other function keeps its own region
           const av = `_a${++v}`, tv = `_x${++v}`, at = next ? names.get(next) : "null";
           wire.push(`const ${av} = ${this.helper("acc")}(${callee}); let ${tv} = ${av} ? ${this.helper("txt")}(${ref}, ${at}) : (${this.helper("ins")}(${ref}, ${k.expr}, ${at}, 1), null);`);
-          fx.push(`if (${av}) ${tv} = ${this.helper("st")}(${tv}, ${ref}, ${at}, ${av}())`);
+          fx.push({ live: `if (${av}) ${tv} = ${this.helper("st")}(${tv}, ${ref}, ${at}, ${av}())` });
           return;
         }
         if (FX && k.raw && textSafe(k.raw)) {
@@ -989,7 +989,21 @@ class Transformer {
       });
     };
     walk(tn, "_r");
-    if (fx.length) wire.push(`${this.helper("fx")}(() => { ${fx.join("; ")}; });`);
+    if (fx.length) {
+      // a part that reads nothing on the effect's first run (a prop's plain text, a constant class) is not run again
+      // when another part changes: `_m` keeps a bit per part still live (all set, and negative, until the first run ends)
+      const guard = fx.filter((f) => typeof f === "string").length > 1;
+      const m = `_m${++v}`, n = `_n${++v}`, r = `_q${++v}`;
+      let bit = 0;
+      const parts = fx.map((f) => {
+        if (typeof f !== "string") return f.live;
+        if (!guard || bit > 30) return f;
+        const b = 1 << bit++;
+        return `if (${m} & ${b}) { if (${n} < 0) ${r} = ${this.helper("rd")}(); ${f}; if (${n} < 0 && ${r} === ${this.helper("rd")}()) ${m} ^= ${b}; }`;
+      });
+      if (guard) wire.push(`let ${m} = -1, ${r} = 0;`);
+      wire.push(`${this.helper("fx")}(() => { ${guard ? `const ${n} = ${m}; ` : ""}${parts.join("; ")}; ${guard ? `if (${n} < 0) ${m} &= 0x7fffffff; ` : ""}});`);
+    }
     if (!wire.length) return `${name}()`;
     // every node is named before anything is inserted (inserting changes the sibling chain)
     return `${name}((_r) => { ${decl.length ? `const ${decl.join(", ")}; ` : ""}${wire.join(" ")} })`;
