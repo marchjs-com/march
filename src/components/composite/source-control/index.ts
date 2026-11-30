@@ -24,6 +24,7 @@ import { still } from "../../../motion/engine/parts.ts";
 import { isActivateKey } from "../../../ui/behave.ts";
 import type { Repo, FileChange, LogEntry, BranchInfo, StashEntry, MergeOutcome } from "../../../git/repo.ts";
 import type { RemoteOptions, Credentials, Progress } from "../../../git/remote.ts";
+import type { SavedToken } from "../../../git/github.ts";
 import { Button } from "../../actions/button/index.ts";
 import { IconButton } from "../../actions/icon-button/index.ts";
 import { Textarea } from "../../forms/textarea/index.ts";
@@ -76,16 +77,27 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   const open = signal<string | null>(null);          // the file whose diff is open ("s:path" staged, "u:path" unstaged)
   const animate = () => !still(props.motion);
   const enter = (el: Element) => { if (animate()) play(el, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "out" }); return el; };
-  const notify = (msg: unknown, kind: "info" | "success" | "warn" | "danger" = "info", o: { timeout?: number } = {}): void =>
+  const notify = (msg: unknown, kind: "info" | "success" | "warn" | "danger" = "info", o: Parameters<Ctx["notify"]>[2] = {}): void =>
     void import("../../overlays/toast/index.ts").then((m) => m.toast(msg, { kind, ...o } as never));
   const confirm = (o: { title: string; message?: string; ok: string; danger?: boolean }): Promise<boolean> => dialogs().then((d) => d.confirm(o));
 
   // ---------- running operations ----------
+  // A token the user gave (the sign-in dialog, or credentials typed into a clone URL) is kept in the vault when there
+  // is one, else in memory while the panel lives. A remote's URL in .git/config never carries it (march/git's clone
+  // strips it), so every fetch / pull / push signs in through `auth` below.
+  const tokens = new Map<string, SavedToken>();
+  let lastHost = "";
+  const keepToken = async (host: string, s: SavedToken): Promise<void> => {
+    tokens.set(host, s);
+    if (props.vault) { const { saveToken } = await import("../../../git/github.ts"); await saveToken(props.vault, host, s).catch(() => {}); }
+  };
+  const tokenFor = async (host: string): Promise<SavedToken | undefined> =>
+    tokens.get(host) ?? (props.vault ? (await import("../../../git/github.ts")).readToken(props.vault, host) : undefined);
+  // attempt 0: the kept token, without asking; the remote said no (401/403): the sign-in dialog, and keep what it gives
   const auth = (): RemoteOptions["auth"] => async (url: string, attempt: number): Promise<Credentials | undefined> => {
-    const [{ vaultAuth }, d] = await Promise.all([import("../../../git/github.ts"), dialogs()]);
-    if (props.vault) return vaultAuth(props.vault, (host) => d.signIn(ctx, host))(url, attempt);
-    if (!attempt) return undefined;
-    const s = await d.signIn(ctx, new URL(url).host);
+    const host = new URL(url).host; lastHost = host;
+    let s = attempt ? undefined : await tokenFor(host);
+    if (!s && attempt) { s = await (await dialogs()).signIn(ctx, host); if (s) await keepToken(host, s); }
     return s ? { username: s.username || "x-access-token", password: s.token } : undefined;
   };
   const remoteOpts = (): RemoteOptions => ({ auth: auth(), ...(props.corsProxy ? { corsProxy: props.corsProxy } : {}), onProgress: (p) => progress.set(p) });
@@ -106,6 +118,15 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     // a GitError by its name: the error class lives in the engine, which the first chunk does not load
     const g = (e as { name?: string } | null)?.name === "GitError" ? (e as Error & { code: string; data?: unknown }) : null;
     if (g?.code === "invalid" && /author/i.test(g.message)) { if (await (await dialogs()).askAuthor(r)) notify(t`Author saved: try again`, "info"); return; }
+    // no sign-in (the dialog was closed, or the remote still said no): the toast's action opens the sign-in again
+    if (g?.code === "auth" && lastHost) {
+      const host = lastHost;
+      notify(g.message, "danger", { action: { label: t`Sign in`, run: async () => {
+        const s = await (await dialogs()).signIn(ctx, host);
+        if (s) { await keepToken(host, s); notify(t`Signed in: try again`, "info"); }
+      } } });
+      return;
+    }
     const files = Array.isArray(g?.data) ? (g!.data as string[]) : [];
     notify(g ? g.message + (files.length ? `: ${files.slice(0, 3).join(", ")}${files.length > 3 ? "…" : ""}` : "") : String((e as Error)?.message ?? e), "danger");
   }
@@ -189,7 +210,7 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     if (res) notify(t`Pushed`, "success");
   };
   const sync = async () => { const b = current(); if (b?.upstream && b.behind) await doPull(); await doPush(); };
-  const ctx: Ctx = { props, L, repoOf, run, busy, progress, tab, selected, enter, outcome, notify, confirm, remoteOpts, current, branchList, stashes, tags, remotes, log, limit, doPush, doPull, doFetch: async () => { await doFetch(); } };
+  const ctx: Ctx = { props, L, repoOf, run, busy, progress, tab, selected, enter, outcome, notify, confirm, remoteOpts, current, branchList, stashes, tags, remotes, log, limit, doPush, doPull, keepToken, tokenFor, doFetch: async () => { await doFetch(); } };
   /** A lazy section: a skeleton until its module is here, then the module's view (made under this panel's owner). */
   const later = (load: () => Promise<(c: Ctx) => unknown>) => {
     const view = signal<{ v: unknown } | null>(null), owner = getOwner();

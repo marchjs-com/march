@@ -76,8 +76,17 @@ export async function cloneDialog(ctx: Ctx): Promise<void> {
     field(t`Branch (optional)`, branch, { placeholder: t`default branch` }),
     Checkbox({ value: shallow, label: t`Only the latest commit (faster for big repositories)` } as never)] });
   if (!ok || !ctx.props.onClone) return;
+  // credentials typed into the URL ("https://user:token@host/…") are kept like a sign-in (vault), never in .git/config
+  let target = url().trim();
+  const cred = /^(https?:\/\/)([^@/]*)@/.exec(target);
+  if (cred) {
+    target = cred[1] + target.slice(cred[0].length);
+    const c = cred[2]!, i = c.indexOf(":"), dec = (x: string) => { try { return decodeURIComponent(x); } catch { return x; } };
+    const s = i < 0 ? { token: dec(c) } : { username: dec(c.slice(0, i)), token: dec(c.slice(i + 1)) };
+    if (s.token) await ctx.keepToken(new URL(target).host, s);
+  }
   ctx.busy.set(t`Cloning`);
-  try { await ctx.props.onClone(url().trim(), { ...ctx.remoteOpts(), ...(branch().trim() ? { branch: branch().trim() } : {}), ...(shallow() ? { depth: 1 } : {}) }); ctx.props.onFilesChanged?.(); ctx.notify(t`Cloned`, "success"); }
+  try { await ctx.props.onClone(target, { ...ctx.remoteOpts(), ...(branch().trim() ? { branch: branch().trim() } : {}), ...(shallow() ? { depth: 1 } : {}) }); ctx.props.onFilesChanged?.(); ctx.notify(t`Cloned`, "success"); }
   catch (e) { ctx.notify(String((e as Error).message), "danger"); }
   finally { ctx.busy.set(null); ctx.progress.set(null); }
 }
@@ -93,10 +102,8 @@ export async function addRemoteDialog(ctx: Ctx): Promise<void> {
 }
 
 async function githubToken(ctx: Ctx): Promise<string | undefined> {
-  const { readToken, saveToken } = await import("../../../git/github.ts");
-  const vault = ctx.props.vault;
-  let tk = vault ? (await readToken(vault, "github.com"))?.token : undefined;
-  if (!tk) { const s = await signIn(ctx, "github.com"); if (s) { tk = s.token; if (vault) await saveToken(vault, "github.com", s).catch(() => {}); } }
+  let tk = (await ctx.tokenFor("github.com"))?.token;
+  if (!tk) { const s = await signIn(ctx, "github.com"); if (s) { tk = s.token; await ctx.keepToken("github.com", s); } }
   return tk;
 }
 

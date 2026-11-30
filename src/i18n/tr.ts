@@ -712,6 +712,7 @@ const tr: Record<string, string> = {
   "{0} h ago": "{0} sa önce",
   "{0} d ago": "{0} gün önce",
   "Author saved: try again": "Yazar kaydedildi: yeniden deneyin",
+  "Signed in: try again": "Giriş yapıldı: yeniden deneyin",
   "{0}: {1} conflicts to resolve": "{0}: çözülecek {1} çakışma",
   "Already up to date": "Zaten güncel",
   "{0} done": "{0} tamamlandı",

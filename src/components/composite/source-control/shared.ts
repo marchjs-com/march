@@ -3,7 +3,7 @@
 import type { Accessor } from "../../../core/reactive.ts";
 import type { Repo, LogEntry, BranchInfo, StashEntry, MergeOutcome } from "../../../git/repo.ts";
 import type { RemoteOptions, Progress } from "../../../git/remote.ts";
-import type { TokenStore } from "../../../git/github.ts";
+import type { TokenStore, SavedToken } from "../../../git/github.ts";
 import type { ClassProp } from "../../../ui/util.ts";
 
 export type SourceControlView = "changes" | "history" | "branches" | "stashes";
@@ -64,7 +64,7 @@ export interface Ctx {
   selected: Sig<string | null>;
   enter(el: Element): Element;
   outcome(o: MergeOutcome | undefined, what: string): void;
-  notify(msg: unknown, kind?: "info" | "success" | "warn" | "danger", o?: { timeout?: number }): void;
+  notify(msg: unknown, kind?: "info" | "success" | "warn" | "danger", o?: { timeout?: number; action?: { label: string; run: () => unknown } }): void;
   confirm(o: { title: string; message?: string; ok: string; danger?: boolean }): Promise<boolean>;
   remoteOpts(): RemoteOptions;
   current: Accessor<BranchInfo | undefined>;
@@ -77,6 +77,10 @@ export interface Ctx {
   doPush(force?: boolean): Promise<void>;
   doPull(rebase?: boolean): Promise<void>;
   doFetch(): Promise<void>;
+  /** Keeps a token for a host: in the vault when the panel has one, else in memory while it lives. */
+  keepToken(host: string, s: SavedToken): Promise<void>;
+  /** The token kept for a host (memory first, then the vault). */
+  tokenFor(host: string): Promise<SavedToken | undefined>;
 }
 
 export const STATUS_LETTER: Record<string, string> = { added: "A", modified: "M", deleted: "D", untracked: "U", conflicted: "!", renamed: "R" };
