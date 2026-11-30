@@ -233,6 +233,13 @@ Built-in pipes: `date`, `time`, `datetime`, `relative`, `number`, `money(currenc
 `upper`, `lower`, `title`, `truncate(n)`, `default(text)`, `json`, `list`. Register with `pipe(name, fn)`. All follow
 `locale` (a signal). `messages(locale, dict)`, `setLocale`, `t`…`` / `t(key, values)`, `missing()`.
 
+A whole app without writing `t`` ` anywhere: `i18n: true` in `march.config.js` compiles the app's own files with the
+compiler's i18n option. Every text people read (JSX text, the read attributes such as `title`, `placeholder`,
+`aria-label`, `label`, each `{expression}` child, toast / alert messages) is shown in the active locale with the source
+text as its key, and a locale switch writes only those texts again. `march build` lists them with the `t`` ` keys in
+`<outdir>/i18n-keys.json`; `march i18n` reports what a translation file lacks. `i18n: { exclude: ["src/bench/"] }` leaves
+the files under those folders plain, for example a benchmark that measures March without a lookup per text.
+
 ## sx
 Token utilities: `p px py pt pb m mx my mt mb gap` (0–8), `cols span` (1–12), `radius` (0–4), `shadow` (0–3),
 `w` (auto, full, sm, md, lg, xl), `text` (xs…2xl, left, center, right, mono, bold), `color` (the colour tokens: primary, danger, brand-blue, cat-1…, and
