@@ -42,7 +42,7 @@ export function runs(pts: readonly (Pt | null)[]): Pt[][] {
 
 /** A line through the points; nulls leave gaps (or, with `connect`, are skipped). */
 export function linePath(pts: readonly (Pt | null)[], curve: Curve = "linear", connect = false): string {
-  const parts = connect ? [pts.filter((q): q is Pt => !!q)] : runs(pts);
+  const parts = connect ? [runs(pts).flat()] : runs(pts);
   return parts.filter((r) => r.length).map((r) => `M${run(r, curve)}`).join("");
 }
 

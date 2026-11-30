@@ -21,9 +21,13 @@ export function arcPath(cx: number, cy: number, r: number, r0: number, a0: numbe
 
 /** An open arc (a stroke only, e.g. a track or a gauge band) from a0 to a1. */
 export function arcLine(cx: number, cy: number, r: number, a0: number, a1: number): string {
-  if (a1 - a0 >= TAU - 1e-9) a1 = a0 + TAU - 1e-4;
+  const [x0, y0] = polar(cx, cy, r, a0);
+  if (a1 - a0 >= TAU - 1e-9) { // a full turn: two half arcs, closed (one arc back to its start would draw nothing)
+    const [xh, yh] = polar(cx, cy, r, a0 + Math.PI);
+    return `M${f2(x0)},${f2(y0)}A${r},${r} 0 1 1 ${f2(xh)},${f2(yh)}A${r},${r} 0 1 1 ${f2(x0)},${f2(y0)}Z`;
+  }
   if (a1 <= a0) return "";
-  const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+  const [x1, y1] = polar(cx, cy, r, a1);
   return `M${f2(x0)},${f2(y0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${f2(x1)},${f2(y1)}`;
 }
 
