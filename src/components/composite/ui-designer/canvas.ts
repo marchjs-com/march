@@ -141,8 +141,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (!r) return null;
     let holder: Element | null = null;
     for (let e: Element | null = r.inner; e; e = e.parentElement) { if (ownText(e)) { holder = e; break; } if (e === r.el) break; }
-    // a text written in the element's own JSX is the element's (edited as its text), not data
-    if (!holder || (holder === r.el && isTextOnly(r.node))) return null;
+    // a text written in the element's own JSX is the element's (edited as its text), not data, also when a part of the
+    // component holds it (a Button's label inside its <button>) and a data file has the same words
+    if (!holder || (isTextOnly(r.node) && (holder === r.el || (r.el.textContent ?? "").trim() === textOf(r.node)))) return null;
     const text = (holder.textContent ?? "").trim();
     if (!text || text.length > 400) return null;
     const sel = d.data.find(text);
