@@ -143,7 +143,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   const settle = (doc: Document, root: Element | null): void => {
     if (!root) return;
     root.classList.add("m-dz-settled");
-    if (root === doc.documentElement) root.setAttribute("data-m-reduced", "");
+    // the page's own components lay themselves out flat under `data-m-flat` (stacked steps, wrapped marquees…); the
+    // host also turns the page's motion.flat(true) on, so their scripts follow
+    if (root === doc.documentElement) { root.setAttribute("data-m-reduced", ""); root.setAttribute("data-m-flat", ""); }
     const Sheet = (doc.defaultView as (typeof globalThis) | null)?.CSSStyleSheet;
     if (settled.has(doc) || !Sheet || !("adoptedStyleSheets" in doc)) return;
     settled.add(doc);

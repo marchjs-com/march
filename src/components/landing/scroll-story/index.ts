@@ -12,6 +12,7 @@ import { owned, observeSize } from "../../../ui/observe.ts";
 import { swapTransition } from "../../../motion/engine/swap.ts";
 import { PageDots } from "../../navigation/page-dots/index.ts";
 import { onScrollProgress } from "../../../motion/scroll-fx.ts";
+import { flatLayout } from "../../../motion/engine/prefs.ts";
 import type { Handler } from "../../../core/util.ts";
 
 export interface StoryStep {
@@ -65,8 +66,9 @@ export function ScrollStory(props: ScrollStoryProps): Element {
   // narrow (by the section's own width): each picture moves into its step card; wide: back into the pinned stage
   const stage = root.querySelector(".m-story-stage") as HTMLElement;
   observeSize(root, () => { const n = root.clientWidth > 0 && root.clientWidth < 820; if (n !== stacked.peek()) stacked.set(n); });
+  // a flat page (motion.flat(true): a design canvas) shows every step with its own picture, one after another
   effect(() => {
-    const n = stacked();
+    const n = stacked() || flatLayout();
     root.classList.toggle("is-stacked", n);
     media.forEach((m, i) => (n ? slots[i]!.appendChild(m) : stage.appendChild(m)));
   });

@@ -3,7 +3,7 @@
 //   motion.config({ speed: 0.5 })   motion.pauseAll()   motion.resumeAll()   motion.config({ reduce: "reduce" })
 //   motion.config({ slowMo: 0.1 })  (debug)            motion.config({ character: "calm" })   (themes)
 import { configure, settings, settingsNow, resetSettings, isPaused, pausedNow, setPaused, CHARACTERS, type Character, type MotionSettings } from "./config.ts";
-import { reducedMotion, reducedNow } from "./prefs.ts";
+import { reducedMotion, reducedNow, flatLayout, flatNow, setFlat } from "./prefs.ts";
 import { installCssControl } from "./css-control.ts";
 import { defineEasing, type EaseInput } from "./ease.ts";
 import { keyframes, preset, type Timing } from "./keyframes.ts";
@@ -27,8 +27,14 @@ export const motion = {
   pauseAll(): void { setPaused(true); },
   resumeAll(): void { setPaused(false); },
   togglePause(): boolean { setPaused(!pausedNow()); return pausedNow(); },
+  /**
+   * Flat page: `motion.flat(true)` stops every animation, transition and scroll effect and makes components that pin
+   * or swap content as you scroll lay every state out one after another (a design tool's canvas, a print); not saved.
+   * Without an argument: reactive, true while flat.
+   */
+  flat(on?: boolean): boolean { if (on !== undefined) setFlat(on); return on ?? flatLayout(); },
   /** Untracked reads for hot paths. */
-  now: { paused: pausedNow, reduced: reducedNow },
+  now: { paused: pausedNow, reduced: reducedNow, flat: flatNow },
 };
 
 export interface MotionExtension {

@@ -124,7 +124,7 @@
    "paths": [
     "src/components/media/carousel"
    ],
-   "hash": "523233fa730297218fa73e6c84e55a85"
+   "hash": "3ac10d11562f11cc81fed436573c8c20"
   },
   "ChatBubble": {
    "frozen": "2026-11-20",
@@ -488,7 +488,7 @@
    "paths": [
     "src/components/landing/horizontal-scroll"
    ],
-   "hash": "122427e89bf13d719b6b25eea8e18821"
+   "hash": "5cb6883fc3eec827e328e3d5e3c04c37"
   },
   "IconButton": {
    "frozen": "2026-11-20",
@@ -642,7 +642,7 @@
    "paths": [
     "src/components/landing/logo-cloud"
    ],
-   "hash": "3e036ac00183a3630fc1b85a61333e59"
+   "hash": "c216dcb09059a275a7371ba206bfdcf1"
   },
   "MadeWithMarch": {
    "frozen": "2026-11-20",
@@ -740,7 +740,7 @@
    "paths": [
     "src/components/typography/overflow-text"
    ],
-   "hash": "4e5049c4d9400fdc3db1a1dd851f543f"
+   "hash": "03dc76f4d1cff8bc1f9614b5a6019bac"
   },
   "OverflowToolbar": {
    "frozen": "2026-11-20",
@@ -838,7 +838,7 @@
    "paths": [
     "src/components/landing/presentation"
    ],
-   "hash": "8e33acfee46d0b12d222e5a9f45b9a71"
+   "hash": "67a96e777573f32408550e35433cf1d3"
   },
   "Pricing": {
    "frozen": "2026-11-20",
@@ -929,7 +929,7 @@
    "paths": [
     "src/components/landing/reveal"
    ],
-   "hash": "077d23608f0f21f3515e795c1fdc6e0b"
+   "hash": "c8255f235e5b9fd06503efa54a30e210"
   },
   "RichTextEditor": {
    "frozen": "2026-11-20",
@@ -971,7 +971,7 @@
    "paths": [
     "src/components/landing/scroll-story"
    ],
-   "hash": "aab730e1f07882d39d20e634cda3e81b"
+   "hash": "1771852f4512cdfb653243fdb21630d0"
   },
   "ScrollToTop": {
    "frozen": "2026-11-20",
@@ -1041,7 +1041,7 @@
    "paths": [
     "src/components/landing/site-nav"
    ],
-   "hash": "68ed72b1a543fb83ae168015184d1c98"
+   "hash": "adddf946b112453eedc816de05888c32"
   },
   "SiteSection": {
    "frozen": "2026-11-20",
@@ -1181,7 +1181,7 @@
    "paths": [
     "src/components/landing/testimonials"
    ],
-   "hash": "9a41164bd959b240dfa55a0d7aa1a184"
+   "hash": "a325edf1bb469c46393943dc86df3f77"
   },
   "Textarea": {
    "frozen": "2026-11-20",
@@ -4336,6 +4336,60 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "code editor shows line numbers by default (lineNumbers option)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Carousel",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HorizontalScroll",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LogoCloud",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowText",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Presentation",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Reveal",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ScrollStory",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteNav",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Testimonials",
+   "what": "refresh",
+   "reason": "flat layout under motion.flat(true): a design canvas shows every state statically, nothing moves"
   }
  ]
 }

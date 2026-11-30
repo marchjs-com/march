@@ -42,7 +42,7 @@ export {
   normalize, Track, parseColor, mixColor,
   defineDriver, driverFor, cssVars, registerVar, canvas2d, webgl, DRIVER, COMPOSITOR,
   animateValue, track, onFrame, nextFrame, measure, mutate, yieldToMain,
-  motion, defineMotion, viewTransition, MOTION_DEFAULTS, cssAnimations, frameMonitor, installPresets, PRESETS,
+  motion, defineMotion, viewTransition, MOTION_DEFAULTS, cssAnimations, frameMonitor, installPresets, PRESETS, flatLayout,
   type Timing, type KeyframesDef, type Ease, type EaseInput, type Driver, type Tracked, type TrackOptions,
   type MotionSettings, type MotionExtension, type CssControls, type FrameMonitor, type Canvas2DTarget, type WebGLTarget,
   type StaggerFn, type KeyframesInput, type Phase, type PresetName,

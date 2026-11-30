@@ -3,3 +3,5 @@
 .m-reveal.is-pending:not(:has(.m-reveal-item)) > *, .m-reveal.is-pending:not(:has(> *)), .m-reveal.is-pending .m-reveal-item { opacity: 0; }
 .m-reveal.is-scrub > * { will-change: transform, opacity; }
 @media (prefers-reduced-motion: reduce) { .m-reveal.is-pending > *, .m-reveal.is-pending:not(:has(> *)), .m-reveal.is-pending .m-reveal-item { opacity: 1; } }
+/* flat (motion.flat(true)): every revealed part shown in its final place */
+:root[data-m-flat] .m-reveal.is-pending > *, :root[data-m-flat] .m-reveal.is-pending:not(:has(> *)), :root[data-m-flat] .m-reveal.is-pending .m-reveal-item { opacity: 1; transform: none; filter: none; }

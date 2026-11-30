@@ -19,4 +19,4 @@ export { cssAnimations, installCssControl, type CssControls } from "./css-contro
 export { frameMonitor, type FrameMonitor } from "./monitor.ts";
 export { installPresets, PRESETS, type PresetName } from "./presets.ts";
 export { isVisible, watchVisibility } from "./visibility.ts";
-export { reducedMotion } from "./prefs.ts";
+export { reducedMotion, flatLayout } from "./prefs.ts";

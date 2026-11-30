@@ -13,3 +13,7 @@
 .m-hs.is-native .m-hs-view { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .m-hs.is-native .m-hs-track > * { scroll-snap-align: start; }
 .m-hs.is-native .m-hs-bar { display: none; }
+/* flat (motion.flat(true): a design canvas): the panels one under the other, every one visible */
+.m-hs.is-flat .m-hs-view { overflow: visible; }
+.m-hs.is-flat .m-hs-track { flex-direction: column; transform: none !important; width: auto; }
+.m-hs.is-flat .m-hs-track > * { width: 100%; }

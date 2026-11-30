@@ -4,11 +4,11 @@
 // horizontal scroller with snap points (no pinning).
 import "./horizontal-scroll.css";
 import { h } from "../../../dom/h.ts";
-import { signal } from "../../../core/reactive.ts";
+import { signal, effect, untrack } from "../../../core/reactive.ts";
 import { cx, val, setStyle, clamp, isRtl, type ClassProp } from "../../../ui/util.ts";
 import { owned, observeSize, whenMedia } from "../../../ui/observe.ts";
 import { Progress } from "../../feedback/progress/index.ts";
-import { reducedMotion } from "../../../motion/engine/prefs.ts";
+import { reducedMotion, flatLayout } from "../../../motion/engine/prefs.ts";
 import { onScrollProgress } from "../../../motion/scroll-fx.ts";
 
 export interface HorizontalScrollProps {
@@ -45,11 +45,14 @@ export function HorizontalScroll(props: HorizontalScrollProps): Element {
   const size = (): void => {
     const nat = props.pinned === false || native();
     root.classList.toggle("is-native", nat);
+    // a flat page (motion.flat(true): a design canvas): every panel one under the other, nothing to scroll sideways
+    root.classList.toggle("is-flat", flatLayout());
     overflow = nat ? 0 : Math.max(0, track.scrollWidth - pin.clientWidth);
     // the section is as tall as the sideways distance plus one screen
     setStyle(root, { "--m-hs-extra": `${overflow}px` });
   };
   if (globalThis.ResizeObserver) { observeSize(track, size); observeSize(pin, size); }
+  owned(effect(() => { flatLayout(); untrack(size); }));
   queueMicrotask(size);
   // the pinned passage (section top at the viewport top → section end at the viewport bottom) from the motion scroll core
   owned(onScrollProgress({ track: root }, () => {

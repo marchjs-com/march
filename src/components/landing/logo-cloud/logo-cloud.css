@@ -13,3 +13,5 @@
 .m-logos-marquee { display: block; width: 100%; }
 .m-logos-row { display: inline-flex; align-items: center; gap: clamp(2rem, 5cqi, 4rem); padding-inline-end: clamp(2rem, 5cqi, 4rem); }
 @media (prefers-reduced-motion: reduce) { .m-logos-cell:hover .m-logo { transform: none; } }
+/* flat: the logos wrap in rows instead of running as a strip */
+:root[data-m-flat] .m-logos-row { display: flex; flex-wrap: wrap; justify-content: center; padding-inline-end: 0; }
