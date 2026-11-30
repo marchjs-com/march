@@ -66,3 +66,37 @@ test("StatusBar: dot off or your own, more menu label, overflow off", async () =
   assert.match(def.el.querySelector(".m-sbar-more button").getAttribute("aria-label"), /More status|Diğer durum/);
   def.dispose();
 });
+
+test("StatusBar: a title given later still shows a hint; a command the user may not run is hidden", async () => {
+  const hint = signal("");
+  const allowed = signal(false);
+  const c = command({ id: "sb.secret", title: "Secret", can: () => allowed(), run: () => {} });
+  const m = mount(() => h(StatusBar, { items: [{ id: "enc", text: "UTF-8", title: () => hint() }, { id: "sec", command: "sb.secret" }] }));
+  await tick(); await tick();
+  hint.set("File encoding");
+  const enc = [...m.el.querySelectorAll(".m-sbar-item")].find((x) => x.textContent === "UTF-8");
+  enc.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+  await tick();
+  assert.equal(document.querySelector('[role="tooltip"]')?.textContent, "File encoding");
+  enc.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  m.dispose();
+  // overflow off: every item would stay in the bar, so only the permission hides it
+  const all = mount(() => h(StatusBar, { overflow: false, items: [{ id: "sec", command: "sb.secret" }] }));
+  await tick(); await tick();
+  const sec = all.el.querySelector(".m-sbar-item");
+  assert.equal(sec.hidden, true);
+  allowed.set(true);
+  assert.equal(sec.hidden, false);
+  all.dispose();
+  // no room (the test DOM has no widths): the items go to the "…" menu, but not one the user may not run
+  allowed.set(false);
+  const more = mount(() => h(StatusBar, { items: [{ id: "enc", text: "UTF-8" }, { id: "sec", command: "sb.secret" }] }));
+  await tick(); await tick();
+  more.el.querySelector(".m-sbar-more button").click();
+  await tick();
+  const entries = [...document.querySelectorAll('[role="menuitem"]')].map((x) => x.textContent);
+  assert.ok(entries.includes("UTF-8"), entries.join());
+  assert.ok(!entries.includes("Secret"), entries.join());
+  more.dispose();
+  c.dispose();
+});

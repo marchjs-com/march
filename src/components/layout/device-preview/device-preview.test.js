@@ -22,6 +22,17 @@ test("DevicePreview: real screen size, rotation, camera kind; the screen is an o
   dispose();
 });
 
+test("DevicePreview: a live landscape getter (landscape={$land}) keeps following", () => {
+  const land = signal(false);
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(DevicePreview, { device: "pixel-8", get landscape() { return land(); }, fit: false }, "x"), host);
+  const dev = host.querySelector(".m-device");
+  land.set(true);
+  const cls = dev.getAttribute("class");
+  dispose();
+  assert.match(cls, /is-landscape/);
+});
+
 test("DevicePreview: a custom device; touch off removes the touch look", () => {
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => h(DevicePreview, { device: { name: "Kiosk", width: 600, height: 900, radius: 0, kind: "screen" }, touch: false, fit: false }, "x"), host);

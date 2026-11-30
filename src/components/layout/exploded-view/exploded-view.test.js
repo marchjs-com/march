@@ -52,6 +52,13 @@ test("ExplodedView: together it leaves the content alone; apart the same element
   dispose();
 });
 
+test("ExplodedView: a plain accessor open={() => flag} is called, not taken as truthy", () => {
+  const [el, dispose] = mount(() => h(ExplodedView, { open: () => false, parts: PARTS }, card()));
+  const cls = el.querySelector(".m-xv").getAttribute("class");
+  dispose();
+  assert.doesNotMatch(cls, /is-open/);
+});
+
 test("ExplodedView: without parts one element opens into its layers; names and layers are yours", () => {
   const [el, dispose] = mount(() => [
     h(ExplodedView, { open: true }, h("button", { class: "btn" }, "Tamam")),

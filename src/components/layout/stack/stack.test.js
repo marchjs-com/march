@@ -33,3 +33,12 @@ test("Divider: class on every form", () => {
   assert.equal(h(Divider, { label: "or", class: "mine" }).getAttribute("class"), "m-divider m-divider-label mine");
   assert.equal(h(Divider, {}).getAttribute("class"), "m-divider");
 });
+
+test("Stack: every align / justify value it offers has a CSS rule", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../../../ui/display.css", import.meta.url), "utf8");
+  for (const v of ["start", "center", "end", "stretch", "baseline", "between"]) {
+    assert.match(css, new RegExp(`\\.m-align-${v}\\b`), `align="${v}"`);
+    assert.match(css, new RegExp(`\\.m-justify-${v}\\b`), `justify="${v}"`);
+  }
+});
