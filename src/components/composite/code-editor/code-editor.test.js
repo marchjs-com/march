@@ -619,3 +619,12 @@ test("CodeEditor format button: shown with `format`, formats like Shift+Alt+F; h
   assert.equal(off.querySelector(".m-ced-format"), null, "formatButton={false}: no button");
   stopOff();
 });
+
+test("CodeEditor: no token changes the text's measure (the coloured copy wraps as the text field does)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./code-editor.css", import.meta.url), "utf8");
+  // an italic face of a fallback font (Arabic, CJK) is wider: a comment line broke earlier than the field's
+  for (const rule of css.match(/[^{}]*\.m-tok-[\w-]+[^{}]*\{[^}]*\}/g) ?? []) assert.doesNotMatch(rule, /font-style:\s*italic/, rule.trim());
+  // CodeView's italic comments are undone inside the editor
+  assert.match(css, /\.m-ced \.m-ced-area \.m-tok-com \{ font-style: normal; \}/);
+});

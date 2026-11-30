@@ -34,7 +34,10 @@
 .m-ced.is-ide .m-tok-prop { color: var(--m-syn-prop); }
 .m-ced.is-ide .m-tok-tag { color: var(--m-syn-tag); }
 .m-ced.is-ide .m-tok-attr { color: var(--m-syn-attr); }
-.m-ced.is-ide .m-tok-com { color: var(--m-syn-com); font-style: italic; }
+/* not italic: the coloured copy must measure as the text field does. An italic face of a fallback font (Arabic, CJK) is
+   wider, so a comment line broke earlier than the field's and every line under it took the next line's clicks */
+.m-ced.is-ide .m-tok-com { color: var(--m-syn-com); }
+.m-ced .m-ced-area .m-tok-com { font-style: normal; }
 /* comments are quiet so the code leads; the caret's line and the line under the pointer bring theirs forward.
    --m-ced-com-dim: 1 turns the dimming off. */
 .m-ced .m-tok-com { opacity: var(--m-ced-com-dim, .5); transition: opacity var(--m-dur-fast) var(--m-ease); }
