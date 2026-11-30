@@ -7,10 +7,13 @@
 // Custom editors: .theme.json (ThemeEditor), .anim.json (KeyframeTimeline), .flow.json (FlowCanvas), .i18n.json
 // (translation table), openapi.json / .api.json, .env (masked variables), .srt / .vtt / .lrc (cue timing), .led.json
 // (LED pixel art), .chart.json (form + live chart), .mock.json (record collections), .editor.json (a form editor's
-// own visual editor). Form editors (march.editor/1, the same format a project's *.editor.json uses): .seo.json,
-// .routes.json, march.project.json, .db.json, .palette.json, .easing.json, .icons.json.
+// own visual editor), march.project.json (the manifest, every key explained). Form editors (march.editor/1, the same format a project's *.editor.json uses): .seo.json,
+// .routes.json, .db.json, .palette.json, .easing.json, .icons.json.
 import { defineFileType, stableJson, type FileTypeSpec } from "./index.ts";
 import { editorJsonType, type EditorDef } from "./form.ts";
+import { PROJECT_ORDER } from "./project-schema.ts";
+export { PROJECT_KEYS, PROJECT_GROUPS, PROJECT_SCHEMA, PROJECT_ORDER, checkProject, projectKey } from "./project-schema.ts";
+export type { ProjectKey, ProjectGroup, ProjectProblem } from "./project-schema.ts";
 
 type View = { [k: string]: (p: { file: import("./index.ts").AppFile; ctx: import("./index.ts").EditorMountContext }) => unknown };
 /** A file type whose editor is the export `name` of a lazily loaded module. */
@@ -88,6 +91,12 @@ export const mockType = custom({
   newFile: [{ title: "Örnek veri", name: "seed.mock.json", group: "Veri", text: json({ users: [{ id: 1, name: "Ada" }, { id: 2, name: "Can" }] }) }],
 }, () => import("./views/mock.ts"), "MockFile");
 
+/** march.project.json: the project manifest, grouped, every key explained, what can be added or removed. */
+export const projectType = custom({
+  id: "march-project", title: "March projesi · Project", match: { names: ["march.project.json"] }, priority: 12, description: "Name, entry, features, packages, backend, languages, theme, build and deploy of a project",
+  newFile: [{ title: "March projesi", name: "march.project.json", group: "Proje", text: () => stableJson({ name: "my-app", title: "My app", kind: "app", entry: "src/main.tsx" }, { order: PROJECT_ORDER }) }],
+}, () => import("./views/project.ts"), "ProjectFile");
+
 /** .editor.json: the visual editor of a march.editor/1 form editor definition. */
 export const editorDefType = custom({
   id: "editor-def", title: "Form düzenleyici · Form editor", match: { suffix: [".editor.json"] }, priority: 11,
@@ -115,14 +124,6 @@ export const FORM_DEFS: Record<string, EditorDef> = {
       path: S("Path", "Yol", { pattern: "^/", default: "/" }), component: S("Component", "Bileşen", { options: { placeholder: "./pages/Home.tsx" } }),
       title: S("Title", "Başlık"), auth: { type: "boolean", title: "Sign-in required", "x-tr": "Giriş gerekli" },
     } } } } } as EditorDef["schema"] },
-  project: { format: "march.editor/1", id: "march-project", title: "March project", "x-tr": "March projesi", group: "Proje", match: { names: ["march.project.json"] }, description: "Name, entry, backend and features of a March project",
-    schema: { type: "object", required: ["name", "entry"], properties: {
-      name: S("Name", "Ad", { default: "my-app" }), description: S("Description", "Açıklama", { widget: "textarea" }), entry: S("Entry", "Giriş dosyası", { default: "src/main.tsx" }),
-      backend: S("Backend URL", "Sunucu adresi", { format: "uri", options: { placeholder: "https://api.example.com" } }),
-      mock: { type: "boolean", title: "Mock backend", "x-tr": "Sahte sunucu", default: true }, seed: S("Mock seed", "Örnek veri dosyası", { options: { placeholder: "seed.mock.json" } }),
-      features: { type: "array", title: "Features", "x-tr": "Özellikler", items: { type: "string", enum: ["auth", "roles", "settings", "i18n", "offline", "collab", "themes", "import-export"] } },
-      dependencies: { type: "object", title: "Packages", "x-tr": "Paketler", additionalProperties: { type: "string" }, description: "name → exact version" },
-    } } as EditorDef["schema"], ui: { order: ["name", "description", "entry", "backend", "mock", "seed", "features", "dependencies"] } },
   db: { format: "march.editor/1", id: "db", title: "Database", "x-tr": "Veritabanı", group: "Veri", match: { suffix: [".db.json"] }, description: "Tables and their fields",
     schema: { type: "object", properties: { name: S("Name", "Ad", { default: "app" }), version: { type: "integer", title: "Version", "x-tr": "Sürüm", minimum: 1, default: 1 },
       tables: { type: "array", title: "Tables", "x-tr": "Tablolar", items: { type: "object", required: ["name"], properties: {
@@ -146,5 +147,5 @@ export const formTypes: FileTypeSpec<undefined>[] = Object.values(FORM_DEFS).map
 
 /** Every built-in file type. */
 export const builtinTypes: readonly FileTypeSpec<never>[] = [
-  themeType, animType, flowType, i18nType, openApiType, envType, captionsType, ledType, chartType, mockType, editorDefType, ...formTypes,
+  themeType, animType, flowType, i18nType, openApiType, envType, captionsType, ledType, chartType, mockType, projectType, editorDefType, ...formTypes,
 ] as unknown as readonly FileTypeSpec<never>[];

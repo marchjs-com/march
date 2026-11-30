@@ -1575,7 +1575,14 @@
   "editorDefType": ".editor.json: march.editor/1 form düzenleyici tanımının görsel düzenleyicisi.",
   "FORM_DEFS": "Hazır form dosya türlerinin march.editor/1 tanımları (SEO, yollar, proje, veritabanı, palet, eğri, ikonlar).",
   "formTypes": "Hazır form dosya türleri (FORM_DEFS'ten).",
-  "builtinTypes": "March IDE'nin bütün hazır dosya türleri."
+  "builtinTypes": "March IDE'nin bütün hazır dosya türleri.",
+  "projectType": "march.project.json: proje bildirimi, gruplu; her anahtar açıklanır, nelerin eklenip çıkarılabileceği görünür.",
+  "PROJECT_KEYS": "march.project.json'un bilinen anahtarları: grup, Türkçe açıklama, etkisi, kaldırınca ne değişir, şeması.",
+  "PROJECT_GROUPS": "march.project.json gruplarının sırası (Proje, Özellikler, Bağımlılıklar, Backend / API, Dil, Tema, Derleme, Yayın).",
+  "PROJECT_SCHEMA": "march.project.json'un tamamı tek JSON Şeması olarak (march.editor/1).",
+  "PROJECT_ORDER": "march.project.json anahtarlarının yazılma sırası.",
+  "checkProject": "Bir proje bildirimini denetler: zorunlu anahtarlar, türler, biçimler, tam paket sürümleri, tanınmayan anahtarlar (Türkçe iletiler).",
+  "projectKey": "Bilinen bir anahtarın açıklaması (yoksa undefined)."
  },
  "march/vault": {
   "createVault": "Kullanıcının parolasıyla şifreli kasa: anahtarlar yalnız bellekte, diskte (IndexedDB) yalnız şifreli veri.",

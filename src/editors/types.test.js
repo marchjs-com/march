@@ -111,3 +111,34 @@ for (const t of T.builtinTypes) {
     } finally { console.error = orig; dispose(); el.remove(); kit.dispose(); }
   });
 }
+
+test("march.project.json: Turkish checks; set keys edit and remove, missing keys are 'Ekle' rows, unknown keys flagged", async () => {
+  const { checkProject, PROJECT_ORDER } = T;
+  const msgs = (m) => checkProject(m).map((p) => `${p.level}:${p.key}`);
+  assert.deepEqual(msgs({ name: "ok-app" }), []);
+  assert.deepEqual(msgs({}), ["error:name"]);
+  assert.deepEqual(msgs({ name: "Bad Name", entry: "main.css", dependencies: { dayjs: "^1.0.0" }, backend: { url: "api.x" }, color: 1 }),
+    ["error:name", "error:entry", "error:dependencies", "error:backend", "warning:color"]);
+  assert.match(checkProject({ name: "a", dependencies: { dayjs: "latest" } })[0].message, /tam olmalı/);
+  const kit = createAppKit([]);
+  kit.add(E.editorsPlugin(T.builtinTypes));
+  const s = signal('{"name":"my-app","zzz":true}');
+  const file = { path: "/march.project.json", text: () => s(), set: (v) => s.set(v) };
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const dispose = render(() => kit.mount(file), el);
+  for (let i = 0; i < 6 && el.querySelector(".m-ed-loading"); i++) { await tick(5); flush?.(); }
+  assert.ok(el.querySelector('.m-ed-pj-key[data-key="name"]'), "name is edited in place");
+  assert.ok(el.querySelector(".m-ed-pj-group.is-unknown"), "zzz is flagged");
+  const add = [...el.querySelectorAll(".m-ed-pj-addrow")].find((r) => r.querySelector("code")?.textContent === "entry");
+  assert.ok(add, "entry can be added");
+  add.querySelector("button").click(); flush?.();
+  const v = JSON.parse(s());
+  assert.equal(v.entry, "src/main.tsx");
+  assert.deepEqual(Object.keys(v), ["name", "entry", "zzz"], "added in the schema's order");
+  assert.ok(el.querySelector('.m-ed-pj-key[data-key="entry"]'));
+  const rm = [...el.querySelectorAll(".m-ed-pj-group.is-unknown button")].pop();
+  rm.click(); flush?.();
+  assert.deepEqual(Object.keys(JSON.parse(s())), ["name", "entry"]);
+  assert.ok(PROJECT_ORDER.indexOf("name") < PROJECT_ORDER.indexOf("entry"));
+  dispose(); el.remove(); kit.dispose();
+});
