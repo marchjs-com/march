@@ -145,6 +145,10 @@
    "limit": 51200,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
+  "march/components/composite/ui-designer": {
+   "limit": 112640,
+   "why": "the designer itself (same as march/designer: palette, canvas, layers, PropertyGrid inspector, TSX core); only a page that designs loads it"
+  },
   "march/components/composite/wizard": {
    "limit": 81920,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
@@ -329,6 +333,10 @@
    "limit": 56320,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
   },
+  "march/components/landing/roadmap": {
+   "limit": 26624,
+   "why": "+~0.1 KB: the motion engine prefs carry the flat flag (motion.flat(true) for design canvases), shared by every animated component"
+  },
   "march/components/landing/site-footer": {
    "limit": 71680,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
@@ -412,6 +420,10 @@
   "march/data": {
    "limit": 83968,
    "why": "the barrel of the data components with the meters and dials (gauges, clocks, displays); pages load one component entry, not this barrel"
+  },
+  "march/designer": {
+   "limit": 112640,
+   "why": "a full tool: palette, the live page as a canvas, layers, the PropertyGrid inspector and the TSX/data editing core; only a page that designs loads it (MarchIDE Tasarım modu)"
   },
   "march/flow": {
    "limit": 97280,
