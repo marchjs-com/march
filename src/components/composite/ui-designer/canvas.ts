@@ -318,7 +318,17 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     });
   };
   /** Makes a page element's text editable in place; `write` gets the new text (Enter or leaving it); Escape cancels. */
-  const editInPlace = (el: HTMLElement, write: (text: string) => void): void => {
+  /** Where a text is typed: the innermost element holding all of it (a Button's label, not the <button>: a browser
+   *  does not let you type inside an editable button). */
+  const textHost = (el: HTMLElement): HTMLElement => {
+    for (;;) {
+      const all = (el.textContent ?? "").trim(), kids = [...el.children].filter((c) => (c.textContent ?? "").trim());
+      if (kids.length !== 1 || (kids[0]!.textContent ?? "").trim() !== all) return el;
+      el = kids[0] as HTMLElement;
+    }
+  };
+  const editInPlace = (host: HTMLElement, write: (text: string) => void): void => {
+    const el = textHost(host);
     const before = el.textContent ?? "";
     editing.set(true);
     el.contentEditable = "plaintext-only";
