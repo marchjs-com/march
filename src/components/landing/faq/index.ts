@@ -62,7 +62,9 @@ export function Faq(props: FaqProps): Element {
     () => {
       const items = shown();
       if (!items.length) return h(Empty, { size: "sm", title: false, class: "m-faq-empty" }, L.empty ?? t`No question matches. Try other words.`);
-      return h(Accordion, { variant: "separated", multiple: !!props.multiple, items: items.map((x) => ({ id: x.q, title: x.q, content: x.a })) });
+      // the id is the question (it stays while the search narrows the list); a repeated question adds its place
+      const every = all(), id = (x: FaqItem): string => { const i = every.indexOf(x); return every.findIndex((y) => y.q === x.q) === i ? x.q : `${x.q}#${i}`; };
+      return h(Accordion, { variant: "separated", multiple: !!props.multiple, items: items.map((x) => ({ id: id(x), title: x.q, content: x.a })) });
     });
   const split = props.layout === "split";
   // split: the heading column is a SectionHead (start aligned) with the contact line under it

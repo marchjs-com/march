@@ -429,7 +429,7 @@ test("filter UI controls and chips drive state", async () => {
   const blue = panel.querySelectorAll('fieldset[data-filter="team"] input')[1];
   blue.checked = true; blue.dispatchEvent(new Event("change", { bubbles: true }));
   assert.deepEqual(tb.filters(), { team: ["blue"] });
-  input(panel.querySelector('fieldset[data-filter="active"] select'), "0", "change"); // the Select's first option: Yes
+  input(panel.querySelector('fieldset[data-filter="active"] select'), "true", "change"); // the Select's first option: Yes (value true)
   assert.deepEqual(ids(tb.rows()), [3]);
   input(el.querySelector(".m-table-search input"), "zzz");
   assert.equal(tb.search(), "zzz");

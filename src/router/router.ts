@@ -654,6 +654,8 @@ export function Link(props: {
   // when the browser is idle after it renders. All of them are skipped with Save-Data / 2G (prefetch() checks).
   const mode = props.prefetch ?? props.preload ?? "hover";
   const pre = (): void => prefetch(href());
+  // the caller's own handlers run first (its preventDefault() keeps the router out of a click)
+  const theirs = (k: string, e: Event): void => { const f = rest[k]; if (typeof f === "function") f(e); };
   const a = h("a", {
     ...rest,
     // relative to the current address, so re-read on every route change
@@ -663,8 +665,9 @@ export function Link(props: {
     // the link being opened shows a spinner while the navigation is slow (router.css)
     "aria-busy": () => (S.slow() && S.path() === target() ? "true" : null),
     "class:active": active,
-    ...(mode === "hover" ? { onPointerenter: pre, onFocus: pre } : {}),
+    ...(mode === "hover" ? { onPointerenter: (e: Event) => { theirs("onPointerenter", e); pre(); }, onFocus: (e: Event) => { theirs("onFocus", e); pre(); } } : {}),
     onClick: (e: MouseEvent) => {
+      theirs("onClick", e);
       if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || props.target === "_blank" || OUTSIDE.test(href())) return;
       e.preventDefault();
       if (props.outlet) void openOutlet(props.outlet, href(), { replace: !!props.replace });

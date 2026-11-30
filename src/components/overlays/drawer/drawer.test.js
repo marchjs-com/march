@@ -161,3 +161,39 @@ test("openDrawer: opens a <Drawer> (one drawer), resolves with close(value) and 
   document.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert.equal(await q, "no");
 });
+
+test("openDrawer: Drawer options pass through (snapPoints, modal: false); dismissable accessor is read", async () => {
+  const { openDrawer } = await import("../dialog/index.ts");
+  const wait = async (ok) => { for (let i = 0; i < 50 && !ok(); i++) await tick(); };
+  const p = openDrawer((close) => h("button", { class: "pick", onClick: () => close(1) }, "Pick"), { side: "bottom", label: "S", class: "od-s", snapPoints: [0.4, 0.9], modal: false });
+  await wait(() => document.querySelector(".od-s"));
+  const s = document.querySelector(".od-s");
+  assert.ok(s.classList.contains("m-sheet-snap"), "snap points reach the Drawer");
+  assert.ok(s.closest(".m-overlay").classList.contains("is-modeless"), "modal: false reaches the Drawer");
+  s.querySelector(".pick").click();
+  assert.equal(await p, 1);
+  await wait(() => !document.querySelector(".od-s"));
+  const lock = signal(false), open = signal(true);
+  let closed = 0;
+  const dispose = mount(() => h(Drawer, { open, onClose: () => { closed++; open.set(false); }, dismissable: () => lock(), label: "L" }, "x"));
+  await tick();
+  document.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(closed, 0, "dismissable() === false");
+  lock.set(true);
+  document.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(closed, 1);
+  await tick(); await tick();
+  dispose();
+});
+
+test("drawer.css: top / bottom sheet sizes grow sm < md (default) < lg < full", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./drawer.css", import.meta.url), "utf8");
+  const vh = (size) => {
+    const m = css.match(new RegExp(`\\.m-sheet-top\\.m-sheet-${size}, \\.m-sheet-bottom\\.m-sheet-${size} \\{ --m-sheet-size: (\\d+)vh; \\}`));
+    assert.ok(m, `size ${size} has its own height`);
+    return Number(m[1]);
+  };
+  const [sm, md, lg, full] = ["sm", "md", "lg", "full"].map(vh);
+  assert.ok(sm < md && md < lg && lg < full, `${sm} < ${md} < ${lg} < ${full}`);
+});

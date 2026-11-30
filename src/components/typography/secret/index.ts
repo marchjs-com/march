@@ -99,11 +99,14 @@ export function Secret(props: SecretProps): Element {
     const v = value();
     if (revealed()) return h("span", { class: "m-secret-shown" }, v);
     const mask = val(props.mask) || "•", len = val(props.maskLength);
-    return secretParts(v, val(props.regions) ?? DEFAULT).map((p) => (p.hidden
-      ? h("span", { class: "m-secret-mask" },
-        h("span", { "aria-hidden": "true" }, mask.repeat(len ?? p.text.length)),
-        h("span", { class: "m-sr-only" }, L().hidden?.(p.text.length) ?? t`hidden, ${p.text.length} characters`))
-      : h("span", { class: "m-secret-shown" }, p.text)));
+    // maskLength hides the real length from screen readers too: they hear the length that is drawn
+    return secretParts(v, val(props.regions) ?? DEFAULT).map((p) => {
+      if (!p.hidden) return h("span", { class: "m-secret-shown" }, p.text);
+      const n = len ?? p.text.length;
+      return h("span", { class: "m-secret-mask" },
+        h("span", { "aria-hidden": "true" }, mask.repeat(n)),
+        h("span", { class: "m-sr-only" }, L().hidden?.(n) ?? t`hidden, ${n} characters`));
+    });
   };
   const sm = props.size === "sm";
   const flip = (): void => { const on = !revealed(); setRevealed(on); props.onRevealChange?.(on); };

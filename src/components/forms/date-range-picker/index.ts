@@ -71,8 +71,8 @@ export function DateRangePicker(props: DateRangePickerProps): unknown {
       setValue: (id: string | null) => { if (id === "custom") { custom.set(true); return; } custom.set(false); set({ ...presets.peek().find((p) => p.id === id)!.range }); },
     }) : null),
     () => (active() === "custom" || !presets().length ? h("div", { class: "m-daterange-custom" },
-      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.from ?? t`From`), value: live(() => get()?.from ?? null), setValue: (v) => range("from", v), min: live(() => props.min), max: live(() => get()?.to ?? props.max), disabled: live(() => props.disabled), firstDay: props.firstDay }),
+      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.from ?? t`From`), value: live(() => get()?.from ?? null), setValue: (v) => range("from", v), min: live(() => props.min), max: live(() => get()?.to ?? props.max), disabled: live(() => props.disabled), readonly: live(() => props.readonly), firstDay: props.firstDay }),
       // live: the sign can change (or go) while the pair is shown
       () => (props.separator === false || props.separator === null ? null : h("span", { class: "m-daterange-sep", "aria-hidden": "true" }, ownPart(props.separator, () => "–"))),
-      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.to ?? t`To`), value: live(() => get()?.to ?? null), setValue: (v) => range("to", v), min: live(() => get()?.from ?? props.min), max: live(() => props.max), disabled: live(() => props.disabled), firstDay: props.firstDay })) : null));
+      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.to ?? t`To`), value: live(() => get()?.to ?? null), setValue: (v) => range("to", v), min: live(() => get()?.from ?? props.min), max: live(() => props.max), disabled: live(() => props.disabled), readonly: live(() => props.readonly), firstDay: props.firstDay })) : null));
 }

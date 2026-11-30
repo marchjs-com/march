@@ -58,7 +58,7 @@ export function NumberInput(props: NumberInputProps): unknown {
     if (v == null) return v;
     if (props.min != null && v < props.min) v = props.min;
     if (props.max != null && v > props.max) v = props.max;
-    if (props.decimals != null) { const f = 10 ** props.decimals / scale(); v = Math.round(v * f) / f; }
+    if (props.decimals != null) { const f = 10 ** props.decimals * scale(); v = Math.round(v * f) / f; }
     return precise(v);
   };
   let ctlr!: MaskController;
@@ -119,8 +119,8 @@ export interface MoneyInputProps extends NumberInputProps {
 export function MoneyInput(props: MoneyInputProps): unknown {
   const info = computed(() => currencyInfo(props.locale ?? locale(), props.currency ?? "USD"));
   return NumberInput(extend(props, {
-    decimals: () => props.decimals ?? info().digits, minDecimals: () => props.decimals ?? info().digits, grouping: () => props.grouping ?? true,
-    prefix: () => (info().prefix ? info().symbol : null), suffix: () => (info().prefix ? null : info().symbol),
+    decimals: () => props.decimals ?? info().digits, minDecimals: () => props.minDecimals ?? props.decimals ?? info().digits, grouping: () => props.grouping ?? true,
+    prefix: () => props.prefix ?? (info().prefix ? info().symbol : null), suffix: () => props.suffix ?? (info().prefix ? null : info().symbol),
   }));
 }
 

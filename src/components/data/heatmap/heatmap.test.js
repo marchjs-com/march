@@ -121,3 +121,18 @@ test("Heatmap: cells pop in as a diagonal wave (stagger) on the engine, and leav
     dispose();
   } finally { clock.manualClock(false); }
 });
+
+test("Heatmap: more than 5 levels get as many tones (5 keep the theme steps)", () => {
+  const data = [1, 2, 3, 4, 5, 6, 7, 8].map((v, i) => ({ x: String(i), y: 1, value: v }));
+  const [el, dispose] = mount(() => h(Heatmap, { data, levels: 9, levelLegend: true, width: 400 }));
+  const tones = new Set([...cells(el)].map((c) => c.style.getPropertyValue("--m-heat-k")));
+  assert.equal(tones.size, 8, "eight values, eight tones");
+  assert.ok([...cells(el)].every((c) => c.classList.contains("m-heat-mix")));
+  assert.equal(el.querySelectorAll(".m-heat-swatch").length, 9);
+  assert.equal(new Set([...el.querySelectorAll(".m-heat-swatch")].map((c) => c.getAttribute("class") + c.style.getPropertyValue("--m-heat-k"))).size, 9, "nine legend tones");
+  dispose();
+  const [el5, dispose5] = mount(() => h(Heatmap, { data, width: 400 }));
+  assert.ok(cells(el5)[7].classList.contains("m-heat-4"));
+  assert.equal(cells(el5)[7].style.getPropertyValue("--m-heat-k"), "");
+  dispose5();
+});

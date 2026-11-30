@@ -4,7 +4,7 @@ import { signal, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { animateEl, reducedMotion } from "../../../motion/env.ts";
 import { t } from "../../../core/i18n.ts";
-import { model, ctl, cx, uid, syncValue, labelledBy, useField, itemColor, type ControlProps } from "../../../forms/util.ts";
+import { model, ctl, cx, uid, syncValue, formValue, labelledBy, useField, itemColor, type ControlProps } from "../../../forms/util.ts";
 import { inputOf } from "../../../forms/affix.ts";
 import { type ColorToken } from "../../../theme/colors.ts";
 import { clamp, type Handler } from "../../../core/util.ts";
@@ -104,7 +104,7 @@ export function CodeInput(props: CodeInputProps): unknown {
       "data-m-color": colorOf(i), inputmode: kind === "numeric" ? "numeric" : "text", pattern: kind === "numeric" ? "[0-9]*" : null, maxlength: 2,
       autocapitalize: upper ? "characters" : "off", spellcheck: "false",
       autocomplete: i === 0 ? "one-time-code" : "off", "aria-label": () => props.boxLabel?.(i + 1, n) ?? t`Character ${i + 1} of ${n}`, "aria-invalid": c["aria-invalid"],
-      disabled: () => !!props.disabled, readonly: () => !!props.readonly, onBlur: props.onBlur, autofocus: i === 0 && props.autofocus ? true : null,
+      disabled: () => !!props.disabled, readonly: () => !!props.readonly, required: c.required, onBlur: props.onBlur, autofocus: i === 0 && props.autofocus ? true : null,
       onFocus: (e: FocusEvent) => inputOf(e).select?.(),
       onInput: (e: Event) => {
         const prev = cells.peek()[i];
@@ -144,6 +144,6 @@ export function CodeInput(props: CodeInputProps): unknown {
   return h("div", {
     "data-m-colors": props.colors && props.colors !== "single" ? (Array.isArray(props.colors) ? "custom" : props.colors) : null, role: "group", dir: "ltr",
     class: () => cx("m-otp", `m-otp-${props.size ?? "md"}`, `m-otp-${props.variant ?? "outline"}`, props.font && `m-otp-font-${props.font}`, props.colors === "single" && "m-otp-single", props.class),
-    "aria-labelledby": labelledBy(props), "aria-describedby": c["aria-describedby"],
-  }, parts);
+    "aria-labelledby": labelledBy(props), "aria-label": c["aria-label"], "aria-describedby": c["aria-describedby"],
+  }, parts, formValue(props, get));
 }

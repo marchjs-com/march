@@ -399,7 +399,7 @@ export function TerminalWindow(props: TerminalWindowProps): unknown {
 }
 
 const BUILTIN = new Map<string, Command>([
-  ["help", { desc: "Komutları ve kullanımlarını gösterir", args: [{ name: "command" }], run: (a, io) => {
+  ["help", { get desc() { return t`Shows the commands and how to use them`; }, args: [{ name: "command" }], run: (a, io) => {
     const name = a.args["command"] as string | undefined;
     // the terminal's own list: built in, page-wide and its own commands
     const list = (io.term as TerminalApi & { _all?: () => Map<string, Command> })._all?.() ?? BUILTIN;
@@ -407,6 +407,6 @@ const BUILTIN = new Map<string, Command>([
     const rows = [...list.entries()].filter(([, c]) => !specOf(c).hidden).map(([k, c]) => [ansi.cyan(k), specOf(c).desc ?? ""]);
     io.table(rows);
   } }],
-  ["clear", { desc: "Ekranı temizler (Ctrl+L)", run: (_a, io) => io.clear() }],
-  ["history", { desc: "Komut geçmişini gösterir", run: (_a, io) => { io.term.history().forEach((l, i) => io.print(`${ansi.gray(String(i + 1).padStart(4))}  ${l}`)); } }],
+  ["clear", { get desc() { return t`Clears the screen (Ctrl+L)`; }, run: (_a, io) => io.clear() }],
+  ["history", { get desc() { return t`Shows the command history`; }, run: (_a, io) => { io.term.history().forEach((l, i) => io.print(`${ansi.gray(String(i + 1).padStart(4))}  ${l}`)); } }],
 ]);

@@ -146,3 +146,17 @@ test("DataGrid: own texts, single tools off, no column menu, empty state off or 
   assert.equal(e.querySelector(".m-dg-empty").textContent, "No orders");
   m.dispose();
 });
+
+test("DataGrid: columns and rows given by getters stay live (labels, aggregates, row count)", () => {
+  const cols = signal([{ key: "name", label: "Name" }]), list = signal(big.slice(0, 3));
+  const m = mount(() => h(DataGrid, { get rows() { return list(); }, rowKey: "id", height: 300, get columns() { return cols(); } }));
+  const grid = m.el.querySelector("[role=grid]");
+  assert.equal(grid.getAttribute("aria-colcount"), "1");
+  cols.set([{ key: "name", label: "Title" }, { key: "amount", label: "Amount", type: "number", aggregate: "sum" }]);
+  assert.equal(grid.getAttribute("aria-colcount"), "2");
+  assert.match(m.el.querySelector(".m-dg-head").textContent, /Title/);
+  assert.match(m.el.querySelector(".m-dg-foot")?.textContent ?? "", /6/, "the new column's sum (1 + 2 + 3) in the footer");
+  list.set(big.slice(0, 5));
+  assert.equal(grid.getAttribute("aria-rowcount"), "6");
+  m.dispose();
+});

@@ -83,7 +83,7 @@ export function glyphOf(ch: string, own?: Readonly<Record<string, DotGlyph>>): n
   }
   const code = ch.charCodeAt(0);
   if (ch.length === 1 && code >= 32 && code <= 126) return cols5(ASCII, code - 32);
-  const x = EXTRA.indexOf(ch);
+  const x = ch.length === 1 ? EXTRA.indexOf(ch) : -1;
   if (x >= 0) return cols5(EXTRA_HEX, x);
   return [0x7f, 0x41, 0x41, 0x41, 0x7f];
 }

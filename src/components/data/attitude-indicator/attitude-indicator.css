@@ -18,4 +18,4 @@
 .m-att-aircraft circle { fill: var(--m-att-mark, var(--m-warn)); }
 .m-att .m-gauge-tick { stroke: var(--m-on-scrim); }
 .m-att .m-gauge-tick.is-major { stroke-width: 2; }
-.m-att .m-gauge-peak { fill: var(--m-warn); }
+.m-att .m-gauge-peak { fill: var(--m-att-mark, var(--m-warn)); }

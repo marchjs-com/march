@@ -69,7 +69,7 @@ test("Pagination simple: page count from total + size, range and status texts, s
   assert.match(full.querySelector(".m-page-info").textContent, /121.134/);
   const select = full.querySelector("select");
   assert.ok(select.getAttribute("aria-label"));
-  select.value = "1"; select.dispatchEvent(new Event("change", { bubbles: true }));
+  select.value = "50"; select.dispatchEvent(new Event("change", { bubbles: true }));
   assert.deepEqual(sizes, [50]);
   assert.equal(deck.querySelector(".m-page-info"), null);
   assert.equal(deck.querySelector(".m-page-status").textContent, "1/3");

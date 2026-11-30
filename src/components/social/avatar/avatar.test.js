@@ -34,6 +34,16 @@ test("Avatar: image, falls back to the initials when it fails", () => {
   dispose();
 });
 
+test("Avatar: a new src after a failed one is tried again", () => {
+  const src = signal("/broken.png");
+  const [el, dispose] = mount(() => h(Avatar, { name: "Grace Hopper", src }));
+  el.querySelector("img").dispatchEvent(new Event("error"));
+  assert.equal(el.querySelector("img"), null);
+  src.set("/b.png");
+  assert.equal(el.querySelector("img")?.getAttribute("src"), "/b.png");
+  dispose();
+});
+
 test("Avatar: own text, icon, colour, shape, label, decorative, children", () => {
   const [el, dispose] = mount(() => [
     h(Avatar, { text: "+3", color: "neutral", class: "one" }),

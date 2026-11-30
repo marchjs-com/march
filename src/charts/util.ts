@@ -112,11 +112,15 @@ export type XKind = "time" | "linear" | "band";
 /** Detect the x scale kind: "time" (Date / ISO date strings), "linear" (numbers) or "band". */
 export function xKind(values: readonly unknown[], forced?: XKind | null): XKind {
   if (forced) return forced;
-  const v = values.find((x) => x != null);
-  if (v instanceof Date || (v && typeof v === "object" && ("seconds" in v || "_seconds" in v))) return "time";
-  if (typeof v === "number") return "linear";
-  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) return "time";
-  return "band";
+  // every value must agree: one text among dates (or numbers) makes a band axis
+  let kind: XKind | null = null;
+  for (const v of values) {
+    if (v == null) continue;
+    const k: XKind = v instanceof Date || (typeof v === "object" && ("seconds" in v || "_seconds" in v)) || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) ? "time" : typeof v === "number" ? "linear" : "band";
+    if (k === "band" || (kind && k !== kind)) return "band";
+    kind = k;
+  }
+  return kind ?? "band";
 }
 export const timeMs = (v: unknown): number => toDate(v)?.getTime() ?? NaN;
 

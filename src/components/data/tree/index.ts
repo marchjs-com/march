@@ -7,7 +7,6 @@ import { val, cx, icon, isRtl, type MaybeFn, type ClassProp } from "../../../ui/
 import { OverflowText } from "../../../ui/marquee.ts";
 import { roving } from "../../../ui/focus.ts";
 import { treeRow, treeKey } from "./row.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import type { Handler } from "../../../core/util.ts";
 
 export interface TreeNode { id: string; label: unknown; icon?: unknown; meta?: unknown; children?: readonly TreeNode[] | undefined }
@@ -65,7 +64,7 @@ export function Tree(props: TreeProps): Element {
       has && h("ul", { role: "group", class: "m-tree-group", hidden: () => !isOpen() }, node.children?.map((c) => row(c, level + 1))));
   };
   const root = h("ul", {
-    role: "tree", class: () => cx("m-tree", val(props.class)), "aria-label": props.label ?? t`Tree`,
+    role: "tree", class: () => cx("m-tree", val(props.class)), "aria-label": () => props.label ?? t`Tree`,
     // roving tab stop: Tab comes back to the item that last had focus, not to the first one
     onFocusIn: (e: FocusEvent) => {
       const r = e.target as HTMLElement;
@@ -73,7 +72,8 @@ export function Tree(props: TreeProps): Element {
       for (const x of (root as HTMLElement).querySelectorAll<HTMLElement>(".m-tree-li[tabindex='0']")) if (x.closest(".m-tree") === root) x.tabIndex = -1;
       r.tabIndex = 0;
     },
-  }, props.nodes.map((n) => row(n, 1)));
-  queueMicrotask(() => { const first = (root as HTMLElement).querySelector<HTMLElement>(".m-tree-li"); if (first) first.tabIndex = 0; });
+  }, () => { const rows = props.nodes.map((n) => row(n, 1)); queueMicrotask(tabStop); return rows; });
+  // live nodes: the rows are drawn again (open branches stay open); the first item is the tab stop until another had focus
+  function tabStop(): void { const r = root as HTMLElement; if (r.querySelector(".m-tree-li[tabindex='0']")) return; const first = r.querySelector<HTMLElement>(".m-tree-li"); if (first) first.tabIndex = 0; }
   return root;
 }

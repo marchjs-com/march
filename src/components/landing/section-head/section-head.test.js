@@ -64,3 +64,13 @@ test("sectionActions: a single node and an empty list", () => {
   assert.deepEqual(sectionActions(n), [n]);
   assert.deepEqual(sectionActions(undefined), []);
 });
+
+test("SectionHead: the action buttons follow a live size", () => {
+  const size = signal("lg");
+  const m = mount(() => h(SectionHead, { title: "T", get size() { return size(); }, actions: [{ label: "Go" }] }));
+  const btn = m.el.querySelector(".m-section-head-actions .m-btn");
+  assert.ok(btn.classList.contains("m-btn-lg"));
+  size.set("sm");
+  assert.ok(btn.classList.contains("m-btn-sm"), btn.className);
+  m.dispose();
+});

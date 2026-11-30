@@ -30,6 +30,7 @@ export { NavMenu } from "./nav.ts";
 export type { NavMenuProps, NavItem, NavSort } from "./nav.ts";
 export { key, shortcuts, formatKey, parseKey, isMac } from "./keys.ts";
 export type { KeyOptions, ParsedKey, ShortcutInfo } from "./keys.ts";
+export { undoKeys, type UndoTarget } from "./key-label.ts";
 export { Overlay, quietMedia } from "./overlay.ts";
 export type { OverlayProps, OverlayEffect, OverlayFit, DrawFn, DrawContext } from "./overlay.ts";
 export { accent, setAccent, ACCENT_CHOICES } from "./accent.ts";

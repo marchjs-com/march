@@ -78,8 +78,9 @@ const priceOf = (p: PricingPlan, period: BillingPeriod): number | null => (p.pri
 /** `<Pricing plans={[{ name: "Pro", price: { monthly: 29, yearly: 24 }, features: ["…"], cta: { label: "Start" }, featured: true }]} saving="2 months free" />` */
 export function Pricing(props: PricingProps): Element {
   const own = signal<BillingPeriod>(untrack(() => val(props.period)) ?? "monthly");
-  const period = (): BillingPeriod => (props.setPeriod ? val(props.period) ?? "monthly" : own());
-  const setPeriod = (p: BillingPeriod): void => { if (props.setPeriod) props.setPeriod(p); else own.set(p); };
+  // controlled with `period` + `setPeriod`; setPeriod alone is told of changes, the period stays the component's own
+  const period = (): BillingPeriod => (props.setPeriod ? val(props.period) ?? own() : own());
+  const setPeriod = (p: BillingPeriod): void => { own.set(p); props.setPeriod?.(p); };
   const cur = props.currency ?? "EUR";
   const L = props.labels ?? {};
   const mark = props.featureIcon;

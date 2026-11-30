@@ -11,12 +11,13 @@ test("LikeButton: aria-pressed toggles through onToggle, count follows", () => {
   const m = mount(() => h(LikeButton, { liked, count: n, onToggle: (on) => { liked.set(on); n.set(n() + (on ? 1 : -1)); } }));
   const b = m.el.querySelector("button.m-like");
   assert.equal(b.getAttribute("aria-pressed"), "false");
-  assert.equal(b.getAttribute("aria-label"), "Like");
+  assert.equal(b.getAttribute("aria-label"), "Like, 4", "the count is part of the name");
   assert.equal(b.getAttribute("data-m-color"), "brand-pink");
   b.click();
   assert.equal(b.getAttribute("aria-pressed"), "true");
   assert.ok(b.classList.contains("is-liked"));
   assert.match(b.querySelector(".m-sr-only").textContent, /5/);
+  assert.equal(b.getAttribute("aria-label"), "Like, 5");
   b.click();
   assert.equal(liked(), false);
   m.dispose();

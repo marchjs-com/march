@@ -28,6 +28,16 @@ test("ContextMenu: right-click opens items for the target, Escape closes, Shift+
   dispose();
 });
 
+test("ContextMenu: when() false leaves Shift+F10 / the Menu key to the browser (no preventDefault)", async () => {
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(ContextMenu, { when: () => false, items: () => [{ label: "Open", onSelect: () => {} }] }, h("button", { type: "button" }, "A")), host);
+  const e = new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true });
+  host.querySelector("button").dispatchEvent(e);
+  assert.equal(e.defaultPrevented, false);
+  assert.equal(document.querySelector('[role="menu"]'), null);
+  dispose();
+});
+
 test("ContextMenu: menuClass lands on the panel, class on the host", async () => {
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => h(ContextMenu, { class: "area", menuClass: "files-menu", items: () => [{ label: "Open", onSelect: () => {} }] }, h("button", { type: "button" }, "A")), host);

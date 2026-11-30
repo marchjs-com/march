@@ -105,6 +105,15 @@ export function SplitFlap(props: SplitFlapProps): Element {
   // ANIMATE: one loop on the engine's clock turns every moving reel forward
   let stop: (() => void) | null = null;
   const halt = (): void => { stop?.(); stop = null; };
+  // EMIT onSettle once per new text the board comes to rest on, after the flaps or at once (motion off, reduced
+  // motion); the first text is on the board from the start (not a change), as with motion
+  let told: string | null = null;
+  const settle = (flapped: boolean): void => {
+    settled.set(true);
+    const s = shownText(), emit = flapped || (told != null && s !== told);
+    told = s;
+    if (emit) untrack(() => props.onSettle?.(s));
+  };
   onCleanup(halt);
   const tick = (_t: number, dt: number): void => {
     const per = Math.max(10, val(props.flapTime) ?? 70), n = reel().length;
@@ -117,7 +126,7 @@ export function SplitFlap(props: SplitFlapProps): Element {
       while (c.turn >= 1) { c.at = (c.at + 1) % n; c.turn -= 1; if (c.at === c.goal) { c.turn = 0; break; } }
       draw(c);
     }
-    if (!busy) { halt(); settled.set(true); untrack(() => props.onSettle?.(shownText())); }
+    if (!busy) { halt(); settle(true); }
   };
 
   // the same cells while the count stays; a new count keeps what each kept cell shows
@@ -148,7 +157,7 @@ export function SplitFlap(props: SplitFlapProps): Element {
         draw(c);
       });
       if (moving) { settled.set(false); if (!stop) stop = onFrame(tick, { phase: "update" }); }
-      else { halt(); settled.set(true); }
+      else { halt(); settle(false); }
     });
   });
 

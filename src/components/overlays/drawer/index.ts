@@ -75,19 +75,21 @@ function drawer(props: DrawerProps, gone?: () => void): () => unknown {
   return () => (shown() ? untrack(() => sheet(props, (c) => { ctl = c; onCleanup(() => { if (ctl === c) ctl = null; }); })) : null);
 }
 
+/** The Drawer options openDrawer() passes on (besides those of openDialog()). */
+export type SheetOptions = Pick<DrawerProps, "modal" | "snapPoints" | "snap" | "onSnap" | "dragToClose" | "handle" | "handleLabel">;
+
 /**
  * @internal What openDrawer() and openDialog({ kind: "drawer" }) of the dialog module run: the same promise contract
  * on a <Drawer> (`scope`: the overlay scope it opens in, null for the page).
  */
-export function openSheet(render: (close: (value?: unknown) => void) => unknown, opts: DialogOptions, scope: HTMLElement | null): Promise<unknown> {
+export function openSheet(render: (close: (value?: unknown) => void) => unknown, opts: DialogOptions & SheetOptions, scope: HTMLElement | null): Promise<unknown> {
   return new Promise((resolve) => {
     createRoot((dispose) => {
       const open = signal(true);
       let done = false;
       const close = (v?: unknown): void => { if (done) return; done = true; open.set(false); resolve(v); };
       const view = drawer({
-        open, side: opts.side, size: opts.size, title: opts.title, dismissable: opts.dismissable, class: opts.class, target: scope ?? "page",
-        closeButton: opts.closeButton, closeLabel: opts.closeLabel, motion: opts.motion !== "none",
+        ...opts, open, target: scope ?? "page", motion: opts.motion !== "none",
         onClose: () => close(opts.dismissValue), footer: opts.footer?.(close), get children() { return render(close); },
       } as DrawerProps, () => queueMicrotask(dispose));
       effect(() => { view(); });
@@ -103,7 +105,7 @@ function sheet(props: DrawerProps, register: (c: Controls) => void): unknown {
   const own = typeof mo === "object" ? mo : null;
   const settleMs = mo === false ? 0 : own?.duration ?? SETTLE, exitMs = mo === false ? 0 : own?.exit ?? EXIT, ease = own?.easing ?? "easeOutCubic";
   const snaps = props.snapPoints?.length ? [...props.snapPoints] : null;
-  const dismissable = (): boolean => props.dismissable !== false;
+  const dismissable = (): boolean => val(props.dismissable) !== false;
   const canClose = (): boolean => dismissable() && props.dragToClose !== false;
   const win = globalThis as unknown as Window;
   // the room the sheet opens in: its layer (the window, or an <OverlayScope> box such as a preview), else the window

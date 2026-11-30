@@ -107,6 +107,12 @@ export function heatLevel(v: number | null | undefined, max: number, levels = 5)
   return clamp(Math.ceil((v / max) * (levels - 1)), 1, levels - 1);
 }
 
+// the tone of a level: the five theme steps (--m-heat-0 … 4) for 5 levels; any other count mixes the accent with the
+// surface in even steps (level 0 stays empty)
+const toneOf = (l: number, n: number): { class: string; style: Record<string, string | null> } =>
+  n === 5 || l === 0 ? { class: `m-heat-${Math.min(4, l)}`, style: { "--m-heat-k": null } }
+    : { class: "m-heat-mix", style: { "--m-heat-k": `${Math.round((l / Math.max(1, n - 1)) * 100)}%` } };
+
 /** Heatmap. See docs.md for props. */
 export function Heatmap<D>(props: HeatmapProps<D>): Element {
   const size = useSize(props, 640, 0);
@@ -221,7 +227,7 @@ export function Heatmap<D>(props: HeatmapProps<D>): Element {
     const right = box().x + box().w, y = box().y + box().h + 10, x0 = right - textWidth(more) - 6 - n * (s + gp);
     return h("g", { class: "m-heat-legend", "aria-hidden": "true" },
       h("text", { x: f1(x0 - 6), y: f1(y + s / 2), dy: "0.32em", "text-anchor": "end" }, less),
-      [...Array(n)].map((_, i) => h("rect", { class: `m-heat-swatch m-heat-${Math.min(i, 4)}`, x: f1(x0 + i * (s + gp)), y: f1(y), width: s, height: s, rx: Math.min(rx(), s / 2) })),
+      [...Array(n)].map((_, i) => h("rect", { class: `m-heat-swatch ${toneOf(i, n).class}`, style: toneOf(i, n).style, x: f1(x0 + i * (s + gp)), y: f1(y), width: s, height: s, rx: Math.min(rx(), s / 2) })),
       h("text", { x: f1(x0 + n * (s + gp) + 3), y: f1(y + s / 2), dy: "0.32em" }, more));
   };
 
@@ -253,7 +259,7 @@ export function Heatmap<D>(props: HeatmapProps<D>): Element {
         onCleanup(() => run?.cancel());
         const geo = (): { x: number; y: number; w: number } => { const d = g(), p = pitch(), s = clamp(d.s, 0, 1.2) * bump(), w = cs() * s; return { x: d.xi * p + (cs() - w) / 2, y: d.yi * p + (cs() - w) / 2, w }; };
         return h("rect", {
-          class: attr(() => `m-heat-cell m-heat-${Math.min(4, heatLevel(c().value, max(), levels()))}`), "class:m-chart-active": () => !c().leaving && active() === at().get(key),
+          class: attr(() => `m-heat-cell ${toneOf(heatLevel(c().value, max(), levels()), levels()).class}`), style: () => toneOf(heatLevel(c().value, max(), levels()), levels()).style, "class:m-chart-active": () => !c().leaving && active() === at().get(key),
           "class:is-leaving": () => !!c().leaving,
           x: attr(() => f1(geo().x)), y: attr(() => f1(geo().y)), width: attr(() => f1(Math.max(0, geo().w))), height: attr(() => f1(Math.max(0, geo().w))),
           rx: attr(() => f1(rx() * clamp(g().s, 0, 1))),

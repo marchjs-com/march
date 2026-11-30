@@ -38,3 +38,9 @@ test("Spinner: decorative is hidden from assistive technology; size=\"em\" follo
   assert.equal(b.getAttribute("role"), "status");
   assert.equal(b.getAttribute("aria-hidden"), null);
 });
+
+test("Spinner: with reduced motion the ring keeps turning slowly (the global reduced-motion rule does not stop it)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../../../css/tokens.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.m-loading \{ animation-duration: [\d.]+s !important; animation-iteration-count: infinite !important; \} \}/);
+});
