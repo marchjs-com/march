@@ -24,3 +24,7 @@ export { gitignore } from "./ignore.ts";
 export { inflate, deflate } from "./zlib.ts";
 export { treeFs } from "./tree-fs.ts";
 export type { FileSystem, FsStat, FsEntry, FsType } from "./fs.ts";
+export { githubUser, githubRepos, createGithubRepo, createPullRequest, listPullRequests, parseGithubUrl, githubDeviceFlow, vaultAuth, saveToken, readToken, forgetToken, hostOf } from "./github.ts";
+export type { GitHubOptions, GitHubRepo, GitHubPull, TokenStore, SavedToken } from "./github.ts";
+/** The CORS proxy march/git uses in a page for github.com's git endpoints (tools/git-proxy). */
+export const GITHUB_PROXY = "https://git.marchjs.com";

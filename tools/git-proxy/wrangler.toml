@@ -1,0 +1,14 @@
+# git-proxy (tools/git-proxy/worker.js): CORS for github.com's git smart-HTTP and device-flow endpoints only.
+# Deploying it is an infrastructure step done by the site's owner; the page's CSP connect-src must list its origin.
+name = "march-git-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "git.marchjs.com", custom_domain = true }]
+
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://marchjs.com,https://www.marchjs.com"
+ALLOW_LOCALHOST = "true"
