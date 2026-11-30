@@ -114,3 +114,11 @@
 .m-dzv-expr { display: inline-block; padding: 0 .375rem; border-radius: .25rem; background: color-mix(in srgb, var(--m-text) 8%, transparent); color: var(--m-text-2); font: 12px/1.5 var(--m-font-mono, ui-monospace, monospace); }
 .m-dzv-missing { padding: .5rem .75rem; border: 1px dashed var(--m-border); border-radius: .5rem; color: var(--m-text-2); font: 12px/1.5 var(--m-font-mono, ui-monospace, monospace); }
 .m-dzv-missing.is-error { border-color: var(--m-danger); color: var(--m-danger-text, var(--m-danger)); }
+
+/* ------------------------------------------------------------------ design mode screen (designModePlugin) */
+.m-dzm { display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; }
+.m-dzm-bar { display: flex; align-items: center; gap: .625rem; padding: .375rem .625rem; border-block-end: var(--m-border-w, 1px) solid var(--m-border); background: var(--m-surface); }
+.m-dzm-title { font-size: var(--m-text-sm); }
+.m-dzm-file { color: var(--m-text-2); font: 12px/1.4 var(--m-font-mono, ui-monospace, monospace); }
+.m-dzm-fill { flex: 1; }
+.m-dzm-body { display: grid; min-block-size: 0; }

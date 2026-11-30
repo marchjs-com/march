@@ -160,3 +160,28 @@ test("DesignPreview: draws the file without a build, with source marks; literal 
   assert.equal(host.querySelector(".pill").textContent, "Selam");
   dispose();
 });
+
+test("designModePlugin: a panel, a command and the design service; the screen designs the host's file and asks for a rebuild", async () => {
+  const { createAppKit } = await import("../app-ui/kit.ts");
+  const { designModePlugin } = await import("../../../designer/index.ts");
+  const text = signal(SRC);
+  const file = { path: "/src/main.tsx", text, set: (t) => text.set(t) };
+  const shown = [], edits = [];
+  const page = document.createElement("div");
+  const kit = createAppKit([]);
+  kit.add(designModePlugin({ file: () => file, page: () => page, palette: PALETTE, show: (id) => shown.push(id), hide: () => {}, onEdit: (f) => edits.push(f.path) }));
+  const panel = kit.panels().find((p) => p.id === "design");
+  assert.ok(panel, "the design panel is registered");
+  const svc = kit.service("design");
+  svc.open();
+  assert.deepEqual(shown, ["design"]);
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => panel.content(), host);
+  assert.ok(host.querySelector(".m-uid"), "the designer is on the screen");
+  assert.match(host.querySelector(".m-dzm-file").textContent, /src\/main\.tsx/);
+  const d = svc.designer();
+  d.setAttr(d.doc().roots[0].items[1], "variant", "primary");
+  await new Promise((r) => setTimeout(r, 260));
+  assert.deepEqual(edits, ["/src/main.tsx"], "a design edit asks the host to rebuild");
+  dispose(); kit.dispose();
+});

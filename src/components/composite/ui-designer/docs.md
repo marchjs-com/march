@@ -34,6 +34,19 @@ import * as ui from "march/ui";
 <UiDesigner designer={d} content={<DesignPreview designer={d} components={ui} />} />
 ```
 
+### Design mode as a plugin
+
+`designModePlugin` adds "Tasarım modu" to any AppUI layout (like `codeEditorPlugin`): a panel with the whole designer
+(palette and layers, the compiled page as the canvas, Özellikler), a command (Ctrl+Shift+D) and a `design` service
+(`open`, `close`, `designer`). The host names the designed file, gives the element holding its running page and
+rebuilds after an edit:
+
+```tsx
+designModePlugin({ file: () => activeFile(), page: () => designFrameBox, palette, props,
+  onEdit: () => build({ typed: true }), show: (id) => dock.focusMode(id), hide: () => dock.unfocus(),
+  reveal: (path, line) => openFile(path, { line }) })
+```
+
 ## Props
 
 | Prop | Type | Default | |
