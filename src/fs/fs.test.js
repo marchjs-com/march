@@ -101,6 +101,25 @@ test("gitignore: anchors, folders, negation, globs, ignored parents", () => {
   assert.equal(sub("/x.gen.ts"), false);
 });
 
+test("ignoreRules: three-way answers for nested .gitignore files (undefined: this file says nothing)", () => {
+  const { ignoreRules } = fsm;
+  const root = ignoreRules("*.log\nbuild/\n");
+  const pkg = ignoreRules("!keep.log\n", "/pkg");
+  assert.equal(root("/a.log"), true);
+  assert.equal(root("/src/a.ts"), undefined);
+  assert.equal(root("/build/x.js"), true);
+  assert.equal(pkg("/pkg/keep.log"), false);
+  assert.equal(pkg("/pkg/other.log"), undefined);
+  assert.equal(pkg("/elsewhere/keep.log"), undefined);
+  // the deepest file first, then the next: keep.log comes back, other.log stays ignored
+  const ask = (p) => pkg(p) ?? root(p) ?? false;
+  assert.equal(ask("/pkg/keep.log"), false);
+  assert.equal(ask("/pkg/other.log"), true);
+  // relative paths work too, and the yes / no form agrees where both speak
+  assert.equal(root("a.log"), true);
+  assert.equal(gitignore("*.log\nbuild/\n")("/build/x.js"), true);
+});
+
 test("subFs: a folder as its own root, watch paths relative to it", async () => {
   const fs = memoryFs({ "repo/a.txt": "A", "other.txt": "O" });
   const r = subFs(fs, "/repo");

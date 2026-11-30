@@ -1530,7 +1530,8 @@
   "gitignore": ".gitignore kurallarını bir teste çevirir: (path, isDir) => yok sayılır mı; yorum, !, /, sondaki /, *, **, ?, […].",
   "crc32": "Baytların CRC-32'si (zip'in sağlama toplamı).",
   "zipFs": "Bir zip'i bellekte yazılabilir dosya sistemine okur; strip tek üst klasörü kaldırır (GitHub arşivleri).",
-  "toZip": "Bir dosya sisteminin klasörünü zip'e paketler (tarayıcı destekliyorsa sıkıştırarak); ignore yolları atlar."
+  "toZip": "Bir dosya sisteminin klasörünü zip'e paketler (tarayıcı destekliyorsa sıkıştırarak); ignore yolları atlar.",
+  "ignoreRules": "Bir .gitignore'un kurallarını git gibi üç yollu bir teste çevirir: true yok sayılır, false ! ile geri alınır, undefined bu dosya bir şey demez (iç içe dosyalar için)."
  },
  "march/vault": {
   "createVault": "Kullanıcının parolasıyla şifreli kasa: anahtarlar yalnız bellekte, diskte (IndexedDB) yalnız şifreli veri.",

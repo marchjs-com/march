@@ -649,12 +649,8 @@ const globRe = (glob: string): string => {
   }
   return s;
 };
-/**
- * A .gitignore's rules as a test: `(path, isDir) => ignored` (paths absolute or relative to the folder the file is in;
- * `base` when it is not the root). Comments, `!` negation, `/` anchors, trailing `/` for folders, `*`, `**`, `?`,
- * `[…]`; a path inside an ignored folder is ignored. Several files: `gitignore(a + "\n" + b)` or chain the tests.
- */
-export function gitignore(text: string, base = "/"): IgnoreFn {
+/** A .gitignore's rules, parsed once (in file order). */
+const parseIgnore = (text: string): { re: RegExp; neg: boolean; dir: boolean }[] => {
   const rules: { re: RegExp; neg: boolean; dir: boolean }[] = [];
   for (let line of text.split(/\r?\n/)) {
     if (!line || line.startsWith("#")) continue;
@@ -669,18 +665,53 @@ export function gitignore(text: string, base = "/"): IgnoreFn {
     const body = globRe(line);
     rules.push({ re: new RegExp(anchored ? `^${body}$` : `(?:^|/)${body}$`), neg, dir });
   }
+  return rules;
+};
+/** A path relative to `root` ("" when outside it or the root itself). */
+const relTo = (root: string, path: string): string => {
+  const abs = path.startsWith("/") ? normalize(path) : join(root, path);
+  return !isInside(abs, root) || abs === root ? "" : relative(root, abs);
+};
+/**
+ * A .gitignore's rules as a three-way test, as git reads them: `(path, isDir) => true` (ignored), `false` (re-included
+ * by a `!` rule) or `undefined` (no rule of this file says anything), the last matching rule winning; a rule that
+ * matches a folder above the path matches the path too. Nested .gitignore files: ask the deepest first and fall back
+ * to the next while it answers `undefined`. Paths are absolute or relative to `base` (the file's folder).
+ */
+export function ignoreRules(text: string, base = "/"): (path: string, isDir?: boolean) => boolean | undefined {
+  const rules = parseIgnore(text), root = normalize(base);
+  return (path, isDir = false) => {
+    const rel = relTo(root, path);
+    if (!rel) return undefined;
+    const parts = rel.split("/");
+    let res: boolean | undefined;
+    for (const r of rules) {
+      let hit = (!r.dir || isDir) && r.re.test(rel);
+      for (let i = 1; !hit && i < parts.length; i++) hit = r.re.test(parts.slice(0, i).join("/"));
+      if (hit) res = !r.neg;
+    }
+    return res;
+  };
+}
+/**
+ * A .gitignore's rules as a yes / no test: `(path, isDir) => ignored` (paths absolute or relative to the folder the file
+ * is in; `base` when it is not the root). Comments, `!` negation, `/` anchors, trailing `/` for folders, `*`, `**`,
+ * `?`, `[…]`; a path inside an ignored folder stays ignored (as in git, a `!` rule cannot bring it back). The three-way
+ * form for nested files: `ignoreRules`.
+ */
+export function gitignore(text: string, base = "/"): IgnoreFn {
+  const rules = parseIgnore(text), root = normalize(base);
   const own = (rel: string, isDir: boolean): boolean => {
     let hit = false;
     for (const r of rules) if ((!r.dir || isDir) && r.re.test(rel)) hit = !r.neg;
     return hit;
   };
-  const root = normalize(base);
   return (path: string, isDir = false): boolean => {
-    const abs = path.startsWith("/") ? normalize(path) : join(root, path);
-    if (!isInside(abs, root) || abs === root) return false;
-    const parts = relative(root, abs).split("/");
+    const rel = relTo(root, path);
+    if (!rel) return false;
+    const parts = rel.split("/");
     for (let i = 1; i < parts.length; i++) if (own(parts.slice(0, i).join("/"), true)) return true;
-    return own(parts.join("/"), isDir);
+    return own(rel, isDir);
   };
 }
 
