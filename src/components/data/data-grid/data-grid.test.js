@@ -54,6 +54,9 @@ test("data group: nested groups, aggregates, collapsed groups hide their rows", 
   const heads = out.filter((x) => x.kind === "group");
   assert.deepEqual(heads.map((g) => [g.id, g.count, g.aggregates.amount, g.open]), [["North", 2, 6, true], ["South", 2, 8, false], ["East", 2, 10, true], ["West", 2, 12, true]]);
   assert.equal(out.length, 4 + 6);
+  const named = groupRows(rows, [{ key: "region", value: (r) => r.region, label: (v) => `Region ${v}` }]).filter((x) => x.kind === "group");
+  assert.equal(named[0].label, "Region North", "a level's label names its headers");
+  assert.equal(heads[0].label, "North", "no label: the value");
 });
 
 test("DataGrid: 100k rows render only the window; sort, group, keyboard cursor, selection, edit", async () => {

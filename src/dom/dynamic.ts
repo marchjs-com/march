@@ -12,8 +12,9 @@ export function Dynamic(props: DynamicProps): () => unknown {
   return () => {
     const C = read(props.component);
     if (!C) return null;
-    const rest: Record<string, unknown> = { ...props };
-    delete rest["component"];
-    return untrack(() => (typeof C === "string" ? h(C, rest) : h(C as Component<Record<string, unknown>>, rest)));
+    // the live props as getters: a forwarded prop's change does not create the component again
+    const rest: Record<string, unknown> = {};
+    for (const k in props) if (k !== "component") Object.defineProperty(rest, k, Object.getOwnPropertyDescriptor(props, k)!);
+    return untrack(() => h(C as Component<Record<string, unknown>>, rest));
   };
 }

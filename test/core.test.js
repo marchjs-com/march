@@ -117,6 +117,17 @@ test("h(): security — no innerHTML, no script, unsafe URLs blocked", () => {
   assert.throws(() => h("div", { style: "color:red" }), /CSP/);
 });
 
+test("safeUrl: only the intended schemes pass", () => {
+  const prev = M.DEV.warn; M.DEV.warn = () => {};
+  const src = (u, tag = "img") => h(tag, { src: u }).getAttribute("src");
+  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "blobx:https://evil", "blobjavascript:x", "data:text/html,<script>", "data:image/svg+xml;base64,PHN2Zz4=", "data:image/pngx;base64,AA", "vbscript:x"])
+    assert.equal(src(bad), "about:blank", bad);
+  M.DEV.warn = prev;
+  assert.equal(src("blob:https://a.b/1"), "blob:https://a.b/1");
+  assert.equal(src("data:image/png;base64,AA"), "data:image/png;base64,AA");
+  assert.equal(h("a", { href: "https://x.y/" }).getAttribute("href"), "https://x.y/");
+});
+
 test("bind:value / bind:checked", () => {
   const v = signal("a"), c = signal(false);
   const { el } = mount(() => [h("input", { "bind:value": v }), h("input", { type: "checkbox", "bind:checked": c })]);
@@ -182,6 +193,16 @@ test("Switch / Match", () => {
   assert.equal(el.textContent, "none");
 });
 
+test("Match function children receive the truthy value", () => {
+  const user = signal({ name: "Ada" });
+  const { el } = mount(() => h(Switch, { fallback: () => "none" }, M.lazyChildren(() => [
+    h(Match, { when: () => user() }, M.lazyChildren(() => [(u) => `hi ${u.name}`])),
+  ])));
+  assert.equal(el.textContent, "hi Ada");
+  user.set(null);
+  assert.equal(el.textContent, "none");
+});
+
 test("Try catches render errors and async component errors; async components show then resolve", async () => {
   const Boom = () => { throw new Error("bad"); };
   const { el } = mount(() => h(Try, { fallback: (e, reset) => h("p", {}, `oops ${e.message}`), log: false }, M.lazyChildren(() => [h(Boom, {})])));
@@ -195,6 +216,26 @@ test("Try catches render errors and async component errors; async components sho
   const m3 = mount(() => h(Try, { fallback: (e) => `caught ${e.message}`, log: false }, M.lazyChildren(() => [h(Fail, {})])));
   await tick(); await tick();
   assert.equal(m3.el.textContent, "caught late");
+});
+
+test("Try's default error box speaks the active locale", async () => {
+  messages("tr", { Retry: "Tekrar dene" });
+  await setLocale("tr");
+  const Boom = () => { throw new Error("bad"); };
+  const { el } = mount(() => h(Try, { log: false }, M.lazyChildren(() => [h(Boom, {})])));
+  assert.equal(el.querySelector(".m-error button").textContent, "Tekrar dene");
+  await setLocale("en");
+});
+
+test("Dynamic forwards live props without creating the component again", () => {
+  const s = signal("a");
+  let made = 0;
+  const Child = (p) => { made++; return h("b", {}, () => p.label); };
+  const { el } = mount(() => h(M.Dynamic, { component: Child, get label() { return s(); } }));
+  assert.equal(el.textContent, "a");
+  s.set("b");
+  assert.equal(el.textContent, "b");
+  assert.equal(made, 1);
 });
 
 test("Await", async () => {

@@ -6,6 +6,7 @@ import { LoadingContext } from "./component.ts";
 import { doc } from "./insert.ts";
 import { _on } from "./events.ts";
 import { val, call, type MaybeFn } from "./val.ts";
+import { t } from "../core/i18n.ts";
 export { val, call, type MaybeFn };
 
 export interface IfProps<T = unknown> {
@@ -66,7 +67,7 @@ function defaultError(e: unknown, reset: () => unknown): Element {
   p.textContent = String((e as { message?: unknown } | null)?.message ?? e);
   b.type = "button";
   b.className = "m-btn";
-  b.textContent = "Retry";
+  b.textContent = t`Retry`;
   _on(b, "click", reset);
   box.append(p, b);
   return box;
