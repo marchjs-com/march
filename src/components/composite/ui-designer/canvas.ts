@@ -141,8 +141,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (!r) return null;
     let holder: Element | null = null;
     for (let e: Element | null = r.inner; e; e = e.parentElement) { if (ownText(e)) { holder = e; break; } if (e === r.el) break; }
-    // a text written in the element's own JSX is the element's (edited as its text), not data
-    if (!holder || (holder === r.el && isTextOnly(r.node))) return null;
+    // a text written in the element's own JSX is the element's (edited as its text), not data, also when a part of the
+    // component holds it (a Button's label inside its <button>) and a data file has the same words
+    if (!holder || (isTextOnly(r.node) && (holder === r.el || (r.el.textContent ?? "").trim() === textOf(r.node)))) return null;
     const text = (holder.textContent ?? "").trim();
     if (!text || text.length > 400) return null;
     const sel = d.data.find(text);
@@ -223,8 +224,10 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (f !== loadsOf) { offLoad(); offLoad = runWithOwner(null, () => on(f, "load", onLoad)); loadsOf = f; }
     const doc = pageDoc();
     if (doc === watched) return;
-    unwatch(); watched = doc;
-    if (!doc) return;
+    unwatch(); unwatch = () => {}; watched = null;
+    // a frame between two pages has a document with no root element yet: looked at again when it loads
+    if (!doc?.documentElement) return;
+    watched = doc;
     if (props.settle !== false) settle(doc, frame() ? doc.documentElement : props.content);
     const win = doc.defaultView;
     // the boxes follow the page: any scroll in it (the page's or an inner scroller's: capture), a resize, a change of
@@ -316,14 +319,24 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     });
   };
   /** Makes a page element's text editable in place; `write` gets the new text (Enter or leaving it); Escape cancels. */
-  const editInPlace = (el: HTMLElement, write: (text: string) => void): void => {
+  /** Where a text is typed: the innermost element holding all of it (a Button's label, not the <button>: a browser
+   *  does not let you type inside an editable button). */
+  const textHost = (el: HTMLElement): HTMLElement => {
+    for (;;) {
+      const all = (el.textContent ?? "").trim(), kids = [...el.children].filter((c) => (c.textContent ?? "").trim());
+      if (kids.length !== 1 || (kids[0]!.textContent ?? "").trim() !== all) return el;
+      el = kids[0] as HTMLElement;
+    }
+  };
+  const editInPlace = (host: HTMLElement, write: (text: string) => void): void => {
+    const el = textHost(host);
     const before = el.textContent ?? "";
     editing.set(true);
     el.contentEditable = "plaintext-only";
     if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
     el.classList.add("m-dz-editing");
     el.focus();
-    const sel = el.ownerDocument.getSelection(); const range = el.ownerDocument.createRange(); range.selectNodeContents(el); sel?.removeAllRanges(); sel?.addRange(range);
+    const doc = el.ownerDocument, sel = doc.getSelection?.(); if (sel && doc.createRange) { const range = doc.createRange(); range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range); }
     const done = (keep: boolean): void => {
       el.removeEventListener("keydown", key); el.removeEventListener("blur", blur);
       el.contentEditable = "inherit"; el.classList.remove("m-dz-editing");

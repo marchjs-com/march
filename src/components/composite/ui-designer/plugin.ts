@@ -82,10 +82,15 @@ export function designModePlugin(o: DesignModeOptions): AppPlugin {
         }
         return d;
       });
-      // entering keeps the arrangement as it was (a copy: the dock's tree is replaced, never changed); leaving puts it
-      // back as a whole, so no group stays collapsed and the design tab is gone
+      // The design tab is in the layout only while design mode is on: entering adds it (after keeping a copy of the
+      // arrangement: the dock's tree is replaced, never changed), leaving takes it out and puts the arrangement back as
+      // a whole, so no group stays collapsed. A panel that stayed registered would come back with the restored layout
+      // (a layout gets every panel it is missing), so the tab would stay after leaving.
       const active = signal(false);
-      let saved: unknown = null;
+      let saved: unknown = null, offPanel: (() => void) | null = null;
+      const panel = (): void => {
+        offPanel ??= ctx.panel({ id, title: o.title ?? "Tasarım modu", icon: designIcon, closable: true, content: () => h(Screen, { ctx: { o, current, svc, id } }) });
+      };
       const svc: DesignModeService = {
         open() {
           if (untrack(active)) return;
@@ -93,6 +98,7 @@ export function designModePlugin(o: DesignModeOptions): AppPlugin {
           const L = dk?.layout();
           saved = L ? JSON.parse(JSON.stringify(L)) : null;
           active.set(true);
+          panel();
           dk?.open(id);
           dk?.focusMode(id);
           o.show?.(id);
@@ -102,6 +108,7 @@ export function designModePlugin(o: DesignModeOptions): AppPlugin {
           active.set(false);
           const dk = o.dock?.();
           dk?.unfocus();
+          offPanel?.(); offPanel = null;
           if (dk && saved) dk.load(saved as DockTree);
           saved = null;
           o.hide?.(id);
@@ -112,7 +119,6 @@ export function designModePlugin(o: DesignModeOptions): AppPlugin {
       };
       ctx.provide("design", svc);
       ctx.command({ id: "design.open", title: o.title ?? "Tasarım modu", shortcut: "mod+shift+d", group: "MarchIDE", keywords: "design tasarım sürükle bırak", run: () => svc.toggle() });
-      ctx.panel({ id, title: o.title ?? "Tasarım modu", icon: designIcon, closable: true, content: () => h(Screen, { ctx: { o, current, svc, id } }) });
     },
   });
 }
