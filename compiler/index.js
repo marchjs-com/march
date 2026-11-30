@@ -8,6 +8,19 @@
 // It is a careful scanner, not a full parser: write normal, semicolon-or-newline separated JavaScript.
 import { isIdStart, isIdPart, exprAllowed, identKind, skipString, skipComment, skipRegex, syntax, jsxText, lineCol } from "./lexer.js";
 import { importTs } from "./load-ts.js";
+
+/** The `>` that closes the type list opened at `i` (`<string, { a: Set<number> }>`): nested `<…>` count, `=>` and strings
+ *  (a literal type "a>") do not; with no match, the first `>` as before. */
+function closeAngle(src, i) {
+  let depth = 0;
+  for (let k = i; k < src.length; k++) {
+    const ch = src[k];
+    if (ch === '"' || ch === "'" || ch === "`") { k = skipString(src, k) - 1; continue; }
+    if (ch === "<") depth++;
+    else if (ch === ">" && src[k - 1] !== "=" && --depth === 0) return k;
+  }
+  return src.indexOf(">", i);
+}
 import { isIconProp, iconByName } from "./icon-names.js";
 // control flow draws no element of its own: no source mark (opts.sourceMarks) on it
 const FLOW_TAGS = new Set(["If", "Else", "For", "Switch", "Match", "Await", "Try", "Show", "Portal", "Dynamic", "Fragment", "Index"]);
@@ -283,8 +296,9 @@ class Transformer {
       }
       if (c === "`") { out.push(this.template(prev, out)); prev = { t: "tpl" }; continue; }
       if (c === "/" && exprAllowed(prev)) { const e = skipRegex(src, i); out.push(src.slice(i, e)); this.pos = e; prev = { t: "str" }; continue; }
-      // `<T,>(x: T) => …` / `<T extends U>(…) =>` in .tsx is a generic arrow function, not JSX
-      if (c === "<" && /^<\s*[A-Za-z_$][\w$]*\s*(,|extends\b)/.test(src.slice(i, i + 60))) { const e = src.indexOf(">", i); out.push(src.slice(i, e + 1)); this.pos = e + 1; prev = { t: "punct", v: ">" }; continue; }
+      // `<T,>(x: T) => …` / `<T extends U>(…) =>` in .tsx is a generic arrow function, not JSX; the same start is a type
+      // list (`Record<string, { a: Set<number> }>`): copied up to its own closing `>`, not the first one
+      if (c === "<" && /^<\s*[A-Za-z_$][\w$]*\s*(,|extends\b)/.test(src.slice(i, i + 60))) { const e = closeAngle(src, i); out.push(src.slice(i, e + 1)); this.pos = e + 1; prev = { t: "punct", v: ">" }; continue; }
       if (c === "<" && exprAllowed(prev) && /[A-Za-z_$>]/.test(src[i + 1] ?? "")) { out.push(this.jsx()); prev = { t: "jsx" }; continue; }
       if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src[i + 1] ?? ""))) {
         let j = i + 1;

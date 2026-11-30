@@ -282,3 +282,17 @@ test("compiler: sourceMarks writes where each element is (data-m-src=\"file:line
   assert.doesNotMatch(out, /If, \{[^}]*src/, "no mark on If");
   assert.doesNotMatch(compile(src, { filename: "A.tsx" }).code, /data-m-src|"src"/);
 });
+
+test("compiler: a type list that holds an object type with generics of its own (Record<string, { a: Set<number> }>) is copied whole", () => {
+  for (const src of [
+    "const P: Record<string, { icons: Record<string, unknown> }> = {}",
+    "const M: Map<string, { kids: Set<number>; at: Array<Date> }> = new Map()",
+    "type T = Record<string, { icons: Record<string, unknown> }>",
+    "function f(p: Record<string, { a: Set<number> }>) { return p }",
+    "const g = <T, U>(a: T, b: U): Map<T, { u: U; l: Array<U> }> => new Map()",
+    "const s: Record<string, { k: \"a>\" | 'b' }> = {}",
+  ]) {
+    const out = c(`${src}\nexport const X = () => <p>x</p>\n`);
+    assert.ok(out.includes(src.replace(/^export /, "")), `kept as written: ${src}`);
+  }
+});
