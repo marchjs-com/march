@@ -179,8 +179,9 @@ test("SourceControl: the commit box placeholder is text and follows amend; Turki
   await until(() => m.el.querySelector(".m-scm-commit textarea"));
   const ta = m.el.querySelector(".m-scm-commit textarea");
   assert.equal(ta.getAttribute("placeholder"), "Message (Ctrl+Enter to commit)");
-  const box = m.el.querySelector(".m-scm-commit .m-check-input");
-  box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); box.dispatchEvent(new Event("input", { bubbles: true }));
+  const amendBtn = m.el.querySelector(".m-scm-commit .m-scm-amend");
+  amendBtn.click();
+  assert.equal(amendBtn.getAttribute("aria-pressed"), "true");
   await tick();
   assert.equal(ta.getAttribute("placeholder"), "Message (empty: keep the last one)");
   m.dispose();
@@ -224,4 +225,106 @@ test("SourceControl dialogs: Dialog's own body and footer, labelled fields, noth
   const widths = [...formRules.matchAll(/(?:^|[;{\s])((?:min-)?(?:inline-size|width))\s*:\s*([^;}]+)/g)].map((x) => x[2].trim());
   assert.ok(widths.every((w) => w === "0" || w === "100%"), `form widths: ${widths}`);
   m.dispose();
+});
+
+// ---------- signing in: clone with a token in the URL, then push ----------
+// A bare repository served over smart HTTP by the git CLI (through a stubbed fetch); like GitHub it answers 401 to a
+// request without the right Basic credentials.
+async function authServer(t) {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  const git = (cwd, ...a) => { const r = spawnSync("git", a, { cwd, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "A", GIT_AUTHOR_EMAIL: "a@x", GIT_COMMITTER_NAME: "A", GIT_COMMITTER_EMAIL: "a@x" } }); if (r.status) throw new Error(r.stderr); return r.stdout.trim(); };
+  const root = mkdtempSync(join(tmpdir(), "scm-auth-")), origin = join(root, "origin.git"), work = join(root, "work");
+  mkdirSync(work);
+  git(root, "init", "-q", "--bare", "-b", "main", origin); git(origin, "config", "http.receivepack", "true");
+  git(work, "init", "-q", "-b", "main"); writeFileSync(join(work, "a.txt"), "a\n"); git(work, "add", "."); git(work, "commit", "-qm", "c1"); git(work, "push", "-q", origin, "main");
+  const good = "Basic " + btoa("x-access-token:secret-token"), seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => {
+    const auth = init.headers?.Authorization;
+    seen.push(auth ?? null);
+    if (auth !== good) return new Response("", { status: 401 });
+    const m = /^https:\/\/example\.test\/r\.git(\/info\/refs\?service=(git-[a-z-]+)|\/(git-[a-z-]+))$/.exec(String(u));
+    if (!m) return new Response("", { status: 404 });
+    const service = m[2] ?? m[3];
+    if (m[2]) {
+      const out = spawnSync("git", [service.slice(4), "--stateless-rpc", "--advertise-refs", origin]).stdout;
+      const head = `# service=${service}\n`, pkt = (head.length + 4).toString(16).padStart(4, "0") + head + "0000";
+      return new Response(Buffer.concat([Buffer.from(pkt), out]), { status: 200 });
+    }
+    return new Response(spawnSync("git", [service.slice(4), "--stateless-rpc", origin], { input: Buffer.from(init.body) }).stdout, { status: 200 });
+  };
+  t.after(() => { globalThis.fetch = realFetch; rmSync(root, { recursive: true, force: true }); });
+  return { seen, lastSubject: () => git(origin, "log", "-1", "--format=%s", "main") };
+}
+const vaultOf = () => { const m = new Map(); return { m, async get(k) { return m.get(k); }, async set(k, v) { m.set(k, v); }, async remove(k) { m.delete(k); } }; };
+const setInput = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+// the footer's submit button belongs to the body's form (form="…"); the test DOM does not submit through it, so submit the form
+const submitDialog = () => document.querySelector(".m-dialog form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+const dialogButton = (label) => [...document.querySelectorAll(".m-dialog button")].find((b) => b.textContent === label);
+
+test("SourceControl: a token typed into the clone URL goes to the vault, not .git/config; push then signs in with it", async (t) => {
+  const { clone } = await import("../../../git/index.ts");
+  const { closeAll } = await import("../../overlays/dialog/index.ts");
+  closeAll(); await tick();
+  const srv = await authServer(t);
+  const fs = memFs(), vault = vaultOf(), repo = signal(null);
+  let clonedFrom = null;
+  const onClone = async (url, o) => { clonedFrom = url; repo.set(await clone(fs, url, { ...o, author })); };
+  const m = mount(() => h(SourceControl, { repo, vault, onClone, motion: false }));
+  (await until(() => [...m.el.querySelectorAll("button")].find((b) => b.textContent === "Clone…"))).click();
+  const dlg = await until(() => document.querySelector(".m-dialog"));
+  setInput(dlg.querySelector('input[type="url"]'), "https://x-access-token:secret-token@example.test/r.git");
+  submitDialog();
+  await until(() => repo());
+  assert.equal(clonedFrom, "https://example.test/r.git", "the host app gets the URL without credentials");
+  assert.deepEqual(await vault.get("git:example.test"), { username: "x-access-token", token: "secret-token" });
+  const config = new TextDecoder().decode(await fs.readFile("/.git/config"));
+  assert.ok(!config.includes("secret-token"), config);
+  // a commit, then "Commit & push" pushes with the kept token: no sign-in dialog, no second request without credentials
+  await fs.writeFile("/b.txt", "b\n");
+  await repo().add(".");
+  setInput(m.el.querySelector(".m-scm-commit textarea, textarea"), "b from the panel");
+  const before = srv.seen.length;
+  [...m.el.querySelectorAll("button")].find((b) => b.textContent === "Commit & push").click();
+  await until(() => srv.lastSubject() === "b from the panel", 8000);
+  assert.equal(document.querySelector(".m-dialog"), null, "no sign-in was asked");
+  assert.ok(srv.seen.slice(before).every(Boolean), "every push request carried the token");
+  m.dispose();
+});
+
+test("SourceControl: a closed sign-in is not a dead end: the error toast's Sign in keeps the token, the next push uses it", async (t) => {
+  const { clone } = await import("../../../git/index.ts");
+  const { closeAll } = await import("../../overlays/dialog/index.ts");
+  const { toast } = await import("../../overlays/toast/index.ts");
+  closeAll(); toast.clear(); await tick();
+  const srv = await authServer(t);
+  const fs = memFs();
+  // cloned with a one-time sign-in: .git/config has the plain URL, the panel has no token yet
+  const repo = signal(await clone(fs, "https://example.test/r.git", { author, auth: () => ({ username: "x-access-token", password: "secret-token" }) }));
+  const m = mount(() => h(SourceControl, { repo, motion: false }));   // no vault: the token is kept in memory
+  await fs.writeFile("/c.txt", "c\n"); await repo().add("."); await repo().commit({ message: "c" });
+  const sync = await until(() => m.el.querySelector(".m-scm-sync"));
+  sync.click();
+  // the remote says 401: the sign-in dialog; the user closes it
+  await until(() => dialogButton("Cancel"));
+  dialogButton("Cancel").click();
+  const item = await until(() => toast.list().find((x) => x.kind === "danger" && x.action));
+  assert.match(String(item.message), /Sign-in needed/);
+  assert.equal(item.action.label, "Sign in");
+  // the toast's action: the sign-in dialog again; the token is kept
+  const done = item.action.run();
+  const pw = await until(() => document.querySelector('.m-dialog input[type="password"]'));
+  setInput(pw, "secret-token");
+  submitDialog();
+  await done;
+  await until(() => toast.list().some((x) => /Signed in/.test(String(x.message))));
+  await until(() => !document.querySelector(".m-dialog"));
+  // push again: no dialog, it goes through with the kept token
+  sync.click();
+  await until(() => srv.lastSubject() === "c", 8000);
+  assert.equal(document.querySelector(".m-dialog"), null);
+  toast.clear(); m.dispose();
 });
