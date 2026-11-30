@@ -83,6 +83,23 @@ export function Groups() {
   dispose(); done();
 });
 
+test("i18n: a component's text props (lead, heading, caption…) are shown in the locale; other props stay as written", async () => {
+  const { mod, r, done } = await load(`
+function Card(props) { return <section data-v={props.variant}><h3>{props.heading}</h3><p>{props.lead}</p></section> }
+export function Page() { return <Card heading="Formlar" lead="Alanlar ve doğrulama." variant="Formlar" /> }`);
+  assert.ok(r.texts.includes("Alanlar ve doğrulama.") && r.texts.includes("Formlar"), "listed for translation");
+  march.messages("en", { "Formlar": "Forms", "Alanlar ve doğrulama.": "Fields and validation." });
+  march.locale.set("en");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Page, {}), host);
+  assert.equal(host.querySelector("h3").textContent, "Forms");
+  assert.equal(host.querySelector("p").textContent, "Fields and validation.");
+  assert.equal(host.querySelector("section").getAttribute("data-v"), "Formlar", "a prop that is not text is passed as written");
+  march.locale.set("tr"); await tick();
+  assert.equal(host.querySelector("h3").textContent, "Formlar");
+  dispose(); done();
+});
+
 test("i18n off (default): the compiled code has no _tr", () => {
   const r = compile(`export const A = () => <b title="Başlık">Merhaba {name}</b>`, { filename: "a.tsx" });
   assert.doesNotMatch(r.code, /_\$tr/);
