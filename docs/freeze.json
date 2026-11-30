@@ -1174,7 +1174,7 @@
    "paths": [
     "src/components/composite/terminal"
    ],
-   "hash": "c38d19d4fc3976c5fd30b6bf65f34120"
+   "hash": "5bf6b44e93ed138a4ad441b21e1278c6"
   },
   "Testimonials": {
    "frozen": "2026-11-20",
@@ -1279,7 +1279,7 @@
    "paths": [
     "src/components/data/tree-view"
    ],
-   "hash": "8eb8185ad136d3a4be72d6d261b58f2b"
+   "hash": "85032730fe30d9dd378279c3908cb26f"
   },
   "TypingIndicator": {
    "frozen": "2026-11-20",
@@ -4336,6 +4336,18 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "code editor shows line numbers by default (lineNumbers option)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Terminal",
+   "what": "refresh",
+   "reason": "The typing line showed the page's :focus-visible ring (same specificity, loaded later); the input now outranks it and keyboard focus shows as a faint inset on the terminal"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TreeView",
+   "what": "refresh",
+   "reason": "api (reveal, expand, collapseAll, expanded, select, focus) and height \"fill\" for a file explorer that fills its panel and reveals the open file"
   }
  ]
 }
