@@ -292,3 +292,32 @@ test("data items: a nav link from the file and a pricing row from a data file ar
   d.redo();
   assert.ok(nav().includes("Yeni öğe"));
 });
+
+test("DesignCanvas: with the pointer still, a wheel scroll hovers the element now under it", async () => {
+  const text = signal(`export default function App() {\n  return <section>\n    <b>Bir</b>\n    <i>İki</i>\n  </section>;\n}\n`);
+  const d = createDesigner({ file: { path: "/App.tsx", text, set: (t) => text.set(t) } });
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const page = h(DesignPreview, { designer: d, components: {} });
+  const dispose = render(() => h(DesignCanvas, { designer: d, content: page, toolbar: false }), host);
+  const view = host.querySelector(".m-dz-view");
+  view.getBoundingClientRect = () => ({ left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600, x: 0, y: 0 });
+  const b = page.querySelector("b"), i = page.querySelector("i");
+  let scrolled = 0;
+  b.getBoundingClientRect = () => ({ left: 0, top: 100 - scrolled, right: 100, bottom: 120 - scrolled, width: 100, height: 20, x: 0, y: 100 - scrolled });
+  i.getBoundingClientRect = () => ({ left: 0, top: 200 - scrolled, right: 100, bottom: 220 - scrolled, width: 100, height: 20, x: 0, y: 200 - scrolled });
+  // what is under a point: b or i by their rects
+  document.elementsFromPoint = (x, y) => [b, i].filter((e) => { const r = e.getBoundingClientRect(); return y >= r.top && y < r.bottom && x >= r.left && x < r.right; });
+  document.elementFromPoint = (x, y) => document.elementsFromPoint(x, y)[0] ?? null;
+  document.dispatchEvent(new MouseEvent("pointerup", { bubbles: true })); // a drag left over by an earlier test ends
+  const frame = () => new Promise((r) => setTimeout(r, 40));
+  view.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, clientX: 10, clientY: 110 }));
+  await frame();
+  assert.equal(d.hover()?.join("."), "0.0", "the pointer is over <b>");
+  scrolled = 100; // the wheel scrolls the page by 100 px; the pointer does not move
+  document.dispatchEvent(new Event("scroll"));
+  await frame(); await frame();
+  assert.equal(d.hover()?.join("."), "0.1", "now <i> is under the pointer");
+  assert.equal(host.querySelector(".m-dz-box.is-hover").style.getPropertyValue("translate"), "0px 100px");
+  dispose();
+  delete document.elementsFromPoint; delete document.elementFromPoint;
+});

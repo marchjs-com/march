@@ -235,7 +235,8 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     const win = doc.defaultView;
     // the boxes follow the page: any scroll in it (the page's or an inner scroller's: capture), a resize, a change of
     // its elements or of their size (an image loading, a lazy part arriving)
-    const bump = (): void => { redraw(); };
+    // a scroll moves the page under a still pointer: what is under it now is hovered (the wheel scrolls the frame)
+    const bump = (): void => { rehover(); redraw(); };
     const changed = (): void => { pageChanged = true; redraw(); };
     const G = (win as (typeof globalThis) | null) ?? globalThis;
     const MO = G.MutationObserver ?? globalThis.MutationObserver;
@@ -276,7 +277,16 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   effect(() => { device(); zoom(); untrack(fit); });
 
   // ---------------------------------------------------------------------------------------------- pointer
+  let lastPointer: { x: number; y: number } | null = null;
+  const rehover = (): void => {
+    if (!lastPointer || untrack(editing) || untrack(d.drag)) return;
+    const r = hit(lastPointer.x, lastPointer.y), dh = dataHit(r);
+    if (dh?.el !== untrack(hoverDataEl)) hoverDataEl.set(dh?.el ?? null);
+    const p = r ? pathOf(untrack(d.doc), r.node) : null, cur = untrack(d.hover);
+    if ((p?.join(".") ?? "") !== (cur?.join(".") ?? "")) d.hover.set(p);
+  };
   const onMove = (e: PointerEvent): void => {
+    lastPointer = { x: e.clientX, y: e.clientY };
     if (untrack(editing)) return;
     const r = hit(e.clientX, e.clientY);
     const dh = dataHit(r);
@@ -556,7 +566,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
         class: "m-dz-view", tabindex: "0", role: "application",
         "aria-label": () => L("region", () => t`Design canvas: click to select, double click to edit a text, drag to move; Delete, Ctrl+D, arrows`),
         ref: (x: HTMLElement) => { view = x; },
-        onPointermove: onMove, onPointerleave: () => { d.hover.set(null); hoverDataEl.set(null); }, onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey, onContextmenu: onMenu,
+        onPointermove: onMove, onPointerleave: () => { lastPointer = null; d.hover.set(null); hoverDataEl.set(null); }, onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey, onContextmenu: onMenu,
         onWheel: (e: WheelEvent) => {
           // the stage scrolls under the layer; Ctrl+wheel zooms a device
           if (e.ctrlKey && untrack(device).width !== "fill") { e.preventDefault(); const z = untrack(zoom), cur = z === "fit" ? untrack(scale) : z; zoom.set(Math.min(2, Math.max(0.25, Math.round((cur - Math.sign(e.deltaY) * 0.1) * 100) / 100))); return; }
