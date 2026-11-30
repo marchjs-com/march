@@ -21,3 +21,8 @@
   -webkit-mask-image: linear-gradient(to left, transparent 0, black var(--m-mq-fs), black calc(100% - var(--m-mq-fe)), transparent 100%);
   mask-image: linear-gradient(to left, transparent 0, black var(--m-mq-fs), black calc(100% - var(--m-mq-fe)), transparent 100%); }
 @media (prefers-reduced-motion: reduce) { .m-marquee-fade.is-overflow .m-marquee-item { text-overflow: ellipsis; } }
+/* flat (motion.flat(true): a design canvas): the whole content in place, wrapped, without the scrolling copies */
+:root[data-m-flat] .m-marquee { overflow: visible; white-space: normal; -webkit-mask-image: none; mask-image: none; }
+:root[data-m-flat] .m-marquee-track { flex-wrap: wrap; max-width: none; width: auto; transform: none !important; }
+:root[data-m-flat] .m-marquee-item { overflow: visible; flex: 1 1 auto; }
+:root[data-m-flat] .m-marquee-unit[inert], :root[data-m-flat] .m-marquee-sep { display: none; }

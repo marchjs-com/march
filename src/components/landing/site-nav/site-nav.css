@@ -53,3 +53,7 @@
 @media (prefers-reduced-motion: reduce) { .m-snav, .m-snav-bar { transition: none; } }
 /* own pill colour (data-m-color sets --m-accent) */
 .m-snav-pill[data-m-color] { background: color-mix(in srgb, var(--m-accent) 18%, transparent); }
+/* flat: the bar sits at the top of the page like any section (no sticking, shrinking or hiding while you scroll) */
+:root[data-m-flat] .m-snav.is-sticky { position: relative; inset-block-start: auto; }
+:root[data-m-flat] .m-snav-floating { margin-block-end: 0; }
+:root[data-m-flat] .m-snav.is-hidden { transform: none; }

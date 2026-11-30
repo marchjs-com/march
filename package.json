@@ -107,6 +107,8 @@
     "./managers/clipboard": "./src/managers/clipboard/index.ts",
     "./managers/undo": "./src/managers/undo/index.ts",
     "./flow": "./src/flow/index.ts",
+    "./designer": "./src/designer/index.ts",
+    "./designer/core": "./src/designer/core.ts",
     "./led": "./src/led/index.ts",
     "./context-menu": "./src/components/overlays/context-menu/index.ts",
     "./managers/undo/history": "./src/managers/undo/history.ts",
@@ -376,6 +378,7 @@
     "./components/media/led-matrix": "./src/components/media/led-matrix/index.ts",
     "./components/media/pixel-font": "./src/components/media/pixel-font/index.ts",
     "./components/media/pixel-sprite": "./src/components/media/pixel-sprite/index.ts",
+    "./components/composite/ui-designer": "./src/components/composite/ui-designer/index.ts",
     "./components/navigation/language-picker": "./src/components/navigation/language-picker/index.ts"
   },
   "bin": {

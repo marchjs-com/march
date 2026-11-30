@@ -56,3 +56,9 @@
   .m-slide { position: relative; visibility: visible; aspect-ratio: 16 / 9; width: 100%; break-after: page; font-size: 2.2cqi; opacity: 1; transform: none; }
   .m-appear > * { opacity: 1; }
 }
+/* flat (motion.flat(true): a design canvas): like print, every slide one after another with every step shown */
+:root[data-m-flat] .m-deck { display: block; }
+:root[data-m-flat] .m-deck .m-deck-controls, :root[data-m-flat] .m-deck .m-deck-bar { display: none; }
+:root[data-m-flat] .m-deck-stage { aspect-ratio: auto; overflow: visible; display: grid; gap: var(--m-space-4); container-type: normal; border: 0; box-shadow: none; background: none; }
+:root[data-m-flat] .m-slide { position: relative; visibility: visible; aspect-ratio: 16 / 9; width: 100%; opacity: 1; transform: none; container-type: size; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-4); }
+:root[data-m-flat] .m-appear > * { opacity: 1; }
