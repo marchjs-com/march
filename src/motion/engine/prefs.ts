@@ -21,17 +21,7 @@ export const reducedNow = (): boolean => flat.peek() || (override.peek() ?? syst
 export const flatLayout = (): boolean => flat();
 export const flatNow = (): boolean => flat.peek();
 /** Turns flat on or off (not saved: a tool sets it for its own canvas). */
-export function setFlat(on: boolean): void { flat.set(on); if (on) flatSheet(); mark(); }
-// While flat nothing moves on the page: transitions and CSS animations end at once (their final look), smooth
-// scrolling is off. One constructed sheet under `:root[data-m-flat]` (no <style>: CSP-safe), added once.
-const FLAT_CSS = ":root[data-m-flat], :root[data-m-flat] *, :root[data-m-flat] *::before, :root[data-m-flat] *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }";
-let sheetDone = false;
-function flatSheet(): void {
-  const d = globalThis.document as (Document & { adoptedStyleSheets?: CSSStyleSheet[] }) | undefined;
-  if (sheetDone || !d?.adoptedStyleSheets || typeof CSSStyleSheet !== "function") return;
-  sheetDone = true;
-  try { const sh = new CSSStyleSheet(); sh.replaceSync(FLAT_CSS); d.adoptedStyleSheets = [...d.adoptedStyleSheets, sh]; } catch { /* an old browser */ }
-}
+export function setFlat(on: boolean): void { flat.set(on); mark(); if (on) void import("./flat-sheet.ts").then((m) => m.flatSheet()).catch(() => {}); }
 /** true / false forces reduced motion on or off; null follows the system again. */
 export function setReducedOverride(on: boolean | null): void { override.set(on); mark(); }
 

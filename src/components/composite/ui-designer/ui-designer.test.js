@@ -6,7 +6,15 @@ import assert from "node:assert/strict";
 import { installDom } from "../../../testing/dom.ts";
 const { document } = installDom({ url: "http://localhost/" });
 const { h, render, signal } = await import("../../../index.ts");
-const { UiDesigner, createDesigner, DesignLayers, DesignInspector, DesignPalette, DesignCanvas, DesignPreview, propsFromTable } = await import("../../../designer/index.ts");
+const { createDesigner, propsFromTable, UiDesigner: LazyUiDesigner } = await import("../../../designer/index.ts");
+// the screens load on first use (lazy chunks); the tests use their modules directly, and one test checks the lazy shell
+const { UiDesigner } = await import("./ui.ts");
+const { DesignLayers } = await import("./layers.ts");
+const { DesignInspector } = await import("./inspector.ts");
+const { DesignPalette } = await import("./palette.ts");
+const { DesignCanvas } = await import("./canvas.ts");
+const { DesignPreview } = await import("./preview.ts");
+const until = async (fn, ms = 2000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) throw new Error("timed out"); await new Promise((r) => setTimeout(r, 10)); } };
 
 const SRC = `import { Button, Stack } from "march/ui";
 
@@ -177,7 +185,8 @@ test("designModePlugin: a panel, a command and the design service; the screen de
   assert.deepEqual(shown, ["design"]);
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => panel.content(), host);
-  assert.ok(host.querySelector(".m-uid"), "the designer is on the screen");
+  await until(() => host.querySelector(".m-uid"));
+  assert.ok(host.querySelector(".m-uid"), "the designer is on the screen (its screen loaded on first show)");
   assert.match(host.querySelector(".m-dzm-file").textContent, /src\/main\.tsx/);
   const d = svc.designer();
   d.setAttr(d.doc().roots[0].items[1], "variant", "primary");
@@ -234,6 +243,7 @@ test("designModePlugin: leaving design mode (button, toggle, Escape with nothing
   const svc = kit.service("design");
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => kit.panels().find((p) => p.id === "design").content(), host);
+  await until(() => host.querySelector(".m-dzm-bar"));
   // 1. the "Tasarımdan çık" button
   svc.open();
   assert.ok(svc.active());
@@ -320,4 +330,14 @@ test("DesignCanvas: with the pointer still, a wheel scroll hovers the element no
   assert.equal(host.querySelector(".m-dz-box.is-hover").style.getPropertyValue("translate"), "0px 100px");
   dispose();
   delete document.elementsFromPoint; delete document.elementFromPoint;
+});
+
+test("the entry is light: UiDesigner is a lazy shell that draws a skeleton, then the designer", async () => {
+  const text = signal(SRC);
+  const d = createDesigner({ file: { path: "/src/main.tsx", text, set: (t) => text.set(t) } });
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(LazyUiDesigner, { designer: d, content: null }), host);
+  await until(() => host.querySelector(".m-uid"));
+  assert.ok(host.querySelector(".m-dz"), "the canvas arrived with it");
+  dispose();
 });

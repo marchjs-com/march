@@ -19,23 +19,15 @@ import { trash } from "../../../icons/glyphs/trash.ts";
 import { code as codeIcon } from "../../../icons/glyphs/code.ts";
 import { undo as undoIcon } from "../../../icons/glyphs/undo.ts";
 import { redo as redoIcon } from "../../../icons/glyphs/redo.ts";
-import { monitor } from "../../../icons/glyphs/monitor.ts";
-import { phone } from "../../../icons/glyphs/phone.ts";
-import { columns } from "../../../icons/glyphs/columns.ts";
 import { play } from "../../../icons/glyphs/play.ts";
 import { designKey, type Designer, type DesignDrop } from "./designer.ts";
+import { DEVICES, type DesignDevice } from "./devices.ts";
+export type { DesignDevice };
 import type { DataSel } from "./data-items.ts";
 import { plus } from "../../../icons/glyphs/plus.ts";
 import { arrowDown } from "../../../icons/glyphs/arrowDown.ts";
 import { edit as editIcon } from "../../../icons/glyphs/edit.ts";
 
-/** A device width: "fill" uses the canvas width; a number is CSS px (with its height for the frame). */
-export interface DesignDevice { id: string; label: string; width: number | "fill"; height?: number; icon?: unknown }
-export const DEVICES: readonly DesignDevice[] = [
-  { id: "desktop", label: "Masaüstü", width: "fill", icon: monitor },
-  { id: "tablet", label: "Tablet", width: 820, height: 1180, icon: columns },
-  { id: "phone", label: "Telefon", width: 390, height: 844, icon: phone },
-];
 
 export interface DesignCanvasProps {
   /** The designer (createDesigner). @tr Tasarımcı (createDesigner). */
