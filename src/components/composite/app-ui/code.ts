@@ -25,6 +25,7 @@ import type { GutterService } from "./debug.ts";
 import { hotkeys } from "../../../managers/hotkey/index.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { toast } from "../../overlays/toast/index.ts";
+import { formatterFor } from "./format.ts";
 
 /** What a language service plugin provides (service "language"). */
 export interface LanguageService {
@@ -187,6 +188,8 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
           return h(CodeEditor, {
             class: "m-app-code", get value() { return file.text(); }, onChange: (text: string) => file.set?.(text), readonly: !file.set,
             lang: codeLang(file.path), label: file.path, multiline: true, complete, suggest: "ghost", moreShortcuts: appKeys,
+            // CSS and JSON: their own formatters (Shift + Alt + F and the format button); scripts use TypeScript's below
+            ...((fmt) => (fmt ? { format: fmt } : {}))(formatterFor(file.path)),
             // the row picked out: TypeScript's definition (March's rows bring their own); in a call: its signature
             ...(ts ? {
               describe: async (it: CodeSuggestion, at: { value: string; at: number }): Promise<CodeDoc | null> => {

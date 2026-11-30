@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "2cbfa46e94ca9cc1a362415c4f76d169"
+   "hash": "663aa247ab2dc22163db7e6eeafca953"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "4bb8823de175ebf63043a15290130816"
+   "hash": "9cfc793e75dac2fe5f02e74e65fca495"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -4402,6 +4402,24 @@
    "name": "TreeEditor",
    "what": "refresh",
    "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
   }
  ]
 }
