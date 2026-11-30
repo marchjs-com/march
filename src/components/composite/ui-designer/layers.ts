@@ -78,13 +78,13 @@ export function DesignLayers(props: DesignLayersProps): Element {
       role: "treeitem", "data-key": k, "aria-level": String(depth + 1), "aria-selected": () => String(selKeys().has(k)),
       ...(kids.length ? { "aria-expanded": String(open) } : {}),
       tabindex: () => (selKeys().has(k) || (!selKeys().size && depth === 0) ? "0" : "-1"),
-      onPointerenter: () => d.hover.set(pathOf(untrack(d.doc), x)),
-      onPointerdown: (e: PointerEvent) => {
+      onPointerEnter: () => d.hover.set(pathOf(untrack(d.doc), x)),
+      onPointerDown: (e: PointerEvent) => {
         if ((e.target as Element).closest(".m-dzl-fold")) return;
         if (e.shiftKey || e.ctrlKey || e.metaKey) d.select(x, { add: true }); else d.select(x);
         rowDrag(e, x, listEl);
       },
-      onKeydown: (e: KeyboardEvent) => {
+      onKeyDown: (e: KeyboardEvent) => {
         if (e.key === "ArrowRight" && kids.length && !open) { e.preventDefault(); toggle(k); return; }
         if (e.key === "ArrowLeft" && kids.length && open) { e.preventDefault(); toggle(k); return; }
         if (designKey(d, e)) queueMicrotask(() => (listEl.querySelector<HTMLElement>(".m-dzl-row.is-sel"))?.focus({ preventScroll: false }));

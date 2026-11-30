@@ -929,7 +929,7 @@
    "paths": [
     "src/components/landing/reveal"
    ],
-   "hash": "ded6ed9460ac5cbe3f116e9ed79bbf81"
+   "hash": "848fce54a20e944ee9b846ed80d1886b"
   },
   "RichTextEditor": {
    "frozen": "2026-11-20",
@@ -5998,6 +5998,12 @@
    "name": "Testimonials",
    "what": "refresh",
    "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Reveal",
+   "what": "refresh",
+   "reason": "Flat rule moved to the lazy flat sheet: reveal.css is back to its earlier text"
   }
  ]
 }

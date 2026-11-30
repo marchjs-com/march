@@ -41,7 +41,7 @@ export function DesignScreen(props: { ctx: { o: DesignModeOptions; current: Acce
     if (d && untrack(d.selected).length) return;
     e.preventDefault(); p.svc.close();
   };
-  return h("div", { class: "m-dzm", onKeydown: onKey },
+  return h("div", { class: "m-dzm", onKeyDown: onKey },
     h("div", { class: "m-dzm-bar" },
       h("strong", { class: "m-dzm-title" }, o.title ?? t`Design mode`),
       () => {

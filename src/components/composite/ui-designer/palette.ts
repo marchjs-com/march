@@ -97,8 +97,8 @@ export function DesignPalette(props: DesignPaletteProps): Element {
         type: "button", class: "m-dzp-card", ref: (x: HTMLElement) => { el = x; }, title: it.summary ?? null,
         "aria-label": `${it.title ?? it.name}${it.title ? ` (${it.name})` : ""}${it.summary ? `. ${it.summary}` : ""}`, "aria-describedby": hint,
         disabled: d.readonly,
-        onPointerdown: (e: PointerEvent) => { e.preventDefault(); el.focus(); drag(e, it, el); },
-        onKeydown: (e: KeyboardEvent) => { if (isActivateKey(e)) { e.preventDefault(); d.add(it); } },
+        onPointerDown: (e: PointerEvent) => { e.preventDefault(); el.focus(); drag(e, it, el); },
+        onKeyDown: (e: KeyboardEvent) => { if (isActivateKey(e)) { e.preventDefault(); d.add(it); } },
       }, props.renderCard ? props.renderCard(it) : [
         h("span", { class: cx("m-dzp-glyph", it.section && "is-section"), "aria-hidden": "true" }, (it.title ?? it.name).slice(0, 1)),
         h("span", { class: "m-dzp-names" },

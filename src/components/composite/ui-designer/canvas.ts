@@ -3,7 +3,9 @@
 // pointer, the selection with its name and quick actions, and where a dragged component would land. Device widths,
 // zoom and an "interact" switch (the page gets the pointer back) are in its bar. A click selects, Shift adds, a double
 // click edits a text in place, a drag moves an element; the designer's keys work while it has focus.
-import { signal, computed, effect, untrack, onCleanup } from "../../../core/reactive.ts";
+import { signal, computed, effect, untrack, onCleanup, runWithOwner } from "../../../core/reactive.ts";
+import { on } from "../../../core/util.ts";
+import { observeSize } from "../../../ui/observe.ts";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { val, cx, setStyle, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
@@ -214,11 +216,11 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   };
 
   // the page changes on its own (a rebuild, an animation, a scroll): watch it
-  let watched: Document | null = null, unwatch = (): void => {}, loadsOf: HTMLIFrameElement | null = null;
+  let watched: Document | null = null, unwatch = (): void => {}, loadsOf: HTMLIFrameElement | null = null, offLoad = (): void => {};
   const watch = (): void => {
     // a new frame (the host reloaded it): listen to its loads
     const f = frame();
-    if (f !== loadsOf) { loadsOf?.removeEventListener("load", onLoad); f?.addEventListener("load", onLoad); loadsOf = f; }
+    if (f !== loadsOf) { offLoad(); offLoad = runWithOwner(null, () => on(f, "load", onLoad)); loadsOf = f; }
     const doc = pageDoc();
     if (doc === watched) return;
     unwatch(); watched = doc;
@@ -237,14 +239,14 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     const RO = G.ResizeObserver ?? globalThis.ResizeObserver;
     const rob = RO ? new RO(bump) : null;
     if (rob) { rob.observe(doc.documentElement); if (doc.body) rob.observe(doc.body); }
-    doc.addEventListener("scroll", bump, { capture: true, passive: true });
-    win?.addEventListener("resize", bump);
-    unwatch = () => { mo?.disconnect(); rob?.disconnect(); doc.removeEventListener("scroll", bump, { capture: true }); win?.removeEventListener("resize", bump); };
+    // no owner: these live as long as this page is watched (unwatch removes them), not as long as the caller
+    const offs = runWithOwner(null, () => [on(doc, "scroll", bump, { capture: true, passive: true }), on(win, "resize", bump)]);
+    unwatch = () => { mo?.disconnect(); rob?.disconnect(); for (const off of offs) off(); };
     redraw();
   };
   function onLoad(): void { watch(); tick.set(untrack(tick) + 1); }
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { fit(); redraw(); }) : null;
-  onCleanup(() => { unwatch(); loadsOf?.removeEventListener("load", onLoad); ro?.disconnect(); });
+  let offStage = (): void => {};
+  onCleanup(() => { unwatch(); offLoad(); offStage(); });
 
   // ---------------------------------------------------------------------------------------------- device and zoom
   const scale = signal(1);
@@ -525,13 +527,13 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (!m) return null;
     const close = (): void => { menuAt.set(null); view.focus({ preventScroll: true }); };
     const list = h("div", { class: "m-dz-menu", role: "menu", tabindex: "-1",
-      onKeydown: (e: KeyboardEvent) => {
+      onKeyDown: (e: KeyboardEvent) => {
         const items = [...list.querySelectorAll<HTMLElement>("[role=menuitem]:not([disabled])")], at = items.indexOf(list.ownerDocument.activeElement as HTMLElement);
         if (e.key === "Escape") { e.preventDefault(); close(); }
         else if (e.key === "ArrowDown") { e.preventDefault(); items[(at + 1) % items.length]?.focus(); }
         else if (e.key === "ArrowUp") { e.preventDefault(); items[(at - 1 + items.length) % items.length]?.focus(); }
       },
-      onFocusout: (e: FocusEvent) => { if (!list.contains(e.relatedTarget as Node)) menuAt.set(null); },
+      onFocusOut: (e: FocusEvent) => { if (!list.contains(e.relatedTarget as Node)) menuAt.set(null); },
     }, m.items.filter((x): x is NonNullable<MenuEntry> => !!x).map((x) => h("button", { type: "button", role: "menuitem", class: cx("m-dz-menuitem", x.danger && "is-danger"), disabled: !!x.disabled, onClick: () => { close(); x.run(); } }, x.label))) as HTMLElement;
     setStyle(list, { translate: `${Math.round(m.x)}px ${Math.round(m.y)}px` });
     queueMicrotask(() => list.querySelector<HTMLElement>("[role=menuitem]:not([disabled])")?.focus());
@@ -551,14 +553,14 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", editing() && "is-editing", props.motion === false && "is-still", val(props.class)) },
     toolbarEl(),
     h("div", { class: "m-dz-viewwrap" },
-      h("div", { class: "m-dz-stage", ref: (x: HTMLElement) => { stage = x; ro?.observe(x); x.addEventListener("scroll", () => redraw(), { passive: true }); } },
+      h("div", { class: "m-dz-stage", ref: (x: HTMLElement) => { stage = x; const offs = runWithOwner(null, () => [observeSize(x, () => { fit(); redraw(); }), on(x, "scroll", () => redraw(), { passive: true })]); offStage = () => { for (const off of offs) off(); }; } },
         h("div", { class: "m-dz-device", ref: (x: HTMLElement) => { dev = x; } }, props.content ?? h("p", { class: "m-dz-empty" }, () => L("empty", () => t`The page appears here once it is built.`))),
       ),
       h("div", {
         class: "m-dz-view", tabindex: "0", role: "application",
         "aria-label": () => L("region", () => t`Design canvas: click to select, double click to edit a text, drag to move; Delete, Ctrl+D, arrows`),
         ref: (x: HTMLElement) => { view = x; },
-        onPointermove: onMove, onPointerleave: () => { lastPointer = null; d.hover.set(null); hoverDataEl.set(null); }, onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey, onContextmenu: onMenu,
+        onPointerMove: onMove, onPointerLeave: () => { lastPointer = null; d.hover.set(null); hoverDataEl.set(null); }, onPointerDown: onDown, onDblClick: onDbl, onKeyDown: onKey, onContextMenu: onMenu,
         onWheel: (e: WheelEvent) => {
           // the stage scrolls under the layer; Ctrl+wheel zooms a device
           if (e.ctrlKey && untrack(device).width !== "fill") { e.preventDefault(); const z = untrack(zoom), cur = z === "fit" ? untrack(scale) : z; zoom.set(Math.min(2, Math.max(0.25, Math.round((cur - Math.sign(e.deltaY) * 0.1) * 100) / 100))); return; }

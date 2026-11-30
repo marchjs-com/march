@@ -97,7 +97,8 @@ export function searchPalette(items: readonly PaletteItem[], query: string): Pal
     return words.every((w) => hay.includes(w));
   });
 }
-/** Elements known to hold children (HTML containers; components flagged `container` in the palette). */
+// elements known to hold children
 const HTML_CONTAINERS = new Set(["div", "section", "main", "header", "footer", "nav", "article", "aside", "ul", "ol", "li", "form", "fieldset", "label", "p", "span", "h1", "h2", "h3", "h4", "h5", "h6", "figure", "details", "summary", "table", "tbody", "thead", "tr", "td", "th"]);
+/** Whether an element can hold children: an HTML container, or a component flagged `container` in the palette. */
 export const isContainerTag = (name: string, palette?: readonly PaletteItem[]): boolean =>
   !name || HTML_CONTAINERS.has(name) || !!palette?.some((p) => p.name === name && p.container);

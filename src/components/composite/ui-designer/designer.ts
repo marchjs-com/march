@@ -10,6 +10,7 @@ import { isTextOnly, type JsxNode } from "../../../designer/jsx.ts";
 import type { Place } from "../../../designer/edit.ts";
 import type { MaybeFn } from "../../../ui/util.ts";
 import { val } from "../../../ui/util.ts";
+import { load, save } from "../../../core/util.ts";
 
 /** What is being dragged: a palette item (a new element) or an element of the file (a move). */
 export type DesignDrag = { item: PaletteItem; node?: undefined } | { node: JsxNode; item?: undefined };
@@ -55,8 +56,6 @@ export interface Designer extends DesignDoc {
   data: DataItems;
 }
 
-const read = (key: string): string[] => { try { return JSON.parse(localStorage.getItem(key) ?? "[]") as string[]; } catch { return []; } };
-
 /** `const d = createDesigner({ file, palette, props })`, then `<UiDesigner designer={d} canvas={…} />`. */
 export function createDesigner(o: DesignerOptions): Designer {
   const doc = createDesignDoc(o.file);
@@ -74,7 +73,7 @@ export function createDesigner(o: DesignerOptions): Designer {
   const loaded = signal<ReadonlyMap<string, readonly PropInfo[]>>(new Map());
   const asked = new Set<string>();
   const key = o.storageKey ?? "m.designer.favorites";
-  const favorites = signal<readonly string[]>(read(key));
+  const favorites = signal<readonly string[]>(load<string[]>(key, []));
   const d: Designer = {
     ...doc,
     data,
@@ -104,7 +103,7 @@ export function createDesigner(o: DesignerOptions): Designer {
     toggleFavorite(name) {
       const cur = untrack(favorites);
       favorites.set(cur.includes(name) ? cur.filter((x) => x !== name) : [...cur, name]);
-      try { localStorage.setItem(key, JSON.stringify(untrack(favorites))); } catch { /* private mode */ }
+      save(key, untrack(favorites));
     },
     drag: signal<DesignDrag | null>(null),
     over: signal<{ x: number; y: number } | null>(null),
