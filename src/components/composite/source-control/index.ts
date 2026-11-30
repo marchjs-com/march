@@ -418,7 +418,8 @@ export function SourceControl(props: SourceControlProps = {}): Element {
 
   // ---------- commit box ----------
   const commitBox = () => h("div", { class: "m-scm-commit" },
-    Textarea({ value: message, rows: 2, placeholder: () => (amend() ? t`Message (empty: keep the last one)` : L.message ?? t`Message (Ctrl+Enter to commit)`), "aria-label": L.message ?? t`Commit message`,
+    // Textarea reads `placeholder` as a string inside its own binding: a getter keeps it live (amend changes it)
+    Textarea({ value: message, rows: 2, get placeholder() { return amend() ? t`Message (empty: keep the last one)` : L.message ?? t`Message (Ctrl+Enter to commit)`; }, "aria-label": L.message ?? t`Commit message`,
       onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void commit(e.shiftKey ? "push" : undefined); } } } as never),
     h("div", { class: "m-scm-commit-row" },
       Checkbox({ value: amend, label: L.amend ?? t`Amend last commit` } as never),

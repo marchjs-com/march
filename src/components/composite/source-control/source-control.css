@@ -2,7 +2,8 @@
    the graph lanes use --m-cat-1…8. Logical properties throughout (RTL). */
 .m-scm {
   --m-scm-row: 1.9rem;
-  display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; min-inline-size: 0;
+  /* fills its host; the list area scrolls, and at very small heights the whole panel scrolls */
+  display: flex; flex-direction: column; block-size: 100%; max-block-size: 100%; min-block-size: 0; min-inline-size: 0; overflow: auto; box-sizing: border-box;
   background: var(--m-bg); color: var(--m-text); font-size: var(--m-text-sm); text-align: start;
 }
 .m-scm-spacer { flex: 1; }
@@ -23,8 +24,10 @@
 .m-scm-commit .m-textarea { min-block-size: 2.6rem; max-block-size: 12rem; }
 .m-scm-commit-row { display: flex; align-items: center; gap: var(--m-space-2); flex-wrap: wrap; }
 
-.m-scm-tabs { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
-.m-scm-tabs > [role="tabpanel"] { flex: 1; min-block-size: 0; overflow: auto; }
+.m-scm > * { flex: none; }
+.m-scm > .m-scm-tabs { flex: 1 1 auto; min-block-size: 9rem; display: flex; flex-direction: column; }
+.m-scm-tabs > .m-tabs-bar, .m-scm-tabs > .m-tabs-head { flex: none; padding-inline: var(--m-space-2); }
+.m-scm-tabs > .m-tabs-panel { flex: 1 1 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding-top: 0; }
 
 .m-scm-group { padding-block-end: var(--m-space-1); }
 .m-scm-group-head { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--m-space-2);

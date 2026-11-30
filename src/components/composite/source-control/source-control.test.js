@@ -168,3 +168,28 @@ test("SourceControl: called without props it shows the no-repository state", asy
   assert.ok(m.el.querySelector(".m-scm"));
   m.dispose();
 });
+
+test("SourceControl: the commit box placeholder is text and follows amend; Turkish texts with the tr pack", async () => {
+  const { messages, setLocale } = await import("../../../core/i18n.ts");
+  const { default: tr } = await import("../../../i18n/tr.ts");
+  const fs = memFs();
+  const repo = await initRepo(fs, { author });
+  await fs.writeFile("/x.txt", "x\n"); await repo.add("."); await repo.commit({ message: "x" });
+  const m = mount(() => h(SourceControl, { repo, motion: false }));
+  await until(() => m.el.querySelector(".m-scm-commit textarea"));
+  const ta = m.el.querySelector(".m-scm-commit textarea");
+  assert.equal(ta.getAttribute("placeholder"), "Message (Ctrl+Enter to commit)");
+  const box = m.el.querySelector(".m-scm-commit .m-check-input");
+  box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); box.dispatchEvent(new Event("input", { bubbles: true }));
+  await tick();
+  assert.equal(ta.getAttribute("placeholder"), "Message (empty: keep the last one)");
+  m.dispose();
+  messages("tr", tr); await setLocale("tr");
+  try {
+    const t2 = mount(() => h(SourceControl, { repo, motion: false }));
+    await until(() => t2.el.querySelector('[role="tab"]'));
+    assert.deepEqual([...t2.el.querySelectorAll('[role="tab"]')].map((x) => x.textContent.replace(/\d+$/, "")), ["Değişiklikler", "Geçmiş", "Dallar", "Raf"]);
+    assert.equal(t2.el.querySelector(".m-scm-commit textarea").getAttribute("placeholder"), "Mesaj (Ctrl+Enter ile commit)");
+    t2.dispose();
+  } finally { await setLocale("en"); }
+});
