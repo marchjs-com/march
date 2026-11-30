@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "663aa247ab2dc22163db7e6eeafca953"
+   "hash": "2573fd4fca7116ac25d29fc4a2b4b2c0"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -4868,6 +4868,18 @@
   {
    "at": "2026-11-30",
    "name": "VirtualList",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "TS worker: import help for project files and packages"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
    "what": "refresh",
    "reason": "changed by two fixes found by the API docs rewrite (merge)"
   }
