@@ -101,7 +101,7 @@ export async function readTextOr(fs: FileSystem, path: string, fallback = ""): P
 }
 
 /** What `walk` skips: a path (absolute) and whether it is a folder; a skipped folder is not entered. */
-export type IgnoreFn = (path: string, isDir: boolean) => boolean;
+export type IgnoreFn = (path: string, isDir?: boolean) => boolean;
 /** Every path under `dir` (depth first, folders before their files, names in order), skipping what `ignore` says. */
 export async function* walk(fs: FileSystem, dir = "/", o: { ignore?: IgnoreFn; files?: boolean } = {}): AsyncGenerator<{ path: string; type: FsType }> {
   const list = (await fs.readdir(dir)).sort((a, b) => (a.type === b.type ? (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : a.type === "dir" ? -1 : 1));
@@ -479,7 +479,7 @@ export function localFs(root: DirHandle, o: { kind?: string; poll?: number; poll
     },
   };
   // --- polling: a snapshot of etags under the root, compared while the page is visible
-  const skip: IgnoreFn = o.pollIgnore ?? ((p, isDir) => isDir && /(^|\/)(node_modules|\.git\/objects|\.git\/logs)$/.test(p));
+  const skip: IgnoreFn = o.pollIgnore ?? ((p, isDir) => !!isDir && /(^|\/)(node_modules|\.git\/objects|\.git\/logs)$/.test(p));
   let snap: Map<string, string> | null = null, timer: ReturnType<typeof setInterval> | undefined, busy = false;
   const scan = async (): Promise<Map<string, string>> => {
     const m = new Map<string, string>();
