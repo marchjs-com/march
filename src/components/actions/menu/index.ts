@@ -39,6 +39,8 @@ export interface MenuItemSpec {
   current?: MaybeFn<boolean | undefined>;
   /** A second, quieter line under the label. */
   sub?: MaybeFn<string | undefined>;
+  /** The language the label is written in ("tr", "ar"…): its `lang` (and `dir="auto"`), so a screen reader pronounces it in that language (a language list). */
+  lang?: string;
   separator?: false;
 }
 /** A menu entry: a plain item, an action(), or a separator ("-" or `{ separator: true }`). */
@@ -68,7 +70,7 @@ export function renderItem(it: MenuItem, args: unknown[], close: (refocus: boole
   const x = isAction(it) ? specOf(it, args) : it;
   const choice = x.checked !== undefined;
   const trail = choice || x.shortcut ? [choice && h(CheckMark, { variant: "bare", label: false, class: "m-menu-check" }), x.shortcut && h(Kbd, { keys: x.shortcut, class: "m-menu-kbd" })] : undefined;
-  const row = { size: "sm" as const, overflow: "wrap" as const, tabindex: "-1", class: cx("m-menu-item", x.danger && "is-danger", x.sub !== undefined && "is-two-line"), lead: x.icon, title: () => val(x.label), trail,
+  const row = { size: "sm" as const, overflow: "wrap" as const, tabindex: "-1", class: cx("m-menu-item", x.danger && "is-danger", x.sub !== undefined && "is-two-line"), lead: x.icon, title: x.lang ? () => h("span", { lang: x.lang, dir: "auto" }, val(x.label)) : () => val(x.label), trail,
     ...(x.sub !== undefined ? { sub: () => val(x.sub) } : {}), ...(x.current !== undefined ? { active: () => !!val(x.current) } : {}) };
   // a link closes the menu once its click is done: closing at once takes the link out of the page before the router's
   // click (delegated to the document) reaches it, and the browser then loads the address instead

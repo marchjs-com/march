@@ -13,9 +13,10 @@ interface Sig<T> { (): T; peek(): T; set(v: T): T }
 // dicts, missingKeys and fallback are shared with core/i18n-tools.ts (missing, unused, setFallbackLocale live there, so an
 // app that never calls them does not carry them in its start-up chunk); not part of the package API.
 export const dicts = new Map<string, Dict>();
-const loaders = new Map<string, () => Promise<{ default: Dict } | Dict>>();
+// loaders and version are shared with i18n/locales.ts too (knownLocales: the languages an app has)
+export const loaders = new Map<string, () => Promise<{ default: Dict } | Dict>>();
 export const missingKeys = new Map<string, Set<string>>();
-const version = signal(0) as unknown as Sig<number>;
+export const version = signal(0) as unknown as Sig<number>;
 export const fallback = { loc: "en" };
 /** The active locale as a signal ("tr", "en" …); change it with setLocale(). */
 export const locale = signal(globalThis.navigator?.language?.slice(0, 2) ?? "en", { name: "locale" }) as unknown as Sig<string>;
@@ -30,7 +31,7 @@ export function messages(loc: string, dict: Dict): void {
   version.set(version.peek() + 1);
 }
 /** Register a lazy pack: loaded the first time `setLocale(loc)` is called. */
-export function loadLocale(loc: string, loader: () => Promise<{ default: Dict } | Dict>): void { loaders.set(loc, loader); }
+export function loadLocale(loc: string, loader: () => Promise<{ default: Dict } | Dict>): void { loaders.set(loc, loader); version.set(version.peek() + 1); }
 
 /** Switch language (loads a lazy pack first). Updates <html lang dir>. Only text bound to t() re-renders. */
 export async function setLocale(loc: string): Promise<void> {

@@ -2,3 +2,4 @@
 export { t, locale, setLocale, messages, loadLocale, dir, format } from "../core/i18n.ts";
 export { missing, setFallbackLocale, unused, typed, tKey, removeMessages } from "../core/i18n-tools.ts";
 export type { VarsOf } from "../core/i18n-tools.ts";
+export { knownLocales, matchLocale, languageName, startLocale, savedLocale, saveLocale, LOCALE_KEY, type StartLocaleOptions } from "./locales.ts";
