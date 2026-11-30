@@ -297,6 +297,12 @@ test("compiler: a type list that holds an object type with generics of its own (
   }
 });
 
+test("compiler: a function named of called with type arguments is a call, not JSX; for…of still works", () => {
+  const out = c("type S = { n: number }\nconst of = <T,>(o?: object) => o as T\nconst ch = { a: of<S>({ sticky: true }), b: of<number>() }\nfor (const x of [1]) console.log(x)\nfor (const [k] of [[1]]) console.log(k)\nexport const X = () => <p>{String(ch.a)}</p>\n");
+  assert.ok(out.includes("a: of<S>({ sticky: true }), b: of<number>()"), "the calls are left as they are");
+  assert.ok(out.includes("for (const x of [1])") && out.includes("for (const [k] of [[1]])"), "for…of is kept");
+});
+
 test("compiler: a $ declaration ending in TypeScript's non-null ! ends at the line break", () => {
   const out = c("let $who = 'a'\nconst $p = [1, 2].find((x) => x === 1)!\nconst m = new Map<string, number>()\nconst k = !$who\nexport const X = () => <p>{$p}</p>\n");
   assert.match(out, /const \$p = _\$signal\(\[1, 2\]\.find\(\(x\) => x === 1\)!\)/);

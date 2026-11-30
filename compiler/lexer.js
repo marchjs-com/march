@@ -17,6 +17,14 @@ export function exprAllowed(prev) {
   if (prev.t === "punct") return !/^[)\]}]$/.test(prev.v) && prev.v !== "++" && prev.v !== "--";
   return true;
 }
+/**
+ * identKind with the token before it: `of` is the for…of keyword only right after the loop's name or pattern
+ * (`x of`, `] of`, `} of`); anywhere else it is a name (`of<T>(…)`, `{ a: of }`), so a `<` after it is a type list.
+ */
+export function wordKind(v, prev) {
+  if (v === "of" && !(prev?.t === "id" || prev?.t === "kw" && !KEYWORDS_EXPR_BEFORE.has(prev.v) || prev?.v === "]" || prev?.v === "}")) return "id";
+  return identKind(v);
+}
 export function identKind(v) {
   return KEYWORDS_EXPR_BEFORE.has(v) || /^(if|while|for|switch|catch|with|let|const|var|function|async|class|import|this|super|true|false|null|undefined)$/.test(v) ? "kw" : "id";
 }

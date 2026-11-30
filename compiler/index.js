@@ -6,7 +6,7 @@
 //   - auto imports for runtime names and project components; `css`…`` extraction; t`…` key collection; the texts
 //     people read (JSX text and text attributes) collected for the locale file
 // It is a careful scanner, not a full parser: write normal, semicolon-or-newline separated JavaScript.
-import { isIdStart, isIdPart, exprAllowed, identKind, skipString, skipComment, skipRegex, syntax, jsxText, lineCol } from "./lexer.js";
+import { isIdStart, isIdPart, exprAllowed, identKind, wordKind, skipString, skipComment, skipRegex, syntax, jsxText, lineCol } from "./lexer.js";
 import { importTs } from "./load-ts.js";
 
 /** The `>` that closes the type list opened at `i` (`<string, { a: Set<number> }>`): nested `<…>` count, `=>` and strings
@@ -327,7 +327,7 @@ class Transformer {
           if (!this.isObjectKey(prev)) this.used.add(word);
         }
         out.push(word);
-        prev = afterDot ? { t: "id" } : { t: identKind(word), v: word };
+        prev = afterDot ? { t: "id" } : { t: wordKind(word, prev), v: word };
         continue;
       }
       // punctuation
@@ -582,7 +582,7 @@ class Transformer {
       if (c === '"' || c === "'" || c === "`") { i = c === "`" ? this.skipTemplate(i) : skipString(src, i); prev = { t: "str" }; lastEnd = i; continue; }
       if (c === "/" && exprAllowed(prev)) { i = skipRegex(src, i); prev = { t: "str" }; lastEnd = i; continue; }
       if (c === "<" && exprAllowed(prev) && /[A-Za-z_$>]/.test(src[i + 1] ?? "")) { const save = this.pos; this.pos = i; this.jsx(true); i = this.pos; this.pos = save; prev = { t: "jsx" }; lastEnd = i; continue; }
-      if (isIdStart(c)) { let j = i + 1; while (isIdPart(src[j] ?? "")) j++; const w = src.slice(i, j); prev = { t: identKind(w), v: w }; i = j; lastEnd = i; continue; }
+      if (isIdStart(c)) { let j = i + 1; while (isIdPart(src[j] ?? "")) j++; const w = src.slice(i, j); prev = { t: wordKind(w, prev), v: w }; i = j; lastEnd = i; continue; }
       if (/[0-9]/.test(c)) { while (/[\w.]/.test(src[i] ?? "")) i++; prev = { t: "num" }; lastEnd = i; continue; }
       if (c === "(" || c === "[" || c === "{") depth++;
       else if (c === ")" || c === "]" || c === "}") { if (depth === 0) return i; depth--; }
