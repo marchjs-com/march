@@ -42,7 +42,9 @@ export const EDITOR_FORMAT = "march.editor/1";
 export const HADI_EDITOR_FORMAT = "hadi.editor/1";
 
 /** A schema node of a form editor: JSON Schema with titles, defaults and the widget to use. */
-export interface EditorSchema extends Omit<JsonSchema, "properties" | "items" | "additionalProperties"> {
+export interface EditorSchema extends Omit<JsonSchema, "properties" | "items" | "additionalProperties" | "format"> {
+  /** JSON Schema formats (email, uri, date, date-time) and the form's own (color, time, password). */
+  format?: string;
   title?: string;
   /** Turkish title (used when the locale is Turkish). */
   "x-tr"?: string;
@@ -173,13 +175,12 @@ export function widgetOf(s: EditorSchema): string {
   if (type === "number") return s.minimum !== undefined && s.maximum !== undefined ? "slider" : "number";
   if (type === "array") return s.items?.enum ? "multi" : s.items && (s.items.type === "object" || s.items.properties) ? "items" : "list";
   if (type === "object") return s.properties ? "group" : "map";
-  switch (s.format as string | undefined) {
+  switch (s.format) {
     case "color": return "color";
     case "date": return "date";
     case "date-time": return "datetime";
     case "time": return "time";
     case "password": return "password";
-    case "textarea": return "textarea";
   }
   return (s.maxLength ?? 0) > 160 ? "textarea" : "text";
 }
@@ -233,7 +234,7 @@ function rowOf(s: EditorSchema, key: string, name: string, w: string, group: str
   row.keywords = `${name} ${s.title ?? ""} ${s["x-tr"] ?? ""}`;
   row.validate = (v) => {
     if (required && (v === undefined || v === null || v === "")) return t`Required`;
-    return validateJson(v, s as JsonSchema)[0]?.message ?? null;
+    return v === undefined || v === null || v === "" ? null : validateJson(v, s as unknown as JsonSchema)[0]?.message ?? null;
   };
   const ctl = own?.[w] ?? (w === "items" ? itemsControl(s) : WIDGETS[w]);
   if (ctl) row.control = Object.keys(opts).length ? (p: Record<string, unknown>) => ctl(Object.defineProperties({ ...opts }, Object.getOwnPropertyDescriptors(p))) : ctl;
@@ -266,7 +267,7 @@ export function FormFields(props: { schema: EditorSchema; ui?: EditorDef["ui"]; 
   const rows = rowsOf({ schema: props.schema, ...(props.ui ? { ui: props.ui } : {}) }, props.components ? { components: props.components } : {});
   const flat = computed((): Values => { const v = props.value() ?? {}; return Object.fromEntries(rows.map((r) => [r.key, getPath(v, r.key.split("."))])); });
   return h(PropertyGrid, {
-    properties: rows, get value() { return flat(); }, label: props.label ?? t`Fields`, history: false, dirty: false,
+    properties: rows, get value() { return flat() ?? {}; }, label: props.label ?? t`Fields`, history: false, dirty: false,
     setValue: (next: Values) => {
       let out = untrack(props.value) ?? {};
       const before = untrack(flat);
@@ -289,7 +290,7 @@ const defaultViews: ViewResolver = async (name) => {
 /** A form editor over a document: the form, its problems and the live view. */
 export function FormEditor(props: { def: EditorDef; value: () => Values; onChange: (v: Values) => void; views?: ViewResolver; components?: Record<string, PropertyControl> }): Element {
   const def = props.def;
-  const problems = computed(() => validateJson(props.value(), def.schema as JsonSchema).slice(0, 6));
+  const problems = computed(() => validateJson(props.value(), def.schema as unknown as JsonSchema).slice(0, 6));
   const form = h("div", { class: "m-edf" },
     def.description ? h("p", { class: "m-edf-desc" }, def.description) : null,
     () => (problems().length ? h("ul", { class: "m-edf-problems", role: "status" }, problems().map((p) => h("li", null, h("code", null, p.path.join(".") || "/"), " ", p.message))) : null),
