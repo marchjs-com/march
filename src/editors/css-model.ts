@@ -271,8 +271,9 @@ export function lintCss(nodes: readonly CssNode[], o: { supports?: (prop: string
         out.push({ path: b.path, prop: d.prop, level: "error", message: `"${d.prop}: ${d.value}" geçerli bir değer değil; tarayıcı bu satırı yok sayar.` });
       }
       if (!d.prop.startsWith("--") && HEX.test(d.value)) {
-        const tok = o.tokens?.(d.prop, d.value);
-        out.push({ path: b.path, prop: d.prop, level: "info", message: `"${d.prop}" sabit bir renk kullanıyor; tema değişince uymaz. ${tok ? `Tema belirteci öner: ${tok}` : "Bir tema belirteci (var(--m-…)) kullan."}`, ...(tok ? { fix: tok } : {}) });
+        const tok = /shadow/.test(d.prop) ? undefined : o.tokens?.(d.prop, d.value);
+        const hint = /shadow/.test(d.prop) ? "Bir gölge belirteci kullan: var(--m-shadow-1) … var(--m-shadow-4)." : tok ? `Tema belirteci öner: ${tok}` : "Bir tema belirteci (var(--m-…)) kullan.";
+        out.push({ path: b.path, prop: d.prop, level: "info", message: `"${d.prop}" sabit bir renk kullanıyor; tema değişince uymaz. ${hint}`, ...(tok ? { fix: tok } : {}) });
       }
       if ((d.prop === "animation-name" || d.prop === "animation") && frames.size >= 0) {
         const name = d.prop === "animation-name" ? d.value : splitTop(d.value).find((x) => /^[a-z_][\w-]*$/i.test(x) && !/^(ease|linear|infinite|alternate|both|forwards|backwards|normal|reverse|running|paused|none|ease-in|ease-out|ease-in-out)$/.test(x));

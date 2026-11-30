@@ -106,7 +106,7 @@ function Row(c: Ctx, f: Field, node: () => CssRule | CssAt | null): Element {
   const set = (x: string): void => { const p = untrack(c.path); if (p) c.doc.set(updateAt(untrack(c.nodes), p, (n) => setDecl(n as CssRule, f.prop, x)), { label: t`Set ${f.prop}`, merge: `${p.join(".")}:${f.prop}` }); };
   const bad = computed(() => (value() && !validValue(f.prop, value()) ? `"${value()}" bu özellik için geçerli değil.` : null));
   const chips = (toks: readonly string[]): unknown => h("span", { class: "m-ed-css-chips" }, toks.map((tok) => h("button", { type: "button", class: () => (value() === v(tok) ? "m-ed-css-chip is-on" : "m-ed-css-chip"), title: v(tok), onClick: () => set(v(tok)) }, tok.replace("--m-", ""))));
-  const text = (): unknown => h(TextInput, { get value() { return value(); }, onChange: set, "aria-label": f.label, placeholder: f.prop, error: bad });
+  const text = (): unknown => h(TextInput, { get value() { return value(); }, onChange: set, "aria-label": f.label, placeholder: "—", error: bad });
   let control: unknown;
   switch (f.kind) {
     case "select": control = h(Select, { get value() { return value(); }, onChange: (x: string | null) => set(x ?? ""), options: (f.options ?? []).map((o) => ({ value: o, label: o || "—" })), "aria-label": f.label }); break;
@@ -241,7 +241,7 @@ function CssEditor(props: { doc: Doc; nodes: () => CssNode[]; file: AppFile; ctx
   const preview = ctx.service<CssPreviewService>("css-preview");
   const query = signal(""), view = signal<"visual" | "split">("visual"), sel = signal<number[] | null>(null);
   const blocks = computed(() => outline(nodes()));
-  const findings = computed(() => lintCss(nodes(), { supports: validValue, tokens: (_p, x) => { const m = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/i.exec(x); return m ? nearestToken(m[0]) : undefined; }, ...(preview?.names ? { usedNames: preview.names() } : {}) }));
+  const findings = computed(() => lintCss(nodes(), { supports: validValue, tokens: (p, x) => { if (/shadow/.test(p)) return undefined; const m = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/i.exec(x); return m ? nearestToken(m[0]) : undefined; }, ...(preview?.names ? { usedNames: preview.names() } : {}) }));
   const countAt = (p: number[]): number => findings().filter((f) => f.path.join(".") === p.join(".") && f.level !== "info").length;
   const shown = computed(() => { const q = query().trim().toLowerCase(); return blocks().filter((b) => !q || b.label.toLowerCase().includes(q) || declsOf(b.node).some((d) => `${d.prop}: ${d.value}`.includes(q))); });
   const current = computed((): CssBlock | null => { const p = sel(); return (p && blocks().find((b) => b.path.join(".") === p.join("."))) || null; });
