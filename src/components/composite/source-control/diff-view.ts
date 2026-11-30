@@ -4,6 +4,7 @@ import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { hunks, splitLines, type Hunk } from "../../../git/diff.ts";
 import { Button } from "../../actions/button/index.ts";
+import { cx } from "../../../ui/util.ts";
 
 export interface HunkAction { label: string; icon?: unknown; run: (index: number) => void }
 
@@ -75,5 +76,23 @@ export function ConflictView(p: { text: string; onResolve: (text: string) => voi
         Button({ size: "sm", variant: "ghost", onClick: () => p.onResolve(resolveBlock(p.text, i, "both")), children: p.labels?.both ?? t`Keep both` })),
       h("div", { class: "m-scm-side m-scm-ours" }, h("small", null, `${p.labels?.current ?? t`Current`} · ${part.oursLabel}`), lines(part.ours, "")),
       h("div", { class: "m-scm-side m-scm-theirs" }, h("small", null, `${p.labels?.incoming ?? t`Incoming`} · ${part.theirsLabel}`), lines(part.theirs, "")));
+  }));
+}
+
+export interface BlameRow { line: number; text: string; oid: string; author: { name: string; timestamp: number }; summary: string }
+/** Each line with the commit that last changed it; consecutive lines of one commit share one gutter label. Clicking a
+ *  label calls `onCommit(oid)`. */
+export function BlameView(p: { lines: readonly BlameRow[]; onCommit?: (oid: string) => void }): Element {
+  const hues = new Map<string, number>();
+  const hue = (oid: string) => hues.get(oid) ?? (hues.set(oid, (hues.size % 8) + 1), hues.size);
+  return h("div", { class: "m-scm-blame m-scm-lines", role: "table", "aria-label": t`Blame` }, ...p.lines.map((l, i) => {
+    const first = i === 0 || p.lines[i - 1]!.oid !== l.oid;
+    return h("div", { class: cx("m-scm-blame-row", first && "m-scm-blame-first"), role: "row", style: { "--m-scm-hue": `var(--m-cat-${hue(l.oid)})` } },
+      h("span", { class: "m-scm-blame-who", role: "cell" }, first
+        ? h("button", { type: "button", class: "m-scm-blame-link", title: `${l.oid.slice(0, 10)} · ${l.summary}`, onClick: () => p.onCommit?.(l.oid) },
+          h("span", { class: "m-scm-blame-sum" }, l.summary), h("span", { class: "m-scm-blame-meta" }, `${l.author.name} · ${new Date(l.author.timestamp * 1000).toLocaleDateString()}`))
+        : ""),
+      h("span", { class: "m-scm-ln", role: "cell" }, String(l.line)),
+      h("span", { class: "m-scm-code", role: "cell" }, l.text || " "));
   }));
 }

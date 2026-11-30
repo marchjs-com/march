@@ -101,3 +101,12 @@
 .m-scm-form-actions { display: flex; justify-content: flex-end; gap: var(--m-space-2); flex-wrap: wrap; }
 .m-scm-device { padding: var(--m-space-2); border-radius: var(--m-radius); background: var(--m-surface-2); }
 .m-scm-code-big { font: var(--m-weight-bold) 1.3rem / 1 var(--m-font-mono); letter-spacing: .12em; }
+
+.m-scm-blame { max-block-size: 70vh; overflow: auto; border: 1px solid var(--m-border); border-radius: var(--m-radius); }
+.m-scm-blame-row { display: grid; grid-template-columns: minmax(10rem, 16rem) 4ch 1fr; white-space: pre; border-inline-start: 3px solid var(--m-scm-hue); }
+.m-scm-blame-first { border-block-start: 1px solid var(--m-border); }
+.m-scm-blame-who { overflow: hidden; padding-inline: var(--m-space-2); background: color-mix(in srgb, var(--m-scm-hue) 8%, transparent); }
+.m-scm-blame-link { display: flex; gap: var(--m-space-2); inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.m-scm-blame-link:hover .m-scm-blame-sum, .m-scm-blame-link:focus-visible .m-scm-blame-sum { text-decoration: underline; }
+.m-scm-blame-sum { overflow: hidden; text-overflow: ellipsis; }
+.m-scm-blame-meta { color: var(--m-muted); white-space: nowrap; margin-inline-start: auto; }

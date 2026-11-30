@@ -146,3 +146,18 @@ test("SourceControl: without a repository it offers init and clone", async () =>
   assert.equal(inited, 1);
   m.dispose();
 });
+
+test("SourceControl: blame shows each line's commit, grouped", async () => {
+  const fs = memFs();
+  const repo = await initRepo(fs, { author });
+  await fs.writeFile("/b.txt", "one\ntwo\n"); await repo.add("."); await repo.commit({ message: "first two" });
+  await fs.writeFile("/b.txt", "one\ntwo\nthree\n"); await repo.add("."); await repo.commit({ message: "third line" });
+  await fs.writeFile("/b.txt", "one\ntwo\nthree!\n"); await repo.refresh();
+  const m = mount(() => h(SourceControl, { repo, motion: false }));
+  await until(() => m.el.querySelector('[data-status="modified"]'));
+  [...m.el.querySelectorAll('[data-status="modified"] button')].find((b) => b.getAttribute("aria-label") === "Blame").click();
+  const rows = await until(() => { const r = document.querySelectorAll(".m-scm-blame-row"); return r.length === 3 && r; });
+  assert.deepEqual([...document.querySelectorAll(".m-scm-blame-sum")].map((n) => n.textContent), ["first two", "third line"]);
+  assert.equal(rows[2].querySelector(".m-scm-code").textContent, "three");
+  m.dispose();
+});

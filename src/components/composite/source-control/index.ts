@@ -40,7 +40,7 @@ import { Spinner } from "../../feedback/spinner/index.ts";
 import { Tabs } from "../../navigation/tabs/index.ts";
 import { openDialog, confirm } from "../../overlays/dialog/index.ts";
 import { toast } from "../../overlays/toast/index.ts";
-import { DiffHunks, ConflictView } from "./diff-view.ts";
+import { DiffHunks, ConflictView, BlameView } from "./diff-view.ts";
 import { layoutGraph, graphCell, type GraphRow } from "./graph.ts";
 import { gitBranch } from "../../../icons/glyphs/gitBranch.ts";
 import { refresh as refreshIcon } from "../../../icons/glyphs/refresh.ts";
@@ -232,6 +232,14 @@ export function SourceControl(props: SourceControlProps): Element {
     if (res) toast(t`Pushed`, { kind: "success" });
   };
   const sync = async () => { const b = current(); if (b?.upstream && b.behind) await doPull(); await doPush(); };
+
+  /** Who last changed each line of a file (at HEAD); a commit label jumps to it in the history. */
+  async function blame(path: string) {
+    const r = repoOf(); if (!r) return;
+    const lines = await run(t`Reading history`, (rr) => rr.blame(path));
+    if (!lines) return;
+    void openDialog((close) => BlameView({ lines, onCommit: (oid) => { close(); tab.set("history"); selected.set(oid); } }), { title: t`Blame · ${path}`, size: "lg" });
+  }
 
   // ---------- dialogs ----------
   function field(label: string, value: ReturnType<typeof signal<string>>, o: Record<string, unknown> = {}) {
@@ -444,6 +452,7 @@ export function SourceControl(props: SourceControlProps): Element {
     const st = side === "c" ? "conflicted" : side === "s" ? c.staged! : c.unstaged!;
     const actions: unknown[] = [];
     if (props.onOpenFile && st !== "deleted") actions.push(IconButton({ icon: fileText, label: t`Open file`, size: "xs", onClick: (e: Event) => { e.stopPropagation(); props.onOpenFile!(c.path); } } as never));
+    if (st === "modified" || (side === "s" && st !== "added")) actions.push(IconButton({ icon: historyIcon, label: t`Blame`, size: "xs", onClick: (e: Event) => { e.stopPropagation(); void blame(c.path); } } as never));
     if (side === "u") actions.push(IconButton({ icon: undo, label: t`Discard changes`, size: "xs", onClick: (e: Event) => { e.stopPropagation(); void discard([c.path]); } } as never),
       IconButton({ icon: plus, label: t`Stage`, size: "xs", onClick: (e: Event) => { e.stopPropagation(); void stage([c.path]); } } as never));
     if (side === "s") actions.push(IconButton({ icon: minus, label: t`Unstage`, size: "xs", onClick: (e: Event) => { e.stopPropagation(); void unstage([c.path]); } } as never));
