@@ -6,8 +6,9 @@ uzun yaşayan bir sekme, biri yenilemeyi akıl edene kadar eski kodu çalıştı
 
 - İnsanların açık bıraktığı tek sayfalı uygulama (panolar, yönetim araçları, editörler): uygulama kabuğuna bir tane
   `<UpdateBanner />` koyun.
-- Dağıtımınız `/build.txt` gibi bir dosyaya derleme kimliği yazıyor (her sürümde değişen herhangi bir metin: commit özeti,
-  zaman damgası). March bunu sizin için yazmaz: dağıtımınıza bu adımı ekleyin.
+- `march build` `build.txt`'yi sizin için yazar: çıktı her değiştiğinde değişen kısa bir kimlik (service worker'ın sürümü),
+  yazdığı `_headers` ile `Cache-Control: no-cache` olarak sunulur. Kendi kimliğinizi (commit özeti, sürüm adı) kullanmak
+  için `public/` içine bir `build.txt` koyun; o kazanır. Başka bir yolla derliyorsanız dosyayı dağıtımınız yazar.
 - Başka bir şey hakkında mesaj göstermek: `Alert` ya da `toast` kullanın. Bu bileşen yalnızca "yeni dağıtım" içindir.
 - Sormadan otomatik güncellemek: kullanmayın; yalnız bilgi verir ve ne zaman yenileyeceğini kişiye bırakır.
 
@@ -64,7 +65,8 @@ düğmelerdir. Uygulama kendiliğinden yenilenmediği için kullanıcı çalış
 
 ## Sık yapılan hatalar
 
-- `build.txt` yok (ya da hiç değişmeyen dosya): bant hiç görünmez. Dağıtımın her sürümde yeni bir kimlik yazmasını sağlayın.
+- `build.txt` yok (`march build` ile derlenmemiş bir uygulama ya da hiç değişmeyen bir `public/build.txt`): bant hiç
+  görünmez. `march build` yazsın ya da kendi kimliğinizi her sürümde değiştirin.
 - Bir CDN'in uzun süre önbelleğe aldığı dosya: denetim eski değeri görür; kısa önbellekle ya da önbelleksiz sunun.
 - Birçok kez çizilen sayfaya koymak: her örnek ayrı yoklar; uygulama kabuğunda bir tane tutun.
 - Yeni sürüm sekme yüklenmeden önce yayınlandıysa bandın çıkmasını beklemek: taban, bu sekmenin okuduğu ilk değerdir; o sekme

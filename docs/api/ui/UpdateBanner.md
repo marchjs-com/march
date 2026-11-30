@@ -6,8 +6,9 @@ button. Without it, a long-lived tab keeps running old code until someone happen
 
 - A single-page app that people leave open (dashboards, admin tools, editors): place one `<UpdateBanner />` in the app
   shell.
-- Your deploy writes a build id to a file such as `/build.txt` (any text that changes per release: a commit hash, a
-  timestamp). March does not write it for you: add that step to your deploy.
+- `march build` writes `build.txt` for you: a short id that changes whenever the output changes (the service worker's
+  version), served with `Cache-Control: no-cache` by the `_headers` it writes. To use your own id (a commit hash, a
+  release name), put a `build.txt` in `public/`; it wins. Built another way, your deploy writes the file.
 - Showing a message about something else: use an `Alert` or `toast`. This component is only about "new deploy".
 - Auto-updating without asking: do not use it; it only informs and lets the person choose when to reload.
 
@@ -65,7 +66,8 @@ work.
 
 ## Common mistakes
 
-- No `build.txt` (or a file that never changes): the banner never appears. Make the deploy write a new id every release.
+- No `build.txt` (an app not built with `march build`, or a `public/build.txt` that never changes): the banner never
+  appears. Let `march build` write it, or change your own id every release.
 - A file that is cached by a CDN for a long time: the check sees the old value; serve it with a short cache or no
   cache.
 - Putting it on a page that is rendered many times: each instance polls separately; keep one in the app shell.

@@ -1,4 +1,4 @@
-`explode(el, options?)` metni patlatır: her karakter rastgele bir yöne uçar, döner, ölçeklenir ve silinir; metnin ortasından başlar. Bu gruptaki çoğunun aksine bir **çıkış**tır.
+`explode(el, options?)` metni patlatır: her karakter rastgele bir yöne uçar, döner, ölçeklenir ve silinir; metnin ortasından başlar. Bir **çıkış**tır: katalog (`TEXT_ANIMATIONS`) onu girişlerden ayrı, `"exit"` ailesinde listeler.
 
 ## Ne zaman kullanılır
 

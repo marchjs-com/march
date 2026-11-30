@@ -321,6 +321,9 @@ async function build({ dev = false } = {}) {
         const b = cfg.base ?? "/";
         writeFileSync(join(out, "_redirects"), b.startsWith("/") ? `${b.replace(/\/?$/, "/")}*  ${b.replace(/\/?$/, "/")}index.html  200\n` : "/*  /404.html  200\n");
       }
+      // build.txt: the id UpdateBanner polls (the service worker's version: both change with the output); one in public/ wins
+      if (!existsSync(join(out, "build.txt"))) writeFileSync(join(out, "build.txt"), `${buildVersion(r.metafile)}
+`);
       if (cfg.sw) writeFileSync(join(out, "sw.js"), swSource({ version: buildVersion(r.metafile), precache: ["./", ...chunks.entryFiles], ...(cfg.cdnData ? { cdn: cfg.cdnData.base, cdnPrecache: cfg.cdnData.core } : {}) }));
       const rep = sizeReport(chunks, out, cfg.budget, routePaths(r.metafile, cwd, Object.keys(chunks.manifest)));
       printReport(rep);

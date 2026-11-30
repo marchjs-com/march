@@ -25,12 +25,13 @@ It is an object of the `MotionSettings` type, the same shape `motion.config()` r
 
 On start, the engine reads a saved record (`localStorage`, key `m-motion`) if there is one and cleans it against these
 defaults; every missing or invalid field falls back to the value here, and `motion.reset()` returns to them. The current
-settings are a separate copy, so changing the current settings never touches this object. Treat it as read-only: it is
-not frozen, but editing it would silently change what a reset or a bad saved value falls back to.
+settings are a separate copy, so changing the current settings never touches this object. It is frozen
+(`Object.freeze`): writing a field throws in strict code (every module) and does nothing elsewhere, so a reset or a bad
+saved value always falls back to these values.
 
 ## Returns
 
-A `MotionSettings` object.
+A frozen `Readonly<MotionSettings>` object.
 
 ## Example
 
@@ -49,6 +50,6 @@ const changed = Object.entries(MOTION_DEFAULTS).some(([k, v]) => (motion.config(
 
 ## Common mistakes
 
-- Assigning to its fields to "change the defaults": the running settings are a copy and do not follow, while resets and
-  invalid values would fall back to your edit. Use `motion.config`.
+- Assigning to its fields to "change the defaults": the object is frozen, so it throws a `TypeError`. Use
+  `motion.config`.
 - Reading it to know the active duration: it is the factory value; the user's saved choice lives in `motion.config()`.

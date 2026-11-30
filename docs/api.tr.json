@@ -590,7 +590,7 @@
   "TypingIndicator": "Konuşmada birinin yazdığını gösteren sırayla yükselen üç nokta ve isteğe bağlı \"Deniz yazıyor…\" cümlesi. Ad listesi boşalınca gizlenir; ekran okuyucuya kibarca duyurur.",
   "typingText": "Kimin yazdığını söyleyen cümleyi etkin dilde kurar: \"Deniz yazıyor…\", \"Deniz ve Ali yazıyor…\", \"3 kişi yazıyor…\". TypingIndicator'ın varsayılan cümlesidir.",
   "updateAt": "Bir JSON değerinde yoldaki girdiyi fn(eski) sonucuyla değiştirilmiş yeni bir kopya döndürür; yalnız yoldaki kaplar kopyalanır, girdi değişmez. Sinyal için değişmez güncellemedir.",
-  "UpdateBanner": "Yeni bir sürüm yayınlandığında 'Yenile' düğmeli bildirim gösterir; build.txt gibi bir dosyayı yoklar ve içeriği değişince devreye girer.",
+  "UpdateBanner": "Yeni bir sürüm yayınlandığında 'Yenile' düğmeli bildirim gösterir; march build'in yazdığı build.txt'yi yoklar ve içeriği değişince devreye girer.",
   "UrlInput": "Tek bir web adresi için TextInput: type=\"url\", URL klavyesi, \"https://\" yer tutucusu ve kırpılmış metin. Başa şema eklemez ve adresi doğrulamaz.",
   "usageOf": "Bir komutun tanımından kullanım satırını yazar: deploy <env> [tag] [--force]. Yardım ve hata iletileri içindir; Terminal bunu kendisi yazdırır.",
   "useForm": "Bir şema için form durumunu ve davranışını kurar: değerler, hatalar, dirty/valid, doğrulama ve doğrulayıp onSubmit çağıran submit().",

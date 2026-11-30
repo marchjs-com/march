@@ -177,6 +177,7 @@ export function headersFile({ stable = false } = {}) {
     "/themes/*", "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800", "",
     "/", "  Cache-Control: no-cache", "",
     "/index.html", "  Cache-Control: no-cache", "",
+    "/build.txt", "  Cache-Control: no-cache", "",
     "/sw.js", "  Cache-Control: no-cache", "  Service-Worker-Allowed: /", "",
   ].join("\n");
 }
