@@ -613,7 +613,10 @@ class Transformer {
         const before = src.slice(start, lastEnd).trimEnd();
         if (!before) return false;
         const last = before[before.length - 1];
-        if (/[+\-*/%&|^!~<>=?:,.([{]/.test(last)) return false;
+        // a `!` right after a name, `)` or `]` is TypeScript's non-null mark (`find(…)!`): it ends the expression like
+        // the name would; any other trailing operator carries it on to the next line
+        const nonNull = last === "!" && /[\w$)\]]/.test(before[before.length - 2] ?? "");
+        if (!nonNull && /[+\-*/%&|^!~<>=?:,.([{]/.test(last)) return false;
         const next = /^\s*(\S)/.exec(src.slice(i, i + 200))?.[1] ?? "";
         if (/[.?+\-*/%&|^=<>:,)\]}]/.test(next)) return false;
         void prev;

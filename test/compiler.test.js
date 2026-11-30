@@ -296,3 +296,9 @@ test("compiler: a type list that holds an object type with generics of its own (
     assert.ok(out.includes(src.replace(/^export /, "")), `kept as written: ${src}`);
   }
 });
+
+test("compiler: a $ declaration ending in TypeScript's non-null ! ends at the line break", () => {
+  const out = c("let $who = 'a'\nconst $p = [1, 2].find((x) => x === 1)!\nconst m = new Map<string, number>()\nconst k = !$who\nexport const X = () => <p>{$p}</p>\n");
+  assert.match(out, /const \$p = _\$signal\(\[1, 2\]\.find\(\(x\) => x === 1\)!\)/);
+  assert.ok(out.includes("const m = new Map<string, number>()"), "the next line stays its own statement");
+});
