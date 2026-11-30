@@ -4,6 +4,14 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
 
 ## Unreleased
 
+### New
+- `march/fs`: one file-system interface for projects in the browser (absolute POSIX paths, bytes, Node-like error
+  codes) with providers: `memoryFs`, `idbFs` (IndexedDB, other tabs' changes arrive as external), `opfsFs`, `localFs`
+  over a folder on the user's disk (`pickFolder`, `folderPermission`, `rememberFolder`; outside changes found by
+  FileSystemObserver or polling) and `zipFs` / `toZip`; views `subFs` and `mountFs`; `watch` with batched changes;
+  `gitignore` rules; `walk`, `copy`; `saveChecked` refuses to overwrite a file changed elsewhere (a conflict to resolve).
+  march/git works on the same interface.
+
 ### Breaking
 - The package exports only its entries: the wildcard `march/components/*` is gone, so no internal file of a
   component folder is reachable. Each component has an entry of its own, `march/components/<category>/<name>` (its

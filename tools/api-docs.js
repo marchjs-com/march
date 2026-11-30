@@ -21,7 +21,7 @@ export const PENDING = new Set([
   "march/base", "march/icons", "march/icons/packs", "march/landing", "march/motion",
   "march/router", "march/seo/hydrate", "march/ui", "march/led",
   "march/app-ui",
-  "march/db", "march/vault", "march/ai",
+  "march/db", "march/fs", "march/vault", "march/ai",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
@@ -43,7 +43,7 @@ export const MD_PENDING = new Set([
   "march/managers/shortcut-hint", "march/managers/shortcut-hint/ui", "march/dom/safe",
   "march/dom/sanitize", "march/dom/to-markdown",
   // the data layer (IndexedDB), the vault and the AI client: their pages come next
-  "march/db", "march/vault", "march/ai",
+  "march/db", "march/fs", "march/vault", "march/ai",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
