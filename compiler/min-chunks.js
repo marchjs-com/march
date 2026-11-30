@@ -146,7 +146,15 @@ export function planSmallLazy(meta, { cwd, entryKey, minSize, allow = {}, boot =
       i = -1;
       if (y.name) {
         // into a group that is already built: it gains a member
-        for (const key of x.keys) { const m = { abs: resolve(cwd, key), name: `n${plan.groups[y.name].length}`, key, group: y.name }; plan.groups[y.name].push(m); known.set(key, m); }
+        // its next free name: a group that lost a member (a page removed since the plan was cached) has a gap, and
+        // `n${length}` would name a member twice ("Multiple exports with the same name")
+        const members = plan.groups[y.name];
+        let next = Math.max(-1, ...members.map((m) => Number(m.name.slice(1)) || 0)) + 1;
+        for (const key of x.keys) {
+          if (members.some((m) => m.key === key)) continue;
+          const m = { abs: resolve(cwd, key), name: `n${next++}`, key, group: y.name };
+          members.push(m); known.set(key, m);
+        }
         y.keys.push(...x.keys); y.size += x.size; for (const r of x.reach) y.reach.add(r);
         if (plan.est[y.name]) plan.est[y.name] += x.size;
       } else {
