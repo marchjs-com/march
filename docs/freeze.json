@@ -173,7 +173,7 @@
    "paths": [
     "src/components/actions/chevron"
    ],
-   "hash": "60cfc804ab6e78105ef516753f268604"
+   "hash": "299a414482dbba4797f035ddbd91fdae"
   },
   "Chip": {
    "frozen": "2026-11-20",
@@ -257,14 +257,14 @@
    "paths": [
     "src/components/overlays/context-menu"
    ],
-   "hash": "5a8e397e95c5769ab6eed87addd0d1ac"
+   "hash": "c9e278efb847ce09eba73a14a5050126"
   },
   "CopyButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/copy-button"
    ],
-   "hash": "f49cab5b60f0a06bf7f4df8f04ddf524"
+   "hash": "bbf9b79867e2c4bbfc2c2b6e3f0c072c"
   },
   "CornerMark": {
    "frozen": "2026-11-20",
@@ -348,7 +348,7 @@
    "paths": [
     "src/components/overlays/dialog"
    ],
-   "hash": "80cc5a093e6d4f8854c7ddac75402cc9"
+   "hash": "e9d2539323258daecb99a7928f32c45d"
   },
   "Disclosure": {
    "frozen": "2026-11-20",
@@ -369,7 +369,7 @@
    "paths": [
     "src/components/overlays/drawer"
    ],
-   "hash": "977666540615ee4c8585b9506b99a6fc"
+   "hash": "74b48fc00529c329a0cee2efde3a62f7"
   },
   "EasingCurveEditor": {
    "frozen": "2026-11-20",
@@ -649,7 +649,7 @@
    "paths": [
     "src/components/actions/made-with-march"
    ],
-   "hash": "86d0619f5990f2d42cbada8d86a7ceb7"
+   "hash": "e1fe82993ba72ae48545cb3583065196"
   },
   "MarkdownEditor": {
    "frozen": "2026-11-20",
@@ -677,7 +677,7 @@
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "a34aabff575a4913d1c2b078035f10cd"
+   "hash": "ca290e8a27d9844403d7f4cfe2666c8f"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
@@ -747,7 +747,7 @@
    "paths": [
     "src/components/actions/overflow-toolbar"
    ],
-   "hash": "dffef0f541220a0b679ab32e861d271b"
+   "hash": "719025e7f5ad86bbd97b60060f5d0ecb"
   },
   "Overlay": {
    "frozen": "2026-11-20",
@@ -768,7 +768,7 @@
    "paths": [
     "src/components/navigation/page-dots"
    ],
-   "hash": "ba6884fc2dedeed917f5447a9a606f15"
+   "hash": "16078d25424fbc1e9db7d90e60f2c3bd"
   },
   "Pagination": {
    "frozen": "2026-11-20",
@@ -1216,7 +1216,7 @@
    "paths": [
     "src/components/navigation/thread-nav"
    ],
-   "hash": "f9b83bc494a012280d17fb3897b4a2a0"
+   "hash": "a569e9b4cad2dc27d79f97db07112e85"
   },
   "TimeInput": {
    "frozen": "2026-11-26",
@@ -1293,7 +1293,7 @@
    "paths": [
     "src/components/actions/undo-redo"
    ],
-   "hash": "8e9be55098060b1f8e34375b4a102025"
+   "hash": "f06a5c2eaef4a93ff8c393b473fccaf1"
   },
   "VerifiedMark": {
    "frozen": "2026-11-20",
@@ -4354,6 +4354,72 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Chevron",
+   "what": "refresh",
+   "reason": "header comment named the wrong module"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ContextMenu",
+   "what": "refresh",
+   "reason": "Shift+F10 / Menu key were prevented even when when() returned false"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CopyButton",
+   "what": "refresh",
+   "reason": "a copy wiped m:color; the reset timer set after the await had no owner"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "dismissable as an accessor was always true; openDrawer passes Drawer options (snapPoints, modal)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "top/bottom size lg was smaller than the default md; dismissable accessor; openDrawer options"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MadeWithMarch",
+   "what": "refresh",
+   "reason": "the full sentence and the heart name were Turkish only with the global tr pack"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "Dropdown did not move focus into its dialog; disabled href entries stayed links"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowToolbar",
+   "what": "refresh",
+   "reason": "a pressed item moved to More lost its checked state"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PageDots",
+   "what": "refresh",
+   "reason": "an arrow key at either end fired onChange with the same page"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThreadNav",
+   "what": "refresh",
+   "reason": "href rows cancelled Ctrl/Cmd-click; the path name was not in labels"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "UndoRedo",
+   "what": "refresh",
+   "reason": "undoKeys, which its docs point to, was not exported from march/ui"
   }
  ]
 }
