@@ -145,7 +145,7 @@
    "paths": [
     "src/components/composite/chat-thread"
    ],
-   "hash": "5e2dd140ed1d180909713281539e6d3c"
+   "hash": "18ef28f4f2114d78ac4b119ba4fe0386"
   },
   "Checkbox": {
    "frozen": "2026-11-20",
@@ -4300,6 +4300,12 @@
    "name": "Gantt",
    "what": "thaw",
    "reason": "Charts enrichment (25 Nov 2026): change animations (enter/update/exit, controllable animate prop) and shared chart features"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChatThread",
+   "what": "refresh",
+   "reason": "test-only: the test's messages sit at noon today, so a run just after midnight does not read them as yesterday"
   }
  ]
 }
