@@ -81,3 +81,20 @@ test("IconPicker: filter chips combine (arrows or filled); the last set chip sta
   assert.deepEqual(items(), ["arrow left", "heart"]);
   dispose();
 });
+
+test("IconPicker: a pack that fails to load shows an error, not loading forever; bind:value is written back", async () => {
+  const packs = [{ id: "broken", label: "Broken", load: () => Promise.reject(new Error("offline")) }];
+  const { el, dispose } = mount(() => h(IconPicker, { inline: true, groups: false, none: false, icons: { plus: { name: "plus", d: [] } }, packs }));
+  const chip = (text) => [...el.querySelectorAll(".m-ipk-sets button")].find((b) => b.textContent.includes(text));
+  chip("Broken").click();
+  chip("March").click();
+  await tick(); await tick(); await tick();
+  assert.equal(el.querySelector(".m-ipk-loading"), null);
+  assert.match(el.textContent, /could not be loaded/);
+  dispose();
+  const v = signal("plus");
+  const b = mount(() => h(IconPicker, { inline: true, groups: false, icons: { plus: { name: "plus", d: [] }, minus: { name: "minus", d: [] } }, get value() { return v(); }, setValue: (n) => v.set(n) }));
+  [...b.el.querySelectorAll(".m-ipk-item")].find((x) => x.getAttribute("aria-label") === "minus").click();
+  assert.equal(v(), "minus");
+  b.dispose();
+});

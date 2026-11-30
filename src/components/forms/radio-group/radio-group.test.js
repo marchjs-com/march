@@ -20,6 +20,8 @@ test("RadioGroup: radiogroup of native radios with one name; change picks the va
   assert.equal(radios[1].checked, true);
   radios[2].checked = true; fire(radios[2], "change");
   assert.equal(v(), "c");
+  // a native form submits the option's value, not "on"
+  assert.deepEqual(radios.map((r) => r.value), ["a", "b", "c"]);
   const card = mount(() => h(RadioGroup, { value: "x", variant: "card", options: [{ value: "x", label: "X", hint: "hint" }] }));
   assert.ok(card.el.querySelector(".m-choice-card-title"));
 });

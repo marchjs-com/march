@@ -6,7 +6,7 @@ import { roving } from "../../../ui/focus.ts";
 import { icon, setStyle } from "../../../ui/util.ts";
 import { observeSize } from "../../../ui/observe.ts";
 import { slidingIndicator } from "../../../motion/engine/indicator.ts";
-import { model, ctl, cx, normOptions, same, labelledBy, useField, type ControlProps, type OptionsProp } from "../../../forms/util.ts";
+import { model, ctl, cx, normOptions, same, formValue, labelledBy, useField, type ControlProps, type OptionsProp } from "../../../forms/util.ts";
 import { colorAttr } from "../../../theme/colors.ts";
 import type { IconProp } from "../../../icons/types.ts";
 import { locked } from "../../../ui/behave.ts";
@@ -44,7 +44,7 @@ export function Segmented<T = unknown>(props: SegmentedProps<T>): unknown {
   const onKeyDown = (e: KeyboardEvent) => { // ← → (mirrored right to left) and ↑ ↓ both move and select, as in a radio group
     const target = roving(e, [...root.querySelectorAll("button")].filter((b) => !b.disabled), { horizontal: e.key === "ArrowLeft" || e.key === "ArrowRight" }); if (target) target.click(); };
   root = h("div", { role: "radiogroup", class: cx("m-segmented", slide && "m-segmented-slide", props.size === "sm" && "m-segmented-sm", props.class), "aria-labelledby": labelledBy(props), "aria-label": c["aria-label"], "aria-invalid": c["aria-invalid"], onKeyDown },
-    thumb,
+    thumb, formValue(props, get),
     () => {
       const opts = normOptions(props.options);
       return opts.map((o, i) => h("button", {

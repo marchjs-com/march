@@ -194,6 +194,7 @@ class Element_ extends Node_ {
   declare classList: ClassList_;
   declare style: Style_;
   declare _value: string;
+  declare _none?: boolean;
   declare checked: boolean;
   declare selected: boolean;
   declare indeterminate: boolean;
@@ -235,6 +236,8 @@ class Element_ extends Node_ {
     if (this.tagName === "OPTION") { this.setAttribute("value", v); return; }
     this._value = String(v ?? "");
   }
+  get selectedIndex(): number { const os = this.querySelectorAll("option"), i = os.findIndex((x) => x.selected); return i >= 0 || this._none ? i : os.length ? 0 : -1; }
+  set selectedIndex(i: number) { this._none = i < 0; this.querySelectorAll("option").forEach((o, k) => { o.selected = k === i; }); }
   get dataset(): Record<string, string | undefined> {
     const el = this;
     return new Proxy({}, { get: (_, k) => el.getAttribute(`data-${String(k).replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`) ?? undefined });

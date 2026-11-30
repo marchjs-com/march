@@ -110,7 +110,7 @@
    "paths": [
     "src/components/forms/calendar"
    ],
-   "hash": "a4cd2522b72501d93bf8ad2df8bc1cbe"
+   "hash": "6508fd97bf70be14dfa842c15e8fb8fb"
   },
   "Card": {
    "frozen": "2026-11-20",
@@ -187,7 +187,7 @@
    "paths": [
     "src/components/forms/choice-picker"
    ],
-   "hash": "4e539ef6970e754c068286296c8ba3b1"
+   "hash": "38772c72585018026686c5218c1e3b0c"
   },
   "ClampText": {
    "frozen": "2026-11-20",
@@ -208,7 +208,7 @@
    "paths": [
     "src/components/forms/code-input"
    ],
-   "hash": "02c7724bb3d16fd0ef14863c3a50393d"
+   "hash": "969ad24fa583b548e6af46884f6d450f"
   },
   "CodeView": {
    "frozen": "2026-11-20",
@@ -313,7 +313,7 @@
    "paths": [
     "src/components/forms/date-range-picker"
    ],
-   "hash": "14b3972b4ae953d1d3d6598f62a06d07"
+   "hash": "43bf52cf0afcc15d4bc870c93e62c3ab"
   },
   "DateTimeInput": {
    "frozen": "2026-11-26",
@@ -432,7 +432,7 @@
    "paths": [
     "src/components/forms/file-upload"
    ],
-   "hash": "0343a5d888dad6b9ce3613ce48efce3c"
+   "hash": "224288251772a6cd72ca54dcbb9d4168"
   },
   "FollowButton": {
    "frozen": "2026-11-20",
@@ -502,7 +502,7 @@
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "9bdddec85d53b2c0cdb13648289d4ee3"
+   "hash": "a2a9c087b533f6980bd4c8af7bd6cd1c"
   },
   "IconTile": {
    "frozen": "2026-11-20",
@@ -726,7 +726,7 @@
    "paths": [
     "src/components/forms/number-input"
    ],
-   "hash": "ceca653f86aaf13be26fa96ff04d4c1d"
+   "hash": "42c3263fa751c5065dd7eade1aebe212"
   },
   "OptionList": {
    "frozen": "2026-11-20",
@@ -810,7 +810,7 @@
    "paths": [
     "src/components/forms/phone-input"
    ],
-   "hash": "f90171feb88538e112deb8aaa147e7e8"
+   "hash": "6139f54b06f6d7a57e5566e87e53ac01"
   },
   "Picture": {
    "frozen": "2026-11-20",
@@ -894,7 +894,7 @@
    "paths": [
     "src/components/forms/radio-group"
    ],
-   "hash": "6e28927741a3adaf73913114bd510f56"
+   "hash": "9caf45fb3540cf48eea7b71fdc1fde89"
   },
   "Rating": {
    "frozen": "2026-11-20",
@@ -1020,14 +1020,14 @@
    "paths": [
     "src/components/forms/segmented"
    ],
-   "hash": "7c29ace3d62d85905cba987ff4761b96"
+   "hash": "4318bea432c64da714efb75fed831a32"
   },
   "Select": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/select"
    ],
-   "hash": "7053c0a33619e716e9bb3956ab7b6de8"
+   "hash": "e20b691eb664ab62db3e954819572ffb"
   },
   "SiteFooter": {
    "frozen": "2026-11-20",
@@ -4354,6 +4354,72 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NumberInput",
+   "what": "refresh",
+   "reason": "PercentInput rounding divided by the scale (0.125 -> 0, ArrowUp 50% -> 100%); MoneyInput overrode the caller's minDecimals, prefix and suffix"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FileUpload",
+   "what": "refresh",
+   "reason": "a failed upload never called onError"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "RadioGroup",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Select",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Segmented",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeInput",
+   "what": "refresh",
+   "reason": "aria-label not on the group; name and required reached no box or form"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Calendar",
+   "what": "refresh",
+   "reason": "disabled / readonly still picked a day; isDisabled and renderDay were read untracked"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DateRangePicker",
+   "what": "refresh",
+   "reason": "readonly did not reach the two date fields"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChoicePicker",
+   "what": "refresh",
+   "reason": "pickerKind crashed on bare values or a text"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "a failed pack load showed Loading forever; bind:value was never written back"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PhoneInput",
+   "what": "refresh",
+   "reason": "normalizePhone with an ISO country prepended the letters"
   }
  ]
 }
