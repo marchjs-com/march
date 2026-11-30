@@ -13,13 +13,16 @@ export interface Tag { object: string; type: ObjectType; tag: string; tagger?: P
 
 // ---------- encoding ----------
 export const objectBytes = (type: ObjectType, data: Uint8Array): Uint8Array => concat([utf8(`${type} ${data.length}\0`), data]);
+/** The oid (SHA-1) git gives an object of this type and content. */
 export const hashObject = (type: ObjectType, data: Uint8Array): Promise<string> => sha1(objectBytes(type, data));
 
 const treeSortKey = (e: TreeEntry) => (e.mode === "40000" ? e.name + "/" : e.name);
+/** A tree object's bytes from its entries (sorted the way git sorts them). */
 export function encodeTree(entries: TreeEntry[]): Uint8Array {
   const sorted = [...entries].sort((a, b) => { const x = treeSortKey(a), y = treeSortKey(b); return x < y ? -1 : x > y ? 1 : 0; });
   return concat(sorted.flatMap((e) => [utf8(`${e.mode} ${e.name}\0`), fromHex(e.oid)]));
 }
+/** A tree object's entries (mode, name, oid). */
 export function decodeTree(b: Uint8Array): TreeEntry[] {
   const out: TreeEntry[] = [];
   for (let i = 0; i < b.length;) {
@@ -37,6 +40,7 @@ export function parsePerson(s: string): Person {
   const off = Number(m[5]) * 60 + Number(m[6]);
   return { name: m[1]!, email: m[2]!, timestamp: Number(m[3]), timezoneOffset: m[4] === "+" ? -off : off };
 }
+/** A commit object's bytes (tree, parents, author, committer, message). */
 export function encodeCommit(c: Commit): Uint8Array {
   let s = `tree ${c.tree}\n`;
   for (const p of c.parents) s += `parent ${p}\n`;
@@ -52,6 +56,7 @@ function headers(b: Uint8Array): { h: [string, string][]; message: string } {
   }
   return { h, message: end < 0 ? "" : s.slice(end + 2) };
 }
+/** A commit object's fields from its bytes. */
 export function decodeCommit(b: Uint8Array): Commit {
   const { h, message } = headers(b);
   const c: Commit = { tree: "", parents: [], author: parsePerson(""), committer: parsePerson(""), message };

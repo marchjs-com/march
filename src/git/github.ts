@@ -63,6 +63,7 @@ export function parseGithubUrl(url: string): { owner: string; repo: string } | u
 export async function createPullRequest(o: GitHubOptions & { owner: string; repo: string; title: string; head: string; base: string; body?: string | undefined; draft?: boolean | undefined }): Promise<GitHubPull> {
   return pullOf(await call<RawPull>(o, `/repos/${encodeURIComponent(o.owner)}/${encodeURIComponent(o.repo)}/pulls`, { method: "POST", body: { title: o.title, head: o.head, base: o.base, body: o.body ?? "", draft: o.draft ?? false } }));
 }
+/** The pull requests of a repository (open by default). */
 export async function listPullRequests(o: GitHubOptions & { owner: string; repo: string; state?: "open" | "closed" | "all" | undefined }): Promise<GitHubPull[]> {
   return (await call<RawPull[]>(o, `/repos/${encodeURIComponent(o.owner)}/${encodeURIComponent(o.repo)}/pulls?state=${o.state ?? "open"}&per_page=50`)).map(pullOf);
 }
@@ -104,11 +105,14 @@ export async function githubDeviceFlow(o: { clientId: string; scope?: string | u
 export interface TokenStore { get<T = unknown>(name: string): Promise<T | undefined>; set(name: string, value: unknown): Promise<void>; remove(name: string): Promise<void> }
 export interface SavedToken { token: string; username?: string | undefined; login?: string | undefined }
 const keyOf = (host: string) => `git:${host}`;
+/** The host of a URL ("github.com"); the text itself when it is not a URL. */
 export const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return url; } };
 
 /** Saves a token for a host in the vault (encrypted at rest; the vault must be unlocked). */
 export const saveToken = (vault: TokenStore, host: string, t: SavedToken): Promise<void> => vault.set(keyOf(host), t);
+/** The token saved for a host, or undefined. */
 export const readToken = (vault: TokenStore, host: string): Promise<SavedToken | undefined> => vault.get<SavedToken>(keyOf(host)).catch(() => undefined);
+/** Removes the token saved for a host. */
 export const forgetToken = (vault: TokenStore, host: string): Promise<void> => vault.remove(keyOf(host));
 
 /**

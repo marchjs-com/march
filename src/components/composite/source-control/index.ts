@@ -20,7 +20,8 @@ import { signal, effect, computed, untrack, onCleanup, getOwner, runWithOwner, t
 import { cx, type ClassProp } from "../../../ui/util.ts";
 import { For } from "../../../dom/for.ts";
 import { play } from "../../../motion/play.ts";
-import { reducedMotion } from "../../../motion/env.ts";
+import { still } from "../../../motion/engine/parts.ts";
+import { isActivateKey } from "../../../ui/behave.ts";
 import type { Repo, FileChange, LogEntry, BranchInfo, StashEntry, MergeOutcome } from "../../../git/repo.ts";
 import { GitError } from "../../../git/objects.ts";
 import { text as bytesText, utf8, isBinary } from "../../../git/bytes.ts";
@@ -120,7 +121,7 @@ export function SourceControl(props: SourceControlProps): Element {
   const message = signal("");
   const amend = signal(false);
   const open = signal<string | null>(null);          // the file whose diff is open ("s:path" staged, "u:path" unstaged)
-  const animate = () => props.motion !== false && !reducedMotion();
+  const animate = () => !still(props.motion);
   const enter = (el: Element) => { if (animate()) play(el, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "out" }); return el; };
 
   // ---------- running operations ----------
@@ -252,7 +253,7 @@ export function SourceControl(props: SourceControlProps): Element {
     const token = signal(""), user = signal("");
     const gh = host === "github.com";
     const device = signal<{ code: string; uri: string } | null>(null);
-    const ac = new AbortController();
+    const abort = new AbortController();
     const res = await openDialog<SavedToken | undefined>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (token().trim()) close({ token: token().trim(), ...(user().trim() ? { username: user().trim() } : {}) }); } },
       h("p", null, gh ? t`Paste a personal access token with the "repo" scope. It is kept encrypted in your vault and sent only to ${host}.` : t`${host} asks for a sign-in. Use a token or an app password.`),
       gh ? h("p", { class: "m-scm-muted" }, h("a", { href: "https://github.com/settings/tokens/new?scopes=repo&description=MarchIDE", target: "_blank", rel: "noopener noreferrer" }, t`Create a token on GitHub`, " ", h("span", { "aria-hidden": "true" }, "↗"))) : null,
@@ -263,14 +264,14 @@ export function SourceControl(props: SourceControlProps): Element {
           : Button({ variant: "secondary", icon: externalLink, onClick: async () => {
             try {
               const { githubDeviceFlow } = await import("../../../git/github.ts");
-              const f = await githubDeviceFlow({ clientId: props.githubClientId!, corsProxy: props.corsProxy, signal: ac.signal });
+              const f = await githubDeviceFlow({ clientId: props.githubClientId!, corsProxy: props.corsProxy, signal: abort.signal });
               device.set({ code: f.userCode, uri: f.verificationUri });
               close({ token: await f.poll() });
-            } catch (e) { if (!ac.signal.aborted) toast(String((e as Error).message), { kind: "danger" }); }
+            } catch (e) { if (!abort.signal.aborted) toast(String((e as Error).message), { kind: "danger" }); }
           }, children: t`Sign in with GitHub instead` })) : null,
       h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(undefined), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Sign in` }))),
       { title: t`Sign in to ${host}`, size: "sm", dismissValue: undefined });
-    ac.abort();
+    abort.abort();
     return res;
   }
   async function cloneDialog() {
@@ -457,7 +458,7 @@ export function SourceControl(props: SourceControlProps): Element {
       open.set(open() === key ? null : key);
     };
     return h("li", { class: "m-scm-file", "data-status": st },
-      h("div", { class: "m-scm-file-row", role: "button", tabIndex: 0, "aria-expanded": () => String(open() === key), onClick: toggle, onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void toggle(); } } },
+      h("div", { class: "m-scm-file-row", role: "button", tabIndex: 0, "aria-expanded": () => String(open() === key), onClick: toggle, onKeyDown: (e: KeyboardEvent) => { if (isActivateKey(e)) { e.preventDefault(); void toggle(); } } },
         h("span", { class: "m-scm-name" }, name),
         dir ? h("span", { class: "m-scm-dir" }, dir) : null,
         h("span", { class: "m-scm-actions" }, ...actions),
@@ -510,7 +511,7 @@ export function SourceControl(props: SourceControlProps): Element {
     const head = repoOf()?.head();
     return h("ol", { class: "m-scm-log", "aria-label": L.history ?? t`History` }, ...entries.map((e, i) => h("li", { class: "m-scm-log-item" },
       h("div", { class: cx("m-scm-log-row", () => selected() === e.oid && "m-selected"), role: "button", tabIndex: 0, "aria-expanded": () => String(selected() === e.oid),
-        onClick: () => selected.set(selected() === e.oid ? null : e.oid), onKeyDown: (ev: KeyboardEvent) => { if (ev.key === "Enter") selected.set(selected() === e.oid ? null : e.oid); } },
+        onClick: () => selected.set(selected() === e.oid ? null : e.oid), onKeyDown: (ev: KeyboardEvent) => { if (isActivateKey(ev)) ev.preventDefault(), selected.set(selected() === e.oid ? null : e.oid); } },
         graphCell(rows[i]!, width, e.oid === head),
         h("span", { class: "m-scm-subject" }, ...e.refs.map((r) => h("span", { class: cx("m-scm-ref", r.startsWith("tag:") && "m-scm-tag", r.startsWith("HEAD") && "m-scm-headref") }, r.replace(/^HEAD -> /, "").replace(/^tag: /, ""))), e.commit.message.split("\n")[0]),
         h("span", { class: "m-scm-who" }, e.commit.author.name),

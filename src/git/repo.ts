@@ -33,6 +33,7 @@ export type OperationState = { kind: "merge" | "rebase" | "cherry-pick"; head?: 
 const MODE = { file: 0o100644, exec: 0o100755, link: 0o120000, gitlink: 0o160000, tree: 0o40000 } as const;
 const modeStr = (m: number) => m.toString(8);
 
+/** A git repository on a FileSystem: status, staging, commits, branches, merge, rebase, stash, tags, blame, remotes. */
 export class Repo {
   readonly gitdir: string;
   readonly objects: ObjectStore;
