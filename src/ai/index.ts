@@ -15,6 +15,7 @@
 import type { Vault } from "../vault/index.ts";
 import { trackLoad } from "../dom/loads.ts";
 import type { Handler } from "../core/util.ts";
+import { t } from "../core/i18n.ts";
 
 export type AiKind = "anthropic" | "openai" | "gemini";
 export interface AiProvider {
@@ -137,8 +138,8 @@ const send = async (url: string, init: RequestInit, p: AiProvider): Promise<Resp
   // announced to the global load listener (onLoad) until the response arrives (a stream reads on after it)
   try { res = await trackLoad(fetch(url, { ...init, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }), { kind: "ai", key: p.name }); }
   catch (e) {
-    if ((e as Error)?.name === "AbortError") throw new AiError("abort", "Durduruldu");
-    throw new AiError("network", p.local ? `${p.name}: bağlanılamadı (çalışıyor mu, bu sayfaya izin veriyor mu?)` : `${p.name}: bağlanılamadı (ağ ya da sayfanın izinleri: connect-src ${p.origin})`);
+    if ((e as Error)?.name === "AbortError") throw new AiError("abort", t`Stopped`);
+    throw new AiError("network", p.local ? t`${p.name}: could not connect (is it running, does it allow this page?)` : t`${p.name}: could not connect (the network or the page's permissions: connect-src ${p.origin})`);
   }
   if (!res.ok) await fail(res, p);
   return res;
@@ -172,7 +173,7 @@ type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-expli
 /** Sends a chat and streams the answer (onText); resolves with the whole answer and the tokens used. */
 export async function chat(r: ChatRequest): Promise<ChatResult> {
   const p = provider(r.provider);
-  if (!r.key && !p.local) throw new AiError("auth", `${p.name}: API anahtarı yok`);
+  if (!r.key && !p.local) throw new AiError("auth", t`${p.name}: no API key`);
   const max = r.maxTokens ?? 4096, usage: Usage = { input: 0, output: 0 };
   let text = "", stop: string | undefined, model = r.model;
   const add = (d: string): void => { if (!d) return; text += d; r.onText?.(d, text); };
@@ -189,7 +190,7 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
         }
         else if (e.type === "content_block_delta" && e.delta?.type === "text_delta") add(e.delta.text);
         else if (e.type === "message_delta") { usage.output = e.usage?.output_tokens ?? usage.output; stop = e.delta?.stop_reason ?? stop; }
-        else if (e.type === "error") throw new AiError("server", `${p.name}: ${e.error?.message ?? "hata"}`);
+        else if (e.type === "error") throw new AiError("server", p.name + ": " + (e.error?.message ?? t`error`));
       }
     } else if (p.kind === "gemini") {
       const contents = r.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
@@ -212,7 +213,7 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
       const usageOpt = ["openai", "deepseek", "groq", "openrouter"].includes(p.id) ? { stream_options: { include_usage: true } } : {};
       const res = await send(`${p.base}/chat/completions`, init({ model: r.model, messages, stream: true, ...usageOpt, ...(p.id === "openai" ? { max_completion_tokens: max } : { max_tokens: max }), ...(r.temperature !== undefined ? { temperature: r.temperature } : {}) }), p);
       for await (const e of sseEvents(res) as AsyncGenerator<J>) {
-        if (e.error) throw new AiError("server", `${p.name}: ${e.error.message ?? "hata"}`);
+        if (e.error) throw new AiError("server", p.name + ": " + (e.error.message ?? t`error`));
         const c = e.choices?.[0];
         add(c?.delta?.content ?? "");
         if (c?.finish_reason) stop = c.finish_reason;
@@ -226,7 +227,7 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
       }
     }
   } catch (e) {
-    if ((e as Error)?.name === "AbortError") throw new AiError("abort", "Durduruldu");
+    if ((e as Error)?.name === "AbortError") throw new AiError("abort", t`Stopped`);
     throw e;
   }
   return { text, usage, model, ...(stop ? { stop } : {}) };

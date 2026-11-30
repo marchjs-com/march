@@ -98,9 +98,12 @@ export const errors = {
 
   /** Collect an error: normalize, de-duplicate, show by rule, report. Returns the AppError. */
   capture(e: unknown, init: AppErrorInit = {}): AppError {
+    const hadTarget = e instanceof AppError && e.context["target"] != null;
     const err = AppError.from(e, init);
-    if (e && typeof e === "object") { if (seen.has(e)) return err; seen.add(e); }
-    if (seen.has(err) && err !== e) return err;
+    // captured before (net reported it): a target given now still shows it there
+    const again = (): AppError => { if (!hadTarget && err.context["target"] != null) displays.inline(err); return err; };
+    if (e && typeof e === "object") { if (seen.has(e)) return again(); seen.add(e); }
+    if (seen.has(err) && err !== e) return again();
     seen.add(err);
     const key = [err.type, err.code, err.status, err.message, err.source].join("|");
     const at = Date.now();
@@ -151,9 +154,12 @@ export const errors = {
 
   /** Clear the page error, an inline slot, or everything. */
   clear(what?: "page" | { target: string }): void {
+    const gone = what === undefined ? null : what === "page" ? errors.page.peek() : errors.inline(what.target).peek();
+    const was = errors.list.peek();
     if (what === "page" || what === undefined) errors.page.set(null);
     if (what && typeof what === "object") errors.inline(what.target).set(null);
     if (what === undefined) { for (const s of inlineSigs.values()) s.set(null); errors.list.set([]); recent.clear(); }
+    for (const c of was) if (what === undefined || c.error === gone) emit("error:cleared", c);
   },
 
   /** Start collecting: window errors, unhandled rejections, boundaries, net / WebSocket failures; `dev` shows the
@@ -201,14 +207,14 @@ export function ErrorInline(props: {
   /** The target whose inline errors show here (a form section, card, list). @tr Satır içi hataları burada gösterilen hedef (form bölümü, kart, liste). */
   target: string;
 }): unknown {
-  const s = errors.inline(props.target);
+  // the target is read live: an ErrorInline whose target changes shows the new target's errors
   return () => {
-    const e = s();
+    const e = errors.inline(props.target)();
     if (!e) return null;
     const fields = e.context["fields"] as Record<string, unknown> | undefined;
     return h("div", { class: "m-error m-error-inline", role: "alert" },
       h("span", {}, errors.message(e)),
-      h("button", { type: "button", class: "m-btn m-btn-ghost m-btn-sm", "aria-label": () => t`Close`, onClick: () => s.set(null) }, "×"),
+      h("button", { type: "button", class: "m-btn m-btn-ghost m-btn-sm", "aria-label": () => t`Close`, onClick: () => errors.clear({ target: props.target }) }, "×"),
       fields && typeof fields === "object" ? h("ul", { class: "m-error-fields" }, Object.entries(fields).map(([k, v]) => h("li", {}, `${k}: ${String(v)}`))) : null);
   };
 }
