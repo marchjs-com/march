@@ -335,7 +335,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
     el.classList.add("m-dz-editing");
     el.focus();
-    const sel = el.ownerDocument.getSelection(); const range = el.ownerDocument.createRange(); range.selectNodeContents(el); sel?.removeAllRanges(); sel?.addRange(range);
+    const doc = el.ownerDocument, sel = doc.getSelection?.(); if (sel && doc.createRange) { const range = doc.createRange(); range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range); }
     const done = (keep: boolean): void => {
       el.removeEventListener("keydown", key); el.removeEventListener("blur", blur);
       el.contentEditable = "inherit"; el.classList.remove("m-dz-editing");

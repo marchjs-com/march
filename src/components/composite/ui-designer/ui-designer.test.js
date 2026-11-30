@@ -224,6 +224,29 @@ test("DesignCanvas: the page is settled (no transitions or scroll effects) and t
   assert.ok(!page.classList.contains("m-dz-settled"), "the mark goes with the canvas");
 });
 
+test("DesignCanvas: a Button's text is typed in its label (a browser does not let you type inside an editable <button>)", async () => {
+  const text = signal(`export default function App() {
+  return <Button>Katıl</Button>;
+}
+`);
+  const d = createDesigner({ file: { path: "/App.tsx", text, set: (t) => text.set(t) } });
+  const Button = (p) => h("button", { type: "button", "data-m-src": p["data-m-src"] }, h("span", { class: "lbl" }, p.children));
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const page = h(DesignPreview, { designer: d, components: { Button } });
+  const dispose = render(() => h(DesignCanvas, { designer: d, content: page, toolbar: false }), host);
+  d.select(d.doc().roots[0]);
+  host.querySelector(".m-dz-view").dispatchEvent(new KeyboardEvent("keydown", { key: "F2", bubbles: true }));
+  const label = page.querySelector(".lbl"), button = page.querySelector("button");
+  assert.ok(button && label, "the Button is drawn with its label");
+  assert.ok(label.isContentEditable || label.contentEditable === "plaintext-only" || label.contentEditable === "true", "the label is edited");
+  assert.ok(button.contentEditable !== "true" && button.contentEditable !== "plaintext-only", "not the <button>");
+  label.textContent = "Bize katıl";
+  label.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await new Promise((r) => setTimeout(r, 260));
+  assert.match(text(), /<Button>Bize katıl<\/Button>/);
+  dispose();
+});
+
 test("designModePlugin: leaving design mode (button, toggle, Escape with nothing selected) puts back the exact layout it saved", async () => {
   const { createAppKit } = await import("../app-ui/kit.ts");
   const { designModePlugin } = await import("../../../designer/index.ts");
