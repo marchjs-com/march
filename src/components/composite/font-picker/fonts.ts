@@ -100,7 +100,8 @@ export function decodeCatalog(fonts: string, subsets: string): FontFamily[] {
 let google: Promise<FontFamily[]> | undefined;
 /** The built-in Google Fonts catalog (about 1,900 open-licensed families): its own lazy part, loaded once. */
 export function googleFonts(): Promise<FontFamily[]> {
-  return (google ??= import("./google-catalog.gen.ts").then((m) => decodeCatalog(m.FONTS, m.SUBSETS)));
+  // a failed load is not kept: the next call (FontPicker's "Try again") imports again
+  return (google ??= import("./google-catalog.gen.ts").then((m) => decodeCatalog(m.FONTS, m.SUBSETS)).catch((e: unknown) => { google = undefined; throw e; }));
 }
 
 /** What the list is narrowed by. */

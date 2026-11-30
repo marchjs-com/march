@@ -22,6 +22,31 @@ test("BarList: sorted largest first, a named list, live data", () => {
   dispose();
 });
 
+test("BarList: rows with the same label are separate rows; the empty text is translated", async () => {
+  const [el, dispose] = mount(() => [h(BarList, { data: [{ label: "A", value: 3 }, { label: "A", value: 2 }, { label: "B", value: 1 }], animate: false }), h(BarList, { data: [], class: "none" })]);
+  assert.deepEqual(labels(el), ["A", "A", "B"]);
+  const data = signal([{ label: "A", value: 3 }, { label: "A", value: 2 }]);
+  const [el3, dispose3] = mount(() => h(BarList, { data, animate: false }));
+  data.set([{ label: "A", value: 3 }, { label: "A", value: 2 }, { label: "C", value: 1 }]);
+  data.set([{ label: "A", value: 1 }, { label: "A", value: 5 }]);
+  assert.deepEqual(labels(el3), ["A", "A"]);
+  assert.deepEqual([...el3.querySelectorAll(".m-barlist-value")].map((v) => v.textContent), ["5", "1"], "each row keeps its own value");
+  dispose3();
+  let got = null;
+  const [el4, dispose4] = mount(() => h(BarList, { data: [{ label: "A", value: 3 }, { label: "A", value: 2 }], animate: false, onSelect: (r) => { got = r; } }));
+  el4.querySelector("button").click();
+  assert.equal(got.rank, 1, "the first of two same-named rows is rank 1");
+  dispose4();
+  const { messages } = await import("../../../core/i18n.ts");
+  messages("tr", (await import("../../../i18n/tr.ts")).default);
+  setLocale("tr");
+  dispose();
+  const [el2, dispose2] = mount(() => h(BarList, { data: [] }));
+  assert.equal(el2.querySelector(".m-chart-empty").textContent, "Veri yok");
+  setLocale("en");
+  dispose2();
+});
+
 test("BarList: sort={false}, limit, x / y keys; onSelect makes buttons with the rank", () => {
   let got = null;
   const songs = [{ t: "x", n: 1 }, { t: "y", n: 3 }, { t: "z", n: 2 }];

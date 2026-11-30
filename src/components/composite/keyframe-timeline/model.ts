@@ -41,10 +41,13 @@ export function targetVars(v: Partial<Record<TimelineProp, number>>): Record<str
 /** Engine timeline code for a model (what the editor plays), e.g. for the Code view. */
 export function timelineCode(model: TimelineModel): string {
   const css: Record<TimelineProp, (v: number) => string> = { x: (v) => `translate: "${v}px 0"`, y: (v) => `translate: "0 ${v}px"`, scale: (v) => `scale: ${v}`, rotate: (v) => `rotate: "${v}deg"`, opacity: (v) => `opacity: ${v}` };
-  const lines = [`timeline()`];
+  // a target moved on both axes: two `translate` animations would override each other, so each axis is a variable
+  const both = new Set(model.tracks.filter((tr) => tr.prop === "x" && model.tracks.some((o) => o.target === tr.target && o.prop === "y")).map((tr) => tr.target));
+  const one = (tr: TimelineTrack, v: number): string => (both.has(tr.target) && (tr.prop === "x" || tr.prop === "y") ? `"--${tr.prop}": "${v}px"` : css[tr.prop](v));
+  const lines = both.size ? [`// ${[...both].map((n) => `#${n}`).join(", ")} { translate: var(--x, 0px) var(--y, 0px) }`, `timeline()`] : [`timeline()`];
   for (const tr of model.tracks) {
     const k = sorted(tr.keys);
-    for (let i = 1; i < k.length; i++) lines.push(`  .add("#${tr.target}", [{ ${css[tr.prop](k[i - 1]!.value)} }, { ${css[tr.prop](k[i]!.value)} }], { at: ${k[i - 1]!.at}, duration: ${k[i]!.at - k[i - 1]!.at}, easing: "${k[i]!.easing ?? "in-out"}" })`);
+    for (let i = 1; i < k.length; i++) lines.push(`  .add("#${tr.target}", [{ ${one(tr, k[i - 1]!.value)} }, { ${one(tr, k[i]!.value)} }], { at: ${k[i - 1]!.at}, duration: ${k[i]!.at - k[i - 1]!.at}, easing: "${k[i]!.easing ?? "in-out"}" })`);
   }
   return lines.join("\n");
 }

@@ -1,5 +1,6 @@
 // Presentation (march/landing): slides in the browser. `<Presentation>` holds `<Slide>`s; `<Appear>` reveals its
-// children one per step (fragments). Navigation: arrow keys, Page Up / Down, Space, Home / End, the mouse wheel, swipes
+// children one per step (fragments). Navigation: arrow keys, Page Up / Down, Space, Home / End, the mouse wheel (full
+// screen or the speaker view: in the page it scrolls the page), swipes
 // and the buttons; `F` goes full screen, `P` opens the speaker window. Slides change with a slide, fade or zoom transition
 // on the motion engine (mirrored in RTL). The slide number can live in the URL (`bind:index`). The speaker view shows the
 // current slide, the next one, the notes and a timer; windows of the same deck stay in step through a cross-tab channel.

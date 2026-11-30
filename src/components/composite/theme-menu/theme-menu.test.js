@@ -69,3 +69,15 @@ test("ThemeMenu: view=\"cards\" draws a preview card per theme; current shows th
   U.setColorTheme("hadi");
   m.dispose();
 });
+
+test("ThemeMenu: value without onChange is the menu's own theme too (the page's is not touched)", async () => {
+  const page = U.colorTheme(), other = U.colorThemes().find((x) => x.id !== page).id;
+  const m = mount(() => h(ThemeMenu, { class: "v", value: other, current: true, modes: false, accents: false }));
+  const btn = m.el.querySelector(".v");
+  assert.equal(btn.querySelector(".m-theme-menu-name").textContent, U.colorThemes().find((x) => x.id === other).name, "shows value");
+  btn.click(); await tick();
+  const p = [...document.querySelectorAll(".m-theme-menu")].at(-1);
+  [...p.querySelectorAll(".m-theme-list [role=radio]")].find((b) => b.getAttribute("aria-checked") === "false").click(); await tick();
+  assert.equal(U.colorTheme(), page, "the page's theme stays");
+  m.dispose();
+});

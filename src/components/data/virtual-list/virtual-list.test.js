@@ -26,6 +26,17 @@ test("VirtualList: renders a window of rows, list semantics, rows follow their i
   m.dispose();
 });
 
+test("VirtualList: a kept row's live index follows its new position", async () => {
+  const items = signal([{ id: "a" }, { id: "b" }, { id: "c" }]);
+  const m = mount(() => h(VirtualList, { items, key: (x) => x.id, estimate: 20, render: (it, _i, index) => h("p", { class: it().id }, () => String(index())) }));
+  await wait();
+  assert.equal(m.el.querySelector("p.c").textContent, "2");
+  items.set([{ id: "c" }, { id: "a" }, { id: "b" }]);
+  await wait();
+  assert.equal(m.el.querySelector("p.c").textContent, "0", "same key, new place: the index is live");
+  m.dispose();
+});
+
 test("VirtualList: onEndReached once per item count near the end", async () => {
   const items = signal(Array.from({ length: 3 }, (_, i) => i));
   let calls = 0;
