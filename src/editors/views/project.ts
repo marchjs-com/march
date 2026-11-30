@@ -55,7 +55,8 @@ function ProjectForm(props: { doc: EditorDoc<Manifest>; value: () => Manifest })
       h(SearchBox, { size: "sm", value: query, placeholder: t`Search keys`, label: t`Search keys` }),
       h("span", { class: "m-ed-fill" }),
       () => { const e = problems().filter((p) => p.level === "error").length, w = problems().length - e; return h(Badge, { tone: e ? "danger" : w ? "warning" : "success" }, e || w ? t`${e} errors · ${w} warnings` : t`Valid`); }),
-    () => (problems().length ? h("ul", { class: "m-edf-problems", role: "status" }, problems().map((p) => h("li", null, p.key ? h("code", null, p.key) : null, " ", p.message))) : null),
+    // the top list is short (the first three); every problem also sits beside its own key below
+    () => (problems().length ? h("ul", { class: "m-edf-problems", role: "status" }, problems().slice(0, 3).map((p) => h("li", null, p.key ? h("code", null, p.key) : null, " ", p.message)), problems().length > 3 ? h("li", { class: "is-info" }, t`and ${problems().length - 3} more, beside their keys`) : null) : null),
     ...PROJECT_GROUPS.map((g) => { const setKeys = computed(() => PROJECT_KEYS.filter((k) => k.group === g && value()[k.key] !== undefined).map((k) => k.key).join(",")); return h("section", { class: "m-ed-pj-group", "aria-label": g },
       h("h3", { class: "m-ed-pj-title" }, g),
       // set keys: edited in place (keyed by the set, so typing never redraws a row)

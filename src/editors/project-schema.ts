@@ -38,8 +38,10 @@ export const PROJECT_KEYS: readonly ProjectKey[] = [
     schema: S("Entry", "Giriş dosyası", { default: "src/main.tsx", pattern: "\\.[jt]sx?$" }) },
   { key: "tags", group: "Proje", help: "Galeride arama ve süzme için etiketler.", remove: "Galeride etiketsiz görünür.",
     schema: { type: "array", title: "Tags", "x-tr": "Etiketler", items: { type: "string" } } },
-  { key: "features", group: "Özellikler", help: "Projenin kullandığı ortak yetenekler (giriş, roller, çeviri, çevrimdışı…).", effect: "Her biri ilgili kitin parçalarını projeye bağlar ve şablonlara görünür.", remove: "Hiçbir ortak yetenek açık sayılmaz.",
-    schema: { type: "array", title: "Features", "x-tr": "Özellikler", items: { type: "string", enum: FEATURES } } },
+  { key: "features", group: "Özellikler", help: "Projenin öne çıkan özellikleri, birer cümle (galeri kartında ve proje sayfasında listelenir).", effect: "Galeri ve proje ayrıntısı bunları gösterir; derlemeyi etkilemez.", remove: "Galeride özellik listesi görünmez.",
+    schema: { type: "array", title: "Features", "x-tr": "Özellikler", items: { type: "string" } } },
+  { key: "kits", group: "Özellikler", help: "Projenin kullandığı ortak kitler (giriş, roller, ayarlar, çeviri, çevrimdışı, ortak çalışma…).", effect: "Her biri ilgili kitin parçalarını projeye bağlar.", remove: "Hiçbir ortak kit açık sayılmaz.",
+    schema: { type: "array", title: "Kits", "x-tr": "Kitler", items: { type: "string", enum: FEATURES } } },
   { key: "blocks", group: "Özellikler", help: "Sayfada kullanılan March blokları (galeri ve tasarımcı için bilgi).", remove: "Blok listesi galeride görünmez; derlemeyi etkilemez.",
     schema: { type: "array", title: "Blocks", "x-tr": "Bloklar", items: { type: "string" } } },
   { key: "dependencies", group: "Bağımlılıklar", help: "Üçüncü taraf paketler: ad → tam sürüm (\"dayjs\": \"1.11.13\"). CDN'den ESM olarak gelir, önbelleğe alınır.", effect: "Derleme, önizleme ve tip denetimi bu paketleri tanır (import map).", remove: "Paketler kaldırılır; onları içe aktaran dosyalar hata verir.",
@@ -105,7 +107,7 @@ export function checkProject(m: unknown): ProjectProblem[] {
       if (typeof url === "string" && url && !/^https?:\/\//.test(url)) out.push({ key: "backend", message: "Sunucu adresi http:// ya da https:// ile başlamalı.", level: "error" });
       else if (typeof url === "string" && url.startsWith("http://")) out.push({ key: "backend", message: "Sunucu adresi http:// ile başlıyor: yayında https:// kullan.", level: "warning" });
     }
-    if (k.key === "features" && Array.isArray(x)) for (const f of x) if (!FEATURES.includes(String(f))) out.push({ key: k.key, message: `"${String(f)}" bilinen bir özellik değil (${FEATURES.join(", ")}).`, level: "warning" });
+    if (k.key === "kits" && Array.isArray(x)) for (const f of x) if (!FEATURES.includes(String(f))) out.push({ key: k.key, message: `"${String(f)}" bilinen bir özellik değil (${FEATURES.join(", ")}).`, level: "warning" });
   }
   for (const k of Object.keys(v)) if (!BY_KEY.has(k) && k !== "$schema") out.push({ key: k, message: `"${k}" tanınmayan bir anahtar: MarchIDE onu kullanmaz (yazım hatası olabilir).`, level: "warning" });
   return out;

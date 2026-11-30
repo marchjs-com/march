@@ -292,7 +292,7 @@ export function FormFields(props: FormFieldsProps): unknown {
       props.onChange(out);
     },
     search: !props.compact && rows.length > 8, footer: false, historyButtons: false, resetButtons: !props.compact, changeMarks: !props.compact,
-    groupTools: !props.compact, layout: props.compact ? "stacked" : "auto", class: "m-edf-grid",
+    groupTools: !props.compact, layout: props.compact ? "stacked" : "auto", class: props.compact ? "m-edf-grid is-compact" : "m-edf-grid",
   });
 }
 

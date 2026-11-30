@@ -183,3 +183,9 @@
 .m-edf-problems li.is-info { color: var(--m-muted); }
 .m-edf-problems li.is-error { color: var(--m-danger); }
 @media (prefers-reduced-motion: reduce) { .m-ed-css-item, .m-ed-css-chip, .m-ed-css-tok, .m-ed-css-kf-stop { transition: none; } }
+/* a compact form (nested items, one key of the manifest): no header row; the rows sit flush */
+.m-edf-grid.is-compact > .m-pg-head { display: none; }
+.m-edf-grid.is-compact { border: 0; background: none; box-shadow: none; }
+/* a manifest key names itself in its head: the grid's own label is only its accessible name */
+.m-ed-pj-key .m-pg-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.m-ed-pj-key .m-pg-row { padding-block: 0; }
