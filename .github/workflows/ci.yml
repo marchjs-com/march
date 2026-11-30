@@ -21,7 +21,10 @@ jobs:
       - run: npm run test:all
       - run: npm run size
       # the CDN build and its size budget (cdn/budget.json): a PR that makes an entry heavier than its limit fails here,
-      # not when the merge is published
+      # not when the merge is published. It builds as the cdn workflow does: at the version that merge would be published as
+      # (tools/cdn-version.js writes it into package.json and src/index.ts of this checkout; the core carries it), so a
+      # size that passes here passes there (the core built at 0.3.0 was 55 B lighter than at 0.3.59: it passed here and failed publishing)
+      - run: node tools/cdn-version.js
       - run: node tools/build-cdn.js
   # the oldest Node package.json allows (engines): the tests run there too, so a site that builds with it works
   node22:

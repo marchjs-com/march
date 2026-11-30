@@ -49,4 +49,9 @@ test("CDN build: modules, march.css, import map, file list, no latest/ copy", ()
   assert.ok(files.includes("march.js") && files.includes("files.json") && files.every((f) => existsSync(at(`${version}/${f}`))), "files.json lists every file");
   // the modules share their chunks and import them relatively (no bare specifier left for a browser)
   assert.doesNotMatch(readFileSync(at(`${version}/ui.js`), "utf8"), /from"march/);
+  // the license notice heads every file a page imports (entries); the shared chunks they load carry none: a notice per
+  // chunk cost the core ~2 bytes per file for each digit the version grew (0.3.0 → 0.3.59: +55 B over 26 files)
+  for (const f of ["march.js", "ui.js", "behaviors/drag.js"]) assert.match(readFileSync(at(`${version}/${f}`), "utf8"), /^\/\*! MarchJS v[\d.]+ \| MIT \| marchjs\.com \*\/\n/, f);
+  const chunks = files.filter((f) => /^_\/.*\.js$/.test(f));
+  assert.ok(chunks.length > 10 && chunks.every((f) => !readFileSync(at(`${version}/${f}`), "utf8").startsWith("/*!")), "no notice in the chunks");
 });

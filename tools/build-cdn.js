@@ -93,11 +93,14 @@ async function compile(list) {
   rmSync(out, { recursive: true, force: true });
   ({ metafile: meta } = await esbuild.build({ absWorkingDir: root, metafile: true,
     entryPoints: list.map((e) => ({ in: e.in, out: e.out })), outdir: out, bundle: true, splitting: true, format: "esm",
-    target: "es2022", minify: true, legalComments: "none", banner, loader, chunkNames: "_/[name]-[hash]", assetNames: "_/[name]-[hash]",
+    target: "es2022", minify: true, legalComments: "none", banner: { css: banner.css }, loader, chunkNames: "_/[name]-[hash]", assetNames: "_/[name]-[hash]",
     define: { "process.env.NODE_ENV": '"production"' }, logLevel: "warning",
     // March's own .tsx sources (app-ui's AI panels) compiled by March's compiler, not as React JSX
     plugins: [march({ filter: /\.tsx$/, cssSplit: false, deepImports: false, prune: false })],
   }));
+  // the license notice heads each entry (what a page imports), not the shared chunks the entries load: one notice per
+  // download instead of one per file (the core is 26 files; each notice grew with every digit of the version)
+  for (const e of list) { const f = join(out, `${e.out}.js`); writeFileSync(f, `${banner.js}\n${readFileSync(f, "utf8")}`); }
   writeFileSync(join(out, "importmap.json"), `${JSON.stringify({ imports: Object.fromEntries(list.map((e) => [e.spec, url(`${e.out}.js`)])) }, null, 2)}\n`);
   return measure(out);
 }
