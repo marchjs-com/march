@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { rewriteDynamic, tagLoaders } from "../compiler/esbuild.js";
-import { smallFiles } from "../compiler/min-chunks.js";
+import { smallFiles, planSmallLazy } from "../compiler/min-chunks.js";
 
 const CLI = fileURLToPath(new URL("../cli/march.js", import.meta.url));
 
@@ -266,4 +266,27 @@ test("packLoop: a planner that settles on a plan with a row over budget gets an 
   const res = await packLoop({ build: async (p, s) => { disk = { p, s }; return true; }, left: () => small[disk.p], overBudget: () => over[disk.p], next: (p) => ((p ?? 0) < 2 ? (p ?? 0) + 1 : null), strategies: 1, maxBuilds: 3, log: (l) => lines.push(l) });
   assert.deepEqual([res.plan, res.small, disk.p], [1, 6, 1], "pass 2 (6 small, nothing over budget) is back on disk");
   assert.ok(lines.some((l) => /best again/.test(l)), "rebuilt as the best");
+});
+
+test("a page joining a built group takes a free name: a group that lost a member keeps every name once", () => {
+  // the cached plan's group g0 lost its n1 (a page removed): [n0, n2]. A small page of the route table joins it; named
+  // n${length} it would be a second n2 ("Multiple exports with the same name" in the group module)
+  const cwd = mkdtempSync(join(tmpdir(), "m-pack-"));
+  try {
+    const meta = {
+      inputs: { "src/routes.ts": { imports: [{ kind: "dynamic-import", path: "src/d.tsx" }] } },
+      outputs: {
+        "out/main.js": { entryPoint: "src/main.tsx", inputs: { "src/main.tsx": {} }, bytes: 4000, imports: [] },
+        "out/routes.js": { entryPoint: "src/routes.ts", inputs: { "src/routes.ts": {} }, bytes: 20000, imports: [] },
+        "out/d.js": { entryPoint: "src/d.tsx", inputs: { "src/d.tsx": {} }, bytes: 100, imports: [] },
+        "out/g0.js": { entryPoint: "march-group:g0", inputs: {}, bytes: 20000, imports: [] },
+      },
+    };
+    const m = (key, name) => ({ abs: join(cwd, key), name, key, group: "g0" });
+    const prev = { inline: {}, groups: { g0: [m("src/a.tsx", "n0"), m("src/c.tsx", "n2")] }, boot: [], keep: [] };
+    const plan = planSmallLazy(meta, { cwd, entryKey: "out/main.js", minSize: 10240, prev, tables: ["src/routes.ts"] });
+    const names = plan.groups.g0.map((x) => x.name);
+    assert.deepEqual(plan.groups.g0.map((x) => x.key), ["src/a.tsx", "src/c.tsx", "src/d.tsx"], "the page joined the built group");
+    assert.equal(new Set(names).size, names.length, `every name once: ${names}`);
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
 });
