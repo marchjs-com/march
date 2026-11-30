@@ -105,3 +105,13 @@ test("Stopwatch: later values (getters) for parts, subDial, decimals and color t
   assert.equal(el.querySelector(".m-stopwatch-hand").style.getPropertyValue("--m-gauge-needle"), "var(--m-info)");
   dispose();
 });
+
+test("Stopwatch: numbers off hides the numbers of the main dial and of the minutes sub-dial; on shows both", () => {
+  const [off, stopOff] = mount(() => h(Stopwatch, { parts: { numbers: false } }));
+  assert.equal(off.querySelectorAll(".m-gauge-label").length, 0, "no dial numbers anywhere");
+  assert.ok(off.querySelector(".m-stopwatch-sub"), "the sub-dial itself stays");
+  stopOff();
+  const [on, stopOn] = mount(() => h(Stopwatch, {}));
+  assert.ok(on.querySelectorAll(".m-stopwatch-sub .m-gauge-label").length > 0, "the sub-dial shows its numbers by default");
+  stopOn();
+});
