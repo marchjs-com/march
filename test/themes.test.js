@@ -21,6 +21,9 @@ test("defineTheme validates; themeCss scopes light, dark and the default", () =>
   assert.match(css, /:root:not\(\[data-m-theme\]\)/);
   assert.match(css, /prefers-color-scheme: dark/);
   assert.equal(T.THEMES[0].id, T.DEFAULT_THEME);
+  // an always-dark theme previews its dark colors; every built-in theme is exported by name
+  assert.equal(T.night.swatches[0], T.night.dark.solid);
+  assert.equal(T.studio, T.THEMES.find((t) => t.id === "studio"));
 });
 
 test("setColorTheme loads the theme's stylesheet on demand, then sets data-m-theme (the default removes it)", async () => {

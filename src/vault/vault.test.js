@@ -105,3 +105,19 @@ test("length and hint: kept beside the vault (shown while locked); a hint that g
   await w.create(PASS);
   assert.deepEqual(w.info(), {}, "rememberLength: false keeps no length");
 });
+
+test("unlock checks the passphrase even while the vault is open", async () => {
+  const v = make();
+  await v.create(PASS);
+  assert.equal(v.state(), "unlocked");
+  assert.equal(await v.unlock("wrong passphrase"), false);
+  assert.equal(v.state(), "unlocked");
+  assert.equal(await v.unlock(PASS), true);
+});
+
+test("minLength counts characters (NFC code points), not UTF-16 units", async () => {
+  const v = make();
+  await assert.rejects(v.create("\u{1F600}".repeat(5)), (e) => e.code === "short");
+  await v.create("\u{1F600}".repeat(10));
+  await assert.rejects(v.changePassphrase("\u{1F600}".repeat(10), "\u{1F511}".repeat(5)), (e) => e.code === "short");
+});

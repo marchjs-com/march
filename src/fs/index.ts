@@ -80,8 +80,13 @@ export const basename = (path: string): string => normalize(path).split("/").pop
 export const extname = (path: string): string => { const b = basename(path), i = b.lastIndexOf("."); return i > 0 ? b.slice(i) : ""; };
 /** Whether `path` is `dir` itself or inside it. */
 export const isInside = (path: string, dir: string): boolean => { const p = normalize(path), d = normalize(dir); return d === "/" || p === d || p.startsWith(d + "/"); };
-/** `path` relative to `dir` ("/src/a.ts" in "/src" → "a.ts"; the folder itself → ""). */
-export const relative = (dir: string, path: string): string => { const p = normalize(path), d = normalize(dir); return p === d ? "" : d === "/" ? p.slice(1) : p.slice(d.length + 1); };
+/** `path` relative to `dir` ("/src/a.ts" in "/src" → "a.ts"; the folder itself → ""; outside it: "../lib/b.ts"). */
+export const relative = (dir: string, path: string): string => {
+  const a = normalize(dir).split("/").filter(Boolean), b = normalize(path).split("/").filter(Boolean);
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => ".."), ...b.slice(i)].join("/");
+};
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const bytes = (d: Uint8Array | string): Uint8Array => (typeof d === "string" ? enc.encode(d) : d);
@@ -320,6 +325,8 @@ export function idbFs(name: string): FileSystem & { ready: Promise<void>; close(
     const open = g.indexedDB.open(`march-fs:${name}`, 1);
     open.onupgradeneeded = () => { open.result.createObjectStore("nodes"); };
     db = await req(open);
+    // deleteIdbFs (here or in another tab) waits for every open connection: this one lets go (memory only from then)
+    db.onversionchange = () => { db?.close(); db = null; };
     await load();
   })().catch((e: unknown) => { console.error("march/fs:", e); db = null; });
   if (channel) channel.onmessage = (ev: MessageEvent<{ put: [string, FsType][]; del: string[] }>) => {
@@ -583,7 +590,7 @@ export async function recallFolder(key: string): Promise<DirHandle | null> {
 /** A folder of a file system as a file system of its own (its root is `root`): a repository inside a project. */
 export function subFs(fs: FileSystem, root: string): FileSystem {
   const base = normalize(root);
-  const at = (p: string): string => join(base, p);
+  const at = (p: string): string => join(base, normalize(p));   // "../x" stays inside the root
   const back = (p: string): string => "/" + relative(base, p);
   return {
     kind: fs.kind, ...(fs.caps ? { caps: fs.caps } : {}),
@@ -779,9 +786,9 @@ export async function toZip(fs: FileSystem, dir = "/", o: { ignore?: IgnoreFn; f
   let offset = 0, count = 0;
   const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   for await (const e of walk(fs, dir, o.ignore ? { ignore: o.ignore } : {})) {
-    if (e.type === "dir") continue;
-    const name = enc.encode((o.folder ? o.folder.replace(/\/?$/, "/") : "") + relative(dir, e.path));
-    const body = await fs.readFile(e.path), crc = crc32(body);
+    // a folder is an entry of its own ("src/"), so an empty one is kept
+    const name = enc.encode((o.folder ? o.folder.replace(/\/?$/, "/") : "") + relative(dir, e.path) + (e.type === "dir" ? "/" : ""));
+    const body = e.type === "dir" ? new Uint8Array(0) : await fs.readFile(e.path), crc = crc32(body);
     const packed = body.length > 64 ? await through(Deflate, body) : null;
     const use = packed && packed.length < body.length ? packed : body, method = use === body ? 0 : 8;
     const head = new Uint8Array(30 + name.length), hv = new DataView(head.buffer);
