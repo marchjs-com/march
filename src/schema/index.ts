@@ -129,7 +129,10 @@ export interface Schema<V = Values> {
 }
 
 const str = (v: unknown): string => (v == null ? "" : String(v));
-/** Field types and their base behaviour. Extend with `fieldType(name, def)`. */
+/**
+ * The table of field types a schema knows (`text`, `email`, `money`, `date`, `pick`, `list`…): for each one how a raw
+ * value is coerced, what empty looks like, how it is checked and formatted. Add types with `fieldType()`, not by assigning here.
+ */
 export const TYPES: Record<string, FieldTypeDef> = {
   text: { coerce: str, empty: "" },
   textarea: { coerce: str, empty: "" },
@@ -166,7 +169,10 @@ function dateStr(v: unknown): string | null {
   const d = v instanceof Date ? v : new Date(v as string);
   return isNaN(d.getTime()) ? "invalid" : d.toISOString().slice(0, 10);
 }
-/** Normalize `options` into [{ value, label }]. */
+/**
+ * Normalize a field's `options` (plain values, `{ value, label, hint }` objects or a function returning either) into one
+ * list of `{ value, label, hint }`; the label defaults to the value as text.
+ */
 export function options(f: { options?: FieldSpec["options"] }): FieldOption[] {
   const o = typeof f.options === "function" ? f.options() : f.options ?? [];
   return o.map((x): FieldOption => {
@@ -175,7 +181,10 @@ export function options(f: { options?: FieldSpec["options"] }): FieldOption[] {
   });
 }
 
-/** Register a custom field type: `fieldType("iban", { coerce, check, empty })`. */
+/**
+ * Register a custom field type so schemas can use it as `type`: `fieldType("iban", { coerce, check, empty })`. Call it before
+ * the schemas that use it; an existing name is replaced. Missing parts default to "value unchanged" and `null`.
+ */
 export function fieldType(name: string, def: Partial<FieldTypeDef>): void { TYPES[name] = { coerce: (v) => v, empty: null, ...def }; }
 
 const typeDef = (f: Field): FieldTypeDef => TYPES[f.type] as FieldTypeDef;
@@ -191,8 +200,8 @@ function normalize(name: string, spec: FieldSpec | string): Field {
 }
 
 /**
- * Create a schema. The value type is inferred from the spec (`Infer<typeof S>`); declare pick `options` `as const` to
- * get a literal union.
+ * Describe a record once and get its defaults, coercion (`parse`), validation, table `columns()` and form fields. The
+ * value type is inferred from the spec (`Infer<typeof S>`); declare pick `options` `as const` to get a literal union.
  * Field options: type, label, required, min, max (number value or text length), minLength, maxLength, pattern (RegExp),
  * options (pick/multi), default, help, placeholder, readonly, hidden, column (false | column overrides), format,
  * currency, validate(value, values) → message|null, when(values) → bool (conditional field).

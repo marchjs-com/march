@@ -121,5 +121,5 @@ function transition(el: MarchEl, name: string, opts: unknown): void {
   });
 }
 
-/** Compiler helper (not for direct use): apply one JSX prop to an element of a template clone, as h() does. */
+/** Compiler output (not for direct use): applies one JSX prop (`ref`, `on:x|mod`, `bind:`, `class:x`, `use:`, `style`, ...) to an element of a template clone, as h() does. */
 export function _prop(el: Element, tag: string, key: string, value: unknown): void { setProp(el as MarchEl, tag, key, value); }

@@ -44,7 +44,7 @@ export function hierarchy<D>(data: D | readonly D[], o: HierOptions<D> = {}): HN
   return make(data as D, 0, null, 0, 0);
 }
 
-/** Every node below `root` (pre-order), optionally down to `maxDepth` levels. */
+/** Every node below `root` (not `root` itself), parents before their children, optionally only `maxDepth` levels deep. */
 export function descendants<D>(root: HNode<D>, maxDepth = Infinity): HNode<D>[] {
   const out: HNode<D>[] = [];
   const walk = (n: HNode<D>): void => { for (const c of n.children) { if (c.depth - root.depth > maxDepth) continue; out.push(c); walk(c); } };
@@ -54,7 +54,7 @@ export function descendants<D>(root: HNode<D>, maxDepth = Infinity): HNode<D>[] 
 
 export interface Rect { x: number; y: number; w: number; h: number }
 
-/** Squarified treemap of `nodes` (siblings, sorted by value) inside `r`: their rectangles in the same order. */
+/** Squarified treemap layout: one rectangle inside `r` per value, returned in the same order as `values` (the layout itself places the biggest first). */
 export function squarify(values: readonly number[], r: Rect): Rect[] {
   const order = values.map((v, i) => [Math.max(0, v), i] as const).sort((a, b) => b[0] - a[0]);
   const total = order.reduce((a, [v]) => a + v, 0);

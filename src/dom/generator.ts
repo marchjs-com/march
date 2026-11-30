@@ -23,7 +23,7 @@ const SLICE = 8;
 const now = (): number => globalThis.performance?.now() ?? Date.now();
 const later = (fn: () => void): void => { const raf = globalThis.requestAnimationFrame; if (raf) raf(fn); else setTimeout(fn, 16); };
 
-/** Compiler helper (not for direct use): render a running generator `it` as a component's output. */
+/** Compiler output (not for direct use): renders the generator behind a `function* Name()` / `async function* Name()` component; each `yield` is appended (sync) or replaces the last (async). */
 export function _gen(it: Gen, opts: GeneratorOptions = {}): Node {
   const owner = getOwner();
   const d = globalThis.document;

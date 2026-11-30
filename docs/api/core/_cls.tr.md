@@ -43,4 +43,4 @@ export function Row(props: { name: string }) {
 
 - Class metnini elle kurup aynı öğede bir de `class:name` kullanmak: `class:name` tek bir sınıfı `classList` ile açıp
   kapatır, sonradan yapılan tüm-class yazımı onu ezebilir. Öğe başına tek biçim seçin.
-- `class`'a stil metni koymak: `sx`, bir sınıf ya da `style` nesnesi kullanın (metin stil izin verilmez).
+- `class`'a stil metni koymak: `sx`, bir sınıf ya da `style` nesnesi kullanın (metin biçimli stil desteklenmez).

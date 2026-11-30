@@ -10,7 +10,7 @@ import { type ColorToken } from "../theme/colors.ts";
 import type { FormController, FieldName } from "./form.ts";
 import type { Values } from "../schema/index.ts";
 
-/** The enclosing form (provided by useForm's <Form>, a wizard step…). */
+/** Context key of the enclosing form: <Form>, <Wizard> and the edit form provide their controller under it, <Field> reads it (apps use useFormContext()). */
 export const FormContext: { id: symbol; defaultValue: FormController | null } = { id: Symbol("m.form"), defaultValue: null };
 
 /** A schema field's rendered control, and how its label is drawn. */

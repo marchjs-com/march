@@ -324,7 +324,7 @@ export function withExtensions<T>(use: UseList | (() => UseList | null | undefin
   // its own owner: the scope does not reach the siblings of what is drawn here
   return getOwner() ? computed(() => untrack(run))() : run();
 }
-/** `<Extensions use={[track, smallButtons]}>…</Extensions>`: withExtensions as a component. */
+/** Turn extensions on only for the components drawn inside it: `<Extensions use={[track, [Button, small]]}>…</Extensions>` (the component form of `withExtensions`). */
 export function Extensions(props: {
   /** The extensions active inside this scope (a list, or an accessor of one). @tr Bu kapsamın içinde etkin eklentiler (bir liste ya da onu veren bir fonksiyon). */
   use: UseList | (() => UseList);

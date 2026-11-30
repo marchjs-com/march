@@ -35,7 +35,7 @@ export function matches(e: KeyboardEvent, combo: string | ParsedKey): boolean {
   return !!e.ctrlKey === k.ctrl && !!e.metaKey === k.meta && !!e.altKey === k.alt && (symbol || !!e.shiftKey === k.shift);
 }
 
-/** Human label: "Ctrl+K" or "⌘K". */
+/** The label of a shortcut for this platform: `formatKey("mod+k")` is "Ctrl+K" on Windows and Linux, "⌘K" on a Mac. */
 export function formatKey(combo: string): string {
   const mac = isMac();
   const k = parseKey(combo);

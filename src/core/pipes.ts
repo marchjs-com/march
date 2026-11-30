@@ -13,7 +13,7 @@ export function pipe(name: string, fn: PipeFn): void {
 }
 /** Built-in pipes that always produce text. */
 export type TextPipe = "date" | "time" | "datetime" | "relative" | "number" | "money" | "percent" | "compact" | "bytes" | "upper" | "lower" | "title" | "truncate" | "json" | "list";
-/** Apply a registered pipe (compiler output). Built-in text pipes return `string`; custom pipes return `unknown`. */
+/** Run a formatting pipe by name: `{price | money("EUR")}` in JSX compiles to `applyPipe("money", price, "EUR")`. Built-in text pipes return `string`; custom pipes return `unknown`. */
 export function applyPipe(name: TextPipe, value: unknown, ...args: unknown[]): string;
 export function applyPipe(name: string, value: unknown, ...args: unknown[]): unknown;
 export function applyPipe(name: string, value: unknown, ...args: unknown[]): unknown {

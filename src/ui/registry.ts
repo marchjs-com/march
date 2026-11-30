@@ -30,11 +30,16 @@ function add<L>(store: Signal<L[]>, list: L): () => void {
   if (getOwner()) onCleanup(off);
   return off;
 }
-/** Make pages ({ id, title, href, group, keywords, icon }) searchable. `list` may be an accessor. Returns unregister. */
+/**
+ * Make pages ({ id, title, href, group, keywords, icon }) searchable in the command palette. `list` may be an array or a
+ * function returning one, so it can follow loaded data. Removed with the current owner, or call the returned function.
+ * NavMenu and NavSidebar register their own items.
+ */
 export const registerPages = (list: MaybeFn<readonly PageEntry[] | null | undefined>): (() => void) => add(pageLists, list);
 /**
- * Register palette commands: [{ id, title, run, href, group, keywords, icon, shortcut, hidden, can }] or action() objects.
- * `list` may be an accessor. Removed with the current owner, or call the returned function.
+ * Add commands to the command palette: objects with `id`, `title`, `run` (or `href`) and optional `group`, `keywords`,
+ * `icon`, `shortcut`, `hidden`, `can`, or `action()` objects. `list` may be an accessor (read reactively). Removed with
+ * the current owner, or call the returned function.
  */
 export const registerCommands = (list: MaybeFn<readonly Command[] | null | undefined>): (() => void) => add(commandLists, list);
 /** Registered pages (reactive). */

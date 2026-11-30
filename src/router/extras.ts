@@ -4,13 +4,16 @@ import { effect, untrack, onCleanup, getOwner } from "../core/reactive.ts";
 import { _router as I, query, setQuery, type Match, type RouteTarget } from "./router.ts";
 import { preloadChunks, loaderKey, saveData } from "../dom/preload.ts";
 
-/** One query parameter as a signal-like value: read `tab()`, write `tab.set("x")` (replaces history). */
+/**
+ * One query parameter (`?tab=x`) as a reactive function: read `tab()` (the `fallback`, default "", when the key is
+ * missing), write `tab.set("x")` (replaces the history entry; null or "" removes the key).
+ */
 export function queryParam(name: string, fallback = ""): (() => string) & { set(v: string | null): Promise<void> } {
   const fn = (() => { const v = query()[name]; return (Array.isArray(v) ? v[0] : v) ?? fallback; }) as (() => string) & { set(v: string | null): Promise<void> };
   fn.set = (v) => setQuery({ [name]: v });
   return fn;
 }
-/** Current match (reactive). */
+/** The current match (route, params, path, meta; reactive), or null before the first match and on "not found". */
 export const route = (): Match | null => I.S.match();
 /** True while a lazy page or guard is resolving. */
 export const navigating = (): boolean => I.S.pending();
@@ -32,7 +35,10 @@ export function beforeLeave(fn: () => boolean | Promise<boolean>): () => void {
 /** What a named outlet shows (reactive): its target, or null. */
 export const outletRoute = (name: string): RouteTarget | null => I.slot(name)()?.to ?? null;
 
-/** Mark the outlet whose content changes, so a View Transition animates only that part (the shell stays put). */
+/**
+ * The outlet element whose content the navigation in progress swaps, so a page transition animates only that part
+ * (the layouts above it stay put). Used by march/motion; null outside a browser.
+ */
 export function transitionOutlet(): Element | null {
   return globalThis.document?.querySelector(`.m-outlet[data-depth="${I.depth()}"]`) ?? null;
 }

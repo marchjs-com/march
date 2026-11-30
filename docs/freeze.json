@@ -61,7 +61,7 @@
    "paths": [
     "src/components/landing/before-after"
    ],
-   "hash": "74df840b765dd671c9bc49ecb242eaec"
+   "hash": "5a3be9f0ce7d078db0bbb0337e575a5d"
   },
   "BottomNav": {
    "frozen": "2026-11-20",
@@ -82,7 +82,7 @@
    "paths": [
     "src/components/landing/branching-story"
    ],
-   "hash": "2bcb14437f11cbfb1282c795728043b5"
+   "hash": "f2b53234b1b9d7b8c962adc50e9aeec6"
   },
   "Breadcrumbs": {
    "frozen": "2026-11-20",
@@ -278,7 +278,7 @@
    "paths": [
     "src/components/landing/counter"
    ],
-   "hash": "e451fe8753ce8db5338b6123ba8294dd"
+   "hash": "502c3e9d48b3bab64b1cd848294c5ceb"
   },
   "CountRoll": {
    "frozen": "2026-11-20",
@@ -292,7 +292,7 @@
    "paths": [
     "src/components/landing/cta-band"
    ],
-   "hash": "5bce80ba000a67b4287577d8508f4a52"
+   "hash": "394bad24aa35b10c9e26e8fde291261a"
   },
   "DataGrid": {
    "frozen": "2026-11-20",
@@ -411,14 +411,14 @@
    "paths": [
     "src/components/landing/faq"
    ],
-   "hash": "6c64f981f1222a650acf69f9242e1d85"
+   "hash": "b6db3eb1e42203ee8699b83f70febc25"
   },
   "FeatureGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/feature-grid"
    ],
-   "hash": "09364ef09f5a831c7380b9a534cf1c2f"
+   "hash": "c8b0173c169ce442eeda97c7377e05b4"
   },
   "Feed": {
    "frozen": "2026-11-20",
@@ -474,21 +474,21 @@
    "paths": [
     "src/components/landing/hero"
    ],
-   "hash": "8d9c106314f89958cc43a20eb5fcb650"
+   "hash": "3ebf5df2571673da39f8c3f5ad21a66e"
   },
   "HonestCompare": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/honest-compare"
    ],
-   "hash": "acdb5fdcbd4ce4084da34687d6b52b3b"
+   "hash": "f77b7969a977140c75edeedda05599b1"
   },
   "HorizontalScroll": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/horizontal-scroll"
    ],
-   "hash": "122427e89bf13d719b6b25eea8e18821"
+   "hash": "6e12e817b7cd61a2dd0534b0b71fe632"
   },
   "IconButton": {
    "frozen": "2026-11-20",
@@ -614,14 +614,14 @@
    "paths": [
     "src/components/landing/live-counter"
    ],
-   "hash": "2c511fc221377fbc330a9fd0afe4f84e"
+   "hash": "f34965d0a1c3a215dae585df9dd9c108"
   },
   "LiveFeed": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/live-feed"
    ],
-   "hash": "8f77c12b25b4e7d6eed4037c964f0863"
+   "hash": "6e789bc1c6f1301320ee3436eb1d3deb"
   },
   "LiveStatus": {
    "frozen": "2026-11-20",
@@ -642,7 +642,7 @@
    "paths": [
     "src/components/landing/logo-cloud"
    ],
-   "hash": "3e036ac00183a3630fc1b85a61333e59"
+   "hash": "5654f167fab91128a07fda74d09bebed"
   },
   "MadeWithMarch": {
    "frozen": "2026-11-20",
@@ -712,14 +712,14 @@
    "paths": [
     "src/components/landing/newsletter"
    ],
-   "hash": "901cb60f5eb04781a1ef3adbe11bd584"
+   "hash": "c31ff7dd658e60839762cc2eb18d54d7"
   },
   "NotForYou": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/not-for-you"
    ],
-   "hash": "da5fab1b5fd4dc80f5d28ed054989241"
+   "hash": "b63262559fff4fe1db3836ade8dd6f91"
   },
   "NumberInput": {
    "frozen": "2026-11-26",
@@ -789,7 +789,7 @@
    "paths": [
     "src/components/landing/parallax"
    ],
-   "hash": "9d59cc4213d29eedcc7d8f5b57b5d72d"
+   "hash": "244b1abc1f12b7cc9846da44a82d6e73"
   },
   "PasswordInput": {
    "frozen": "2026-11-20",
@@ -838,7 +838,7 @@
    "paths": [
     "src/components/landing/presentation"
    ],
-   "hash": "8e33acfee46d0b12d222e5a9f45b9a71"
+   "hash": "c471a30dcecbff0d738168e4921fa084"
   },
   "Pricing": {
    "frozen": "2026-11-20",
@@ -5312,6 +5312,102 @@
   {
    "at": "2026-11-30",
    "name": "Wizard",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BeforeAfter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BranchingStory",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Counter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CtaBand",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Faq",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FeatureGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Hero",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HonestCompare",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HorizontalScroll",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveCounter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveFeed",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LogoCloud",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Newsletter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NotForYou",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Parallax",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Presentation",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   }

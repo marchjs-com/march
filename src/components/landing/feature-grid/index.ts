@@ -45,7 +45,11 @@ export interface FeatureGridProps {
 
 const TONES: IconTone[] = ["primary", "info", "success", "violet", "warn", "pink", "teal"];
 
-/** `<FeatureGrid items={[{ icon: zap, title: "Fast", body: "…" }]} variant="cards" cols={3} />` */
+/**
+ * What a product does, as a grid of tiles with an icon, a title and a short text, in four looks: cards, plain, list and
+ * bento.
+ * `<FeatureGrid items={[{ icon: zap, title: "Fast", body: "…" }]} variant="cards" cols={3} />`
+ */
 export function FeatureGrid(props: FeatureGridProps): Element {
   const variant = props.variant ?? "cards";
   const list = props.items ?? []; // no items yet (a raw component in the IDE): an empty grid, not an error

@@ -76,14 +76,14 @@ const shown = (s: string): string => {
   const d = dicts.get(loc) ?? dicts.get(loc.split("-")[0] ?? loc);
   return d && s in d ? (d[s] as string) : s;
 };
-/** Compiler helper (not for direct use): a shown value in the active locale (a string looked up; a value getter followed; anything else as it is). */
+/** Compiler output (not for direct use): in builds with the `i18n` option, wraps every text people read; a string is looked up in the active locale's messages (shown as written when missing), a getter stays reactive. */
 export function _tr(v: unknown): unknown {
   if (typeof v === "string") return shown(v);
   // a getter child ({count}: a signal) is followed; a function with parameters (a render function) is not a value
   if (typeof v === "function" && (v as () => unknown).length === 0) return reactive(() => _tr((v as () => unknown)()));
   return v;
 }
-/** Compiler helper (not for direct use): a text with placeholders (`Gönder ({0})`) in the active locale, its values (nodes or getters) put where the translation says. */
+/** Compiler output (not for direct use): in `i18n` builds, translates a text with live values (`Send ({0})`) and puts the values where the translation says. */
 export function _trf(key: string, values: readonly unknown[]): () => unknown[] {
   return reactive(() => shown(key).split(/(\{\d+\})/).filter((x) => x).map((piece) => {
     const m = /^\{(\d+)\}$/.exec(piece);

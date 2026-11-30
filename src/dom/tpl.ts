@@ -24,8 +24,8 @@ function buildSpec(d: Document, s: TemplateSpec): Element {
   return el;
 }
 /**
- * Compiler helper (not for direct use): a native element subtree built once with DOM calls (no HTML strings) and
- * cloned per use. `tpl(wire)` returns a clone after `wire(clone)` has bound its dynamic parts.
+ * Compiler output (not for direct use): the static part of a JSX element tree, built once with DOM calls (no HTML
+ * strings) and cloned per use. `make(wire)` returns a clone after `wire(clone)` has bound its dynamic parts.
  */
 export function _tpl(spec: TemplateSpec): (wire?: (root: Element) => void) => Element {
   let node: Element | null = null, at: Document | null = null; // the template and the document it was built for
@@ -66,12 +66,11 @@ export function setClass(el: MarchEl, v: unknown): void {
 /** A text part: its end marker once it holds nodes; `v` its text, kept from the first time its effect runs again
  * (compared in JS, not read back from the DOM; a part that is never updated keeps no property). */
 type Part = Text & { e?: Comment; v?: string };
-/** Compiler helper (not for direct use): an empty text part placed up front (when a sibling region needs the order). */
+/** Compiler output (not for direct use): reserves the place of a dynamic text part `{x}` with an empty text node. */
 export const _txt = (parent: Node, before: Node | null): Text => parent.insertBefore(doc().createTextNode(""), before);
 /**
- * Compiler helper (not for direct use): draw a text part as a region draws its value (text in place; anything else
- * between the text node and an end marker) and return its text node. The first call makes the node with its value
- * (one node, one write); `t = _st(t, parent, before, value)`.
+ * Compiler output (not for direct use): draws a dynamic text part `{x}` of a template: text or a number is written into
+ * one text node; anything else (an element, an array) is drawn in a region after it. `t = _st(t, parent, before, value)`.
  */
 export function _st(t: Part | null, parent: Node, before: Node | null, v: unknown): Part {
   if (!t) {
@@ -92,25 +91,24 @@ export function _st(t: Part | null, parent: Node, before: Node | null, v: unknow
   return t;
 }
 /**
- * Compiler helper (not for direct use): a class inside a template's one effect, on an element nothing else sets classes
- * on (no sx, no class:x): a class string is compared with the one last written (`prev`, kept by the compiler), so the
- * DOM is never read. Returns the new `prev`.
+ * Compiler output (not for direct use): writes `class={...}` inside a template's shared effect on an element whose class
+ * has no other source; a string is compared with the last one written (`prev`), so the DOM is never read. Returns the new `prev`.
  */
 export function _scl(el: Element, v: unknown, prev: unknown): unknown {
   if (typeof v === "string") { if (v !== prev) el.setAttribute("class", v); return v; }
   setClass(el as MarchEl, v);
   return undefined;
 }
-/** Compiler helper (not for direct use): `f` when it is a reactive accessor (a signal, a computed: reading it creates
- * nothing, so its text joins the template's effect), else null (the part keeps its own region). */
+/** Compiler output (not for direct use): returns `f` when it is a reactive accessor (a signal or computed), else `null`;
+ * decides whether a text part `{x}` can join the template's shared effect or needs its own region. */
 export const _acc = (f: unknown): (() => unknown) | null => (isReactive(f) ? (f as () => unknown) : null);
-/** Compiler helper (not for direct use): a class inside a template's one effect. */
+/** Compiler output (not for direct use): writes `class={...}` inside a template's shared effect when the element has other class sources (`sx`, `class:x`, a static class). */
 export const _scls = (el: Element, v: unknown): void => setClass(el as MarchEl, v);
-/** Compiler helper (not for direct use): a plain attribute inside a template's one effect. */
+/** Compiler output (not for direct use): writes one plain attribute (`title={x}`) inside a template's shared effect. */
 export const _sattr = (el: Element, tag: string, attr: string, v: unknown): void => setAttr(el, tag, attr, v);
-/** Compiler helper (not for direct use): a class binding on an element of a template clone. */
+/** Compiler output (not for direct use): binds `class={...}` on an element of a template clone with an effect of its own. */
 export function _cls(el: Element, value: unknown): void { bindValue(value, (v) => setClass(el as MarchEl, v)); }
-/** Compiler helper (not for direct use): a plain attribute (removed for null / false, "" for true; URL attributes are checked). */
+/** Compiler output (not for direct use): binds one plain attribute (`title={x}`) with an effect of its own; `null` / `false` remove it, `true` writes an empty value, and URL attributes are checked. */
 export function _attr(el: Element, tag: string, attr: string, value: unknown): void { bindValue(value, (v) => setAttr(el, tag, attr, v)); }
 function setAttr(el: Element, tag: string, attr: string, v: unknown): void {
   if (v == null || v === false) el.removeAttribute(attr);

@@ -7,8 +7,9 @@ automatically from a schema. You use it when you render a schema field yourself.
 
 - Rendering a field of a schema in your own layout: `const Input = inputFor(field); Input({ … })`.
 - Auto-building a whole form: use `<Form>` (it calls `inputFor` for every field).
-- Adding your own field type: register it with `registerInput("iban", IbanInput)` (same module), then `inputFor` finds
-  it for any field with `type: "iban"`.
+- Adding your own field type: declare the type with `fieldType("iban", …)` (from `march/schema`, so schemas accept it) and
+  register its component with `registerInput("iban", IbanInput)`; then `inputFor` finds it for any field with
+  `type: "iban"`.
 - Using a specific component for one field only: set `control` on the field (a component, or the name of a registered
   one); no registration needed.
 
@@ -39,13 +40,15 @@ props: `value`, `onChange`, `id`, the field's own options and so on.
 ## Example
 
 ```tsx
-import { inputFor, registerInput, schema } from "march/ui";
+import { inputFor, registerInput } from "march/ui";
+import { schema, fieldType } from "march/schema";
 
 // one custom type, used by name in any schema
 function IbanInput(props: { value?: string; onChange?: (v: string) => void }) {
   return <input value={props.value ?? ""} on:input={(e: Event) => props.onChange?.((e.target as HTMLInputElement).value.toUpperCase())} />;
 }
-registerInput("iban", IbanInput);
+registerInput("iban", IbanInput);   // which component draws it
+fieldType("iban", { coerce: (v) => String(v ?? ""), empty: "" });   // so a schema accepts the type
 
 const fields = schema({ name: { type: "text" }, account: { type: "iban" } }).fields;
 

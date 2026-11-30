@@ -9,7 +9,7 @@ under the links and rests on the current page.
 - The header of a marketing or documentation site: **SiteNav**.
 - The matching footer: **SiteFooter**.
 - Navigation inside an application (sidebar, tabs, breadcrumbs): **NavSidebar**, **Tabs**, **Breadcrumbs**.
-- A set of buttons only, no site chrome: **ButtonGroup** or a **Toolbar**.
+- A set of buttons only, no site chrome: **ButtonGroup** or a **OverflowToolbar**.
 
 ## How it works
 

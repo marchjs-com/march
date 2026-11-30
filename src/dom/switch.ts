@@ -34,7 +34,7 @@ export interface MatchProps<T = unknown> {
   /** Content, or `(value) => content` receiving the truthy value. @tr İçerik ya da doğru (truthy) değeri alan `(value) => content`. */
   children?: unknown;
 }
-/** Descriptor used by `<Switch>`; its children stay lazy. */
+/** One branch of a `<Switch>`: the first `Match` whose `when` is truthy is shown. It returns a descriptor, so it draws nothing by itself. */
 export function Match<T>(props: MatchProps<T>): MatchDescriptor {
   const d = { __match: true };
   Object.defineProperty(d, "when", { get: () => props.when });

@@ -85,8 +85,7 @@ export interface FormController<V = Values> {
   readonly?: (() => boolean) | undefined;
 }
 
-/** Context holding the nearest form (from <Form>, <Wizard>, <EditForm>). */
-/** The enclosing form's controller (from useForm). */
+/** The controller of the form this component is inside (from <Form>, <Wizard>, <EditForm>), or null outside a form. Call it in the component body. */
 export const useFormContext = <V = Values>(): FormController<V> | null => useContext(FormContext) as FormController<V> | null;
 
 /** Deep copy of plain objects / arrays (Files, Dates and class instances are kept by reference). */

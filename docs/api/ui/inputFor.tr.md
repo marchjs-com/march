@@ -7,8 +7,8 @@ için bunu çağırır. Bir şema alanını kendin çizeceksen sen de kullanırs
 
 - Bir şemanın alanını kendi yerleşiminde çizmek: `const Input = inputFor(field); Input({ … })`.
 - Formun tamamını otomatik kurmak: `<Form>` kullan (her alan için `inputFor`'u o çağırır).
-- Kendi alan türünü eklemek: `registerInput("iban", IbanInput)` ile kaydet (aynı modülde); sonra `inputFor` onu
-  `type: "iban"` olan her alan için bulur.
+- Kendi alan türünü eklemek: türü `fieldType("iban", …)` ile tanımla (`march/schema`; şemalar kabul etsin diye) ve
+  bileşenini `registerInput("iban", IbanInput)` ile kaydet; sonra `inputFor` onu `type: "iban"` olan her alan için bulur.
 - Yalnız tek bir alan için belirli bir bileşen kullanmak: alana `control` ver (bir bileşen ya da kayıtlı birinin adı);
   kayıt gerekmez.
 
@@ -39,13 +39,15 @@ Bir girdi bileşeni (prop nesnesi alan herhangi bir fonksiyon); `hidden` alanlar
 ## Örnek
 
 ```tsx
-import { inputFor, registerInput, schema } from "march/ui";
+import { inputFor, registerInput } from "march/ui";
+import { schema, fieldType } from "march/schema";
 
 // one custom type, used by name in any schema
 function IbanInput(props: { value?: string; onChange?: (v: string) => void }) {
   return <input value={props.value ?? ""} on:input={(e: Event) => props.onChange?.((e.target as HTMLInputElement).value.toUpperCase())} />;
 }
-registerInput("iban", IbanInput);
+registerInput("iban", IbanInput);   // which component draws it
+fieldType("iban", { coerce: (v) => String(v ?? ""), empty: "" });   // so a schema accepts the type
 
 const fields = schema({ name: { type: "text" }, account: { type: "iban" } }).fields;
 

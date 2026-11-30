@@ -81,7 +81,11 @@ export interface LiveFeedProps {
   class?: ClassProp | undefined;
 }
 
-/** `<LiveFeed next={() => pick(pool)} every={2000} />`, `<LiveFeed items={$events} max={6} variant="wall" />` */
+/**
+ * A living wall of activity: new items arrive at the top and the oldest leave. The items come from a reactive list
+ * (`items`) or from a function called at an interval (`next`); the feed pauses on hover and has a pause button.
+ * `<LiveFeed next={() => pick(pool)} every={2000} />`, `<LiveFeed items={$events} max={6} variant="wall" />`
+ */
 export function LiveFeed(props: LiveFeedProps): Element {
   const max = (): number => Math.max(1, props.max ?? 5);
   const paused = signal(false), hovering = signal(false), visible = signal(false);

@@ -9,7 +9,7 @@ imleci izler ve geçerli sayfada durur.
 - Tanıtım ya da dokümantasyon sitesinin başlığı: **SiteNav**.
 - Eşleşen alt bilgi: **SiteFooter**.
 - Uygulama içi gezinme (kenar çubuğu, sekmeler, ekmek kırıntıları): **NavSidebar**, **Tabs**, **Breadcrumbs**.
-- Yalnız bir düğme kümesi, site çerçevesi yok: **ButtonGroup** ya da **Toolbar**.
+- Yalnız bir düğme kümesi, site çerçevesi yok: **ButtonGroup** ya da **OverflowToolbar**.
 
 ## Nasıl çalışır
 

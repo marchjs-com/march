@@ -18,7 +18,10 @@ export interface IfProps<T = unknown> {
   /** Content, or `(value) => content` receiving the truthy value. @tr İçerik ya da doğru (truthy) değeri alan `(value) => content`. */
   children?: unknown;
 }
-/** `<If when={cond} else={…}>…<Else>…</Else></If>` — children may be `(value) => …` to receive the truthy value. */
+/**
+ * Show its children only while `when` is truthy, and `else` (or `fallback`) otherwise; the branch that goes away is removed
+ * and cleaned up. `children` may be `(value) => content` to receive the truthy value. `<Else>` as a child sets `else`.
+ */
 export function If<T>(props: IfProps<T>): () => unknown {
   const cond = computed(() => val(props.when));
   const on = computed(() => !!cond());
