@@ -25,6 +25,15 @@ The parts work on their own with the same designer, for an IDE that puts them in
 `<DesignPalette designer={d} />`, `<DesignLayers designer={d} />`, `<DesignCanvas designer={d} content={iframe} />`,
 `<DesignInspector designer={d} />`.
 
+Without a bundler (a page builder inside any app), `DesignPreview` draws the file from its JSX tree with the
+components you hand it and their literal props, each element carrying its source mark, so it is a canvas `content`
+as is (no eval: CSP-safe; what the file computes shows as a `{…}` chip):
+
+```tsx
+import * as ui from "march/ui";
+<UiDesigner designer={d} content={<DesignPreview designer={d} components={ui} />} />
+```
+
 ## Props
 
 | Prop | Type | Default | |

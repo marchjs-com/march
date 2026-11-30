@@ -26,6 +26,7 @@ export { DesignPalette, type DesignPaletteProps } from "./palette.ts";
 export { DesignCanvas, DEVICES, type DesignCanvasProps, type DesignDevice } from "./canvas.ts";
 export { DesignLayers, type DesignLayersProps } from "./layers.ts";
 export { DesignInspector, type DesignInspectorProps } from "./inspector.ts";
+export { DesignPreview, type DesignPreviewProps } from "./preview.ts";
 
 export interface UiDesignerProps {
   /** A designer made with createDesigner (share it with your own panels), or give `file` (and `palette`, `props`). @tr createDesigner ile yapılmış bir tasarımcı (kendi panellerinle paylaş) ya da `file` (ve `palette`, `props`) ver. */

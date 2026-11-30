@@ -115,7 +115,8 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     const doc = pageDoc();
     if (!doc) return null;
     const [px, py] = toPage(cx0, cy0);
-    let el: Element | null = doc.elementFromPoint(px, py);
+    // in this page the layer is over the content: the first element under it that is not the layer's
+    let el: Element | null = frame() ? doc.elementFromPoint(px, py) : doc.elementsFromPoint(px, py).find((e) => !view.contains(e) && !e.contains(view)) ?? null;
     const jd: JsxDoc = untrack(d.doc), f = file();
     for (; el; el = el.parentElement) {
       const m = el.getAttribute("data-m-src");
@@ -341,7 +342,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     props.interact === undefined ? h(IconButton, { icon: play, size: "sm" as const, variant: () => (interactOwn() ? "solid" : "ghost"), "aria-pressed": () => String(interactOwn()), label: L("interact", () => t`Use the page (the designer lets go of the pointer)`), onClick: () => interactOwn.set(!untrack(interactOwn)) }) : null,
   ));
 
-  const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", props.motion === false && "no-motion", val(props.class)) },
+  const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", editing() && "is-editing", props.motion === false && "no-motion", val(props.class)) },
     toolbarEl(),
     h("div", { class: "m-dz-viewwrap" },
       h("div", { class: "m-dz-stage", ref: (x: HTMLElement) => { stage = x; ro?.observe(x); x.addEventListener("scroll", () => redraw(), { passive: true }); } },

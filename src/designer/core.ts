@@ -11,6 +11,7 @@ export type { JsxDoc, JsxNode, JsxAttr } from "./jsx.ts";
 export { setAttr, setText, insert, remove, duplicate, move, wrap, unwrap, codeOf, ensureImport, knownNames, attrCode, jsxText, indentUnit, reindent, within, reread } from "./edit.ts";
 export type { EditResult, Place } from "./edit.ts";
 export { createDesignDoc } from "./doc.ts";
+export { literalValue, type LiteralResult } from "./literal.ts";
 export type { DesignDoc, DesignFile } from "./doc.ts";
 export { propsFromTable, codeOfItem, importsOfItem, searchPalette, isContainerTag } from "./props.ts";
 export type { PaletteItem, PropInfo } from "./props.ts";

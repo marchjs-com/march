@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { installDom } from "../../../testing/dom.ts";
 const { document } = installDom({ url: "http://localhost/" });
 const { h, render, signal } = await import("../../../index.ts");
-const { UiDesigner, createDesigner, DesignLayers, DesignInspector, DesignPalette, DesignCanvas, propsFromTable } = await import("../../../designer/index.ts");
+const { UiDesigner, createDesigner, DesignLayers, DesignInspector, DesignPalette, DesignCanvas, DesignPreview, propsFromTable } = await import("../../../designer/index.ts");
 
 const SRC = `import { Button, Stack } from "march/ui";
 
@@ -132,5 +132,31 @@ test("UiDesigner: every part can be turned off; texts are replaceable", () => {
   assert.match(host.textContent, /Seçim yok/);
   assert.match(host.textContent, /Boş tuval/);
   assert.ok(d.readonly, "without set the design is read-only");
+  dispose();
+});
+
+test("DesignPreview: draws the file without a build, with source marks; literal props; expressions as chips; follows the text", async () => {
+  const text = signal(`export default function App() {
+  return <section class="p">
+    <Pill tone="hot" n={3}>Merhaba</Pill>
+    <p>{items.length} öğe</p>
+    <Nope />
+  </section>;
+}
+`);
+  const d = createDesigner({ file: { path: "/src/App.tsx", text, set: (t) => text.set(t) } });
+  const seen = [];
+  const Pill = (p) => { seen.push({ tone: p.tone, n: p.n }); return h("b", { class: "pill" }, p.children); };
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(DesignPreview, { designer: d, components: { Pill } }), host);
+  const sec = host.querySelector("section.p");
+  assert.equal(sec.getAttribute("data-m-src"), "src/App.tsx:2:10");
+  assert.equal(host.querySelector(".pill").getAttribute("data-m-src"), "src/App.tsx:3:5");
+  assert.equal(host.querySelector(".pill").textContent, "Merhaba");
+  assert.deepEqual(seen.at(-1), { tone: "hot", n: 3 });
+  assert.equal(host.querySelector(".m-dzv-expr").getAttribute("title"), "items.length");
+  assert.match(host.querySelector(".m-dzv-missing").textContent, /Nope/);
+  d.setText(d.doc().roots[0].items[0], "Selam");
+  assert.equal(host.querySelector(".pill").textContent, "Selam");
   dispose();
 });

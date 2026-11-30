@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import {
   parseJsx, nodeAt, nodeAtOffset, readMark, pathOf, atPath, attrOf, literalOf, isTextOnly, textOf,
   setAttr, setText, insert, remove, duplicate, move, wrap, unwrap, ensureImport, codeOf, indentUnit,
-  createDesignDoc, propsFromTable, importsOfItem, searchPalette,
+  createDesignDoc, propsFromTable, importsOfItem, searchPalette, literalValue,
 } from "./core.ts";
 import { signal } from "../core/reactive.ts";
 
@@ -241,4 +241,12 @@ test("palette: imports of an item (every tag of its code), search in Turkish", (
   const items = [{ name: "Button", title: "Düğme", category: "actions", from: "march/ui" }, { name: "Stack", title: "Yığın", category: "layout", from: "march/ui" }];
   assert.deepEqual(searchPalette(items, "DÜĞ").map((x) => x.name), ["Button"]);
   assert.deepEqual(searchPalette(items, "layout").map((x) => x.name), ["Stack"]);
+});
+
+test("literalValue: strings, numbers, booleans, arrays and objects; code that would have to run is refused", () => {
+  assert.deepEqual(literalValue(`{ label: "Kaydet", n: -1.5, ok: true, list: [1, 'a', null], "x-y": { z: undefined } }`),
+    { ok: true, value: { label: "Kaydet", n: -1.5, ok: true, list: [1, "a", null], "x-y": { z: undefined } } });
+  assert.deepEqual(literalValue(String.raw`"a\nb"`), { ok: true, value: "a\nb" });
+  assert.deepEqual(literalValue("`düz`"), { ok: true, value: "düz" });
+  for (const code of ["items", "f()", "() => 1", "[a]", "`${x}`", "{ a: b }", "1 + 2", "{...x}"]) assert.equal(literalValue(code).ok, false, code);
 });
