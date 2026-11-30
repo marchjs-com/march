@@ -51,6 +51,8 @@ export interface CodeEditorPluginOptions {
   snippets?: readonly CodeSnippet[] | undefined;
   /** Inlay hints (a literal argument's parameter name, an inferred type) at the ends of lines; `false`: none. */
   inlays?: boolean | undefined;
+  /** Line numbers beside the code (default true; a debugger's gutter adds its marks to them); `false`: none. */
+  lineNumbers?: boolean | undefined;
   /** Where to put a file's caret (reactive; a new object each time): a problem picked from a list. */
   goTo?: ((path: string) => { from: number; to?: number } | null | undefined) | undefined;
 }
@@ -218,7 +220,8 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
             get fontSize() { return fontSize(); },
             onFontSizeChange: (px: number | undefined) => { fontSize.set(px); try { if (px) localStorage.setItem(SIZE_KEY, String(px)); else localStorage.removeItem(SIZE_KEY); } catch { /* private mode */ } },
             onSave: () => { void tidy().then(() => (o.save ? o.save(file) : toast(t`Saved`, { kind: "success", timeout: 1200 }))); },
-            ...(gutter ? { lineNumbers: true, lineMarks: () => gutter.marks(file.path), activeLine: () => gutter.active(file.path), onGutter: (line: number) => gutter.click(file.path, line) } : {}),
+            lineNumbers: o.lineNumbers !== false || !!gutter,
+            ...(gutter ? { lineMarks: () => gutter.marks(file.path), activeLine: () => gutter.active(file.path), onGutter: (line: number) => gutter.click(file.path, line) } : {}),
             sources: SOURCES, get source() { return source(); }, onSourceChange: (v: string) => { source.set(v); try { localStorage.setItem(SOURCE_KEY, v); } catch { /* private mode */ } },
             marks: (): CodeMark[] => problems().map((p) => ({ from: p.from, to: Math.max(p.to, p.from + 1), kind: p.error ? "error" : "warning", title: p.message })),
             // under the code: how many errors and warnings, and the first one with its line
