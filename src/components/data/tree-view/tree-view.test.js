@@ -137,3 +137,24 @@ test("TreeView: own texts, own / no chevron, empty state off or own, selection c
   assert.match(tree.querySelector(".m-tv-retry").textContent, /Again/);
   m2.dispose();
 });
+
+test("TreeView: api reveals a deep node (folders open, selected), collapses all, expands; height fill", async () => {
+  let api;
+  const { el, dispose } = mount(() => h(TreeView, { nodes: nodes(), height: "fill", api: (a) => { api = a; } }));
+  const tree = el.querySelector(".m-tv");
+  assert.equal(tree.style.getPropertyValue("height"), "100%");
+  assert.deepEqual(labels(el), ["src", "docs", "readme"]);
+  assert.equal(api.reveal("button"), true);
+  await tick();
+  assert.deepEqual(labels(el), ["src", "ui", "button", "menu", "core", "docs", "readme"]);
+  assert.equal(el.querySelector('[data-id="button"]').getAttribute("aria-selected"), "true");
+  assert.deepEqual(api.expanded().sort(), ["src", "ui"]);
+  api.collapseAll(); await tick();
+  assert.deepEqual(labels(el), ["src", "docs", "readme"]);
+  api.expand(["src"]); await tick();
+  assert.deepEqual(labels(el), ["src", "ui", "core", "docs", "readme"]);
+  assert.equal(api.reveal("nope"), false);
+  api.select(["core"]); await tick();
+  assert.equal(el.querySelector('[data-id="core"]').getAttribute("aria-selected"), "true");
+  dispose();
+});

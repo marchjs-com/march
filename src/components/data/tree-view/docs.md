@@ -30,7 +30,8 @@ import { TreeView } from "march/components/data/tree-view";
 | `canDrop` | `(ids, target, position) => boolean` | — | refuse a drop (a node never drops into itself) |
 | `onMove` | `(ids, targetId, position) => void` | — | after a move; the tree already shows it |
 | `onActivate` | `(node) => void` | — | Enter / double-click on a leaf |
-| `height` | px | `360` | |
+| `height` | px / `"fill"` | `360` | `"fill"`: the height of its box (an IDE panel) |
+| `api` | `(api) => void` | — | `reveal(id)` (opens its folders, selects, scrolls), `expand(ids)`, `collapseAll()`, `expanded()`, `select(ids)`, `focus()` |
 | `rowHeight` | px | `32` | |
 | `icons` | boolean / accessor | `true` | folder / file icons for nodes without their own |
 | `chevron` | boolean / `(node, open) => node` | `true` | the open / close arrow, off (double click and the keyboard still open rows), or your own |

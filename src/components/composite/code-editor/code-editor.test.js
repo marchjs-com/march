@@ -590,3 +590,10 @@ test("CodeEditor: comments are quiet; the caret's line brings its comment forwar
   await tick();
   assert.deepEqual(coms().map((c) => c.classList.contains("is-lit")), [false, false], "none without the focus");
 });
+
+test("the typing area has no focus ring (the page's :focus-visible loses to the input's own rule); focus shows on the editor", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./code-editor.css", import.meta.url), "utf8");
+  assert.match(css, /\.m-ced-input:focus-visible[^{]*\{[^}]*outline:\s*0/);
+  assert.match(css, /\.m-ced:has\(\.m-ced-input:focus-visible\)\s*\{[^}]*box-shadow/);
+});

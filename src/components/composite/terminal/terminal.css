@@ -24,6 +24,10 @@
 .m-term-line[data-busy] { opacity: .5; }
 .m-term-field { position: relative; display: flex; flex: 1; min-inline-size: 0; }
 .m-term-input { flex: 1; min-inline-size: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; caret-color: transparent; }
+/* a terminal's typing line has no box: the page's :focus-visible ring (same specificity, loaded after this sheet) must
+   not frame it. Keyboard focus shows on the terminal as a whole, a faint inset in the cursor's colour */
+.m-term-input:focus, .m-term-input:focus-visible { outline: 0; box-shadow: none; }
+.m-term:has(.m-term-input:focus-visible) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-term-cursor) 45%, transparent); }
 /* the cursor is drawn here (not the browser caret): it blinks with or without focus; a mirror measures where it goes */
 .m-term-measure { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; }
 .m-term-caret { position: absolute; inset-block: 0; white-space: pre; pointer-events: none; color: transparent; }
