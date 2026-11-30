@@ -15,7 +15,8 @@ import { Badge } from "../../components/data/badge/index.ts";
 import { Empty } from "../../components/feedback/empty/index.ts";
 import { plus } from "../../icons/glyphs/plus.ts";
 import { trash } from "../../icons/glyphs/trash.ts";
-import { FormFields, type EditorSchema } from "../form.ts";
+import { FormFields } from "../form-ui.ts";
+import type { EditorSchema } from "../form.ts";
 import { createEditorDoc, DocGuard, stableJson, type AppFile, type EditorMountContext, type EditorDoc } from "../index.ts";
 
 const For = ForList as unknown as (p: Record<string, unknown>) => unknown;

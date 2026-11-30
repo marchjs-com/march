@@ -124,10 +124,10 @@ test("form: definitions are checked, hadi.editor/1 is adapted, defaults make the
   assert.equal(F.readEditorDef(DEF).errors.length, 0);
   assert.ok(F.readEditorDef({ format: "x", title: "", schema: {} }).errors.length >= 2);
   assert.ok(F.readEditorDef("{ nope").errors.length === 1);
-  const hadi = F.readEditorDef({ format: "hadi.editor/1", title: "Ayar", suffix: ".ayar.json", schema: { type: "object", properties: { baslik: { type: "string", title: "Başlık", default: "x" } } } });
+  const hadi = F.readEditorDef({ format: "hadi.editor/1", title: "Ayar", suffix: ".ayar.json", schema: { type: "object", properties: { heading: { type: "string", title: "Başlık", default: "x" } } } });
   assert.equal(hadi.def.format, "march.editor/1");
   assert.deepEqual(hadi.def.match, { suffix: [".ayar.json"] });
-  assert.equal(hadi.def.schema.properties.baslik["x-tr"], "Başlık");
+  assert.equal(hadi.def.schema.properties.heading["x-tr"], "Başlık");
   assert.deepEqual(F.defaultsOf(DEF.schema), { title: "Home", kind: "page", color: "#f2801f", social: { card: true }, links: [], tags: [] });
 });
 

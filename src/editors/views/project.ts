@@ -13,7 +13,8 @@ import { SearchBox } from "../../components/forms/search-box/index.ts";
 import { Tooltip } from "../../components/overlays/tooltip/index.ts";
 import { plus } from "../../icons/glyphs/plus.ts";
 import { trash } from "../../icons/glyphs/trash.ts";
-import { FormFields, defaultsOf } from "../form.ts";
+import { FormFields } from "../form-ui.ts";
+import { defaultsOf } from "../form.ts";
 import { PROJECT_KEYS, PROJECT_GROUPS, PROJECT_ORDER, checkProject, projectKey, type ProjectKey } from "../project-schema.ts";
 import { createEditorDoc, DocGuard, stableJson, type AppFile, type EditorMountContext, type EditorDoc } from "../index.ts";
 

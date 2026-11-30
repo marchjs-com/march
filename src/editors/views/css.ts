@@ -58,19 +58,28 @@ export const TEXT_TOKENS = ["--m-text-xs", "--m-text-sm", "--m-text-md", "--m-te
 export const SHADOW_TOKENS = ["--m-shadow-1", "--m-shadow-2", "--m-shadow-3", "--m-shadow-4"];
 export const MOTION_TOKENS = ["--m-dur-fast", "--m-dur", "--m-dur-slow", "--m-ease", "--m-ease-out", "--m-ease-spring"];
 const v = (tok: string): string => `var(${tok})`;
-/** The colour token closest to a raw colour, as the page's theme resolves them (for "use a token" hints). */
+/** The colour token closest to a raw colour, as the page's theme resolves them (for "use a token" hints). The token's
+ *  value is read from the root's computed style and both colours are normalised by a 2D canvas (nothing is added to
+ *  the page). */
 export function nearestToken(raw: string): string | undefined {
   if (typeof document === "undefined" || typeof getComputedStyle !== "function") return undefined;
-  const probe = document.createElement("span");
-  document.body.appendChild(probe);
-  const rgb = (c: string): number[] | null => { probe.style.color = ""; probe.style.color = c; const m = /(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(getComputedStyle(probe).color); return m ? [+m[1]!, +m[2]!, +m[3]!] : null; };
-  try {
-    const target = rgb(raw);
-    if (!target) return undefined;
-    let best: string | undefined, d = 40;
-    for (const tok of COLOR_TOKENS) { const c = rgb(v(tok)); if (!c) continue; const e = Math.hypot(c[0]! - target[0]!, c[1]! - target[1]!, c[2]! - target[2]!); if (e < d) { d = e; best = v(tok); } }
-    return best;
-  } finally { probe.remove(); }
+  const ctx = document.createElement("canvas").getContext?.("2d");
+  if (!ctx) return undefined;
+  const rgb = (c: string): number[] | null => {
+    if (!c) return null;
+    ctx.fillStyle = "#000"; ctx.fillStyle = c;
+    const s = String(ctx.fillStyle);
+    const hex = /^#([0-9a-f]{6})$/i.exec(s);
+    if (hex) { const n = parseInt(hex[1]!, 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    const m = /(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(s);
+    return m ? [+m[1]!, +m[2]!, +m[3]!] : null;
+  };
+  const root = getComputedStyle(document.documentElement);
+  const target = rgb(raw);
+  if (!target) return undefined;
+  let best: string | undefined, d = 40;
+  for (const tok of COLOR_TOKENS) { const c = rgb(root.getPropertyValue(tok).trim()); if (!c) continue; const e = Math.hypot(c[0]! - target[0]!, c[1]! - target[1]!, c[2]! - target[2]!); if (e < d) { d = e; best = v(tok); } }
+  return best;
 }
 
 // ------------------------------------------------------------------------------------------------- the inspector catalog

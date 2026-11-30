@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "9b2840f88d0b8ee640f7cc39fc3bb5b6"
+   "hash": "d45271ef9449cae4c92f31fdb656ed5e"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -4372,6 +4372,12 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "TS worker: import help for project files and packages"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "file types may pass a file on: kit.typesOf / kit.mount with fall-through (march/editors), optional FileType icon / newFile / raw; codeEditorPlugin match may be a test"
   }
  ]
 }

@@ -7,7 +7,8 @@ import { t } from "../../core/i18n.ts";
 import { LineChart, AreaChart } from "../../components/data/line-chart/index.ts";
 import { BarChart } from "../../components/data/bar-chart/index.ts";
 import { PieChart } from "../../components/data/pie-chart/index.ts";
-import { FormFields, type EditorSchema } from "../form.ts";
+import { FormFields } from "../form-ui.ts";
+import type { EditorSchema } from "../form.ts";
 import { createEditorDoc, DocGuard, stableJson, type AppFile, type EditorMountContext } from "../index.ts";
 
 /** A chart file. */

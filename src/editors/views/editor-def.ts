@@ -7,7 +7,8 @@ import { h } from "../../dom/h.ts";
 import { signal, computed, untrack } from "../../core/reactive.ts";
 import { t } from "../../core/i18n.ts";
 import { Alert } from "../../components/feedback/alert/index.ts";
-import { FormFields, FormEditor, readEditorDef, defaultsOf, WIDGETS, type EditorDef, type EditorSchema } from "../form.ts";
+import { FormFields, FormEditor } from "../form-ui.ts";
+import { readEditorDef, defaultsOf, WIDGETS, type EditorDef, type EditorSchema } from "../form.ts";
 import { createEditorDoc, DocGuard, stableJson, type AppFile, type EditorMountContext, type EditorDoc } from "../index.ts";
 
 type Obj = Record<string, unknown>;

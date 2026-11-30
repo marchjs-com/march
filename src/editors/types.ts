@@ -151,7 +151,7 @@ export const FORM_DEFS: Record<string, EditorDef> = {
     } } } } } as EditorDef["schema"] },
 };
 /** The form file types (march.editor/1 definitions above). */
-export const formTypes: FileTypeSpec<undefined>[] = Object.values(FORM_DEFS).map((d) => editorJsonType(d));
+export const formTypes: FileTypeSpec<never>[] = Object.values(FORM_DEFS).map((d) => editorJsonType(d) as unknown as FileTypeSpec<never>);
 
 /** Every built-in file type. */
 export const builtinTypes: readonly FileTypeSpec<never>[] = [
