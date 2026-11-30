@@ -14,6 +14,8 @@ import { editorJsonType, type EditorDef } from "./form.ts";
 import { PROJECT_ORDER } from "./project-schema.ts";
 export { PROJECT_KEYS, PROJECT_GROUPS, PROJECT_SCHEMA, PROJECT_ORDER, checkProject, projectKey } from "./project-schema.ts";
 export type { ProjectKey, ProjectGroup, ProjectProblem } from "./project-schema.ts";
+export { usedNames } from "./css-model.ts";
+export type { CssPreviewService } from "./views/css.ts";
 
 type View = { [k: string]: (p: { file: import("./index.ts").AppFile; ctx: import("./index.ts").EditorMountContext }) => unknown };
 /** A file type whose editor is the export `name` of a lazily loaded module. */
