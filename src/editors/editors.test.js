@@ -11,6 +11,11 @@ const E = await import("./index.ts");
 const F = await import("./form.ts");
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const fileOf = (path, text) => { const s = signal(text); return { path, text: () => s(), set: (v) => s.set(v), s }; };
+/** Polls `test` (flushing effects between tries) until it returns something truthy; fails after `ms`. */
+const until = async (test, ms = 5000, what = "the editor") => {
+  const end = Date.now() + ms;
+  for (;;) { flush?.(); const v = test(); if (v) return v; if (Date.now() > end) assert.fail(`${what} did not appear within ${ms} ms`); await new Promise((r) => setTimeout(r, 10)); }
+};
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 
 test("matcher: suffixes (case-insensitive, not the bare suffix), exact names, patterns, tests", () => {
@@ -54,8 +59,9 @@ test("editorsPlugin: lazy editor in a frame with the `</>` toggle to the text vi
   kit.add(E.editorsPlugin([spec]));
   const file = fileOf("/x.demo.json", '{"a":1}');
   const { el, dispose } = mount(() => kit.mount(file));
+  try {
   assert.ok(el.querySelector(".m-ed-loading"), "loading first");
-  await tick(); flush?.();
+  await until(() => el.querySelector(".demo-body"), 5000, "the demo editor");
   assert.equal(loads, 1);
   assert.equal(el.querySelector(".demo-body")?.textContent, '{"a":1}');
   const raw = el.querySelector(".m-ed-raw");
@@ -68,7 +74,7 @@ test("editorsPlugin: lazy editor in a frame with the `</>` toggle to the text vi
   assert.ok(el.querySelector(".demo-body"));
   const svc = kit.service("editors");
   assert.deepEqual(svc.newFiles().map((n) => [n.type, n.name]), [["demo", "a.demo.json"]]);
-  dispose();
+  } finally { dispose(); }
   kit.remove("march.editors");
   assert.deepEqual(kit.typesOf("/x.demo.json").map((t) => t.id), ["code"], "everything it registered is gone");
   kit.dispose();
@@ -79,10 +85,10 @@ test("editorsPlugin: a type whose mount returns null shows the text view with th
   kit.add({ id: "code", activate(ctx) { ctx.fileType({ id: "code", match: /\.json$/, mount: () => h("pre", { class: "code-view" }, "text") }); } });
   kit.add(E.editorsPlugin([E.defineFileType({ id: "never", title: "Never", match: { suffix: [".n.json"] }, invalid: "Not mine", mount: () => null })]));
   const { el, dispose } = mount(() => kit.mount(fileOf("/a.n.json", "{}")));
-  await tick(); flush?.(); await tick(); flush?.();
-  assert.ok(el.querySelector(".code-view"));
-  assert.match(el.textContent, /Not mine/);
-  dispose(); kit.dispose();
+  try {
+    await until(() => el.querySelector(".code-view"), 5000, "the text view");
+    assert.match(el.textContent, /Not mine/);
+  } finally { dispose(); kit.dispose(); }
 });
 
 test("createEditorDoc: value, undo / redo, merged typing, outside edits read again, broken text keeps the last value", () => {
@@ -156,13 +162,13 @@ test("form: a .seo.json file edits through the form; the file stays stable JSON 
   kit.add(E.editorsPlugin([type]));
   const file = fileOf("/site.seo.json", '{"title":"Hi","kind":"post"}');
   const { el, dispose } = mount(() => kit.mount(file));
-  await tick(); flush?.();
-  const input = [...el.querySelectorAll("input")].find((i) => i.value === "Hi");
-  assert.ok(input, "the title field shows the file's value");
-  input.value = "Hello"; input.dispatchEvent(new Event("input", { bubbles: true })); flush?.();
-  assert.deepEqual(JSON.parse(file.text()), { title: "Hello", kind: "post" });
-  assert.ok(file.text().indexOf('"kind"') < file.text().indexOf('"title"'), "ui.order first");
-  dispose(); kit.dispose();
+  try {
+    // the form loads its chunk (and its widgets) first: wait for the field, fail fast if it never comes
+    const input = await until(() => [...el.querySelectorAll("input")].find((i) => i.value === "Hi"), 5000, "the title field with the file's value");
+    input.value = "Hello"; input.dispatchEvent(new Event("input", { bubbles: true })); flush?.();
+    assert.deepEqual(JSON.parse(file.text()), { title: "Hello", kind: "post" });
+    assert.ok(file.text().indexOf('"kind"') < file.text().indexOf('"title"'), "ui.order first");
+  } finally { dispose(); kit.dispose(); }
 });
 
 test("form: the project's own *.editor.json files become file types while they parse", () => {

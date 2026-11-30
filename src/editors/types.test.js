@@ -18,6 +18,12 @@ const led = await import("./views/led.ts");
 const api = await import("./views/openapi.ts");
 const def = await import("./views/editor-def.ts");
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/** Polls `test` (flushing effects between tries) until it returns something truthy; fails after `ms`. */
+const until = async (test, ms = 5000, what = "the editor") => {
+  const end = Date.now() + ms;
+  for (;;) { flush?.(); const v = test(); if (v) return v; if (Date.now() > end) assert.fail(`${what} did not appear within ${ms} ms`); await new Promise((r) => setTimeout(r, 10)); }
+};
+
 
 test(".env: variables, export, quotes and comments read; written back with comments in place", () => {
   const lines = env.parseEnv('# top\nexport A=1\nB="two words" \nC=\'x\'\nD=plain # note\n\nE=\n');
@@ -101,7 +107,7 @@ for (const t of T.builtinTypes) {
     const orig = console.error; console.error = (...a) => { const m = a.map(String).join(" "); if (!/DeprecationWarning|--trace-deprecation/.test(m)) errors.push(m); };
     const dispose = render(() => kit.mount(file), el);
     try {
-      for (let i = 0; i < 6 && el.querySelector(".m-ed-loading"); i++) { await tick(5); flush?.(); }
+      await until(() => el.querySelector(`.m-ed[data-type="${t.id}"]`) && !el.querySelector(".m-ed-loading") && el.querySelector(".m-ed-doc, .m-edf, .m-ed-split, .m-ed-css"), 8000, `${t.id}'s editor`);
       assert.ok(el.querySelector(`.m-ed[data-type="${t.id}"]`), "the frame");
       assert.ok(!el.querySelector(".m-ed-loading"), "loaded");
       assert.ok(!el.querySelector(".m-ed-note"), `no error note: ${el.querySelector(".m-ed-note")?.textContent}`);
@@ -126,7 +132,8 @@ test("march.project.json: Turkish checks; set keys edit and remove, missing keys
   const file = { path: "/march.project.json", text: () => s(), set: (v) => s.set(v) };
   const el = document.createElement("div"); document.body.appendChild(el);
   const dispose = render(() => kit.mount(file), el);
-  for (let i = 0; i < 6 && el.querySelector(".m-ed-loading"); i++) { await tick(5); flush?.(); }
+  try {
+  await until(() => el.querySelector('.m-ed-pj-key[data-key="name"]'), 8000, "the manifest editor");
   assert.ok(el.querySelector('.m-ed-pj-key[data-key="name"]'), "name is edited in place");
   assert.ok(el.querySelector(".m-ed-pj-group.is-unknown"), "zzz is flagged");
   const add = [...el.querySelectorAll(".m-ed-pj-addrow")].find((r) => r.querySelector("code")?.textContent === "entry");
@@ -140,5 +147,5 @@ test("march.project.json: Turkish checks; set keys edit and remove, missing keys
   rm.click(); flush?.();
   assert.deepEqual(Object.keys(JSON.parse(s())), ["name", "entry"]);
   assert.ok(PROJECT_ORDER.indexOf("name") < PROJECT_ORDER.indexOf("entry"));
-  dispose(); el.remove(); kit.dispose();
+  } finally { dispose(); el.remove(); kit.dispose(); }
 });

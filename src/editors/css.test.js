@@ -11,6 +11,12 @@ const E = await import("./index.ts");
 const T = await import("./types.ts");
 const C = await import("./css-model.ts");
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/** Polls `test` (flushing effects between tries) until it returns something truthy; fails after `ms`. */
+const until = async (test, ms = 5000, what = "the editor") => {
+  const end = Date.now() + ms;
+  for (;;) { flush?.(); const v = test(); if (v) return v; if (Date.now() > end) assert.fail(`${what} did not appear within ${ms} ms`); await new Promise((r) => setTimeout(r, 10)); }
+};
+
 
 const SRC = `/* brand */
 :root{--brand:#f2801f}
@@ -112,7 +118,8 @@ test(".css editor: rule list, a token chip writes var(--m-…) to the file, the 
   const file = { path: "/src/app.css", text: () => s(), set: (v) => s.set(v) };
   const el = document.createElement("div"); document.body.appendChild(el);
   const dispose = render(() => kit.mount(file), el);
-  for (let i = 0; i < 10 && (el.querySelector(".m-ed-loading") || !el.querySelector(".m-ed-css-item")); i++) { await tick(10); flush?.(); }
+  try {
+  await until(() => el.querySelector(".m-ed-css-item"), 8000, "the CSS editor's rule list");
   const items = [...el.querySelectorAll(".m-ed-css-item code")].map((c) => c.textContent);
   assert.deepEqual(items, [".card", ".other"]);
   assert.equal(calls.update.at(-1)?.[0], "/src/app.css");
@@ -123,5 +130,5 @@ test(".css editor: rule list, a token chip writes var(--m-…) to the file, the 
   assert.equal(calls.update.at(-1)[1], s(), "the preview got the new text");
   el.querySelectorAll(".m-ed-css-item")[1].dispatchEvent(new Event("pointerenter")); flush?.();
   assert.equal(calls.highlight.at(-1), ".other");
-  dispose(); el.remove(); kit.dispose();
+  } finally { dispose(); el.remove(); kit.dispose(); }
 });
