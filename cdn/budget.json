@@ -121,10 +121,6 @@
    "limit": 56320,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
-  "march/components/composite/source-control": {
-   "limit": 65536,
-   "why": "a whole git panel of an IDE (changes with hunk diffs, conflict resolver, history graph, branches, stashes, eight dialogs, Tabs/Menu/Dialog/Toast); the git engine's network and GitHub parts load on first use"
-  },
   "march/components/composite/story-viewer": {
    "limit": 56320,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"

@@ -179,8 +179,9 @@ test("SourceControl: the commit box placeholder is text and follows amend; Turki
   await until(() => m.el.querySelector(".m-scm-commit textarea"));
   const ta = m.el.querySelector(".m-scm-commit textarea");
   assert.equal(ta.getAttribute("placeholder"), "Message (Ctrl+Enter to commit)");
-  const box = m.el.querySelector(".m-scm-commit .m-check-input");
-  box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); box.dispatchEvent(new Event("input", { bubbles: true }));
+  const amendBtn = m.el.querySelector(".m-scm-commit .m-scm-amend");
+  amendBtn.click();
+  assert.equal(amendBtn.getAttribute("aria-pressed"), "true");
   await tick();
   assert.equal(ta.getAttribute("placeholder"), "Message (empty: keep the last one)");
   m.dispose();
