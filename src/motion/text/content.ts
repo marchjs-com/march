@@ -3,6 +3,7 @@
 // so global speed and "pause all" apply; reduced motion shows the end state at once.
 import { run, ticker, type TextOptions, type TextAnimation, type SplitText } from "./core.ts";
 import { css, graphemes } from "./split.ts";
+import { separators } from "../../core/separators.ts";
 
 type El = HTMLElement;
 const vis = (p: HTMLElement, on: boolean): void => { p.style.visibility = on ? "" : "hidden"; };
@@ -114,21 +115,32 @@ export interface CounterOptions extends TextOptions {
   locale?: string;
 }
 const NUMBER = /-?\d[\d.,   ]*\d|\d/;
-/** Parse the first number in a text: "₺12.500,75" → 12500.75, "1,250.5" → 1250.5. */
-export function parseNumber(t: string): { value: number; decimals: number; before: string; after: string } | null {
+/**
+ * Parse the first number in a text: "₺12.500,75" → 12500.75, "1,250.5" → 1250.5. With a `locale` its decimal mark decides
+ * ("3.141": en 3.141, tr 3141; "3,14": tr 3.14). Without one (or when the text does not fit the locale) the last "." or ","
+ * is the decimal mark unless exactly three digits follow it: then it groups thousands ("3.141" → 3141).
+ */
+export function parseNumber(t: string, locale?: string): { value: number; decimals: number; before: string; after: string } | null {
   const m = NUMBER.exec(t);
   if (!m) return null;
   const raw = m[0].replace(/[   ]/g, "");
-  const last = Math.max(raw.lastIndexOf("."), raw.lastIndexOf(","));
-  const frac = last >= 0 && raw.length - last - 1 !== 3 ? raw.slice(last + 1) : "";
+  const { dec, grp } = locale ? separators(locale) : { dec: "", grp: "" };
+  const at = dec === "." || dec === "," ? raw.lastIndexOf(dec) : -2;
+  // the locale's marks fit when no other mark follows its decimal mark (no decimal mark: every mark is its group mark);
+  // "12.500,75" read as English does not fit: then the guess
+  const own = at !== -2 && (at >= 0 ? !/[.,]/.test(raw.slice(at + 1)) : [...raw].every((c) => (c !== "." && c !== ",") || c === grp));
+  const last = own ? at : Math.max(raw.lastIndexOf("."), raw.lastIndexOf(","));
+  const frac = last >= 0 && (own || raw.length - last - 1 !== 3) ? raw.slice(last + 1) : "";
   const int = (frac ? raw.slice(0, last) : raw).replace(/[.,]/g, "");
   return { value: Number(`${int}${frac ? `.${frac}` : ""}`), decimals: frac.length, before: t.slice(0, m.index), after: t.slice(m.index + m[0].length) };
 }
 /** Counts up to the number in the text, formatted for the locale. */
 export const counter = (el: El, o: CounterOptions = {}): TextAnimation => ticker(el, { ...o, by: "word" }, { duration: 1600, easing: "expo" }, (s) => {
-  const n = parseNumber(s.text) ?? { value: 0, decimals: 0, before: s.text, after: "" };
+  // the text is read in the locale it is written in
+  const loc = o.locale ?? (s.el.closest?.("[lang]")?.getAttribute("lang") || undefined);
+  const n = parseNumber(s.text, loc) ?? { value: 0, decimals: 0, before: s.text, after: "" };
   const end = o.end ?? n.value, start = o.start ?? 0, dec = o.decimals ?? n.decimals;
-  const fmt = new Intl.NumberFormat(o.locale ?? (s.el.closest?.("[lang]")?.getAttribute("lang") || undefined), { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmt = new Intl.NumberFormat(loc, { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const node = s.el.ownerDocument.createTextNode("");
   s.visual.replaceChildren(node);
   return (p) => { node.data = n.before + fmt.format(start + (end - start) * p) + n.after; };
