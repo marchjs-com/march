@@ -369,7 +369,7 @@
    "paths": [
     "src/components/overlays/drawer"
    ],
-   "hash": "74b48fc00529c329a0cee2efde3a62f7"
+   "hash": "c1d123c851545a570dbe8a516e5184a1"
   },
   "EasingCurveEditor": {
    "frozen": "2026-11-20",
@@ -4420,6 +4420,12 @@
    "name": "UndoRedo",
    "what": "refresh",
    "reason": "undoKeys, which its docs point to, was not exported from march/ui"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "top/bottom sheet lg (70vh) was smaller than the default md (92vh): lg is 96vh, the default stays"
   }
  ]
 }

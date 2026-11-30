@@ -25,8 +25,8 @@
 .m-sheet-start.m-sheet-lg, .m-sheet-end.m-sheet-lg { --m-sheet-size: min(44rem, 100vw); }
 .m-sheet-start.m-sheet-full, .m-sheet-end.m-sheet-full { --m-sheet-size: 100vw; }
 .m-sheet-top.m-sheet-sm, .m-sheet-bottom.m-sheet-sm { --m-sheet-size: 30vh; }
-.m-sheet-top.m-sheet-md, .m-sheet-bottom.m-sheet-md { --m-sheet-size: 70vh; }
-.m-sheet-top.m-sheet-lg, .m-sheet-bottom.m-sheet-lg { --m-sheet-size: 92vh; }
+.m-sheet-top.m-sheet-md, .m-sheet-bottom.m-sheet-md { --m-sheet-size: 92vh; }
+.m-sheet-top.m-sheet-lg, .m-sheet-bottom.m-sheet-lg { --m-sheet-size: 96vh; }
 .m-sheet-top.m-sheet-full, .m-sheet-bottom.m-sheet-full { --m-sheet-size: 100vh; }
 .m-drawer.m-sheet .m-dialog-body { flex: 1; min-height: 0; }
 .m-drawer.m-sheet.is-dragging { user-select: none; }
