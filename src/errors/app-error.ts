@@ -18,8 +18,14 @@ export interface AppErrorInit {
   context?: Record<string, unknown> | undefined;
 }
 
-const byStatus = (s: number): ErrorType =>
-  s === 401 ? "auth" : s === 403 ? "forbidden" : s === 404 ? "notFound" : s === 409 ? "conflict" : s === 422 || s === 400 ? "validation"
+// 400 is a validation error only when it names fields (a body with `errors` / `fields`); otherwise a plain HTTP error,
+// so "check the highlighted fields" is not shown when nothing is highlighted
+const fieldsIn = (c: Record<string, unknown> | undefined): boolean => {
+  const b = c?.["body"] as { errors?: unknown; fields?: unknown } | null | undefined;
+  return [c?.["fields"], b?.fields, b?.errors].some((x) => !!x && typeof x === "object");
+};
+const byStatus = (s: number, c?: Record<string, unknown>): ErrorType =>
+  s === 401 ? "auth" : s === 403 ? "forbidden" : s === 404 ? "notFound" : s === 409 ? "conflict" : s === 422 || (s === 400 && fieldsIn(c)) ? "validation"
     : s === 429 ? "rateLimit" : s === 408 ? "timeout" : s >= 500 ? "server" : "http";
 
 /** An error with a type (network, auth, validation, server …), a code, the HTTP status and field errors. */
@@ -44,7 +50,7 @@ export class AppError extends Error {
     super(message);
     this.name = "AppError";
     const status = init.status ?? 0;
-    this.type = init.type ?? (status ? byStatus(status) : "unknown");
+    this.type = init.type ?? (status ? byStatus(status, init.context) : "unknown");
     this.status = status;
     this.code = init.code ?? (status ? `HTTP_${status}` : this.type.toUpperCase());
     this.severity = init.severity ?? (this.type === "abort" ? "info" : this.type === "validation" || this.type === "offline" ? "warning" : "error");

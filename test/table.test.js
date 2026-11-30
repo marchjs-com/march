@@ -250,6 +250,13 @@ test("expand row via button and Enter key; row click handler", () => {
   assert.deepEqual(clicked, [2]);
 });
 
+test("matchFilter: an empty value is no filter; false is a real bool filter", () => {
+  const row = { tags: ["a"], on: true };
+  assert.equal(T.matchFilter(row, { key: "tags", filter: "select" }, []), true);
+  assert.equal(T.matchFilter(row, { key: "on", filter: "bool" }, null), true);
+  assert.equal(T.matchFilter(row, { key: "on", filter: "bool" }, false), false);
+});
+
 test("CSV quoting, BOM, formatted vs raw; JSON; download uses a revoked object URL", async () => {
   const rows = [{ id: 1, a: 'say "hi"', b: "x,y", c: "line\nbreak", d: "=SUM(A1)", n: 1234.5, ok: true }];
   const cols = ["a", "b", "c", "d", { key: "n", format: ["number", 1] }, "ok"].map(T.column);
@@ -260,6 +267,10 @@ test("CSV quoting, BOM, formatted vs raw; JSON; download uses a revoked object U
   assert.ok(f.startsWith(String.fromCharCode(0xfeff) + "A,"));
   assert.ok(f.includes('"1,234.5"') && f.endsWith(",Yes"));
   assert.deepEqual(JSON.parse(tb.toJSON())[0], { a: 'say "hi"', b: "x,y", c: "line\nbreak", d: "=SUM(A1)", n: 1234.5, ok: true });
+  // standalone: formatted without a `format` uses the columns' own formats; a computed column is keyed by its label
+  assert.ok(T.toCSV(rows, cols, { formatted: true }).endsWith(',"1,234.5",Yes'));
+  const calc = [...cols, T.column({ label: "Double", exportValue: (r) => r.n * 2 })];
+  assert.equal(JSON.parse(T.toJSON(rows, calc))[0].Double, 2469);
   const made = [], revoked = [];
   const orig = { c: URL.createObjectURL, r: URL.revokeObjectURL };
   URL.createObjectURL = (b) => { made.push(b); return "blob:x"; };

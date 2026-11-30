@@ -10,7 +10,8 @@ let rows: readonly Row[] | null = null;
 let loading: Promise<readonly Row[]> | null = null;
 /** Load the country formats (once); phone() masks use them as soon as they are there. */
 export function loadPhoneFormats(): Promise<readonly Row[]> {
-  return (loading ??= import("./phone-data.ts").then((m) => (rows = m.PHONES)));
+  // a failed load (offline) is not kept: the next call tries again
+  return (loading ??= import("./phone-data.ts").then((m) => (rows = m.PHONES), (e) => { loading = null; throw e; }));
 }
 const digits = (s: string): string => s.replace(/\D/g, "");
 /** The country row for an ISO code ("GB") or a calling code ("+44", "44"). */
