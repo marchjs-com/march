@@ -6,7 +6,8 @@ const { h, render, signal } = await import("../../../index.ts");
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const { ChatThread, dayLabel } = await import("./index.ts");
-const now = new Date();
+// noon today: messages "a few minutes ago" stay on today whatever time the tests run (just after midnight they were yesterday)
+const now = new Date(); now.setHours(12, 0, 0, 0);
 const at = (min) => new Date(now.getTime() - min * 60_000);
 
 test("ChatThread: log, runs, day separator, typing, keyed updates, reaction picker", async () => {

@@ -7,7 +7,7 @@ export type { ThemeDef, ThemeColors, ThemeStyle, SurfaceKind, ShadowKind, Densit
 // ------------------------------------------------------------------ built-in themes
 const FIGTREE = `"Figtree Variable", "Figtree"`, BRICOLAGE = `"Bricolage Grotesque Variable", "Bricolage Grotesque"`, INTER = `"InterVariable", "Inter"`;
 /**
- * HADİ Sosyal's official colors (hadimobile lib/theme/hadi_colors.dart › HadiColors, HadiLight; night tones).
+ * HADİ Sosyal's official colors (light and night tones).
  * The four brand colors and their HADİ names: orange = Heyecan, blue = Aktivite, green = Dostluk, purple = İletişim.
  */
 export const HADI = {

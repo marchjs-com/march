@@ -1,4 +1,4 @@
-// WCAG contrast helpers on hex colors, as in HADİ's palette_math.dart. A module of their own: theme presets and color
+// WCAG contrast helpers on hex colors. A module of their own: theme presets and color
 // editors use them without pulling the theme definitions along.
 export const rgb = (hex: string): [number, number, number] => { const h = hex.replace("#", ""); const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 /** WCAG relative luminance of a hex color. */
