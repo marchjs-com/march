@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "6e8aee1245b44183bdb2cf8efca08a29"
+   "hash": "cfd33f50856880a3c96598fe5b27c399"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -4330,6 +4330,12 @@
    "name": "NavSidebar",
    "what": "refresh",
    "reason": "Expand all shows only where it opens something in the list (not without sub-pages, not while sub-pages fly out)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "code editor shows line numbers by default (lineNumbers option)"
   }
  ]
 }
