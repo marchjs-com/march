@@ -178,11 +178,12 @@ test("designModePlugin: a panel, a command and the design service; the screen de
   const page = document.createElement("div");
   const kit = createAppKit([]);
   kit.add(designModePlugin({ file: () => file, page: () => page, palette: PALETTE, show: (id) => shown.push(id), hide: () => {}, onEdit: (f) => edits.push(f.path) }));
-  const panel = kit.panels().find((p) => p.id === "design");
-  assert.ok(panel, "the design panel is registered");
+  assert.ok(!kit.panels().some((p) => p.id === "design"), "no design tab until design mode opens");
   const svc = kit.service("design");
   svc.open();
   assert.deepEqual(shown, ["design"]);
+  const panel = kit.panels().find((p) => p.id === "design");
+  assert.ok(panel, "the design panel is registered while design mode is on");
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => panel.content(), host);
   await until(() => host.querySelector(".m-uid"));
@@ -241,25 +242,38 @@ test("designModePlugin: leaving design mode (button, toggle, Escape with nothing
   const kit = createAppKit([]);
   kit.add(designModePlugin({ file: () => file, page: () => document.createElement("div"), dock: () => dock }));
   const svc = kit.service("design");
+  const { restoreLayout, fromTree } = await import("../dock-layout/model.ts");
+  // the tab is gone: a restored layout gets every registered panel it is missing, so a design panel still
+  // registered would come back with the arrangement (the tab stayed open after "Tasarımdan çık")
+  const gone = () => {
+    assert.ok(!kit.panels().some((p) => p.id === "design"), "the design panel is no longer registered");
+    const back = restoreLayout(fromTree(L.root), [...["explorer", "f:/src/main.tsx", "output", "preview"].map((id) => ({ id })), ...kit.panels()]);
+    assert.ok(!JSON.stringify(back).includes('"design"'), "the restored layout has no design tab");
+  };
   const host = document.createElement("div"); document.body.appendChild(host);
-  const dispose = render(() => kit.panels().find((p) => p.id === "design").content(), host);
-  await until(() => host.querySelector(".m-dzm-bar"));
+  let dispose = () => {};
+  const show = async () => { dispose(); host.textContent = ""; dispose = render(() => kit.panels().find((p) => p.id === "design").content(), host); await until(() => host.querySelector(".m-dzm-bar")); };
   // 1. the "Tasarımdan çık" button
   svc.open();
+  await show();
   assert.ok(svc.active());
   assert.notDeepEqual(L, BEFORE, "design mode changed the arrangement");
   [...host.querySelectorAll(".m-dzm-bar button")].at(-1).click();
   assert.equal(svc.active(), false);
   assert.deepEqual(L, BEFORE, "the exact arrangement is back");
+  gone();
   // 2. the toggle (toolbar button / Ctrl+Shift+D)
   svc.toggle(); svc.toggle();
   assert.deepEqual(L, BEFORE);
-  // 3. Escape with nothing selected
+  gone();
+  // 3. Escape with nothing selected; entering again works after leaving
   svc.open();
+  await show();
   svc.designer().select(null);
   host.querySelector(".m-dzm").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   assert.equal(svc.active(), false);
   assert.deepEqual(L, BEFORE);
+  gone();
   dispose(); kit.dispose();
 });
 
