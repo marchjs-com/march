@@ -112,7 +112,7 @@ const ago = (ts: number) => {
 };
 
 /** The git panel of an IDE: changes, commit, history graph, branches, stashes, sync and GitHub. */
-export function SourceControl(props: SourceControlProps): Element {
+export function SourceControl(props: SourceControlProps = {}): Element {
   const L = props.labels ?? {};
   const repoOf = (): Repo | null => { const r = props.repo; return (typeof r === "function" ? (r as Accessor<Repo | null | undefined>)() : r) ?? null; };
   const busy = signal<string | null>(null);

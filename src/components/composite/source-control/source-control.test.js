@@ -161,3 +161,10 @@ test("SourceControl: blame shows each line's commit, grouped", async () => {
   assert.equal(rows[2].querySelector(".m-scm-code").textContent, "three");
   m.dispose();
 });
+
+test("SourceControl: called without props it shows the no-repository state", async () => {
+  const m = mount(() => SourceControl());
+  await tick();
+  assert.ok(m.el.querySelector(".m-scm"));
+  m.dispose();
+});
