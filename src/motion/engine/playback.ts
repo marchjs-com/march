@@ -269,7 +269,7 @@ export class Playback {
     else if (frames && "frames" in frames && "name" in frames && "defaults" in frames) def = frames as KeyframesDef;
     if (def) { fr = def.frames; base = def.defaults; } else fr = (frames ?? {}) as Frames;
     // a direction-aware def (slideInStart…): RTL elements play its mirror
-    const rtlFr = def?.mirror ? getKeyframes(def.mirror)?.frames : undefined;
+    const rtlFr = def?.mirror && getKeyframes(def.mirror)?.frames;
     const o: StepOptions = { ...stripRuntime(this.defaults), ...base, ...opts };
     const list = resolveTargets(target, opts.root ?? this.defaults.root);
     const at = this.#position(opts.at);
