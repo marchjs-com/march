@@ -171,5 +171,6 @@ function guard(): void {
 /** Register variants so routes can name them in `meta.transition`. */
 export function usePageTransitions(...variants: PageVariant[]): void {
   guard();
+  track(); // from now on: the first navigation already knows where it was pressed
   for (const v of variants) definePageTransition(v.name, v.frames);
 }

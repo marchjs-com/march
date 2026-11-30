@@ -73,3 +73,47 @@ test("staggerIn: one Playback over all targets", () => {
   assert.ok(pb instanceof M.Playback);
   pb.cancel();
 });
+
+test("parallax: the offset follows speed × distance from the viewport centre, not its own last offset", async () => {
+  M.setReducedMotion(false);
+  const el = document.createElement("div");
+  let top = 600; // layout position; the rect also carries the applied transform, as in a browser
+  const shift = () => +(/translate3d\(0, (-?[\d.]+)px/.exec(el.style.getPropertyValue("transform"))?.[1] ?? 0);
+  el.getBoundingClientRect = () => { const t = top + shift(); return { top: t, left: 0, height: 100, width: 100, bottom: t + 100, right: 100 }; };
+  const half = (globalThis.innerHeight ?? 0) / 2;
+  for (const speed of [0.5, -1, -2]) {
+    top = 600;
+    const off = M.parallax(el, speed);
+    const want = -(top + 50 - half) * speed;
+    assert.equal(shift(), want, `speed ${speed}: first update`);
+    for (let i = 0; i < 3; i++) { globalThis.dispatchEvent(new Event("scroll")); await tick(40); }
+    assert.equal(shift(), want, `speed ${speed}: stable after scroll events without movement`);
+    top = 400;
+    globalThis.dispatchEvent(new Event("scroll")); await tick(40);
+    assert.equal(shift(), -(top + 50 - half) * speed, `speed ${speed}: moved 200px`);
+    off();
+    el.style.removeProperty("transform");
+  }
+  M.setReducedMotion(null);
+});
+
+test("onScrollProgress: stop() also drops a measure already queued", async () => {
+  let calls = 0;
+  const stop = M.onScrollProgress({}, () => { calls++; });
+  stop();
+  await tick(40);
+  assert.equal(calls, 0);
+});
+
+test("stickyReveal: honours range, axis and track", async () => {
+  const box = rect(document.createElement("div"), 0, 200, 0, 100);
+  const section = document.createElement("section");
+  section.innerHTML = "<div data-step></div><div data-step></div><div data-step></div>";
+  const at = async (o) => { const stop = M.stickyReveal(section, { source: box, ...o }); await tick(40); stop(); return Number(section.style.getPropertyValue("--m-scroll")); };
+  rect(section, -150, 400, -100, 300);
+  assert.equal(await at({}), 0.75, "vertical passage");
+  assert.equal(await at({ range: [0, 0.5] }), 1, "range window");
+  assert.equal(await at({ axis: "x" }), 0.5, "horizontal passage");
+  const other = rect(document.createElement("div"), -50, 400);
+  assert.equal(await at({ track: other }), 0.25, "the track's passage, not the section's");
+});

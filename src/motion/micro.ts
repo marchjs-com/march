@@ -161,8 +161,10 @@ export function stateMorph(el: Element, state: ButtonState, o: StateMorphOptions
     const svg = globalThis.document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "m-state-icon");
     h.append(live, svg);
-    s = { width: h.style.getPropertyValue("width"), radius: h.style.getPropertyValue("border-radius"), live, icon: svg, spin: null, fx: [], state: "idle" };
+    const st: Saved = s = { width: h.style.getPropertyValue("width"), radius: h.style.getPropertyValue("border-radius"), live, icon: svg, spin: null, fx: [], state: "idle" };
     saved.set(h, s);
+    // aria-disabled does not stop clicks by itself: while loading, a click does nothing (no second submit)
+    listen(h, { click: (e: Event) => { if (st.state === "loading") { e.preventDefault(); e.stopImmediatePropagation(); } } }, { capture: true });
   }
   const prev = s.state;
   s.state = state;

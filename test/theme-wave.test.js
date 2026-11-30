@@ -85,6 +85,22 @@ test("themeWave: without View Transitions the change lands at once; with them it
   delete document.startViewTransition; delete root.animate;
 });
 
+test("installThemeWave twice: the second replaces the first, whose document listeners go", () => {
+  const live = new Set();
+  const add = document.addEventListener, remove = document.removeEventListener;
+  document.addEventListener = function (t, fn, o) { live.add(fn); return add.call(this, t, fn, o); };
+  document.removeEventListener = function (t, fn, o) { live.delete(fn); return remove.call(this, t, fn, o); };
+  const off1 = M.installThemeWave();
+  assert.equal(live.size, 2, "pointerdown + keydown");
+  const off2 = M.installThemeWave();
+  assert.equal(live.size, 2, "the first install's listeners were removed");
+  off1();
+  assert.equal(live.size, 2, "a stale remover leaves the current wave alone");
+  off2();
+  assert.equal(live.size, 0);
+  document.addEventListener = add; document.removeEventListener = remove;
+});
+
 test("painted theme waves (spray, sweep, splat): no place left bare at the end; nothing painted at the start; layers that tween", async () => {
   const P = await import("../src/motion/theme-paint.ts");
   // how much paint a layer puts on a point (the pictures' gradient stops) at a moment of the wave
