@@ -911,8 +911,10 @@ class Transformer {
         const raw0 = this.containerExpr(end).trim();
         this.pos = end + 1;
         // i18n: what an {expression} shows is in the active locale too (a string from data: a label, a message)
-        const code = i18n && !isStaticCode(raw0) ? `${this.helper("tr")}(${raw0})` : raw0;
-        kids.push({ code, dynamic: !isStaticCode(raw0) });
+        // a plain name counts too ({group}: a string a map gave), live, so a locale switch writes it again
+        const shownName = i18n && /^[A-Za-z_$][\w$]*$/.test(raw0) && !/^(true|false|null|undefined)$/.test(raw0);
+        const code = i18n && (!isStaticCode(raw0) || shownName) ? `${this.helper("tr")}(${raw0})` : raw0;
+        kids.push({ code, dynamic: !isStaticCode(raw0) || shownName });
         said += `{${slots++}}`;
         continue;
       }

@@ -61,6 +61,28 @@ export function Pick() {
   dispose(); done();
 });
 
+test("i18n: a plain name shown as a child ({group} from a map) follows the locale too; a node in a name stays as it is", async () => {
+  const { mod, done } = await load(`
+const groups = ["Form kurma", "Seçim"]
+export function Groups() {
+  const note = <em>not</em>
+  return <div>{groups.map((g) => <h2>{g}</h2>)}{note}</div>
+}`);
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Groups, {}), host);
+  const h2 = host.querySelector("h2");
+  assert.equal(h2.textContent, "Form kurma");
+  march.messages("en", { "Form kurma": "Building forms", "Seçim": "Choice" });
+  march.locale.set("en"); await tick();
+  assert.deepEqual([...host.querySelectorAll("h2")].map((e) => e.textContent), ["Building forms", "Choice"]);
+  assert.equal(host.querySelector("h2"), h2, "the same heading, its text written again");
+  assert.equal(host.querySelector("em")?.textContent, "not", "an element held in a name is inserted as it is");
+  march.locale.set("tr"); await tick();
+  assert.equal(h2.textContent, "Form kurma");
+  dispose(); done();
+});
+
 test("i18n off (default): the compiled code has no _tr", () => {
   const r = compile(`export const A = () => <b title="Başlık">Merhaba {name}</b>`, { filename: "a.tsx" });
   assert.doesNotMatch(r.code, /_\$tr/);
