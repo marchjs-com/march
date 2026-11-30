@@ -99,7 +99,7 @@ export function defineTheme(def: ThemeDef): ThemeDef {
   return Object.freeze({ ...def, swatches: def.swatches ?? [def.light.solid, def.light.primary, ...def.light.cat.slice(0, 3)] });
 }
 
-// ---- contrast helpers (WCAG relative luminance), as in HADİ's palette_math.dart
+// ---- contrast helpers (WCAG relative luminance)
 const hex = (c: readonly number[]): string => `#${c.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 const mix = (a: string, b: string, t: number): string => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + ((y[i] as number) - v) * t)); };
 /** `fg` moved toward black or white (whichever the background needs) until it reaches `min` contrast on `bg`. */
@@ -109,7 +109,7 @@ export function ensureContrast(fg: string, bg: string, min = 4.5): string {
   for (let t = 0.05; t <= 1; t += 0.05) { const c = mix(fg, toward, t); if (contrast(c, bg) >= min + 0.02) return c; }
   return toward;
 }
-/** HADİ's brand rule (kBrandWhiteMinRatio 2.6): white text on a brand fill when white reaches 2.6:1, else the better of white / near-black. */
+/** HADİ's brand rule: white text on a brand fill when white reaches 2.6:1, else the better of white / near-black. */
 export const onBrandFill = (bg: string): string => (contrast("#FFFFFF", bg) >= 2.6 ? "#FFFFFF" : contrast("#FFFFFF", bg) >= contrast("#14181F", bg) ? "#FFFFFF" : "#14181F");
 
 const SANS = `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
@@ -177,7 +177,7 @@ function styleLines(st: ThemeStyle, c: ThemeColors, mode: "light" | "dark"): str
   return out;
 }
 
-function modeVars(c: ThemeColors, mode: "light" | "dark", st?: ThemeStyle): string {
+function modeVars(c: ThemeColors, mode: "light" | "dark", st?: ThemeStyle, fills: ThemeColors = c): string {
   const d = DIM[mode];
   const lines = [
     `color-scheme: ${mode};`,
@@ -199,6 +199,11 @@ function modeVars(c: ThemeColors, mode: "light" | "dark", st?: ThemeStyle): stri
     // text on a fill of the pure primary color (selected day, step number…): white when it reaches the brand minimum
     `--m-on-primary-fill: ${onBrandFill(c.primary)};`,
     (["info", "success", "warn", "danger"] as const).map((k) => `--m-on-${k}-fill: ${onBrandFill(c[k])};`).join(" "),
+    // the status fills (a danger Button, a success Progress…) follow the theme's status colours: danger, success and
+    // info carry white text, so they are shaded until white reads on them (4.5:1); warn is an indicator fill, as it is.
+    // Both modes take them from fills (the light colours): a dark mode's status colours are light text tones, shaded
+    // they turn muddy, while a saturated mid tone reads on a dark page too
+    `--m-danger-solid: ${ensureContrast(fills.danger, "#FFFFFF")}; --m-success-solid: ${ensureContrast(fills.success, "#FFFFFF")}; --m-info-solid: ${ensureContrast(fills.info, "#FFFFFF")}; --m-warn-solid: ${fills.warn};`,
     `--m-on-special-fill: ${onBrandFill(c.special ?? c.cat[3] ?? c.primary)};`,
     c.cat.map((x, i) => `--m-cat-${i + 1}-text: ${ensureContrast(x, c.surface)}; --m-on-cat-${i + 1}: ${onBrandFill(x)};`).join(" "),
     ...Object.entries(c.brand ?? {}).map(([n, b]) => `--m-${n}: ${b.color}; --m-${n}-soft: ${b.soft ?? `color-mix(in srgb, ${b.color} 16%, ${c.surface})`}; --m-on-${n}: ${onBrandFill(b.color)}; --m-${n}-text: ${ensureContrast(b.color, c.surface)};`),
@@ -223,7 +228,7 @@ export function themeCss(def: ThemeDef, isDefault = false): string {
   // a theme without the multicolor defaults resets them (see STYLE_TOKENS)
   const multi = (c: ThemeColors): string => `\n  ${def.multicolor ? multiVars(c) : resetUnset([], ["progress-fill", "spinner-paint", "spinner-track", "spinner-head", "skel-paint", "otp-1", "otp-2", "otp-3", "otp-4", "otp-font"])}`;
   const lightVars = (def.alwaysDark ? modeVars(def.dark, "dark", def.style) : modeVars(def.light, "light", def.style)) + multi(def.alwaysDark ? def.dark : def.light);
-  const dark = modeVars(def.dark, "dark", def.style) + multi(def.dark);
+  const dark = modeVars(def.dark, "dark", def.style, def.alwaysDark ? def.dark : def.light) + multi(def.dark);
   return `/* ${def.name}${def.description ? ` — ${def.description}` : ""} */
 ${light} {
   ${base}

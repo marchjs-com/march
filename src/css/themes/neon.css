@@ -16,6 +16,7 @@
   --m-special-text: #FFD84A;
   --m-on-primary-fill: #14181F;
   --m-on-info-fill: #14181F; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #14181F;
+  --m-danger-solid: #B35561; --m-success-solid: #2E7953; --m-info-solid: #2A7D87; --m-warn-solid: #FFD84A;
   --m-on-special-fill: #14181F;
   --m-cat-1-text: #F048C8; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #9D7BFF; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #00D0E8; --m-on-cat-3: #14181F; --m-cat-4-text: #FFD84A; --m-on-cat-4: #14181F; --m-cat-5-text: #5CF2A6; --m-on-cat-5: #14181F; --m-cat-6-text: #FF7A59; --m-on-cat-6: #14181F; --m-cat-7-text: #7AA2FF; --m-on-cat-7: #14181F; --m-cat-8-text: #A9A3D6; --m-on-cat-8: #14181F;
   --m-shadow-1: 0 1px 2px rgb(0 0 0 / .4); --m-shadow-2: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px -6px rgb(0 0 0 / .6);
@@ -40,6 +41,7 @@
   --m-special-text: #FFD84A;
   --m-on-primary-fill: #14181F;
   --m-on-info-fill: #14181F; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #14181F;
+  --m-danger-solid: #B35561; --m-success-solid: #2E7953; --m-info-solid: #2A7D87; --m-warn-solid: #FFD84A;
   --m-on-special-fill: #14181F;
   --m-cat-1-text: #F048C8; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #9D7BFF; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #00D0E8; --m-on-cat-3: #14181F; --m-cat-4-text: #FFD84A; --m-on-cat-4: #14181F; --m-cat-5-text: #5CF2A6; --m-on-cat-5: #14181F; --m-cat-6-text: #FF7A59; --m-on-cat-6: #14181F; --m-cat-7-text: #7AA2FF; --m-on-cat-7: #14181F; --m-cat-8-text: #A9A3D6; --m-on-cat-8: #14181F;
   --m-shadow-1: 0 1px 2px rgb(0 0 0 / .4); --m-shadow-2: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px -6px rgb(0 0 0 / .6);
@@ -64,6 +66,7 @@
   --m-special-text: #FFD84A;
   --m-on-primary-fill: #14181F;
   --m-on-info-fill: #14181F; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #14181F;
+  --m-danger-solid: #B35561; --m-success-solid: #2E7953; --m-info-solid: #2A7D87; --m-warn-solid: #FFD84A;
   --m-on-special-fill: #14181F;
   --m-cat-1-text: #F048C8; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #9D7BFF; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #00D0E8; --m-on-cat-3: #14181F; --m-cat-4-text: #FFD84A; --m-on-cat-4: #14181F; --m-cat-5-text: #5CF2A6; --m-on-cat-5: #14181F; --m-cat-6-text: #FF7A59; --m-on-cat-6: #14181F; --m-cat-7-text: #7AA2FF; --m-on-cat-7: #14181F; --m-cat-8-text: #A9A3D6; --m-on-cat-8: #14181F;
   --m-shadow-1: 0 1px 2px rgb(0 0 0 / .4); --m-shadow-2: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px -6px rgb(0 0 0 / .6);
