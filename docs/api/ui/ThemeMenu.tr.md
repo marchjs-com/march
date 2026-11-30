@@ -28,7 +28,8 @@ düğmeyi gösteren sayfa, panelin kodunu gerekene dek taşımaz (genellikle ilk
   düğmeye, `panelClass` panele gider.
 - **Sayfa teması ve kendi teması.** Varsayılan olarak seçimler sayfanın temasını, kipini ve vurgusunu tema yöneticileri
   aracılığıyla değiştirir. `value` ve `onChange` ile menü kendi temasını yönetir: `value`'yu gösterir, seçimde
-  `onChange(id)`'yi çağırır ve sayfa temasını **değiştirmez**. `page`, değeri `""` olan ilk bir "Page theme" girdisi
+  (varsa) `onChange(id)`'yi çağırır ve sayfa temasını **değiştirmez**. Menünün temasını ayrı kılmak için yalnız `value`
+  yeter: gösterilir, `onChange` verip `value`'yu güncellemedikçe seçim hiçbir şeyi değiştirmez. `page`, değeri `""` olan ilk bir "Page theme" girdisi
   ekler (önizleme sayfanın kullandığını izler). Bunu, `m:theme` taşıyan çerçeveli bir alanda tema önizlemek için kullan.
   Bu kipte yalnızca tema listesi ayrıdır: açık / koyu / sistem ve vurgu bölümleri yine sayfayı değiştirir; sayfa
   dokunulmaz kalacaksa bunları kapat (`modes={false}`, `accents={false}`).
@@ -68,6 +69,7 @@ ipucu değildir.
 
 ## Sık yapılan hatalar
 
-- `onChange` olmadan `value` vermek ve ayrı bir tema beklemek: kendi tema kipi yalnızca `onChange` verilince başlar.
+- `onChange` olmadan `value` verip seçimin kalıcı olmasını beklemek: menünün kendi teması vardır, sayfa değişmez; ama
+  gösterilen tema yalnız `value`'yu kendin güncellersen değişir.
 - `value`'nun kip ve vurgu bölümlerini de ayıracağını beklemek; onlar her zaman sayfaya etki eder.
 - Onu kendi düğmenin içine sarmak: zaten bir düğmedir; `class`, `size` ve `current` ile biçimlendir.

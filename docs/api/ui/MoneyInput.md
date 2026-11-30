@@ -17,10 +17,11 @@ thousands. The value is a plain `number` in the currency's main unit: `12.5` mea
 change) and calls `NumberInput` with these live overrides:
 
 - `decimals` — `props.decimals`, else the currency's minor digits (`2` for EUR / USD / TRY, `0` for JPY / KRW).
-- `minDecimals` — the same number, so `3` is shown as `3.00` once the field is left.
+- `minDecimals` — `props.minDecimals`, else the same number as `decimals`, so `3` is shown as `3.00` once the field is
+  left.
 - `grouping` — `props.grouping`, else `true` (`1,250.00`).
-- `prefix` / `suffix` — the currency's narrow symbol (`$`, `€`, `₺`) on the side the locale puts it; the other side is
-  empty.
+- `prefix` / `suffix` — yours when you pass them, else the currency's narrow symbol (`$`, `€`, `₺`) on the side the
+  locale puts it; the other side is empty.
 
 Typing, `min` / `max`, arrow steps and the rest are NumberInput's: the locale's separators, either `,` or `.` as the
 decimal point, refusal of a digit past the currency's decimals.
@@ -67,7 +68,8 @@ plain text in the frame next to the input, so screen readers read it with the fi
 
 - Storing cents: the value is in main units (`12.5`). Multiply by 100 yourself if your API wants integer cents, and
   round (`Math.round($price * 100)`).
-- Passing your own `prefix` / `suffix`: MoneyInput sets both from the currency, so yours are replaced. Use NumberInput
-  for a custom unit.
+- Passing your own `prefix` / `suffix` and also expecting the currency symbol: yours replace the symbol on that side;
+  the symbol is not added next to them.
 - Changing `currency` and expecting the number to be converted: only the symbol and the decimals change.
-- Passing `minDecimals`: it is ignored; the shown decimals follow `decimals` (or the currency).
+- Setting `minDecimals` above `decimals`: typing stops at `decimals`, so the extra padding makes no sense. Keep
+  `minDecimals` at or below `decimals`.

@@ -41,12 +41,12 @@ import { PercentInput } from "march/ui";
 import { Field } from "march/forms";
 
 function Discount(props: { price: number }) {
-  // stored as a plain percent number (see Common mistakes)
-  let $rate: number | null = 15;
-  const final = () => props.price * (1 - ($rate ?? 0) / 100);
+  // stored as a fraction: 0.15 is 15 %
+  let $rate: number | null = 0.15;
+  const final = () => props.price * (1 - ($rate ?? 0));
   return <>
     <Field label="Discount" help="0 to 90 %">
-      <PercentInput bind:value={$rate} fraction={false} min={0} max={90} step={5} />
+      <PercentInput bind:value={$rate} min={0} max={0.9} step={5} />
     </Field>
     <p>Final price: {final().toFixed(2)}</p>
   </>;
@@ -60,8 +60,5 @@ NumberInput gibi: Field'ıyla etiketlenen bir metin girdisi, telefonlarda ondal�
 
 ## Sık yapılan hatalar
 
-- **Bu sürümdeki bilinen sorun:** varsayılan kesir biçiminde (`scale` 100) alandan çıkmak ve ok tuşları saklanan kesri
-  tam sayıya yuvarlar; `0.125` (%12,5) `0` olur ve %50'den ArrowUp %100'e atlar. Yuvarlama yanlış birimde yapılıyor.
-  Düzeltilene kadar `fraction={false}` kullan (örnekteki gibi) ve 100'e kendin böl.
 - Kesir biçiminde `max={100}` yazmak: sınır saklanan birimdedir, %10.000'e izin verir. `max={1}` kullan.
 - `%`'nin değerin parçası olmasını beklemek: değer bir sayıdır; işaret yalnızca çizilir.

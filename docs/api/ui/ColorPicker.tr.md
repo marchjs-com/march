@@ -74,8 +74,8 @@ adı vardır, önizleme "New color …, was …" diye duyurulur. `disabled` ya d
 
 ## Sık yapılan hatalar
 
-- Yazılan ya da bağlanan her CSS renk adının kabul edileceğini sanmak: `parse` adlardan yalnız `black`, `white` ve
-  `transparent`'i bilir; `red` yok sayılır. Hex, `rgb()`, `hsl()`, `oklab()` ya da `oklch()` kullan.
+- Yazılan ya da bağlanan `var(--x)`, `color-mix()` ya da `currentColor` değerinin kabul edileceğini sanmak: yok sayılırlar.
+  CSS renk adları (`red`, `rebeccapurple`) tarayıcıda kabul edilir; hex, `rgb()`, `hsl()`, `oklab()` ve `oklch()` her yerde çalışır.
 - `alpha={false}` verip saydam bir değer bağlamak: seçici bir sonraki değişiklikte opak renk yazar.
 - Sürüklemeden sonra sinyalden eski rengi okuyup değişmemiş olmasını beklemek: sinyal her zaman güncel rengi tutar; eski
   değer yalnız önizlemede saklanır.

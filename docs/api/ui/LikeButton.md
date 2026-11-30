@@ -62,7 +62,7 @@ function PostFooter(props: { post: { id: string; liked: boolean; likes: number }
   };
   return <footer class="post-footer">
     <LikeButton liked={$liked} count={$likes} onToggle={toggle}
-      label={`Like, ${$likes} likes`} />
+      label="Like" />
   </footer>;
 }
 ```
@@ -70,8 +70,8 @@ function PostFooter(props: { post: { id: string; liked: boolean; likes: number }
 ## Accessibility and keyboard
 
 It is a native button with `aria-pressed`, so Tab reaches it, Enter and Space toggle it, and a screen reader says "Like,
-toggle button, pressed". The accessible name is `label` (default "Like"), which replaces the button's content: the
-count is **not** read as part of the name. Put the count into `label` (as in the example) when people should hear it.
+toggle button, pressed". The accessible name is `label` (default "Like") followed by the count when there is one ("Like, 1,234"): the count is
+part of the button's name, so you do not repeat it in `label`.
 The burst layer is `aria-hidden`.
 
 ## Common mistakes

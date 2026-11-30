@@ -43,7 +43,7 @@ ibre değerlerine çevirir ve ritmi tutar.
 - `readout` — `(date) => düğüm`: göbeğin altında küçük bir pencere (tarih, dijital saat). Varsayılan: yok.
 - `color` — saniye ibresinin tema renk belirteci. Varsayılan `"danger"`.
 - `size` — px cinsinden genişlik. Varsayılan 220.
-- `parts` — parçaları kapat: `face`, `ticks`, `numbers`, `hub`, `glass`, `caption`. Bir kez okunur.
+- `parts` — parçaları kapat: `face`, `ticks`, `numbers`, `hub`, `glass`, `caption`. Canlıdır: bir getter sonradan değiştirebilir.
 - `motion` — `false` / `"none"`: ibreler atlar.
 - `label` — okunan saatten önceki erişilebilir ad. Varsayılan "Clock".
 - `class` — köke eklenen sınıf (kök: `m-clock`, ayrıca `m-clock-tick`, `m-clock-smooth` ya da `m-clock-none`).
@@ -85,5 +85,4 @@ almaz, klavye etkileşimi yoktur. Azaltılmış harekette ibreler atlar ama zama
 - `time={new Date()}` verip saatin işlemesini beklemek: sabit bir Date sabit bir saat gösterir. Canlı saat için
   `time`'ı hiç verme ya da bir işlev veya sinyal ver.
 - `timeZone`'a şehir adı yazmak (`"Tokyo"`): IANA kimliği olmalıdır (`"Asia/Tokyo"`).
-- `parts.numbers`'ı sonradan değiştirip rakamların gizlenmesini beklemek: `parts` bir kez okunur.
 - Saat ekran dışındayken kendi durumunu `onTick` ile sürmek: yalnızca saat görünürken çağrılır.

@@ -13,12 +13,13 @@ beklenen gibi çalışır (oklar gezer, → açar, ← kapatır). Uzun etiketler
 
 ## Nasıl çalışır
 
-`Tree` bir kez çalışır ve `nodes`'tan iç içe bir `<ul role="tree">` kurar. Her düğüm bir `<li role="treeitem">` olur;
+`Tree`, `nodes`'tan iç içe bir `<ul role="tree">` kurar. Her düğüm bir `<li role="treeitem">` olur;
 içinde satırı (başında Chevron ve ikon, etiket, sonunda meta olan bir `ListRow`) ve dalsa alt düğümlerini taşıyan bir
 `<ul role="group">` bulunur.
 
-- **Yapı bir kez kurulur.** `nodes` düz bir dizidir, izlenmez: başka bir ağaç göstermek için yeni bir `Tree` çiz
-  (örneğin `<If>` ya da anahtarlı bir blok içinde) ya da TreeView kullan.
+- **`nodes` canlıdır.** Değişince (verdiğin sinyale yeni bir dizi ata) satırlar yeniden çizilir. Açık dallar açık kalır,
+  çünkü açık durumu düğüm `id`'siyle tutulur; Tab durağı da korunur (Odak'a bak). Diziyi yerinde değiştirmek görülmez;
+  yeni dizi ata.
 - **Açık durumu** bileşenin içinde tutulur ve `expanded`'dan başlar. Açıp kapamak yalnızca alt grubun `hidden`
   özniteliğini değiştirir ve Chevron'u döndürür; hiçbir şey yeniden kurulmaz.
 - **Seçim** senindir: `selected` (değer ya da erişimci) `id`'si eşleşen satırı etkin işaretler
@@ -27,7 +28,7 @@ içinde satırı (başında Chevron ve ikon, etiket, sonunda meta olan bir `List
 - **Tıklama**: `toggle="row"` (varsayılan) ile dal satırına tıklamak onu açar / kapatır ve `onSelect`'i çağırır.
   `toggle="chevron"` ile yalnızca ok açar / kapatır, satırın başka yerine tıklamak yalnızca seçer.
 - **Odak**, gezici tabindex ile `treeitem`'ın kendisindedir: Tab sırasında tam olarak bir öge bulunur (başta ilki,
-  sonra en son odaklanan).
+  sonra en son odaklanan). Yeni `nodes` yüzünden yapılan yeniden çizim onu kaybettirmez.
 
 ## Prop'lar
 
@@ -36,7 +37,7 @@ içinde satırı (başında Chevron ve ikon, etiket, sonunda meta olan bir `List
 - `selected` — seçili düğümün kimliği ya da onu veren erişimci / sinyal.
 - `onSelect(node)` — kullanıcının etkinleştirdiği düğümle çağrılır (tıklama, Enter ya da Boşluk).
 - `expanded` — başta açık olan dalların kimlikleri. Varsayılan hiçbiri. Bir kez okunur.
-- `label` — ağacın erişilebilir adı. Varsayılan "Tree" (çevrilir). Gerçek bir ad ver ("Proje dosyaları").
+- `label` — ağacın erişilebilir adı; sinyal ya da fonksiyon olabilir, canlı güncellenir. Varsayılan "Tree" (çevrilir). Gerçek bir ad ver ("Proje dosyaları").
 - `chevron` — `true` (varsayılan) dönen Chevron, `false` ok yok ya da `(node, open) => node` kendi işaretin; `open()`
   canlı bir erişimcidir, senin işaretin kendiliğinden dönmez.
 - `toggle` — `"row"` (varsayılan) ya da `"chevron"`: tıklamada dalı neyin açıp kapadığı.
@@ -90,7 +91,8 @@ kapalı dalı açar, sonra ilk alt ögesine geçer; ← açık dalı kapatır, s
 
 ## Sık yapılan hatalar
 
-- `nodes`'u değiştirip ağacın güncellenmesini beklemek: bir kez kurulur. Tree'yi yeniden çiz ya da TreeView kullan.
+- `nodes` dizisine `push` yapıp güncelleme beklemek: yeni bir dizi ata. Binlerce düğüm ya da tembel yüklenen alt düğümler
+  yine TreeView'a aittir.
 - Seçimin kendiliğinden kaymasını beklemek: `onSelect` içinde `selected` sinyalini güncelle.
 - Aynı kimliği iki dalda kullanmak: açık durumu ve seçim `id`'ye göre tutulur.
 - Bir dalı açmak için `expanded`'ı sonradan değiştirmek: yalnızca başlangıç durumudur.

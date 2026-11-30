@@ -41,12 +41,12 @@ import { PercentInput } from "march/ui";
 import { Field } from "march/forms";
 
 function Discount(props: { price: number }) {
-  // stored as a plain percent number (see Common mistakes)
-  let $rate: number | null = 15;
-  const final = () => props.price * (1 - ($rate ?? 0) / 100);
+  // stored as a fraction: 0.15 is 15 %
+  let $rate: number | null = 0.15;
+  const final = () => props.price * (1 - ($rate ?? 0));
   return <>
     <Field label="Discount" help="0 to 90 %">
-      <PercentInput bind:value={$rate} fraction={false} min={0} max={90} step={5} />
+      <PercentInput bind:value={$rate} min={0} max={0.9} step={5} />
     </Field>
     <p>Final price: {final().toFixed(2)}</p>
   </>;
@@ -60,9 +60,5 @@ invalid, ArrowUp / ArrowDown to step. The `%` is plain text in the frame, read t
 
 ## Common mistakes
 
-- **Known issue in this version:** with the default fraction form (`scale` 100), leaving the field and the arrow keys
-  round the stored fraction to a whole number, so `0.125` (12.5 %) becomes `0` and ArrowUp from 50 % jumps to 100 %.
-  The rounding runs in the wrong unit. Until it is fixed, use `fraction={false}` (as in the example) and divide by 100
-  yourself.
 - Writing `max={100}` with the fraction form: the limit is in stored units, so it allows 10 000 %. Use `max={1}`.
 - Expecting the `%` to be part of the value: the value is a number; the sign is only drawn.

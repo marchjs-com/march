@@ -17,7 +17,7 @@ aşağı kayan metin için bunu kullanır.
 - Paragraf içinde sözcükler boşluklardan ayrılır ve satır `cols` içinde kaldıkça mevcut satıra eklenir (`textWidth`
   ve senin `options` değerlerinle ölçülür). Art arda boşluklar tek sayılır.
 - Tek başına `cols`'tan geniş bir sözcük, grafem sınırlarından sığan parçalara kesilir (bir `:emoji:` belirteci asla
-  bölünmez).
+  bölünmez). Tek başına `cols`'tan geniş bir glif kendi satırını alır; yani çağrı her zaman biter.
 - Her satır tam bir yerleşimle ölçülür; yani bölmek bedava değildir: her karede değil, metin değiştiğinde bir kez böl.
 
 ## Parametreler
@@ -49,7 +49,7 @@ function Notice(props: { message: string }) {
 
 ## Sık yapılan hatalar
 
-- Tek bir karakterden dar bir `cols` ("5x7"de 5 LED, "8x8"de 6, emoji için 8'e kadar): mevcut kod böyle bir karakter
-  için hiç dönmez. `cols`'u 8 ya da daha büyük tut.
+- Tek bir karakterden dar bir `cols` ("5x7"de 5 LED, "8x8"de 6, emoji için 8'e kadar): o karakter kendi satırını alır ve
+  ekrandan geniş kalır (`wrapText("M", 3)` `["M"]` döndürür). Her satırın sığması için `cols`'u 8 ya da daha büyük tut.
 - Bir yazı tipiyle ölçüp başka biriyle çizmek: ikisine de aynı `options`'ı ver.
 - Her animasyon karesinde çalışan bir fonksiyonun içinde bölmek: satırları metin değiştiğinde hesapla.

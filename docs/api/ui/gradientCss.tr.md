@@ -12,7 +12,7 @@ yazar. `GradientEditor` her değişiklikte bunu çağırarak önizlemeyi boyar v
 
 ## Parametreler
 
-- `g` — bir `Gradient`: `{ type, angle, stops }`. Her durak `{ color, at }` biçimindedir: `color` herhangi bir CSS renk
+- `g` — bir `Gradient`: `{ type, angle, stops }`, isteğe bağlı `repeating` ve (radial için) `shape`. Her durak `{ color, at }` biçimindedir: `color` herhangi bir CSS renk
   dizesi, `at` yüzdedir.
 
 ## Dönüş değeri
@@ -20,7 +20,9 @@ yazar. `GradientEditor` her değişiklikte bunu çağırarak önizlemeyi boyar v
 Bir CSS görüntü dizesi:
 
 - `linear`: `linear-gradient(<açı>deg, duraklar)`.
-- `radial`: `radial-gradient(circle, duraklar)`. Açı yok sayılır; şekil her zaman ortalanmış bir dairedir.
+- `radial`: `radial-gradient(<şekil>, duraklar)`. Açı yok sayılır; şekil gradyanın `shape` metnidir
+  (`"ellipse at top"`), yoksa `circle`.
+- `repeating: true` ise fonksiyon adı `repeating-` önekini alır (`repeating-linear-gradient(...)`).
 - `conic`: `conic-gradient(from <açı>deg, duraklar)`.
 
 Duraklar `renk konum%` biçiminde, konuma göre sıralı yazılır (verdiğin dizi değişmez) ve sayılar tek ondalığa yuvarlanır
@@ -47,5 +49,5 @@ function Banner() {
 
 - `color` yerine `"brand-orange"` gibi tema token'ı koymak: dize olduğu gibi yazılır, tarayıcı geçersiz CSS görür ve
   tüm `background`'u atar. Gerçek CSS renkleri kullan ya da token'ları önce `resolveColor` ile renge çevir.
-- `repeating-*` gradyanları ya da daireden başka bir radial şekil beklemek: yalnız yukarıdaki üç biçim yazılır.
-- `radial` için açının etkili olacağını sanmak: etkili değildir.
+- `radial` için açının etkili olacağını sanmak: etkili değildir; radial gradyanı `shape` ile yönlendir.
+- Radial konumu durak ya da açı olarak nesneye yazmak: yeri `shape`'tir (`"circle at 20% 80%"`).

@@ -25,8 +25,8 @@ eyebrow, title, lead, actions, note, then your `children`. Text parts accept a p
   `center` (default) or `end`; `width` is `"text"` (a readable line length, default) or `"full"`. All three accept a
   signal.
 - **Actions.** `actions` takes action objects (see `sectionActions`: the first is primary, the others secondary) and/or
-  your own nodes. The buttons are built once, for the size the head starts with (`lg` and `xl` heads get large
-  buttons).
+  your own nodes. The buttons follow the head's size, also when `size` is a signal (`lg` and `xl` heads get large
+  buttons, `sm` small ones).
 - **Entrance.** `reveal={true}` makes the parts rise one after another when the head scrolls into view; pass Reveal
   options to tune it. The default is no entrance.
 
@@ -75,6 +75,5 @@ surrounding `<section>` name itself with `aria-labelledby`. The buttons are nati
 ## Common mistakes
 
 - Using `size="xl"` to get a bigger look from an `h2`: size and heading level are independent; set both.
-- Expecting the action buttons to change size when `size` becomes a signal: they are built once.
 - Passing an element to `actions` and expecting `variant` to apply: ready nodes pass through unchanged.
 - Turning on `reveal` for a head that is already on the first screen: it still plays once on load.

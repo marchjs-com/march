@@ -14,8 +14,8 @@ Points are `[x, y]` in screen coordinates (y grows downward). A `null` entry, or
 gap.
 
 - By default each run of consecutive points becomes its own sub-path `M…`, so a gap breaks the line.
-- With `connect = true` the gaps are removed and the line is drawn through the remaining points as one run (note: only
-  `null` entries are skipped, not non-finite ones).
+- With `connect = true` the gaps are removed and the line is drawn through the remaining points as one run (`null`
+  entries and non-finite points are both skipped, like the gaps of the default mode).
 - A run of one point gives a path `M x,y` with nothing to stroke.
 
 `curve` is one of:

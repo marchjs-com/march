@@ -14,8 +14,10 @@ bir `AudioSource` ise olduğu gibi döner; değilse (`"demo"`, `"mic"`, bir öğ
 `isAudioSource(source)`'u çağırır. True ise aynı nesneyi döndürür; yani üstten gelen kaynağın sahibi üst bileşen kalır.
 False ise `audioSource(source, options)` çağırır ve geçerli sahibe `onCleanup(() => s.stop())` kaydeder; bileşen yok
 edilince mikrofon ya da demo grafiği bırakılır. Bu temizlik bir sahip ister: bileşen çalışırken çağır, sonradan bir olay
-işleyicisinden değil. Yeni kaynak başlatılmaz (hemen başlayan sayı girdileri hariç); `start()`'ı (`"mic"` için kullanıcı
-jestinden) ve `use(el)`'i sen çağır.
+işleyicisinden değil. Yeni kaynak kendiliğinden başlar: sayı girdisi hemen, diğer girdiler
+(`"mic"`, `"demo"`, öğe, akış) sayfanın ilk kullanıcı hareketinde (sayfada zaten bir hareket olduysa hemen); mikrofon izni
+istemi de o zaman çıkar. Ölçmek için `use(el)` çağır. `audioSource` ile kendin yaptığın kaynak burada asla başlatılmaz ya da
+durdurulmaz.
 
 ## Parametreler
 
@@ -45,4 +47,4 @@ function Glow(props: { source: AudioSourceLike }) {
 
 - Bileşen ya da etki dışında çağırmak: yeni kaynağın sahibi olmaz, hiç durdurulmaz.
 - `props.source`'u bir kez okuyup prop sonradan değişince kaynağın değişmesini beklemek: kurulumda okunur.
-- Mikrofonu başlatmasını beklemek: yalnızca kaynağı kurar; `start()` senin (ya da bileşenin) işidir.
+- Mikrofonun çağrı anında başlamasını beklemek: sayfanın ilk hareketinde başlar. Başka bir an için kaynağı `audioSource` ile kur ve `start()`'ı kendin çağır.

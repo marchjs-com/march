@@ -38,7 +38,7 @@ içerik ucuna gelince taşır.
 - `side` — `"end"` (varsayılan), `"start"`, `"top"` ya da `"bottom"`. Start / end yazı yönünü izler (end İngilizcede
   sağ, Arapçada sol kenardır); `"left"` / `"right"` start / end'in eş adlarıdır.
 - `size` — durma noktası yokken: `"sm"`, `"md"` (varsayılan), `"lg"`, `"full"`. Yan panellerde genişlik 20rem / 30rem /
-  44rem / tam ekran. Üst ve alt panellerde içerik kadar yükseklik, en çok 30vh / 92vh / 70vh / 100vh; ötesinde tutma
+  44rem / tam ekran. Üst ve alt panellerde içerik kadar yükseklik, en çok 30vh / 92vh / 96vh / 100vh; ötesinde tutma
   çubuğu ve baş yerinde kalırken gövde kayar.
 - `snapPoints` — durma boyutları: ekranın kesri (`0.4`) ya da piksel (`320`). En büyüğü panelin boyutunu belirler ve
   içeriğin yüksekliğine indirilir; kısa bir sayfa içeriğinden uzun olmaz.

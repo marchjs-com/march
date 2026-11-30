@@ -12,8 +12,8 @@ around a chart.
 Angles are radians, clockwise from 12 o'clock. The path starts at the point of `a0`, then a single circular arc to `a1`
 (it picks the "large arc" flag itself when the span is more than half a turn). Coordinates are rounded to two decimals.
 
-- A span of a full turn or more is cut to just under 2π (`a0 + 2π - 0.0001`): a single SVG arc cannot start and end at
-  the same point, so a "full" ring has a hairline gap at the start. Use `stroke-linecap="butt"` and it is invisible.
+- A span of a full turn (2π) or more draws a complete closed circle, made of two half arcs (a single SVG arc cannot start
+  and end at the same point, so it is split in the middle). There is no gap.
 - `a1 <= a0` returns `""`.
 
 To show progress, draw the track with the full span and the value with the same start angle and a shorter end angle, with
@@ -48,4 +48,5 @@ export const Gauge = () => (
 ## Common mistakes
 
 - Filling it: an open arc has no inside; use `arcPath` for fills.
-- Expecting a closed ring at exactly one full turn: there is a tiny gap, see above.
+- Giving a span longer than a turn and expecting it to wind around twice: anything from one turn up is the same single
+  closed circle.

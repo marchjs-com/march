@@ -24,7 +24,7 @@ değiştirebilir.
 iki şeyden birini çizer:
 
 - **Hiç bölge yoksa** (ve `framed` verilmemişse): `display: contents` olan bir `<div class="m-layout">`; kutu
-  eklemez, yalnızca özellikleri ve köşeleri iş görür.
+  eklemez, yalnızca özellikleri ve köşeleri iş görür. O zaman `<main>` yoktur, yani `region("main")` `null` döner.
 - **Bir bölge bile varsa**: çerçeve. Bir atlama bağlantısı (`a.m-skip` → `#main`), `<aside class="m-shell-nav">`
   olarak nav, sonra gövde sütunu: `top`, yapışkan `<header>`, `<main id="main" tabindex="-1">` ile `aside`'ın yan
   yana durduğu satır ve `<footer>`. 1100 px altında aside alttan açılan bir sayfaya dönüşür; açmak için sol alt
@@ -52,7 +52,8 @@ Bileşen API'sini `LayoutContext` ile sağlar; içindeki bileşenler onu `useLay
 - `corners` — sayfa köşeleri için içerik: `{ "top-end": <Status/>, "bottom-start": [a, b] }`, her biri bir düğüm ya da
   liste.
 - `features` — sayfa çapındaki davranışlar. Ada göre bir nesne: `true` açık, `false` kapalı, bir nesne = o seçeneklerle
-  açık, bir işlev = o adla senin özelliğin. Bir liste (`[scrollToTopFeature({ threshold: 600 })]`) varsayılanların
+  açık, bir işlev = o adla senin özelliğin (işlev sarılır, değiştirilmez; adsız özellikler benzersiz ad alır, biri
+  ötekini artık durdurmaz). Bir liste (`[scrollToTopFeature({ threshold: 600 })]`) varsayılanların
   yerine geçer; `(defaults) => liste` işlevi onları düzenler. `Layout`'un varsayılanları `scrollToTop` ve `routeFocus`.
 - `titleTemplate` — Page'in belge başlığını yazarken kullandığı kalıp: `"%s · Acme"`. Varsayılan `"%s"`.
 - `framed` — `true` bölge olmasa da çerçeveyi çizer. Varsayılan: bir bölge verilince açık.
@@ -102,8 +103,9 @@ taşır; Escape sayfayı kapatır ve odağı düğmeye geri verir. `routeFocus` 
 
 ## Sık yapılan hatalar
 
-- `useLayout().set("aside", …)` ya da Page'in `layout={{ aside }}` prop'unun yeni bir bölge açacağını sanmak:
-  yalnızca Layout'a verilmiş bölgeler çizilir. Sayfalar dolduracaksa Layout'a (boş da olsa) bir `aside` ver.
+- Layout'a verilmemiş bir bölgenin gizli kalacağını sanmak: `useLayout().set("aside", …)` ya da Page'in
+  `layout={{ aside }}` prop'u çağıran yaşadığı sürece o bölgeyi doldurur ve çerçeve sınıfları buna uyar. Bölge her zaman
+  orada olsun istiyorsan onu Layout'a kendisi ver.
 - Tek bir özellik eklemek için `features`'a liste vermek: liste varsayılanların yerine geçer, başa dön ve rota odağı
   gider. Eklemek için nesne biçimini kullan (`{ readingProgress: true }`).
 - Her sayfayı kendi `<Layout>`'una sarmak: kökte tek bir Layout olsun; sayfaya özel değişiklikler için **Page**'i

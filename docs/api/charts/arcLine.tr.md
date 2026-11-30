@@ -11,8 +11,8 @@
 Açılar radyandır, saat 12'den saat yönünde. Yol `a0` noktasından başlar, sonra `a1`'e tek bir dairesel yay çizer (aralık yarım
 turdan büyükse "büyük yay" bayrağını kendisi seçer). Koordinatlar iki ondalığa yuvarlanır.
 
-- Tam bir tur ya da daha büyük aralık, 2π'nin hemen altına (`a0 + 2π - 0.0001`) kırpılır: tek bir SVG yayı başladığı noktada
-  bitemez, bu yüzden "tam" halkanın başlangıcında kıl payı bir boşluk vardır. `stroke-linecap="butt"` ile görünmez.
+- Tam bir tur (2π) ya da daha büyük aralık, iki yarım yaydan oluşan eksiksiz, kapalı bir daire çizer (tek bir SVG yayı
+  başladığı noktada bitemez, bu yüzden ortadan ikiye bölünür). Boşluk yoktur.
 - `a1 <= a0` ise `""` döner.
 
 İlerleme göstermek için izi tam aralıkla, değeri aynı başlangıç açısı ve daha kısa bitiş açısıyla çizin; sevimli görünmesi için
@@ -47,4 +47,4 @@ export const Gauge = () => (
 ## Sık yapılan hatalar
 
 - Doldurmak: açık yayın içi yoktur; dolgu için `arcPath` kullanın.
-- Tam bir turda kapalı halka beklemek: küçük bir boşluk kalır, yukarıya bakın.
+- Bir turdan uzun aralığın iki kez dolanmasını beklemek: bir turdan itibaren her şey aynı tek kapalı dairedir.

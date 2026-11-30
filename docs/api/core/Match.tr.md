@@ -14,18 +14,17 @@
 `when`'i sırayla değerlendirir ve **doğru olan ilkini** çizer; biri doğru olunca sonrakiler değerlendirilmez bile.
 Çocukları yalnız kazanan Match için oluşturulur ve başka bir Match kazandığında yok edilir.
 
-`when` değer, sinyal ya da fonksiyon olabilir. **Bu sürümde bilinen sorun:** `If`'in aksine, `(value) => content`
-biçimindeki bir fonksiyon çocuk doğru `when` değerini **almaz** (Match çocuklarını Switch'e argümanı düşüren bir
-sarmalayıcıyla verir), prop'un JSDoc'u bunu vaat etse de. Bunun yerine değeri içerikte yeniden oku; aşağıdaki örnekteki
-gibi.
+`when` değer, sinyal ya da fonksiyon olabilir. `If`'teki gibi, `(value) => content` biçimindeki fonksiyon çocuk doğru
+`when` değerini alır (sinyal ya da fonksiyon olan `when` önce okunur, yani güncel değerini alırsın); değeri içerikte
+yeniden okumana gerek kalmaz.
 
 `Switch` içinde `Match` olmayan her şey yok sayılır.
 
 ## Prop'lar
 
 - `when` — koşul (değer, sinyal ya da fonksiyon). Zorunlu. `Switch` içindeki ilk doğru `Match` gösterilir.
-- `children` — bu Match kazandığı sürece gösterilen içerik. (Fonksiyon biçiminin doğru değeri alması amaçlanır; yukarıdaki
-  bilinen soruna bak.)
+- `children` — bu Match kazandığı sürece gösterilen içerik: bir düğüm ya da doğru `when` değerini alan `(value) => content`
+  fonksiyonu.
 
 ## Örnek
 
@@ -36,9 +35,9 @@ function Status(props: { state: "loading" | "error" | "ready"; items: string[] }
   return <Switch fallback={<p>Unknown state</p>}>
     <Match when={props.state === "loading"}><p>Loading…</p></Match>
     <Match when={props.state === "error"}><p class="error">Something went wrong.</p></Match>
-    {/* read the value again inside: the function form does not receive it in this version */}
-    <Match when={props.items.length > 0}>
-      <ul>{props.items.map((i) => <li>{i}</li>)}</ul>
+    {/* the function child receives the truthy value, here the item list */}
+    <Match when={props.items.length > 0 && props.items}>
+      {(items) => <ul>{items.map((i) => <li>{i}</li>)}</ul>}
     </Match>
   </Switch>;
 }

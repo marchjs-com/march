@@ -22,9 +22,9 @@ draws:
 `component` may be a plain value, a signal or a function (`MaybeFn`). Whenever it changes, the previous output is removed
 and its owner disposed (effects, listeners and `onCleanup` run) and the new one is created.
 
-`rest` is every prop except `component`, including `children`. It is copied with an object spread, which **reads each
-prop once, at the moment the component is drawn**, and that read happens inside the live region: a signal that a
-forwarded prop reads makes `Dynamic` draw the component again. Keep forwarded props steady (constants, or values that rarely change). When you need finer updates, render the component directly.
+`rest` is every prop except `component`, including `children`. The props are forwarded as **live getters**: they are not
+read when the component is drawn, so a signal that a forwarded prop reads updates the component's own reads in place
+and does not create the component again. Only a change of `component` redraws.
 
 The component body itself runs `untrack`ed: signals it reads while building do not make `Dynamic` redraw.
 
@@ -32,7 +32,8 @@ The component body itself runs `untrack`ed: signals it reads while building do n
 
 - `component` — what to render: tag name, component, or `null` / `undefined` / `false` for nothing. Value, signal or
   function. Required.
-- any other prop — forwarded to the rendered tag or component unchanged.
+- any other prop — forwarded to the rendered tag or component as a live getter (a changing value reaches it without
+  drawing it again).
 
 ## Example
 
@@ -59,4 +60,5 @@ function Heading(props: { level: number; children?: unknown }) {
 - Passing a component **call** (`component={Chart()}`) instead of the component (`component={Chart}`).
 - Putting a long `If`/`else if` chain here when the choices are known: `Switch` is easier to read.
 - Expecting a state of the old component to survive a change of `component`: it is a new instance.
-- Forwarding a fast-changing signal as a prop: the component is drawn again each time (see How it works).
+- Reading a forwarded prop once at the top of the component (`const label = props.label`): that copy no longer follows
+  the signal. Read it where it is used.

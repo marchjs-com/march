@@ -33,8 +33,8 @@ bir `<span role="group" class="m-undo-redo">` döndürür. Onu beslemenin iki yo
 - **ipucu** (`title`), ad artı parantez içinde kısayoldur: varsayılan `mod+z` ve `mod+shift+z`, platforma göre Ctrl / ⌘
   olarak gösterilir.
 
-Bileşen kısayolu yalnızca **gösterir**. Tuşları bağlamak düzenleyicinin işidir (bir `keydown` işleyicisi ya da
-`march/ui`'dan `key()`).
+Bileşen kısayolu yalnızca **gösterir**. Tuşları bağlamak düzenleyicinin işidir (`march/ui`'daki `undoKeys()` mod+Z,
+mod+Shift+Z ve mod+Y'yi tek çağrıda ele alır; ya da bir `keydown` işleyicisi veya `key()` kullan).
 
 ## Prop'lar
 

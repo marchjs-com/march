@@ -17,7 +17,7 @@ point, drawn from a keyed list: new points grow in, points glide to new position
 points that disappear shrink away.
 
 - **Data.** `data` is a list of rows; `x` and `y` (default keys `"x"` and `"y"`) read the numbers (a key or a getter).
-  Rows where x or y is not a finite number are skipped. A time axis is detected when the first values are dates
+  Rows where x or y is not a finite number are skipped. A time axis is detected when the x of the first 20 rows are all dates
   (`xType` forces `"linear"` or `"time"`).
 - **Identity.** A point's identity decides which point moves where when data changes. Give `key` (a key or getter),
   or `label`, or it falls back to the row index. Equal identities get a `#1`, `#2` suffix.

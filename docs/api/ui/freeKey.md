@@ -6,7 +6,7 @@ name `key`, `key2`, … and a copy of `server` becomes `server_copy`, without ov
 
 - You add an entry to an object and the name is not chosen by the user yet.
 - You duplicate an entry and need a unique name: `freeKey(parent, "item_copy")`.
-- Together with `insertAfter` (which requires a key) and `updateAt`.
+- Together with `insertAfter` (which takes the key for the new entry) and `updateAt`.
 
 ## Parameters
 

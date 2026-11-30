@@ -14,12 +14,14 @@ numbers of a colour (to compute a contrast, to mix, to format it differently) or
 
 - `input` — the text. Understood forms: hex with 3, 4, 6 or 8 digits (`#f80`, `#f2801f`, `#f2801f80`), `rgb()` /
   `rgba()`, `oklab()`, `oklch()`, `hsl()` / `hsla()` (comma or space separated, optional `/ alpha`), and the three
-  keywords `black`, `white` and `transparent`. Case and surrounding spaces do not matter.
+  keywords `black`, `white` and `transparent`, and any other CSS colour name (`red`, `rebeccapurple`), which the
+  browser's canvas resolves. Case and surrounding spaces do not matter.
 
 ## Returns
 
 `{ r, g, b, a }` with `r`, `g`, `b` as numbers 0–255 (not rounded; out-of-range OKLab / OKLCH colours are clamped) and
-`a` from 0 to 1. `null` for anything else.
+`a` from 0 to 1. `null` for anything else. Without a canvas (server-side rendering, a test without a DOM) only the
+three keywords above work as names.
 
 ## Example
 
@@ -35,9 +37,11 @@ const ok = parse(userText) !== null;
 
 ## Common mistakes
 
-- Expecting every CSS colour name to work: only `black`, `white` and `transparent` are keywords here. `parse("red")`
-  is `null`; write `#f00`.
+- Relying on a colour name where there may be no DOM: names go through the browser's canvas, so on the server
+  `parse("red")` is `null` (only `black`, `white` and `transparent` are built in). Use hex for values that must
+  parse everywhere.
 - Passing a theme token (`"primary"`, `"brand-blue"`): not a colour, so `null`. Use `resolveColor(token, element)`.
+  A token that is also a CSS name (`"gold"`) is read as the name by `parse`; `resolveColor` asks the theme first.
 - Passing `var(--x)`, `color-mix()` or `currentColor`: not supported, `null`.
 - The name is generic and it is exported from `march/ui` next to `format` and `mix`; import it under an alias if
   your module already has a `parse`.

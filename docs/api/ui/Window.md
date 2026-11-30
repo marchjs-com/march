@@ -41,11 +41,12 @@ false.
 - `chrome` — `"hadi"` (default), `"mac"` or `"windows"`. Live.
 - `x`, `y`, `width`, `height` — starting place and size in px. Default 32 × 20 rem, centred in the area.
 - `minWidth`, `minHeight` — smallest size while resizing, default 220 × 120 px.
-- `state` — the starting state, or an accessor to drive it from outside. `onStateChange(state)` — called when the user
-  (or the API) changes the state.
+- `state` — the starting state, or an accessor to drive it from outside. A state saved with `persist` wins over the
+  starting value; later changes of a live `state` still apply. `onStateChange(state)` — called when the user (or the
+  API) changes the state.
 - `open` — shown while true (live). `onClose()` — the close button was pressed.
 - `minimizable`, `maximizable`, `closable` — `false` hides that button. `maximizable={false}` also stops the double
-  click on the bar from filling.
+  click and the Enter key on the bar from filling.
 - `movable` — `false` fixes the place (drag and arrow keys do nothing; buttons still work).
 - `resizable` — `false` removes the resize grips and Shift + arrow resizing.
 - `snap` — `false` turns docking on drop off.
@@ -92,7 +93,7 @@ function Desk(props: { notes: unknown; chat: unknown }) {
 
 The window is a `<section>` labelled by its title (`aria-labelledby`). The title bar is focusable (`role="toolbar"`,
 named "Move window", with a description of its keys). On the focused bar: arrows move the window by 16 px (Alt: 1 px),
-Shift + arrows resize it, Enter fills the area or restores, Escape restores a filled, docked or folded window. Every
+Shift + arrows resize it, Enter fills the area or restores (not when `maximizable={false}`), Escape restores a filled, docked or folded window. Every
 button has a name that follows the state ("Fill the area" / "Restore", "Minimize" / "Restore"). The system's reduced
 motion setting shortens the transitions.
 
@@ -102,4 +103,5 @@ motion setting shortens the transitions.
   `position: relative` and a height.
 - Passing `open` and never setting it to false in `onClose`: the close button then appears to do nothing.
 - Expecting a closed window (without `open`) to be removed: it is only hidden; render it inside `<If>` to remove it.
-- Using both `persist` and `state`: the `state` prop is applied at start and wins over the saved state.
+- Using both `persist` and `state`: a saved state wins over the `state` prop at start (so the person's last layout
+  returns); later changes of a live `state` accessor still apply.

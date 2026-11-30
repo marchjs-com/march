@@ -16,11 +16,12 @@ If you only need a node's rectangle, use `boundsOf`.
 - `ref`: `"node.port"`, for example `"hook.out"`.
 - `side`: `"in"` for an input port, `"out"` for an output port. It decides which list of the node type is searched
   and which edge of the node the point is on.
-- Returns `{ x, y }` in world units, or `null` when the node does not exist. Logical `x`: it grows toward the inline
+- Returns `{ x, y }` in world units, or `null` when the node does not exist or its type does not declare that port on
+  that side. Logical `x`: it grows toward the inline
   end, so the canvas mirrors it in right-to-left pages.
 
 Position: `x` is the node's `x` for inputs and `x + NODE_W` for outputs; `y` is `node.y + NODE_HEAD + index * PORT_ROW
-+ PORT_ROW / 2`. A port name that the type does not declare falls back to index 0 rather than failing.
++ PORT_ROW / 2`. A port name that the type does not declare gives `null`, so check the result before drawing.
 
 ## How it works
 
@@ -43,6 +44,6 @@ if (a && b) {
 ## Common mistakes
 
 - Passing the wrong `side` for a port: `"hook.out"` with `"in"` looks in the inputs list, finds nothing and returns
-  the first input row.
+  `null`.
 - Treating the result as screen pixels. Convert it with the viewport (`zoom`, `x`, `y`) or use the canvas's own
   `flow.view`.

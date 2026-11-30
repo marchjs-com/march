@@ -18,12 +18,13 @@ Başarılı olunca değişen veriyi gösteren sorguları tazeleyebilir. `query`'
 2. `pending` true olur, `error` temizlenir.
 3. `fn(vars)` çalışır. Başarılıysa: sonuç saklanır (`result()`), `invalidates` içindeki her anahtar geçersiz kılınır
    (önbellek verisi atılır, aktif sorgular yeniden çekilir), `onSuccess(result, vars)` beklenir ve promise sonuçla çözülür.
-4. Başarısızsa: geri alma fonksiyonu çalışır, `error()` ayarlanır, `onError(e, vars)` (ya da `configure`'daki genel olan)
+4. Başarısızsa: `fn` başarısız olduysa geri alma fonksiyonu çalışır (sunucu yazmayı kabul ettikten sonra, `invalidates` ya da
+   `onSuccess`'te çıkan bir hata iyimser değişikliği **geri almaz**), `error()` ayarlanır, `onError(e, vars)` (ya da `configure`'daki genel olan)
    çağrılır ve promise **reddedilir**; yani önemsediğin yerde `await save(u)` için `try/catch` gerekir.
 5. Son olarak `pending` false olur.
 
 Bir mutasyon kendiliğinden **yeniden denenmez** (yazma tekrarlanmak için güvenli olmayabilir). Hiçbir şeyi iptal etmez; iki kez
-çağırırsan iki işlem çalışır ve `pending()` ilk biten ile false olur.
+çağırırsan iki işlem çalışır ve `pending()` ikisi de bitene kadar true kalır.
 
 ## Parametreler
 

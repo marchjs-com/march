@@ -27,9 +27,9 @@ durdurulur. Sonradan verilen farklı bir `source` ilkinin yerini alır.
 - Değişkenler hareket saatinin yazma evresinde (diğer DOM yazımlarıyla toplu olarak) ve yalnızca üç ondalıklı metin
   gerçekten değiştiyse yazılır. İlk okumadan önce hepsi `0.000` olur; CSS'in hemen çalışır.
 - `onLevel` her okumadan sonra yazılan değerlerle çağrılır.
-- Kendi kendine başlayan tek giriş sayıdır. `"mic"`, `"demo"`, bir öğe ya da akıştan yapılan kaynağın
-  `await source.start()` ile başlatılması gerekir; bu yüzden onu `audioSource(…)` ile kendin yap ve bir tıklamadan
-  başlat.
+- Bileşenin kendisinin yaptığı kaynak (sayı, `"mic"`, `"demo"`, öğe ya da akıştan) sayfanın ilk kullanıcı hareketinde
+  başlar; sayfada zaten bir hareket olduysa hemen; sayı ise doğrudan başlar. Verdiğin bir `AudioSource`'u başlatmak sana
+  aittir (`await source.start()`, mikrofon için bir tıklamadan).
 
 ## Prop'lar
 
@@ -49,8 +49,8 @@ durdurulur. Sonradan verilen farklı bir `source` ilkinin yerini alır.
 - `intensity` — efektlerin gücü, 0–2'ye sıkıştırılır. Varsayılan `1`. `--m-ar-k` olarak yazılır.
 - `motion` — `false` her değişkeni 0'da tutar (hiçbir şey kıpırdamaz); kaynak okumayı sürdürür.
 - `onLevel` — her okumadan sonra `{ level, bass, mid, treble, peak }` ile çağrılan `(levels) => void`.
-- `class` — ek sınıflar. Diğer öznitelikler (`role`, `aria-label`, `id`, `data-*`) öğeye geçer; `style` hariç:
-  bileşen kendi satır içi stilini (`--m-ar-k`) yazar, kurallarını bir sınıfa koy.
+- `class` — ek sınıflar. Diğer öznitelikler (`role`, `aria-label`, `id`, `data-*`, `style`) öğeye geçer; bileşen kendi
+  değişkenini (`--m-ar-k`) senin `style`'ının yerine koymaz, ona ekler.
 
 ## Örnek
 
@@ -89,12 +89,12 @@ değiştirmeyi bırakır; `glow` ve `ring` saniyede iki okumayla sesi izlemeye d
 
 ## Sık yapılan hatalar
 
-- `"mic"` verip tarayıcının mikrofon izni soracağını sanmak: onu kimse başlatmaz. Kaynağı `audioSource("mic")` ile
-  yap ve `start()`'ı bir tıklamadan çağır.
+- `"mic"` verip mikrofon isteminin sayfa açılırken çıkacağını sanmak: kaynak sayfanın ilk hareketinde başlar, yani istem ilk
+  tıklama ya da tuştan sonra görünür. Anı kendin seçmek için kaynağı `audioSource("mic")` ile yap ve `start()`'ı bir
+  tıklamadan çağır.
 - `vars` içinde `level` ya da `bass`'ın adını değiştirip `effect`'i bırakmak: efektler `--m-level` / `--m-bass` /
   `--m-peak` okur.
 - Değişkenleri sarmalayıcının dışındaki bir öğede kullanmaya çalışmak: özel değişkenler yalnız aşağı doğru miras
   kalır.
-- Sarmalayıcıya `style="…"` yazmak: bileşenin kendi stili onun yerini alır. CSS'inde bir sınıf kullan.
 - Değişkenlerle yerleşim özelliklerini (`width`, `top`) canlandırmak: `scale`, `translate`, `opacity`, gölgeler
   kullan.

@@ -28,8 +28,9 @@ kenarına yerleşir.
   seçilir. Sayfaları olan bir kategori sayfalarını açar ya da kapatır; sayfasız olan seçilir. Seçmek
   `onNavigate(item, path)`'i çağırır (`path` bölümden öğeye uzanır) ve kapsülü kapatır (`closeOnNavigate`, varsayılan
   true). ThreadNav gezinmez: `onNavigate` içinde yönlendiriciyi sen çağırırsın.
-- **Bağlantılar.** `href`'li satırlar `<a href>` olarak çizilir (orta tık yeni sekmede açar), ama normal bir tıklama
-  bağlantıyı izlemek yerine yakalanır ve `onNavigate` ile bildirilir.
+- **Bağlantılar.** `href`'li satırlar `<a href>` olarak çizilir. Ctrl / Cmd / Shift / Alt ile tık ya da orta tık yeni
+  sekmede açar (tarayıcının kendi davranışı), ama normal bir tıklama bağlantıyı izlemek yerine yakalanır ve `onNavigate`
+  ile bildirilir.
 - **Arama.** Yazdıkça kategoriler ve sayfalar etiket ve açıklamaya göre süzülür; büyük/küçük harf ve aksan yok sayılır;
   eşleşen kategoriler eşleşen sayfalarını göstermek için açılır.
 - **Hareket.** Boncuklar imlecin ya da odaktaki boncuğun yakınında bir dock gibi büyür, iplik sönümlü bir yayla imlece
@@ -49,8 +50,8 @@ kenarına yerleşir.
 - `search` — `false` arama kutusunu kaldırır. Varsayılan `true`.
 - `crumbs` — `false` kapalıyken görünen yol kapsülünü kaldırır. Varsayılan `true`.
 - `closeOnNavigate` — `false` seçimden sonra kapsülü açık tutar. Varsayılan `true`.
-- `labels` — `{ group?, search?, close?, empty? }`: rayın adı ("Gezinme"), aramanın yer tutucusu ve adı ("Ara"),
-  kapatma düğmesinin adı ("Kapat") ve boş sonuç ("Eşleşen yok"); varsayılanlar çevrilir.
+- `labels` — `{ group?, search?, close?, empty?, here? }`: rayın adı ("Gezinme"), aramanın yer tutucusu ve adı ("Ara"),
+  kapatma düğmesinin adı ("Kapat"), boş sonuç ("Eşleşen yok") ve yol kapsülünün adı ("Buradasın"); varsayılanlar çevrilir.
 - `class` — sarmalayıcıya eklenen sınıf. CSS belirteçleri `--m-thn-step` (boncuk başına yer) ve `--m-thn-rail` (ray
   genişliği).
 

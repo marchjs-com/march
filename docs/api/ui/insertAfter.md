@@ -15,12 +15,14 @@ below the one you used.
 - `p` — the path of the entry to insert after. It needs at least one step: the last step is the index or key to insert
   behind.
 - `value` — what to insert.
-- `key` — required when the parent is an object: the name of the new entry. Ignored for arrays.
+- `key` — the name of the new entry when the parent is an object. Ignored for arrays. A missing or already taken key gets
+  a free name (`key`, `key2`, …), so nothing is overwritten.
 
 ## Returns
 
 A new root. For an array parent a new array with `value` spliced in at index + 1 (later items move down by one); for an
-object parent a new object with `key: value` placed right after the key at `p`.
+object parent a new object with `key: value` placed right after the key at `p`. If `p` names no key of the object, the
+entry is appended at the end.
 
 ## Example
 
@@ -40,7 +42,8 @@ getAt($doc, ["limits", "disk"]); // 10
 
 ## Common mistakes
 
-- Forgetting `key` for an object: the entry is stored under the key `"undefined"`. Always pass one, and make it unique
-  with `freeKey`.
-- Passing a `key` that already exists: the result is unreliable: when that key comes later in the object it keeps its old value and your new one is lost.
-- Passing the path of the parent rather than of the sibling to insert after.
+- Forgetting `key` for an object: the entry is stored under a generated name (`key`, `key2`, …), not one you chose. Pass
+  the name you want, and use `freeKey` when you need to know it.
+- Passing a `key` that already exists: the new entry gets a free name instead (the existing one is never overwritten),
+  so it may not sit under the name you passed.
+- Passing the path of the parent rather than of the sibling to insert after: in an object an unknown anchor appends at the end.

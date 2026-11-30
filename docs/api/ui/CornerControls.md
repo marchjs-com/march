@@ -22,10 +22,11 @@ Arabic or Hebrew.
 ## How it works
 
 March keeps one element per corner in a module-level registry. `CornerControls` creates the corner element and
-registers it as the corner. If that corner already existed (because something called `addCornerControl` before this
-component rendered), the controls of the old element are **moved** into the new one and the old element is removed,
-so nothing added earlier is lost. When the component is cleaned up it unregisters itself; the next
-`addCornerControl` for that corner creates a fresh one in a page layer again.
+registers it as the corner. If that corner was only made by an earlier `addCornerControl` (no component rendered it), the controls of that
+element are **moved** into the new one and it is removed, so nothing added earlier is lost. If it was another rendered
+`CornerControls`, that one is left as it is, keeps its own controls and gives the corner to the new one for controls added
+from now on. When the component is cleaned up it hands the corner back (to the earlier rendered one, if it is still in the
+page); otherwise the next `addCornerControl` for that corner creates a fresh one in a page layer again.
 
 The element is `<div class="m-corner m-corner-<corner>" data-corner="<corner>" role="group" aria-label="…">`. Its CSS
 makes it `position: fixed` at the sticky z-index (above content, below dialogs), with a gap of at least
@@ -83,8 +84,8 @@ While a modal dialog is open the corners are inert together with the rest of the
 
 ## Common mistakes
 
-- Rendering two `CornerControls` for the same corner: the second takes over the first one's controls and removes the
-  first element. Render at most one per corner.
+- Rendering two `CornerControls` for the same corner: both stay, but new controls go into the second one while it is
+  there, so they split between two places. Render at most one per corner.
 - Expecting `corner` to change later: it is read once. Render another `CornerControls` in a keyed branch instead.
 - Giving controls their own `position: fixed`: they then leave the column and overlap again. Let the corner place them.
 - Putting page content that people read in a corner: corners float over the page and are hidden when printing.

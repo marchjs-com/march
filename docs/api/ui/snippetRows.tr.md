@@ -14,7 +14,7 @@ kaynağını yazıyorsan çağırırsın.
 İki karakterden az yazılmışsa boş liste döner; böylece tek harf listeyi doldurmaz. Her eşleşme için bir `CodeSuggestion`
 kurar:
 
-- `label`: kalıbın sözcüğü; `hint`: başlığı; `group`: `"Kalıplar"` (bugün Türkçe yazılı); `source`: `"march"`;
+- `label`: kalıbın sözcüğü; `hint`: başlığı (March'ın kendi kalıplarında çevrilmiş, seninkilerde yazdığın gibi); `group`: "Kalıplar" (çevrilmiş); `source`: `"march"`;
 - `insert`: `$0`'ın çıkarıldığı ve her yeni satırdan sonra `pad` eklenen gövde; böylece kalıp, yazıldığı satırın girintisini
   korur;
 - `back`: imlecin eklenen metnin sonundan kaç karakter geri gideceği; böylece `$0`'ın olduğu yere iner (gövdede `$0` yoksa 0);

@@ -25,7 +25,8 @@ or number child is wrapped in a simple centred slide box (`.m-carousel-text`), a
 - A MutationObserver watches the track: slides added or removed later (a `<For>` inside) update the count. It is
   disconnected when the carousel's owner is disposed.
 - Buttons and dots scroll to the slide with `scrollTo`, smoothly unless `smooth={false}`. Positions are measured from
-  the first slide, so right-to-left pages work; the arrows also flip there.
+  the first slide, so right-to-left pages work; the arrows also flip there. The slide in view is measured between the
+  slides, so a gap you change in CSS is respected.
 - `swipe={true}` adds mouse dragging: a drag of more than 40 px moves one slide, a shorter one settles on the nearest,
   and the click that ends a drag does not reach the slide. `swipe={false}` turns off scrolling by hand; then the
   component itself moves the track with ← / →.
@@ -78,7 +79,6 @@ and Home / End between them. Nothing auto-advances, so there is no motion to pau
 ## Common mistakes
 
 - Giving every slide a different width: the position is computed from the first slide's width; keep slides equal.
-- Changing the gap between slides in CSS: the position maths assumes the 1rem gap of the stylesheet.
 - Expecting `perView={3}` on a phone: narrow screens always show one slide and a peek.
 - Putting important links in slides that never come into view, or leaving `label` at the default on a page with
   several carousels: name each one.

@@ -27,7 +27,8 @@ that only shows the button does not carry the panel's code until it is needed (i
   button and `panelClass` on the panel.
 - **Page theme versus its own theme.** By default choices change the page's theme, mode and accent through the theme
   managers. With `value` and `onChange`, the menu manages a theme of its own: it shows `value`, calls `onChange(id)` on a
-  pick and does **not** change the page theme. `page` adds a first entry "Page theme" whose value is `""` (the preview
+  pick (if there is one) and does **not** change the page theme. `value` alone is enough to make the menu's theme its
+  own: it is shown, and a pick changes nothing until you pass `onChange` and update `value`. `page` adds a first entry "Page theme" whose value is `""` (the preview
   follows whatever the page uses). Use this to preview a theme inside a framed area that carries `m:theme`. In this
   mode only the theme list is separate: the light / dark / system and accent sections still change the page, so turn
   them off (`modes={false}`, `accents={false}`) when the page must stay untouched.
@@ -67,6 +68,7 @@ the only cue.
 
 ## Common mistakes
 
-- Passing `value` without `onChange` and expecting a separate theme: the own-theme mode starts only when `onChange` is given.
+- Passing `value` without `onChange` and expecting a pick to stick: the menu has its own theme, so the page is not changed,
+  but the shown theme only moves when you update `value` yourself.
 - Expecting `value` to switch off the mode and accent sections too; they always act on the page.
 - Wrapping it in your own button: it already is one; style it with `class`, `size` and `current`.

@@ -66,5 +66,6 @@ polite live region, so the number of matches is announced after typing.
 
 - Passing `title` or `lead` with the default layout: they are only drawn in `split`.
 - Putting markup in `q`: it is a string (it is also used for search and as the row's id). Put markup in `a`.
-- Duplicate questions: the question text identifies the row; keep each `q` unique.
+- Repeating a question: it works (a repeated `q` gets its place added to its accordion id, so each row opens on its own), but
+  readers see two identical headings; reword one.
 - Relying on search to find words inside a node answer: only a string answer is searched; add `keywords`.

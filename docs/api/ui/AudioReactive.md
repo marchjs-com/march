@@ -27,8 +27,9 @@ stopped when the wrapper goes away. A different `source` later replaces the firs
 - The variables are written in the motion clock's write phase (batched with other DOM writes), and only when the
   three-decimal text actually changed. Before the first reading all of them are `0.000`, so your CSS works at once.
 - `onLevel` is called after each reading with the values that were written.
-- Only a number input starts by itself. A source made from `"mic"`, `"demo"`, an element or a stream has to be
-  started with `await source.start()`, so create it yourself with `audioSource(…)` and start it from a click.
+- A source this component makes itself (from a number, `"mic"`, `"demo"`, an element or a stream) starts on the page's
+  first gesture, at once when the page already had one; a number starts straight away. An `AudioSource` you pass is
+  yours to start (`await source.start()`, from a click for the microphone).
 
 ## Props
 
@@ -47,8 +48,8 @@ stopped when the wrapper goes away. A different `source` later replaces the firs
 - `intensity` — strength of the effects, clamped to 0–2. Default `1`. Written as `--m-ar-k`.
 - `motion` — `false` keeps every variable at 0 (nothing moves) while the source keeps reading.
 - `onLevel` — `(levels) => void` with `{ level, bass, mid, treble, peak }` after each reading.
-- `class` — extra classes. Any other attribute (`role`, `aria-label`, `id`, `data-*`) goes to the element, except
-  `style`: the component writes its own inline style (`--m-ar-k`), so put your rules in a class.
+- `class` — extra classes. Any other attribute (`role`, `aria-label`, `id`, `data-*`, `style`) goes to the element; the
+  component adds its own variable (`--m-ar-k`) to your `style` instead of replacing it.
 
 ## Example
 
@@ -87,9 +88,9 @@ effects stop changing size and position; `glow` and `ring` still follow the soun
 
 ## Common mistakes
 
-- Passing `"mic"` and expecting the browser to ask for the microphone: nothing starts it. Make the source with
-  `audioSource("mic")` and call `start()` from a click.
+- Passing `"mic"` and expecting the microphone prompt on page load: the source starts on the page's first gesture, so the
+  prompt appears after the first click or key press. To choose the moment, make the source with `audioSource("mic")` and
+  call `start()` from a click.
 - Renaming `level` or `bass` in `vars` and keeping `effect`: the effects read `--m-level` / `--m-bass` / `--m-peak`.
 - Putting the variables to use on an element outside the wrapper: custom properties inherit downwards only.
-- Writing `style="…"` on the wrapper: it is replaced by the component's own style. Use a class in your CSS.
 - Animating layout properties (`width`, `top`) from the variables: use `scale`, `translate`, `opacity`, shadows.

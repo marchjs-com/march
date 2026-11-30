@@ -27,13 +27,15 @@ panelin kendisini sayfaya koyar. Panelde bir `SearchBox`, süzgeç `Chip`'leri v
   uyarsa görünür.
 - **Paketler.** Her `IconPickerPack` (`{ id, label, count?, load }`) ızgaranın üstünde bir set chip'i olur. `load()`,
   set ilk seçildiğinde (ya da değer onu adlandırdığında) sayfa başına bir kez çalışır ve tüm seçiciler onu paylaşır.
-  Paketten gelen değer `"id:name"`'dir (`"lucide:arrow-left"`). Birkaç set birden açık olabilir; sonuncusu kapatılamaz.
+  Paketten gelen değer `"id:name"`'dir (`"lucide:arrow-left"`). Birkaç set birden açık olabilir; sonuncusu kapatılamaz. `load()` başarısız olursa
+  ızgara yükleme durumunda kalmak yerine "Icons could not be loaded" (çevrilir) der ve o set sayfada yeniden denenmez.
 - **Sayfalama.** Izgara `pageSize` kadar ikon (240) çizer, sonuna yaklaşınca bir sonraki sayfayı ekler; binlerce
   ikonlu setler de hızlı kalır. Yeni bir arama, süzgeç ya da set ilk sayfadan başlar.
 
 ## Prop'lar
 
-- `value` — `string | null`, bir sinyal ya da erişimci; seçili ikonun adı.
+- `value` / `bind:value` — `string | null`, bir sinyal ya da erişimci; seçili ikonun adı. `setValue` (`bind:`'ın
+  geçirdiği) yeni adla çağrılır.
 - `onChange` — `(name | null) => void`, her seçimden sonra çağrılır.
 - `icons` — `{ [name]: IconDef }`, temel set (varsayılan: tüm yerleşik ikonlar).
 - `packs` — `IconPickerPack[]`, istenince yüklenen ek setler.
@@ -70,8 +72,8 @@ function CategoryRow(props: { category: { name: string; icon: string | null }; s
     {/* the stored name turns back into an icon (built-in set) */}
     {$icon && ICONS[$icon] ? <Icon of={ICONS[$icon]} /> : null}
     <span>{props.category.name}</span>
-    <IconPicker value={$icon} packs={packs} label="Category icon"
-      onChange={(name) => { $icon = name; props.save(name); }} />
+    <IconPicker bind:value={$icon} packs={packs} label="Category icon"
+      onChange={(name) => props.save(name)} />
   </div>;
 }
 ```
@@ -85,8 +87,10 @@ sayısı nazikçe (polite) duyurulur.
 
 ## Sık yapılan hatalar
 
-- `bind:value` kullanmak: IconPicker'ın `setValue`'su yoktur; `value` ver ve `onChange` içinde yaz (ya da bir sinyal
-  nesnesi ver).
+- Düz bir `value={$icon}` verip seçicinin onu geri yazmasını beklemek: salt okunur `value` yalnızca okunur;
+  `bind:value={$icon}` kullan (ya da `onChange` içinde yaz).
+- Yüklenemeyen bir paketi beklemek: ızgara sonsuza dek yüklemek yerine bir hata ("Icons could not be loaded" / çevrilmiş
+  metin) gösterir ve sayfa yenilenene kadar yükleme yeniden denenmez.
 - Adı yerine ikon nesnesini saklamak: değer bir metindir; ikonu `ICONS[name]` ile bul.
 - Paket değerinin önekini unutmak: `"lucide:arrow-left"` `ICONS`'tan değil Lucide paketinden gelir; onu
   `registerIconPack(…)` sonrasında `march/icons/packs`'teki `<Icon name={value} />` ile çiz.

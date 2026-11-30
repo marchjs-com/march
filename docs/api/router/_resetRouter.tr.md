@@ -11,12 +11,12 @@ başlayabilir. Uygulama kodu için değildir.
 ## Nasıl çalışır
 
 Geçerli yönlendiriciyi kapatır (`popstate`, `hashchange` ve `beforeunload` dinleyicilerini kaldırır), onu unutur,
-`beforeLeave` denetimlerini ve yüklenmiş sayfa modülleri önbelleğini boşaltır; sinyalleri `path() === "/"`, boş sorgu,
-eşleşme yok ve "yavaş gezinme" bayrağı kapalı olacak şekilde sıfırlar. Sonrasında `route()` `null`'dır ve yeni bir
+`beforeLeave` denetimlerini ve yüklenmiş sayfa modülleri önbelleğini boşaltır, süren gezinmeyi iptal eder; sinyalleri
+`path() === "/"`, boş sorgu ve hash, eşleşme yok, "yavaş gezinme" bayrağı kapalı, bekleyen gezinme yok, açık modal yok ve
+adlandırılmış outlet'ler boş olacak şekilde sıfırlar. Sonrasında `route()` `null`'dır ve yeni bir
 yönlendirici kurulana dek `navigate()` "call createRouter() first" hatası verir.
 
-Gerçek tarayıcı adresine ya da geçmişine dokunmaz, `hash()` sinyalini ve modal ile adlandırılmış outlet durumunu
-sıfırlamaz, `setHeadHandler` / `setNavigationWrapper`'ı geri almaz. Bunlara bağlı testlerde yeniden ayarla.
+Gerçek tarayıcı adresine ya da geçmişine dokunmaz, `setHeadHandler` / `setNavigationWrapper`'ı geri almaz. Bunlara bağlı testlerde yeniden ayarla.
 
 ## Örnek
 

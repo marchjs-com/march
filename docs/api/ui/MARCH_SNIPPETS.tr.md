@@ -22,8 +22,8 @@ sinyali), `computed`, `eff` (etki), `forj` (`<For>`), `ifj` (`<If>`), `tryj` (y�
 `onclick` (`on:click`) ve `imp` (bir `march/ui` import'u). `sig` ve `forj` içindeki `$` eklenen metnin parçasıdır
 (`let $name`, `$items`), yer tutucu değildir; çünkü March sinyalleri `$` ile başlar.
 
-Not: başlıklar bugün Türkçe yazılmıştır ("Bileşen", "Sinyal ($ değişken)"...) ve sayfa dili ne olursa olsun listede öyle
-görünür.
+Not: başlıklar İngilizce kaynak metindir ("Component", "Signal ($ variable)"...) ve Türkçe karşılıkları vardır; liste
+bunları sayfa dilinde gösterir. Kendi eklediğin kalıbın `title`'ı yazdığın gibi görünür.
 
 ## Örnek
 

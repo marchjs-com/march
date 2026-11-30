@@ -26,7 +26,8 @@ edited?, image? }`. `mine` baloncuğu senin tarafına koyar. `status` `"sending"
 - **Grup sohbeti.** `group` ile başkalarının mesajlarında dizinin ilk mesajında gönderen adı (göndericiye göre
   seçilen, dört HADİ renginden biri) ve son mesajında avatar görünür.
 - **Gün ayraçları.** Tarih değiştiğinde `dayLabel(date)` ile bir ayraç eklenir: "Today", "Yesterday" ya da orta
-  uzunlukta tarih. `days={false}` kaldırır; `days={(date) => …}` kendi içeriğini çizer. Bir kez okunur.
+  uzunlukta tarih. `days={false}` kaldırır; `days={(date) => …}` kendi içeriğini çizer. Canlı okunur: getter
+  ya da sinyal sonradan değiştirebilir.
 - **Tepkiler.** `onReact(message, emoji)` tepki çiplerini tıklanır yapar ve baloncuğun aracından mesajın altında açılan
   bir tepki seçici ekler; seçince `onReact` çağrılır ve seçici kapanır (Esc ya da başka yere tıklamak da kapatır).
   `onReact` yoksa çipler salt okunurdur. Tepkiyi açıp kapamanın ne demek olduğuna sen karar verirsin: kendi tepkini
@@ -99,4 +100,3 @@ geçer; Esc kapatır. "N new" düğmesi metinli gerçek bir Button'dır.
 - En yeni önce sıralama: liste en eskisi önce olmalı.
 - Mesajı yerinde değiştirmek (`m.reactions.push(…)`): satır değişikliği görsün diye yeni bir mesaj nesnesi oluştur.
 - Listeyi yüksekliği otomatik bir üst öğeye koymak: hiçbir şey kaymaz ve "alta yapış"ın yapacağı iş kalmaz. Yükseklik ver.
-- `days`, `jump` ya da `runMinutes`'i sonradan değiştirmek: bunlar bir kez okunur.

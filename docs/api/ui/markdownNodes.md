@@ -9,7 +9,7 @@ behind the `Markdown` component; call it yourself when you need the elements as 
   the content a styled container; use it first.
 - Getting the nodes to place in your own element, to measure, or to insert into something that is not a March
   component: `markdownNodes`.
-- Rendering trusted HTML or full CommonMark (tables, footnotes, nested lists): this is a small, safe subset; use a
+- Rendering trusted HTML or full CommonMark (tables, footnotes): this is a small, safe subset; use a
   dedicated renderer for that.
 
 ## How it works
@@ -59,6 +59,7 @@ function Release(props: { notes: string }) {
 ## Common mistakes
 
 - Expecting raw HTML inside the Markdown to work: it is shown as literal text on purpose.
-- Writing nested lists or tables: only flat lists are supported; an indented item joins the same list at the top level, and tables stay text.
+- Writing tables: they stay text. Lists nest: a list indented under an item (by two spaces or more, bullet or numbered, any
+  depth) becomes that item's own list.
 - Calling `markdownNodes` once and inserting the same elements twice: an element can live in one place only. Call it
   again, or use `<Markdown>`, which updates when `source` changes.

@@ -46,14 +46,14 @@ dosya satırlarından (ListRow) oluşan bir `ul` içeren `div.m-upload`'dır.
 - `removeIcon` — satırın kaldırma düğmesinde "×" yerine içerik.
 - `labels` — diğer tüm metinler: `max(size)`, `uploaded`, `cancel`, `uploading(name)`, `cancelUpload(name)`,
   `remove(name)`, `typeNotAllowed(name)`, `tooLarge(name, max)`, `tooMany(max)`.
-- `onError` — reddedilen dosya için `(message, file) => void`.
+- `onError` — reddedilen dosya ya da başarısız yükleme için `(message, file) => void`.
 - `disabled` / `readonly` — seçme ve bırakma yok; `readonly` kaldırma düğmelerini de gizler. Ortak prop'lar: `id`,
   `name`, `aria-label`, `class` (köke).
 
 ## Olaylar
 
 Tutulan dosyalar ya da biten yüklemeler değiştikçe `onChange(value)`; bir dosya `accept`, `maxSize` ya da `maxFiles`
-nedeniyle reddedilince `onError(message, file)`.
+nedeniyle reddedilince ya da yüklemesi başarısız olunca `onError(message, file)` (satır da hatayı gösterir).
 
 ## Örnek
 
@@ -94,6 +94,6 @@ yükleme hatası satırında bir uyarıdır.
 - `upload` olmadan değerde URL beklemek: değer `File`'dır; ya kendin yükle ya da `upload` ver.
 - `signal`'ı `fetch`'e vermemek: İptal satırı kaldırır ama istek sürmeye devam eder.
 - `accept`'e güvenlik olarak güvenmek: yalnız tarayıcıda süzer; türü ve boyutu sunucuda yeniden denetle.
-- Başarısız bir yükleme için `onError` beklemek: reddedilen dosyalar için çağrılır; başarısız yükleme hatasını kendi
-  satırında gösterir.
+- Her `onError`'ı reddedilmiş dosya sanmak: başarısız bir yükleme de onu hatanın mesajı ve dosyayla çağırır; dosya o
+  sırada başarısız olarak işaretli bir satırdadır.
 - `multiple` olmadan `maxFiles` vermek: tekli kip her zaman bir dosya tutar ve onu yok sayar.

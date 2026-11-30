@@ -15,7 +15,7 @@ forever.
 ## How it works
 
 `JsonView` returns a `<div class="m-json">` with a root `<ul>`. It reads `value` (a value or an accessor); when the
-value changes the whole tree is built again, so open and closed states start over from `open`.
+value changes the tree is rebuilt, and what a person opened or closed by hand stays as it was.
 
 Each entry is a list item:
 
@@ -73,7 +73,8 @@ structure.
 
 ## Common mistakes
 
-- Expecting opened branches to stay open when `value` changes: the tree is rebuilt from `open`.
+- Expecting `open` to reset the tree when `value` changes: branches opened or closed by hand keep their state; `open`
+  only decides the starting state of branches nobody touched.
 - Passing a function as `value` to show it: it is called as an accessor. Use `value={() => fn}` with `describe`.
 - Rendering a 10,000-item array with a high `open`: every opened level builds all its rows. Keep `open` low for big
   data and let people expand.

@@ -19,10 +19,11 @@ kutularının ve hazır gradyanların gerçek renkleri göstermesi ve yazması i
 
 ## Dönüş değeri
 
-Bir CSS renk dizesi. `token` zaten renkse (`#f2801f`, `rgb(…)`, `white`) ya da token'a benzemiyorsa olduğu gibi döner. Gerçek
-bir token için fonksiyon, o token'ın temsil ettiği tema değişkenlerini `el` üzerinde arar ve `parse` edebileceğin ilk renk
-değerini döndürür. Hiçbir şey bulunamazsa (element yok, sunucuda çizim, değişken tanımsız) token olduğu gibi geri gelir;
-önemliyse sonucu `parse` ile denetle.
+Bir CSS renk dizesi. `token` zaten renkse (`#f2801f`, `rgb(…)`) ya da token'a benzemiyorsa olduğu gibi döner. Token'a
+benzeyen her şey, `gold` gibi düz bir renk adı da dahil, önce temadan sorulur: fonksiyon o token'ın temsil ettiği tema
+değişkenlerini `el` üzerinde arar ve `parse` edebileceğin ilk renk değerini döndürür; yani `gold`'u tanımlayan bir tema,
+CSS adının önüne geçer. Hiçbir şey bulunamazsa (element yok, sunucuda çizim, değişken tanımsız) token olduğu gibi geri gelir
+(`"gold"` `"gold"` kalır; tarayıcıda `parse` onu yine CSS adı olarak okuyabilir); önemliyse sonucu `parse` ile denetle.
 
 ## Örnek
 

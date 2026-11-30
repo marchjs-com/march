@@ -42,6 +42,7 @@ function Tools() {
 
 ## Common mistakes
 
-- Reading `label` as English: the labels are written in Turkish in the list ("Kısıtsız", "Hızlı 3G", "Yavaş 3G"); only
-  the panel and `throttleLabel()` translate the offline entry. Give your own `label`s in a custom list.
+- Expecting `label` to be translated by itself: the labels are English source text ("No limit", "Fast 3G", "Slow 3G",
+  "Offline"); the panel and `throttleLabel()` show them translated. A `label` in your own list is shown as you wrote it, so
+  give already-translated text there.
 - Changing an entry in place: the list is shared by every panel. Build a new array instead.

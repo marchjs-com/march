@@ -67,7 +67,7 @@ Salt okunur konum, örneğin bir hikâye başlığında: `<PageDots count={5} va
 
 Etkileşimli: `labels.group` ile adlandırılmış bir `group`; her sayfa için "Page n" adlı bir düğme; geçerli olan
 `aria-current="true"` taşır ve Tab sırasındaki tek duraktır. ← / → (dikeyde ↑ / ↓, sağdan sola yazıda yansır) önceki
-ya da sonraki sayfaya geçip onu seçer; Home ve End ilk ve son sayfaya gider. Tuşlar uçlarda durur, başa sarmaz.
+ya da sonraki sayfaya geçip onu seçer; Home ve End ilk ve son sayfaya gider. Tuşlar uçlarda durur, başa sarmaz; uçtaki bir ok tuşu `onChange`'i aynı sayfayla yeniden çağırmaz.
 Noktanın çevresindeki tıklama alanı noktadan büyüktür. Salt okunur: "Page n of N" adlı tek bir `role="img"`, ya da
 `decorative` ile tamamen gizli. Hareket azaltılmışsa nokta boyunu canlandırmaz.
 

@@ -40,7 +40,7 @@ percentage (and, if you have it, whether the device is charging); the component 
 - `chargeIcon` — the charging icon (an icon from `march/icons`, a node or text); `false` for none. Default a bolt.
 - `color` — a theme colour token for the fill instead of the state colours.
 - `size` — length of the long side in px. Default 96.
-- `parts` — turn parts off: `cap`, `bolt`, `readout`, `frame`. Read once.
+- `parts` — turn parts off: `cap`, `bolt`, `readout`, `frame`. Live: a getter can change it later.
 - `motion` — `false` / `"none"`: no animation.
 - `label` — accessible name. Default "Battery".
 - `class` — extra class on the root.

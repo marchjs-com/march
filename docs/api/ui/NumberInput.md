@@ -90,6 +90,3 @@ set or the Field has an error). ArrowUp / ArrowDown step the value; there are no
 - Using `step` in stored units with `scale`: the step is in displayed units (PercentInput `step={5}` is 5 %).
 - Expecting a typed value above `max` to be clamped while typing: the extra digit is refused; clamping happens on blur.
 - Storing codes with leading zeros (`007`) in a NumberInput: the number `7` is stored. Use a TextInput.
-- Combining `scale` (other than `1`) with `decimals` in this version: the blur and arrow-key rounding uses the wrong
-  unit (with `scale={100}` and `decimals={2}` the stored value is rounded to a whole number). Avoid the combination
-  until it is fixed; see PercentInput.

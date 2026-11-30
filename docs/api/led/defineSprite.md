@@ -21,8 +21,8 @@ the frame size).
 
 ## Parameters
 
-- `name` — the name. To work as a `:name:` token in text it must use only lower-case letters, digits and dashes
-  (`"my-logo"`, not `"MyLogo"`).
+- `name` — the name. To work as a `:name:` token in text it may use letters (capitals too), digits, dashes and
+  underscores (`"my-logo"`, `"My_Logo_1"`). The new name is added to `LED_SPRITE_NAMES`.
 - `sprite` — the sprite object.
 
 ## Returns

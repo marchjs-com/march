@@ -16,7 +16,8 @@ yazma alanında çalışır.
 ## Nasıl çalışır
 
 `ReactionPicker` bir kez çalışır ve `<div class="m-react" role="toolbar">` döndürür. İçindeki düğmeler tek bir reaktif
-bloktur: `emojis`, `selected` ya da `layout` değişince düğmeler yeniden çizilir.
+bloktur: `emojis` ya da `layout` değişince düğmeler yeniden çizilir. Yeni bir `selected` düğmeleri (ve odağı) korur,
+yalnız basılı durumlarını günceller.
 
 - Liste `emojis`'tir; verilmezse satırda **QUICK_REACTIONS** (6), ızgarada **EMOJI_SET** (36).
 - `selected`'a eşit emoji `is-on` (yumuşak bir vurgu dairesi) ve `aria-pressed="true"` alır; diğerleri

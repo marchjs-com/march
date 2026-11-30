@@ -16,11 +16,11 @@ Yalnızca düğümün dikdörtgeni gerekiyorsa `boundsOf` kullanın.
 - `ref`: `"düğüm.port"`, örneğin `"hook.out"`.
 - `side`: giriş portu için `"in"`, çıkış portu için `"out"`. Düğüm türünün hangi listesinde aranacağını ve noktanın
   düğümün hangi kenarında olacağını belirler.
-- Dünya biriminde `{ x, y }` döndürür; düğüm yoksa `null`. `x` mantıksaldır: satır sonuna doğru artar, bu yüzden
+- Dünya biriminde `{ x, y }` döndürür; düğüm yoksa ya da türü o portu o tarafta tanımlamıyorsa `null`. `x` mantıksaldır: satır sonuna doğru artar, bu yüzden
   tuval sağdan sola sayfalarda aynalar.
 
 Konum: `x`, girişlerde düğümün `x` değeri, çıkışlarda `x + NODE_W`; `y` ise `node.y + NODE_HEAD + index * PORT_ROW +
-PORT_ROW / 2`. Türün tanımlamadığı bir port adı hata vermez, 0. satıra düşer.
+PORT_ROW / 2`. Türün tanımlamadığı bir port adı `null` verir; çizmeden önce sonucu denetle.
 
 ## Nasıl çalışır
 
@@ -42,6 +42,6 @@ if (a && b) {
 
 ## Sık yapılan hatalar
 
-- Porta yanlış `side` vermek: `"hook.out"` ile `"in"` girişlerde arar, bulamaz ve ilk giriş satırını döndürür.
+- Porta yanlış `side` vermek: `"hook.out"` ile `"in"` girişlerde arar, bulamaz ve `null` döndürür.
 - Sonucu ekran pikseli sanmak. Görünüm (`zoom`, `x`, `y`) ile çevirin ya da tuvalin kendi `flow.view` işlevlerini
   kullanın.

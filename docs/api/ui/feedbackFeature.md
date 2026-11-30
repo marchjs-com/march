@@ -19,8 +19,9 @@ chunk and renders a small button there. On click it loads the dialog module and 
 - A message: `await onSubmit(text)`. If `onSubmit` returns a promise, the thank-you waits for it.
 - Then, unless `thanks` is `false`, the toast module is loaded and a success toast shows the `thanks` text.
 
-If `onSubmit` throws or its promise rejects, no thank-you is shown and the error is not caught by the feature (it
-ends as an unhandled rejection): catch errors inside `onSubmit` and tell the person yourself. The button is removed
+If `onSubmit` throws or its promise rejects, no thank-you is shown and the feature shows a danger toast ("Your feedback
+could not be sent.") instead of an unhandled rejection. Catch errors inside `onSubmit` yourself when you want your own
+message. The button is removed
 when the layout goes away.
 
 ## Options

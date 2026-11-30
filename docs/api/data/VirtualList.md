@@ -39,8 +39,9 @@ optional `footer`. The window's top and bottom padding equal the heights of the 
 
 - `items` — the items: an array, signal or accessor. Replace the array to update; mutating it is not seen.
 - `key` — `(item, index) => string | number`: a stable key. Default: the index. Give it for any list that changes.
-- `render` — `(item, index) => node`: draws a row; `item()` follows updates of the same key. `index` is the position
-  when the row was created. Without `render`, a row shows the item's `title`, `label` or `name`, else the item as text.
+- `render` — `(item, index, liveIndex) => node`: draws a row; `item()` follows updates of the same key. `index` is the
+  position when the row was created; the third argument `liveIndex()` is an accessor that follows the row's current
+  position when items move. Without `render`, a row shows the item's `title`, `label` or `name`, else the item as text.
 - `estimate` — height in px assumed for rows not measured yet. Default 120. Close estimates mean less correction.
 - `overscan` — px rendered beyond the viewport on both sides. Default 600.
 - `gap` — px between rows. Default 0.
@@ -113,7 +114,7 @@ moves.
 - No `key` on a list that changes: rows and measured heights follow positions, so after a prepend each row keeps the
   DOM state and height of the item that used to be there, and the content jumps.
 - Reading `item` without calling it (`post.text`): it is an accessor; write `post().text`.
-- Relying on `index` after items move: it is the index at creation, not live; keep positions in your data or use
-  `item()`.
+- Relying on `index` after items move: it is the index at creation, not live; read `liveIndex()` (the third argument of
+  `render`) for the current position.
 - Calling `onEndReached` work without a guard: it fires once per item count, but your loader should still ignore calls
   while a request is running.

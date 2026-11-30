@@ -39,7 +39,8 @@ varsayılan Layout'u çizer.
 - `narrow` — daha dar, ortalı sütun (formlar, ayarlar).
 - `documentTitle` — belge başlığı değişmesin diye `false`. Varsayılan true.
 - `layout` — çevreleyen Layout için `{ top, header, nav, aside, footer }` içeriği.
-- `corners`, `features` — yalnız bu sayfaya özel yüzen denetimler ve Layout özellikleri.
+- `corners`, `features` — yalnız bu sayfaya özel yüzen denetimler ve Layout özellikleri. `features={{ name: false }}`,
+  sayfa gösterildiği sürece düzenin o adlı özelliğini kapatır.
 - `class` — köke ek sınıflar.
 - diğer her öznitelik kök `<div>`'e aktarılır.
 

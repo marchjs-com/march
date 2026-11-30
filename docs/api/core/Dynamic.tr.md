@@ -21,10 +21,9 @@ okur ve çizer:
 `component` düz değer, sinyal ya da fonksiyon (`MaybeFn`) olabilir. Değiştiğinde önceki çıktı kaldırılır, sahibi yok edilir
 (etkiler, dinleyiciler ve `onCleanup` çalışır) ve yenisi oluşturulur.
 
-`rest`, `component` dışındaki tüm prop'lardır (`children` dahil). Nesne yayılımıyla (spread) kopyalanır; bu da **her
-prop'u bileşen çizildiği anda bir kez okur** ve okuma canlı bölgenin içinde olur: aktarılan bir prop'un okuduğu sinyal
-`Dynamic`'in bileşeni yeniden çizmesine yol açar. Aktarılan prop'ları sabit tut; daha ince güncelleme gerekiyorsa
-bileşeni doğrudan çiz.
+`rest`, `component` dışındaki tüm prop'lardır (`children` dahil). Prop'lar **canlı getter** olarak aktarılır: bileşen
+çizilirken okunmazlar; bu yüzden aktarılan bir prop'un okuduğu sinyal bileşenin kendi okumalarını yerinde günceller,
+bileşeni yeniden yaratmaz. Yalnız `component` değişince yeniden çizilir.
 
 Bileşenin gövdesi `untrack` altında çalışır: kurulurken okuduğu sinyaller `Dynamic`'i yeniden çizdirmez.
 
@@ -32,7 +31,8 @@ Bileşenin gövdesi `untrack` altında çalışır: kurulurken okuduğu sinyalle
 
 - `component` — çizilecek şey: etiket adı, bileşen ya da hiçbir şey için `null` / `undefined` / `false`. Değer, sinyal ya
   da fonksiyon. Zorunlu.
-- diğer tüm prop'lar — çizilen etikete ya da bileşene olduğu gibi aktarılır.
+- diğer tüm prop'lar — çizilen etikete ya da bileşene canlı getter olarak aktarılır (değişen değer, yeniden çizim
+  olmadan ona ulaşır).
 
 ## Örnek
 
@@ -59,4 +59,5 @@ function Heading(props: { level: number; children?: unknown }) {
 - Bileşenin kendisi (`component={Chart}`) yerine bileşen **çağrısını** (`component={Chart()}`) vermek.
 - Seçenekler bilindiği halde buraya uzun bir `If`/`else if` zinciri koymak: `Switch` daha okunaklıdır.
 - `component` değişince eski bileşenin durumunun kalmasını beklemek: yeni bir örnektir.
-- Hızlı değişen bir sinyali prop olarak aktarmak: bileşen her seferinde yeniden çizilir (Nasıl çalışır'a bak).
+- Aktarılan bir prop'u bileşenin başında bir kez okuyup saklamak (`const label = props.label`): o kopya sinyali artık
+  izlemez. Prop'u kullanıldığı yerde oku.

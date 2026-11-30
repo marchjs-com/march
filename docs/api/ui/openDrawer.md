@@ -7,8 +7,8 @@ animates out before it leaves the page.
 
 - A side panel opened from a handler whose result you want back (pick a customer, edit details and return the saved
   record, a mobile action sheet): **openDrawer()**.
-- A drawer that is part of your page state, or that needs `snapPoints`, `modal={false}` or a custom `handle`:
-  render **`<Drawer>`** with an `open` signal (openDrawer passes only the options listed below).
+- A drawer that is part of your page state (an `open` signal you read elsewhere): render **`<Drawer>`**. Bottom-sheet
+  options such as `snapPoints`, `modal` and `handle` work in openDrawer too (listed below).
 - A centred window with the same contract: **openDialog()**.
 
 ## How it works
@@ -27,6 +27,8 @@ says otherwise.
     mirror in right-to-left layouts.
   - `size` — `"sm"`, `"md"` (default), `"lg"`, `"full"`: width of a side sheet, maximum height of a top / bottom one.
   - `title`, `footer(close)`, `dismissable`, `dismissValue`, `closeButton`, `closeLabel`, `class`, `target`.
+  - Drawer options passed straight through: `snapPoints`, `snap`, `onSnap(index)`, `modal`, `dragToClose`, `handle`,
+    `handleLabel`.
   - `motion` — `"none"` makes it appear and leave at once; any other value slides.
 
 ## Returns
@@ -55,5 +57,4 @@ async function shareSheet(): Promise<Share | null> {
 
 ## Common mistakes
 
-- Passing `snapPoints` or `modal: false`: openDrawer ignores them. Use `<Drawer>` for those.
 - Expecting `motion: "fade"` or `"rise"`: a drawer always slides; only `"none"` changes it.

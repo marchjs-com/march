@@ -31,7 +31,7 @@ row with the channel letter and a peak light.
 
 ## Props
 
-- `source` — a live sound: an `AudioSource` or what makes one. Start it yourself (`await src.start()`).
+- `source` — a live sound: an `AudioSource` or what makes one. A source made here (`"mic"`, `"demo"`, an element, a stream) starts on the page's first gesture; an `AudioSource` you pass is yours to start (`await src.start()`).
 - `value` — levels 0–1 instead: `[left, right]` or one number; accepts a signal. Ignored when `source` is set.
 - `reference` — the level 0–1 that reads 0 VU. Default `0.5`; values ≤ 0 fall back to it.
 - `peak` — VU dB where a light comes on; `false` removes the lights. Default `1`.
@@ -86,7 +86,7 @@ and a live source reads twice a second.
 
 ## Common mistakes
 
-- Giving a source and never starting it: the needles rest at the bottom.
+- Giving an `AudioSource` and never starting it: the needles rest at the bottom.
 - Passing dB values in `value`: it takes linear levels 0–1. Convert with `10 ** (db / 20)` if you have dBFS.
 - Expecting `value` to work together with `source`: when `source` is set, `value` is ignored.
 - Leaving `reference` at 0.5 for studio material that sits around −18 dBFS: the needles barely move. Use `0.126`.

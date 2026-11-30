@@ -25,7 +25,7 @@ to it already says what is happening.
   multicolour theme (the HADİ theme paints spinners in several colours by default).
 - `size="em"`: the ring is 1em wide and its head uses `currentColor`, so inside a danger button it is the button's
   text colour and size.
-- The rotation is a CSS animation (0.7s per turn; it stops under reduced motion). It has no timers to clean up;
+- The rotation is a CSS animation (0.7s per turn; under reduced motion it keeps turning slowly, 2.4s per turn). It has no timers to clean up;
   removing the element stops it.
 
 ## Props
@@ -69,8 +69,9 @@ function Comments(props: { api: { comments(o: { signal: AbortSignal }): Promise<
 A named Spinner is `role="status"` with its label, so a screen reader announces it when it appears. Give it a label
 that says what is loading. When visible text next to it already says it ("Loading comments…") or a surrounding region
 is already a status (Loader, Button with `loading`), use `decorative` so the state is not read twice. The Spinner is
-not focusable. When people ask for reduced motion, the theme's global rule shortens CSS animations to one 1ms run, so
-the ring stands still; that is why the label (or the text beside a decorative ring) must say that work is going on.
+not focusable. When people ask for reduced motion, the theme's global rule shortens CSS animations, but the ring is
+exempt: it keeps turning slowly so a loading state still looks alive. The label (or the text beside a decorative ring)
+should still say that work is going on.
 
 ## Common mistakes
 

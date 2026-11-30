@@ -40,7 +40,8 @@ itself first.
 - `narrow` — a narrower, centred column (forms, settings).
 - `documentTitle` — `false` to keep the document title unchanged. Default true.
 - `layout` — `{ top, header, nav, aside, footer }` content for the surrounding Layout.
-- `corners`, `features` — floating controls and Layout features for this page only.
+- `corners`, `features` — floating controls and Layout features for this page only. `features={{ name: false }}` turns
+  the layout's feature of that name off while the page is shown.
 - `class` — extra classes on the root.
 - any other attribute is passed to the root `<div>`.
 

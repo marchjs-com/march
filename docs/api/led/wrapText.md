@@ -17,7 +17,7 @@ that scrolls up or down.
 - Within a paragraph, words are separated at spaces and added to the current line while the line stays within
   `cols` (measured with `textWidth` and your `options`). Runs of spaces count as one.
 - A word wider than `cols` on its own is cut into pieces that fit, at grapheme boundaries (an `:emoji:` token is
-  never split).
+  never split). A single glyph wider than `cols` gets a line of its own, so the call always ends.
 - Each line is measured with a full layout, so wrapping is not free: wrap once when the text changes, not every frame.
 
 ## Parameters
@@ -49,7 +49,8 @@ function Notice(props: { message: string }) {
 
 ## Common mistakes
 
-- A `cols` smaller than a single character (5 LEDs in "5x7", 6 in "8x8", up to 8 for an emoji): the current code
-  never returns for such a character. Keep `cols` at 8 or more.
+- A `cols` smaller than a single character (5 LEDs in "5x7", 6 in "8x8", up to 8 for an emoji): that character gets a
+  line of its own and is wider than the screen (`wrapText("M", 3)` returns `["M"]`). Keep `cols` at 8 or more so
+  every line fits.
 - Measuring with one font and drawing with another: pass the same `options` to both.
 - Wrapping inside a function that runs every animation frame: compute the lines when the text changes.

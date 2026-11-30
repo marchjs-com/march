@@ -28,8 +28,9 @@ has three variants: a trend line, tiny columns, and a win / loss strip.
   equal values is drawn as a flat line in the middle.
 - **Many points.** If there are more than twice as many values as pixels of width, the line is downsampled with a
   shape-preserving algorithm (LTTB), so peaks and dips survive.
-- **Size.** `width` (default 120) and `height` (default 32) in px; they are numbers. The svg uses
-  `preserveAspectRatio="none"`, so if CSS stretches it, the drawing stretches with it.
+- **Size.** `width` (default 120) and `height` (default 32) are numbers in px, or a CSS length (`"100%"`) that sizes the
+  element. The svg uses `preserveAspectRatio="none"` and a non-scaling stroke, so when the element is stretched the
+  drawing stretches with it and the line keeps its thickness.
 - **Colour.** The first colour of the palette (`color` picks another slot, 0-based) or `colors[0]` for your own colour. The
   line, area, bars and marker use the series colour (negative bars are a little fainter). In win / loss, wins use the
   theme's good colour, losses its bad colour and ties a muted one.
@@ -40,13 +41,13 @@ has three variants: a trend line, tiny columns, and a win / loss strip.
 
 - `data`, `y` — the data.
 - `variant` — `"line"` (default), `"bar"` or `"winloss"`.
-- `width`, `height` — size in px (default 120 and 32).
+- `width`, `height` — size in px, or a CSS length such as `"100%"` (default 120 and 32).
 - `zero` — include 0 in the value range of a line (bars always do).
 - `area`, `dot` — fill under the line; marker on the last point.
 - `color`, `colors` — colour.
 - `format` — number format used in the accessible summary.
 - `title` — accessible name, read before the summary.
-- `empty` — accessible text when there is no data (default "No data").
+- `empty` — accessible text when there is no data (default "No data", translated).
 - `animate` — `true` (default), `false`, an easing name or an options object.
 
 ## Events
@@ -88,14 +89,12 @@ function Watchlist() {
 ## Accessibility and keyboard
 
 The `<svg>` is `role="img"` with an `aria-label` made of the `title` and a summary: for lines and bars "N values, from
-first to last, min, max" (in English; format with `format`), for win / loss "N wins, M losses". It is not focusable
+first to last, min, max" (translated; numbers formatted with `format`), for win / loss "N wins, M losses". It is not focusable
 and has no interactions, so screen reader users get the summary and sighted users the shape. Give every sparkline a
 `title`, and show the current number next to it, because a sparkline without a value is not enough on its own.
 
 ## Common mistakes
 
-- Using percentages or CSS units for `width` / `height` (`"100%"`): only numbers in px are understood; size the wrapper in
-  CSS or measure it yourself.
 - Comparing two sparklines by height: each fits its own range (unless you give `zero`), so equal-looking lines can mean very different amounts.
 - Expecting the data to be sorted by `y` or by time: points are drawn in array order, evenly spaced.
 - Forgetting `title`: the label would be only a number summary without saying what it measures.

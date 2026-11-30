@@ -16,7 +16,7 @@ Metin kırpılır, sonra şu sırayla denenir:
    ve `draftFromTheme`'den geçer (geçersiz tanım `null` verir); değilse `normalizeDraft` ile taslak olarak okunur.
    Bozuk JSON `null` verir.
 3. **Paylaşım bağlantısı** (`?theme=`, `#theme=` ya da `&theme=` içerir): `sharedDraft`.
-4. **Çıplak kod** (40 ya da daha fazla harf, rakam, `-`, `_`): `decodeDraft`.
+4. **Çıplak kod** (harf, rakam, `-`, `_`; her uzunlukta): `decodeDraft`.
 5. **Diğer her CSS**, örneğin başka bir aracın `themeCss` çıktısı: ilk kural bloğunun renkleri açık modu, son bloğun
    renkleri koyu modu oluşturur; ayrıca yazı tipleri ve yarıçap. Yalnız bildiği değişkenler (`--m-bg`, `--m-surface`,
    `--m-primary` …, `cat-1…8`, `brand-*`) okunur; taslak "Imported" adı ve `imported` id'siyle gelir. Hiçbirini içermeyen
@@ -57,4 +57,5 @@ export function Paste() {
 ## Sık yapılan hatalar
 
 - Yabancı CSS'ten her ayarı beklemek: yalnız renkler, yazı tipleri ve yarıçap gelir (aralık, hareket ve stil varsayılandır).
-- 40 karakterden kısa çıplak kod vermek: CSS gibi okunur ve `null` döner; onlar için `decodeDraft` kullan.
+- İçinde boşluk ya da satır sonu olan bir kod yapıştırmak: yalnız kesintisiz harf, rakam, `-` ve `_` dizisi paylaşım kodu
+  sayılır; başka her şey CSS olarak denenir ve `null` verir. Kodu önce kırp ve birleştir.

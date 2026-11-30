@@ -63,7 +63,7 @@ function PostFooter(props: { post: { id: string; liked: boolean; likes: number }
   };
   return <footer class="post-footer">
     <LikeButton liked={$liked} count={$likes} onToggle={toggle}
-      label={`Like, ${$likes} likes`} />
+      label="Like" />
   </footer>;
 }
 ```
@@ -71,8 +71,8 @@ function PostFooter(props: { post: { id: string; liked: boolean; likes: number }
 ## Erişilebilirlik ve klavye
 
 `aria-pressed` taşıyan yerel bir düğmedir: Tab ile ulaşılır, Enter ve Boşluk ile açılıp kapanır, ekran okuyucu "Beğen,
-aç/kapa düğmesi, basılı" der. Erişilebilir ad `label`'dır (varsayılan "Beğen") ve düğmenin içeriğinin yerine geçer:
-sayı adın parçası olarak **okunmaz**. Kullanıcıların sayıyı duyması gerekiyorsa onu `label`'a koy (örnekteki gibi).
+aç/kapa düğmesi, basılı" der. Erişilebilir ad `label`'dır (varsayılan "Beğen"), sayı varsa arkasına eklenir ("Beğen, 1.234"): sayı düğmenin adının
+parçasıdır, bu yüzden `label`'da tekrar etmezsin.
 Patlama katmanı `aria-hidden`'dır.
 
 ## Sık yapılan hatalar

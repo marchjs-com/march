@@ -33,12 +33,14 @@ undo earlier.
   render is a no-op.
 - `set(slot, content)` — show `content` in a slot instead of the layout's own, while the caller lives. Several
   callers stack: the newest wins, and removing any of them (in any order) shows the newest one left, else the
-  layout's content. Returns `restore()`.
-- `region(name)` — the element of a slot, a corner or `"main"`; `null` for a slot this layout does not render.
+  layout's content. It also fills a slot the layout was not given at render (the frame classes follow). Returns
+  `restore()`.
+- `region(name)` — the element of a slot, a corner or `"main"`; `null` for a slot this layout does not render, and
+  for `"main"` when the layout has no regions (there is no `<main>` then).
 - `use(feature, options?)` — start a feature: a name of a registered one (`"readingProgress"`) with options, or a
   feature value. A feature with the same name already running is stopped first. Unknown names do nothing. Returns
   `off()`.
-- `disable(name)` — stop a running feature (until it is used again).
+- `disable(name)` — stop a running feature (until it is used again). Returns `restore()`, which starts it again.
 - `features()` — the names of the running features. It is reactive: reading it in an effect or JSX updates when
   features start or stop.
 - `titleTemplate` — the layout's document title pattern (`"%s · Acme"`, default `"%s"`); Page writes its title
@@ -76,9 +78,7 @@ declare function newOrder(): void;
 
 - Calling `useLayout()` inside a click handler or after `await`: it returns `null` there. Call it at the top of the
   component and keep the result.
-- Setting a slot the layout was not given: `set("aside", …)` changes nothing visible if the Layout has no `aside`.
-  Give the layout that region (empty is fine).
 - Passing JSX that is not a DOM node to `add` (a string, a list): `add` takes one `Node`; wrap text in an element.
-- Expecting `disable(name)` to undo itself when the page leaves: it stops the layout's feature for good. To have it
-  off only on one page, start it again on the way out: `onCleanup(() => layout.use("scrollToTop"))`. (Page's
-  `features={{ name: false }}` does not turn off a layout's feature; it only leaves the page's own out.)
+- Expecting `disable(name)` to undo itself when the page leaves: it stops the layout's feature until you call the
+  `restore()` it returns: `onCleanup(layout.disable("scrollToTop"))`. (Page's `features={{ name: false }}` does exactly
+  this for you: the layout's feature is off while the page is shown.)

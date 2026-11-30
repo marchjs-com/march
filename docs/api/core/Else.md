@@ -45,4 +45,5 @@ function SaveStatus(props: { error: string | null }) {
 ## Common mistakes
 
 - Placing `<Else>` inside a `<div>` or `<Fragment>` within the `If`: only a **direct** child is recognised.
+- Writing two `<Else>` in one `<If>`: the compiler reports an error (an `If` has one else branch); merge them into one.
 - Using `<Else>` on its own, or inside `Switch`: it does nothing (it renders its children). Use `Switch`'s `fallback`.

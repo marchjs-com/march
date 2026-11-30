@@ -63,8 +63,9 @@ için görsel sıra ile okuma sırası aynıdır.
 
 ## Sık yapılan hatalar
 
-- `align="between"` ya da `justify="stretch"` / `justify="baseline"`: bunlar stili olmayan bir sınıf üretir. `between`
-  `justify`'a, `stretch` ve `baseline` `align`'a aittir.
+- İki ekseni karıştırmak: `align="between"` sarmalayan bir satırın satırlarını yayar (`align-content: space-between`),
+  `justify="stretch"` her öğenin boş yeri paylaşmak için büyümesini sağlar, `justify="baseline"` öğeleri başa toplar. Öğeleri
+  eksen boyunca yaymak için `justify="between"`, eksene dik hizalamak için `align` kullan.
 - `gap`'e bir CSS uzunluğu vermek (`gap="12px"`): 0–8 arası belirteç adımı alır; tam bir uzunluk için `sx` ya da
   `style` kullan.
 - İki boyutlu bir düzen için çok sayıda Stack'i iç içe koymak: **Grid** sütunları hizalı tutar.

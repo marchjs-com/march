@@ -22,7 +22,7 @@ handled by the browser, which flips the `open` attribute and fires the native `t
 
 - `title` — the summary line, required. Text or any node (an icon and a label, a badge with a count).
 - `open` — `true` to start open; `open={$open}` keeps it in step with your signal (one way). From plain code pass a
-  signal or a `reactive()` accessor: an ordinary untagged function counts as `true`. Default `false`.
+  signal or an accessor (a plain function is called for its value). Default `false`.
 - `onToggle` — `(open: boolean) => void`, called after every open or close, whether the user or your value caused it.
 - `marker` — the mark before the title. `true` (default): the turning Chevron. `false`: no mark. A node: your own mark,
   drawn as given (it does not turn).

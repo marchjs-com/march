@@ -20,7 +20,7 @@ zaten görünen renkle başlar; böylece durak eklemek gradyanın görünüşün
 
 Bir renk dizesi: `#rrggbb`; karışımın saydamlığı 1'in altındaysa `#rrggbbaa`. Karıştırma sRGB'de, kanal kanal yapılır
 (kırmızı, yeşil, mavi ve saydamlık düz çizgide ilerler); `mix` ile aynı matematik, hareket motorundaki gibi OKLab değil.
-Rengi çözülemeyen durak opak siyah sayılır. Aynı konumdaki iki durak sorun çıkarmaz (sıfıra bölme olmaz): tam o noktada
+Hiç durağı olmayan gradyan `"transparent"` verir. Rengi çözülemeyen durak opak siyah sayılır. Aynı konumdaki iki durak sorun çıkarmaz (sıfıra bölme olmaz): tam o noktada
 öncekinin rengi, hemen sonrasında sonrakinin rengi döner.
 
 ## Örnek
@@ -41,7 +41,7 @@ const withStop = { ...g, stops: [...g.stops, { color: colorAt(g, 30), at: 30 }] 
 ## Sık yapılan hatalar
 
 - Hiç durağı olmayan bir gradyan vermek: `parseGradient` asla böyle bir sonuç döndürmez (en az iki durak ister), ama
-  elle kurulmuş `stops: []` nesnesi `colorAt`'in hata fırlatmasına yol açar.
+  elle kurulmuş `stops: []` nesnesi `"transparent"` verir; beklediğin bir renk değildir.
 - Durak rengi olarak tema token'ı (`"brand-orange"`) vermek: çözümlenmez ve siyah sayılır. Önce `resolveColor` ile çöz.
 - Renklerde saydamlık varken tarayıcının çizdiğiyle birebir aynı sonucu beklemek: kanallar saydamlıkla çarpılmadan
   karıştırılır; yarı saydam duraklarda çizilen görüntüden küçük farklar olabilir.

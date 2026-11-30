@@ -16,7 +16,7 @@ başvuru sonsuza dek dönmek yerine işaretlenir.
 ## Nasıl çalışır
 
 `JsonView`, kök `<ul>`'u olan bir `<div class="m-json">` döndürür. `value`'yu (bir değer ya da erişimci) okur; değer
-değişince bütün ağaç yeniden kurulur, açık ve kapalı durumlar `open`'dan yeniden başlar.
+değişince ağaç yeniden kurulur; elle açılan ya da kapatılan dallar olduğu gibi kalır.
 
 Her girdi bir liste öğesidir:
 
@@ -73,7 +73,8 @@ bir ok tuşu düzeni yoktur. Renk tek ipucu değildir: metinler tırnaklarını 
 
 ## Sık yapılan hatalar
 
-- `value` değişince açılmış dalların açık kalmasını beklemek: ağaç `open`'a göre yeniden kurulur.
+- `value` değişince `open`'ın ağacı sıfırlamasını beklemek: elle açılan ya da kapatılan dallar durumunu korur; `open` yalnız
+  kimsenin dokunmadığı dalların başlangıç durumunu belirler.
 - Bir işlevi göstermek için `value` olarak vermek: erişimci olarak çağrılır. `value={() => fn}` ve `describe` kullan.
 - 10.000 öğeli bir diziyi yüksek bir `open` ile çizmek: açılan her düzey bütün satırlarını kurar. Büyük veride `open`'ı
   düşük tut, insanlar kendisi açsın.

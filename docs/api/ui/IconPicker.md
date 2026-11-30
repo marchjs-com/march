@@ -25,13 +25,16 @@ The component runs once. By default it renders a `Dropdown` whose trigger is the
 - **Filters.** `groups` (default `ICON_GROUPS`) are chips; several can be on, and an icon shows when it matches any.
 - **Packs.** Each `IconPickerPack` (`{ id, label, count?, load }`) becomes a set chip above the grid. `load()` runs
   the first time the set is chosen (or when the value names it), once per page, shared by every picker. A value from a
-  pack is `"id:name"` (`"lucide:arrow-left"`). Several sets can be on; the last one cannot be turned off.
+  pack is `"id:name"` (`"lucide:arrow-left"`). Several sets can be on; the last one cannot be turned off. If `load()`
+  fails, the grid says "Icons could not be loaded" instead of staying in the loading state, and that set is not retried
+  on the page.
 - **Paging.** The grid draws `pageSize` icons (240) and the next page when it is scrolled near its end, so sets with
   thousands of icons stay fast. A new search, filter or set starts again from the first page.
 
 ## Props
 
-- `value` — `string | null`, a signal, or an accessor; the chosen icon's name.
+- `value` / `bind:value` — `string | null`, a signal, or an accessor; the chosen icon's name. `setValue` (what `bind:`
+  passes) is called with the new name.
 - `onChange` — `(name | null) => void`, called after every choice.
 - `icons` — `{ [name]: IconDef }`, the base set (default: every built-in icon).
 - `packs` — `IconPickerPack[]`, more sets loaded on demand.
@@ -68,8 +71,8 @@ function CategoryRow(props: { category: { name: string; icon: string | null }; s
     {/* the stored name turns back into an icon (built-in set) */}
     {$icon && ICONS[$icon] ? <Icon of={ICONS[$icon]} /> : null}
     <span>{props.category.name}</span>
-    <IconPicker value={$icon} packs={packs} label="Category icon"
-      onChange={(name) => { $icon = name; props.save(name); }} />
+    <IconPicker bind:value={$icon} packs={packs} label="Category icon"
+      onChange={(name) => props.save(name)} />
   </div>;
 }
 ```
@@ -83,7 +86,10 @@ matching icons is announced politely while searching.
 
 ## Common mistakes
 
-- Using `bind:value`: IconPicker has no `setValue`; pass `value` and write it in `onChange` (or pass a signal object).
+- Passing a plain `value={$icon}` and expecting the picker to write it back: a read-only `value` is only read; use
+  `bind:value={$icon}` (or write it in `onChange`).
+- Waiting for a pack that failed to load: the grid shows an error ("Icons could not be loaded") instead of loading
+  forever, and the load is not retried until the page is reloaded.
 - Storing the icon object instead of its name: the value is a string; look the icon up with `ICONS[name]`.
 - Forgetting the prefix of a pack value: `"lucide:arrow-left"` comes from the Lucide pack, not from `ICONS`; draw it
   with `<Icon name={value} />` from `march/icons/packs` after `registerIconPack(…)`.

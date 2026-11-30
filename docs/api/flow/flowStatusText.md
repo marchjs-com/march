@@ -1,5 +1,5 @@
 `flowStatusText(status)` turns a node's run state, such as `"running"` or `"error"`, into the short word shown to people in
-the current language: `running`, `done`, `failed`, `queued`, `skipped`. It is the text the canvas reads out for a
+the current language: `idle`, `queued`, `running`, `done`, `failed`, `skipped`. It is the text the canvas reads out for a
 node and FlowControls shows, so your own run list can say the same words.
 
 ## When to use
@@ -13,7 +13,7 @@ For the status of the whole run (Ready, Running, Paused, Finished) use FlowContr
 
 - `status`: a string, normally a `NodeStatus`: `"idle" | "queued" | "running" | "done" | "error" | "skipped"`.
 - Returns the translated word. Mapping: `queued` to "queued", `running` to "running", `done` to "done", `error` to
-  "failed", `skipped` to "skipped". Anything else, including `"idle"`, comes back unchanged (untranslated).
+  "failed", `skipped` to "skipped", `idle` to "idle". Anything else comes back unchanged (untranslated).
 
 The words go through `t`, so they follow the app's language.
 
@@ -34,6 +34,6 @@ import { flowStatusText } from "march/flow";
 
 ## Common mistakes
 
-- Expecting a translation for `"idle"`: a node without a state has no entry in `flow.status()`; show your own text
-  for that case.
+- Expecting `flow.status()` to hold `"idle"`: a node without a state has no entry there, so the `?? "idle"` in the
+  example is yours; `flowStatusText("idle")` then gives the translated word.
 - Comparing the result with a string. It is for display; compare the `NodeStatus` itself.

@@ -23,8 +23,8 @@ kazanır:
 
 ## Parametreler
 
-- `options` — **önceden normalleştirilmiş** seçenekler: metin bir `label`'ı olan nesneler (`{ value, label, preview? }`).
-  İşlev `label.length` ve `preview`'i okur; düz değerleri ya da virgüllü bir metni kabul etmez.
+- `options` — ChoicePicker'ın aldığı liste: düz değerler (`["S", "M"]`), seçenek nesneleri (`{ value, label, preview? }`)
+  ya da virgüllü bir metin (`"S, M"`). Önce normalleştirilir; kural her etiketin uzunluğunu ve `preview`'i okur.
 - `kind` — `"auto"` (varsayılan) ya da zorlamak için `"segmented"`, `"chips"`, `"cards"`, `"grid"`, `"combobox"`.
 
 ## Dönüş değeri
@@ -45,7 +45,7 @@ pickerKind(cities);                     // "combobox": 10 or more options
 
 ## Sık yapılan hatalar
 
-- `["S", "M"]` ya da `"S, M"` vermek: metinlerin `label`'ı yoktur, 6 öğeye kadar bir liste hata
-  fırlatır, daha uzunlarında etiketler hiç sayılmaz. Önce `{ value, label }`'a çevir.
+- Düz bir değerin etiketinin kendi metninden başka bir şey olmasını beklemek: `["S", "M"]` ve `"S, M"` çalışır, her
+  değerin kendi metni etiketidir. Etiket değerden farklıysa seçenek nesneleri ver.
 - Başka yazı sistemlerindeki etiketlerin genişliğe göre ölçülmesini beklemek: kural piksel değil karakter sayar; 42
   geniş CJK karakteri de "kısa" sayılır.

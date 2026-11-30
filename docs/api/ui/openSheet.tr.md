@@ -7,7 +7,8 @@ yerine **`openDrawer()`** çağır: kapsamı senin için seçer ve Drawer kodunu
 
 `true` değerli bir `open` sinyali tutan yeni bir reaktif kök oluşturur ve `DialogOptions`'tan eşlenen seçeneklerle bir
 Drawer çizer: `side`, `size`, `title`, `footer(close)`, `dismissable`, `class`, `closeButton`, `closeLabel` ve
-`motion` (`"none"` kaymayı kapatır; diğer her değer kaydırır). İçerik, panel kurulurken `render(close)` ile oluşur.
+`motion` (`"none"` kaymayı kapatır; diğer her değer kaydırır). Drawer'ın kendi seçenekleri (`snapPoints`, `snap`,
+`onSnap`, `modal`, `dragToClose`, `handle`, `handleLabel`) değiştirilmeden geçirilir. İçerik, panel kurulurken `render(close)` ile oluşur.
 `close(value)` `open`'ı `false` yapar ve sözü hemen çözer; ardından çekmece kayarak çıkar, panel belgeden ayrıldıktan
 sonra bir mikro görevde kök temizlenir. Escape, örtü, × ve kenarı geçen bir sürükleme `dismissValue` ile çözer.
 

@@ -33,12 +33,12 @@ vardır: metal çarklar, ışıklı dijital ekran ve yaprak saat kartları.
 - `value` — sayı (zorunlu; canlı). `null` ya da sonlu olmayan sayı 0 gösterir.
 - `digits` — tam sayı çarkları, en fazla 15. Varsayılan 6.
 - `decimals` — ondalık işaretinden sonraki kesir çarkları, 0–6. Varsayılan 0. Kilometre sayacının onda birleri gibi
-  kırmızı çizilir.
+  kırmızı çizilir (varsayılan); `color` verilirse onların rengi olur.
 - `unit` — çarklardan sonra metin ya da düğüm (`"km"`, `"kWh"`); yoksa `false`, `null` ya da `""`.
 - `variant` — `"mechanical"` (varsayılan, metal çarklar), `"digital"` (ışıklı ekran) ya da `"flip"` (yaprak kartlar).
 - `size` — `"sm"`, `"md"` (varsayılan), `"lg"` ya da px cinsinden çark yüksekliği.
-- `color` — `"digital"` görünümdeki ışıklı rakamların tema renk belirteci. Varsayılan: vurgu rengi. Kesir çarkları
-  kırmızı kalır.
+- `color` — `"digital"` görünümdeki ışıklı rakamların ve her görünümde kesir çarklarının tema renk belirteci. Varsayılan:
+  rakamlar için vurgu rengi, kesir çarkları için kırmızı.
 - `frame` — çarkların çevresindeki çerçeve. Varsayılan true; `false` çıplak çarkları gösterir.
 - `duration` — bir çarkın ms cinsinden dönme süresi. Varsayılan 600 (mechanical), 260 (digital), 420 (flip).
 - `stagger` — komşu çarklar arasındaki gecikme, ms. Varsayılan 40.
@@ -84,7 +84,6 @@ etkileşimi yoktur. Azaltılmış harekette rakamlar dönmeden değişir.
 - Değer için çok az `digits` vermek: yüksek basamaklar atılır (6 çarkta 1.234.567, 234567 gösterir), gerçek sayaçtaki
   gibi. Yeterli çark ver.
 - Yuvarlama beklemek: tek kesir çarkında 9,96, 10,0 değil 9,9 gösterir.
-- Kesir çarklarını `color` ile değiştirmeye çalışmak: tasarım gereği kırmızı kalırlar; `color` dijital görünümün ışıklı
-  rakamlarını etkiler.
+- `color`'ın kesir çarklarını kırmızı bırakacağını sanmak: verilen renk onlara da ulaşır; `color` yoksa kırmızı kalırlar.
 - Değeri saniyede pek çok kez güncellemek: her değişiklik bir dönüş başlatır. Hızlı kaynakları seyrelt ya da `motion`'ı
   kapat.

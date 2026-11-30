@@ -27,7 +27,7 @@ export interface OdometerProps {
   variant?: MaybeFn<OdometerVariant | undefined>;
   /** Size: "sm", "md" (default), "lg", or the digit height in px. @tr Boyut: "sm", "md" (varsayılan), "lg" ya da px cinsinden rakam yüksekliği. */
   size?: MaybeFn<"sm" | "md" | "lg" | number | undefined>;
-  /** Theme color token of the lit digits of the "digital" look. Default: the accent. The fraction drums stay red. @tr "digital" görünümün ışıklı rakamlarının tema renk belirteci. Varsayılan: vurgu rengi. Kesir çarkları kırmızı kalır. */
+  /** Theme color token of the lit digits of the "digital" look. Default: the accent. The fraction drums take it too (red without it). @tr "digital" görünümün ışıklı rakamlarının tema renk belirteci. Varsayılan: vurgu rengi. Kesir çarkları da onu alır (yoksa kırmızı). */
   color?: ColorToken | undefined;
   /** The drum frame (bezel); false: the bare drums. Default true. @tr Çark çerçevesi; false: çıplak çarklar. Varsayılan true. */
   frame?: MaybeFn<boolean | undefined>;

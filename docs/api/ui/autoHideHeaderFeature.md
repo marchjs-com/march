@@ -7,12 +7,12 @@ default.
 
 - Reading-heavy pages on small screens (articles, feeds) under a Layout with a `header`.
 - Not when the header holds something the user must always see (a timer, a cart total), and not in apps whose
-  content scrolls inside many inner panels (see below).
+  content scrolls inside inner panels instead of the page (the header only follows the page's scroll).
 
 ## How it works
 
-The feature needs the layout's `header` region; with no header it does nothing. It listens to `scroll` events on the
-document in the capture phase, so it sees the window's scroll and the scroll of any element inside the page. On each
+The feature needs the layout's `header` region; with no header it does nothing. It follows the
+page's own scroll (the window or document); scrolling a box inside the page does not count. On each
 event it compares the scroll position with the previous one: past `after` pixels and moving down, it sets
 `data-hidden` on the header (CSS moves it up with `translateY(-100%)`); moving up, or above `after`, removes it. While
 focus is inside the header (a search field, an open menu) it never hides. With reduced motion the header still hides
@@ -39,6 +39,6 @@ export const NewsLayout = () =>
 ## Common mistakes
 
 - Turning it on in a Layout without `header`: nothing happens.
-- Using it in a screen with inner scrolling boxes (a long code block, a list panel): scrolling those also counts,
-  because every scroll event on the page is seen, so the header can hide while the reader scrolls a small box.
+- Using it in a screen where the content scrolls inside a panel and not the page: the header never hides, because only
+  the page's scroll is followed. Scrolling a small box (a long code block, a list) inside a scrolling page is ignored.
 - Styling the header with your own `transform`: the hide rule sets `transform` too; wrap your content instead.

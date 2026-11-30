@@ -38,8 +38,8 @@ Gauge'un `turn`'ünü kullanır (ölçek sabit çizginin altında `-heading` kad
 - `readout` — `true` (varsayılan, yuvarlanan "045° KD"), `(heading) => düğüm` (heading 0–360 arası) ya da `false`.
 - `color` — kuzey ibresinin, yön çizgisinin ve hedef işaretinin tema renk belirteci. Varsayılan `"danger"`.
 - `size` — px cinsinden genişlik. Varsayılan 220.
-- `parts` — parçaları kapat: `face`, `ticks`, `labels`, `lubber`, `bearing`, `readout`, `hub`, `glass`. Bir kez
-  okunur.
+- `parts` — parçaları kapat: `face`, `ticks`, `labels`, `lubber`, `bearing`, `readout`, `hub`, `glass`. Canlıdır: bir getter
+  sonradan değiştirebilir.
 - `motion` — `false` / `"none"`: animasyon yok.
 - `label` — erişilebilir ad. Varsayılan "Compass".
 - `class` — köke eklenen sınıf (kök: `m-compass`, ayrıca `m-compass-rose` ya da `m-compass-needle`).
@@ -75,4 +75,3 @@ kart yaysız döner.
 - `points={8}` ile 4 `cardinals` (ya da `points={4}` ile 8) vermek: adlar göstergedeki yön adlarını, `points` ise
   çentikleri belirler; ikisini uyumlu tut.
 - Rüzgâr yönünü gül kipiyle göstermek: rüzgâr kadranı genelde kuzeyi yukarıda tutar. `mode="needle"` kullan.
-- `parts`'ı yerleştikten sonra değiştirmek: bir kez okunur.

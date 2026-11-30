@@ -50,7 +50,8 @@ menteşenin üzerinden katlanır. Ekran okuyucular metni bir kez alır, aradaki 
 ## Olaylar
 
 - `onSettle(text)` — kanatlı bir değişiklikten sonra her hücre karakterine ulaştı; gösterilen metni kırpılmış olarak
-  alır. Metin hemen göründüğünde (ilk değer ya da hareket kapalı) çağrılmaz.
+  alır. Metin hareket kapalıyken ya da azaltılmış harekette değiştiğinde de çağrılır (metin başına bir kez). İlk metin için
+  çağrılmaz.
 
 ## Örnek
 
@@ -83,5 +84,5 @@ koyu kalır; üzerinde karşıtlığı koruyan bir `color` seç.
 - Boş kanadı başta olmayan bir makara: tamamlama için ilk kanat kullanılır; başa bir boşluk koy.
 - Büyük bir makara ve yavaş bir `flapTime` ile uzun `length`: bir hücre 50 kanattan geçmek zorunda kalabilir;
   tabelaları kısa tut ya da hızlandır.
-- `onSettle`'ı "değer değişti" olarak kullanmak: yalnızca canlandırılmış bir dönüşten sonra çağrılır; ilk değerde ve
-  hareket kapalıyken sessizdir. Değişiklikler için değerin kendisini izle.
+- `onSettle`'ı "değer değişti" olarak kullanmak: her yeni metin için bir kez çağrılır (hareket kapalıyken metin gösterilir
+  gösterilmez), ama ilk metin için çağrılmaz. Değişiklikler için değerin kendisini izle.

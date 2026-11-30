@@ -5,8 +5,8 @@ tanımı) bu önemlidir. Girdisini değiştirmez. `TreeEditor`, bir anahtara çi
 ## Ne zaman kullanılır
 
 - Bir JSON sinyalindeki nesne alanını, nesnenin düzenini bozmadan yeniden adlandırmak.
-- Kendi anahtar düzenleyicini yazmak. Önce çakışmayı denetle (aşağıya bak); `TreeEditor` bunu yapar ve satırı yakıp söndürür.
-- Dizi öğeleri için değil (adları değil indeksleri vardır) ve değer değiştirmek için değil (`updateAt`).
+- Kendi anahtar düzenleyicini yazmak. Zaten alınmış bir anahtar hiçbir şeyi değiştirmez; uygulanmadığını anlamak için sonucu girdiyle karşılaştır (`TreeEditor` bunu yapar ve satırı yakıp söndürür).
+- Dizi öğeleri için değil (adları değil indeksleri vardır; çağrı hiçbir şeyi değiştirmez) ve değer değiştirmek için değil (`updateAt`).
 
 ## Parametreler
 
@@ -16,7 +16,8 @@ tanımı) bu önemlidir. Girdisini değiştirmez. `TreeEditor`, bir anahtara çi
 
 ## Dönüş değeri
 
-Üst nesnesi, anahtar aynı yerde değiştirilerek yeniden kurulmuş yeni bir kök; değere dokunulmaz.
+Üst nesnesi, anahtar aynı yerde değiştirilerek yeniden kurulmuş yeni bir kök; değere dokunulmaz. `to` o nesnede zaten bir
+anahtarsa ya da üst öğe bir diziyse hiçbir şey yeniden adlandırılmaz ve üst öğe olduğu gibi döner.
 
 ## Örnek
 
@@ -34,7 +35,7 @@ if (!exists($form, "body2")) $form = renameAt($form, ["body"], "body2") as typeo
 
 ## Sık yapılan hatalar
 
-- Zaten var olan bir anahtara yeniden adlandırmak: iki girdi aynı anahtarı ister, sonuncusu kazanır ve bir değer sessizce
-  kaybolur. Çağırmadan önce `to in parent` denetle.
-- Dizi öğesinde kullanmak: dizi, dize anahtarlı bir nesneye dönüşür. Yalnız nesne anahtarlarını yeniden adlandır.
-- Aynı ada ya da boş ada yeniden adlandırmak: doğrulanmaz; kendi kodunda koru (`TreeEditor` ikisini de yok sayar).
+- Zaten var olan bir anahtara yeniden adlandırmanın onu değiştireceğini beklemek: çağrı nesneyi olduğu gibi bırakır, yani
+  değer kaybolmaz ama hiçbir şey de değişmez. Boş bir ad seç (`freeKey`) ya da önce diğer anahtarı sil.
+- Dizi öğesinde kullanmak: dizilerin adı değil indeksi vardır, dizi değişmeden döner. Yalnız nesne anahtarlarını yeniden adlandır.
+- Boş ada yeniden adlandırmak: doğrulanmaz; kendi kodunda koru (`TreeEditor` yok sayar).

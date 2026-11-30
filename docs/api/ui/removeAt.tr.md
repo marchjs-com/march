@@ -6,7 +6,7 @@ değiştirmez; sonucu sinyaline geri atarsın. `TreeEditor`'ın sil düğmesi ve
 
 - Bir JSON sinyalinin içinden tek bir anahtarı ya da liste öğesini silmek.
 - Kendi yapı düzenleyicini kurmak için `renameAt` ve `insertAfter` ile birlikte.
-- Kökü boşaltmak için kullanma: aşağıya bak.
+- Kökü boşaltmak için kullanma: boş yol kökü korur (aşağıya bak).
 
 ## Parametreler
 
@@ -34,6 +34,6 @@ removeAt($data, ["nope", "x"]); // path does not exist: throws, check with getAt
 
 ## Sık yapılan hatalar
 
-- Boş yolla çağırmak: silinecek bir üst öğe yoktur; boş belge değil, değişmemiş bir kopya alırsın. Yeni kökü kendin ata.
+- Boş yolla çağırmak: silinecek bir üst öğe yoktur; kök olduğu gibi döner (kök korunur), boş belge dönmez. Yeni kökü kendin ata.
 - Birkaç dizi öğesini eski indekslerle art arda silmek: her silmeden sonra indeksler kayar. En büyük indeksten başlayarak sil.
 - Olmayan bir üst öğenin altında silmek: yardımcı denetlemez; önce `getAt` ile bak (üst öğe `undefined` ise hata fırlatır).

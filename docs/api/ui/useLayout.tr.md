@@ -33,12 +33,14 @@ almak istersen onu çağırırsın.
   döndürür. Düzenin çizmediği bir bölgede hiçbir şey yapmaz.
 - `set(slot, content)` — çağıran yaşadığı sürece bölgede düzenin kendi içeriği yerine `content`'i gösterir. Birden çok
   çağıran üst üste yığılır: en yenisi görünür; herhangi biri (hangi sırayla olursa olsun) kalkınca kalanların en yenisi,
-  hiç kalmadıysa düzenin içeriği görünür. `restore()` döndürür.
-- `region(name)` — bir bölgenin, köşenin ya da `"main"`'in elementi; düzenin çizmediği bölge için `null`.
+  hiç kalmadıysa düzenin içeriği görünür. Çizim sırasında düzene verilmemiş bir bölgeyi de doldurur (çerçeve sınıfları buna
+  uyar). `restore()` döndürür.
+- `region(name)` — bir bölgenin, köşenin ya da `"main"`'in elementi; düzenin çizmediği bölge için, ve düzende hiç bölge
+  yoksa `"main"` için `null` (o zaman `<main>` yoktur).
 - `use(feature, options?)` — bir özelliği başlatır: kayıtlı bir adı (`"readingProgress"`) seçeneklerle ya da bir
   özellik değerini. Aynı adla çalışan bir özellik varsa önce o durdurulur. Bilinmeyen ad hiçbir şey yapmaz. `off()`
   döndürür.
-- `disable(name)` — çalışan bir özelliği durdurur (yeniden `use` edilene kadar).
+- `disable(name)` — çalışan bir özelliği durdurur (yeniden `use` edilene kadar). Onu yeniden başlatan `restore()` döndürür.
 - `features()` — çalışan özelliklerin adları. Reaktiftir: bir etkide ya da JSX'te okunursa özellik başlayınca ya da
   durunca güncellenir.
 - `titleTemplate` — düzenin belge başlığı kalıbı (`"%s · Acme"`, varsayılan `"%s"`); Page başlığını bunun üzerinden
@@ -76,10 +78,7 @@ declare function newOrder(): void;
 
 - `useLayout()`'u bir tıklama işleyicisinde ya da `await`'ten sonra çağırmak: orada `null` döner. Bileşenin başında
   çağır, sonucu sakla.
-- Düzene verilmemiş bir bölgeyi ayarlamak: Layout'un `aside`'ı yoksa `set("aside", …)` görünürde hiçbir şey
-  değiştirmez. Düzene o bölgeyi ver (boş olabilir).
 - `add`'e DOM düğümü olmayan bir şey (metin, liste) vermek: `add` tek bir `Node` alır; metni bir elemente sar.
 - `disable(name)`'in sayfa gidince kendiliğinden geri alınacağını sanmak: düzenin özelliğini kalıcı olarak durdurur.
-  Yalnızca bir sayfada kapalı olsun istiyorsan çıkarken yeniden başlat: `onCleanup(() => layout.use("scrollToTop"))`.
-  (Page'in `features={{ name: false }}` prop'u düzenin özelliğini kapatmaz; yalnızca sayfanın kendi özelliğini dışarıda
-  bırakır.)
+  Döndürdüğü `restore()`'u çağırana kadar durur: `onCleanup(layout.disable("scrollToTop"))`. (Page'in
+  `features={{ name: false }}` prop'u tam bunu senin için yapar: sayfa gösterildiği sürece düzenin özelliği kapalıdır.)

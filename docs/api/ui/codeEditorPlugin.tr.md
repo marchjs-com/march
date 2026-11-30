@@ -76,4 +76,5 @@ function Ide() {
   düzenleyici tek başına renklendirme ve temel düzenleme verir.
 - `file` yerine `content` taşıyan bir panel vermek: dosya türleri yalnızca dosya panellerini çizer.
 - `save` verip yine bildirim beklemek: `save`, varsayılan "Saved" notunun yerini alır.
-- Kodun altındaki sorun sayısı şu an sayfa dili ne olursa olsun Türkçe yazılır ("hata", "uyarı").
+- Kodun altındaki sorun sayısının sabit metin olduğunu sanmak: sayfa diline uyar (İngilizcede "2 errors, 1 warning",
+  Türkçede "2 hata, 1 uyarı"); "Dosya" kaynak çipi de öyle.

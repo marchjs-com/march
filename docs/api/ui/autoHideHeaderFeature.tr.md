@@ -6,13 +6,13 @@ kapalıdır.
 ## Ne zaman kullanılır
 
 - `header`'ı olan bir Layout altında, küçük ekranda okuma ağırlıklı sayfalar (makaleler, akışlar).
-- Üst çubukta kullanıcının hep görmesi gereken bir şey varsa (sayaç, sepet toplamı) değil; içeriği birçok iç panelde
-  kayan uygulamalarda da değil (aşağıya bak).
+- Üst çubukta kullanıcının hep görmesi gereken bir şey varsa (sayaç, sepet toplamı) değil; içeriği sayfada değil iç
+  panellerde kayan uygulamalarda da değil (üst çubuk yalnız sayfanın kaydırmasını izler).
 
 ## Nasıl çalışır
 
-Özelliğin düzenin `header` bölgesine ihtiyacı vardır; üst çubuk yoksa hiçbir şey yapmaz. Belgedeki `scroll` olaylarını
-yakalama (capture) aşamasında dinler; böylece hem pencerenin hem sayfadaki herhangi bir elementin kaydırmasını görür.
+Özelliğin düzenin `header` bölgesine ihtiyacı vardır; üst çubuk yoksa hiçbir şey yapmaz. Yalnız sayfanın kendi
+kaydırmasını (pencere ya da belge) izler; sayfa içindeki bir kutunun kaydırılması sayılmaz.
 Her olayda kaydırma konumunu bir öncekiyle karşılaştırır: `after` pikseli geçmiş ve aşağı gidiyorsa üst çubuğa
 `data-hidden` koyar (CSS onu `translateY(-100%)` ile yukarı taşır); yukarı gidiyorsa ya da `after`'ın üstündeyse
 kaldırır. Odak üst çubuğun içindeyken (bir arama alanı, açık bir menü) hiç gizlenmez. Azaltılmış harekette üst çubuk
@@ -40,6 +40,6 @@ export const NewsLayout = () =>
 ## Sık yapılan hatalar
 
 - `header`'ı olmayan bir Layout'ta açmak: hiçbir şey olmaz.
-- İç kayan kutuları (uzun bir kod bloğu, liste paneli) olan bir ekranda kullanmak: sayfadaki her kaydırma olayı
-  görüldüğü için onların kaydırılması da sayılır; okuyucu küçük bir kutuyu kaydırırken üst çubuk gizlenebilir.
+- İçeriğin sayfada değil bir panelin içinde kaydığı bir ekranda kullanmak: yalnız sayfanın kaydırması izlendiği için üst
+  çubuk hiç gizlenmez. Kayan bir sayfanın içindeki küçük bir kutunun (uzun kod bloğu, liste) kaydırılması yok sayılır.
 - Üst çubuğu kendi `transform`'unla biçimlendirmek: gizleme kuralı da `transform` yazar; bunun yerine içeriğini sar.

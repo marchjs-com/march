@@ -94,6 +94,6 @@ input unless text is selected.
   remover) or `defineTerminalCommands`.
 - Printing HTML strings and expecting markup: use ANSI codes (`ansi.green(...)`) or pass a node.
 - Writing a long handler that never checks `io.signal`: Ctrl+C cannot stop it.
-- Forgetting the built-ins' texts are fixed: `help`'s and `clear`'s descriptions are in Turkish today. Replace them with your own
-  `help` / `clear` commands for another language.
+- Expecting your own language for the built-ins by editing them: the built-in command descriptions are English source text
+  shown in the page language (Turkish entries exist). Register your own `help` / `clear` only to change what they say.
 - Using `persist` with a shared name in two terminals: they share one history.

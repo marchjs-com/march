@@ -15,8 +15,10 @@ audio component reads its `source` prop through it.
 It calls `isAudioSource(source)`. If true it returns the same object, so a source passed down from a parent stays owned
 by the parent. If false it calls `audioSource(source, options)` and registers `onCleanup(() => s.stop())` on the current
 owner, so the microphone or demo graph is released when the component is destroyed. That cleanup requires an owner: call
-it while the component runs, not later from an event handler. The new source is not started (except number inputs, which
-start at once); call `start()` (from a user gesture for `"mic"`) and `use(el)`.
+it while the component runs, not later from an event handler. The new source starts by itself: a number input at once, any other input
+(`"mic"`, `"demo"`, an element, a stream) on the page's first user gesture (at once when the page already had one),
+which is also when a microphone gets its permission prompt. Call `use(el)` to measure. A source you made with
+`audioSource` yourself is never started or stopped here.
 
 ## Parameters
 
@@ -46,4 +48,4 @@ function Glow(props: { source: AudioSourceLike }) {
 
 - Calling it outside a component or effect: the new source then has no owner and is never stopped.
 - Reading `props.source` once and expecting a later change of the prop to switch the source: it is read at setup.
-- Expecting it to start the microphone: it only builds the source; `start()` is yours (or the component's).
+- Expecting the microphone to start at call time: it starts on the page's first gesture. For another moment, build the source with `audioSource` and call `start()` yourself.

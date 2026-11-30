@@ -45,4 +45,5 @@ function SaveStatus(props: { error: string | null }) {
 ## Sık yapılan hatalar
 
 - `<Else>`'i `If`'in içindeki bir `<div>` ya da `<Fragment>`'in içine koymak: yalnız **doğrudan** çocuk tanınır.
+- Bir `<If>` içinde iki `<Else>` yazmak: derleyici hata verir (`If`'in tek bir else dalı vardır); ikisini birleştir.
 - `<Else>`'i tek başına ya da `Switch` içinde kullanmak: hiçbir şey yapmaz (çocuklarını çizer). `Switch`'in `fallback`'ini kullan.

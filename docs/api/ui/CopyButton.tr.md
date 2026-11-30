@@ -19,7 +19,8 @@ olur, ikonu tike döner ve başarı rengini alır, sonra eski haline döner. İn
    çağırır.
 2. Başarılıysa: "kopyalandı" doğru olur, `onCopy()` çağrılır, `duration` ms sonra (varsayılan 1500) yeniden yanlışa
    döner. Kopyalandı durumundayken etiket `copiedLabel`, ikon `copiedIcon` olur; element `is-copied` sınıfını ve başarı
-   yazı rengini (ya da `copiedColor`'ı) alır.
+   yazı rengini (ya da `copiedColor`'ı) alır; düğmedeki kendi `m:color`'ın diğer zamanlardaki renktir ve kopyalandı
+   durumu bitince geri gelir.
 3. Başarısızsa: `errorText` `false` değilse, tehlike türünde bir bildirim `errorText`'i gösterir (varsayılan "Could
    not copy to the clipboard.", çevrilir); ardından `onError(hata)` çağrılır.
 
@@ -38,7 +39,8 @@ yeniden kopyalar ve yeni bir zamanlayıcı başlatır.
 - `copiedIcon` — kopyalamadan sonraki ikon. Varsayılan: tik. `false` kopyala ikonunu korur.
 - `copiedColor` — kopyalandı durumunda kullanılan renk belirteci (`"brand-blue"`). Verilmezse başarı yazı rengi
   kullanılır.
-- `duration` — kopyalandı durumunun kalma süresi, milisaniye. Varsayılan `1500`.
+- `duration` — kopyalandı durumunun kalma süresi, milisaniye. Varsayılan `1500`. Zamanlayıcı bileşene aittir: düğme
+  kaldırılınca temizlenir.
 - `errorText` — hata bildiriminin metni (metin ya da erişimci); `false` bildirim göstermez.
 - `onCopy()` — başarılı bir kopyalamadan sonra çağrılır.
 - `onError(hata)` — pano reddettiğinde çağrılır.

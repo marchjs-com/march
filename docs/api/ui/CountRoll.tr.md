@@ -25,7 +25,7 @@ ve ekran okuyucular için görünmeyen bir kopya. Bir etki; `value`, `format`, `
 
 ## Prop'lar
 
-- `value` (zorunlu) — sayı; düz değer ya da erişimci / sinyal. `null` / `undefined` görünürde `0` çizer, ekran okuyucu
+- `value` (zorunlu) — sayı; düz değer ya da erişimci / sinyal. `null` / `undefined` hiçbir şey göstermez (`0` değil), ekran okuyucu
   metnini boş bırakır.
 - `format` — `"compact"` (varsayılan): 1.000'den itibaren kısa; `"full"`: tüm rakamlar, gruplu (`1.234`); ya da kendi
   Intl biçimin için `{ format?: Intl.NumberFormatOptions; decimals?: number }` nesnesi, örneğin

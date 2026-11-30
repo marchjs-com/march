@@ -14,7 +14,8 @@
 ## Nasıl çalışır
 
 - `sprite` bir çizim nesnesine çözülür: hazır ya da `defineSprite` ile verilmiş bir ad, veya senin nesnen. Bilinmeyen
-  bir ad (ya da boş değer) kalbi gösterir. Çizimin kareleri bir kez LED resmine ayrıştırılır ve önbelleğe alınır.
+  bir ad (ya da boş değer) ya da `frames` listesi boş bir nesne kalbi gösterir. Çizimin kareleri bir kez LED resmine ayrıştırılır
+  ve önbelleğe alınır; verilen bir `fps` de önbellekteki kareleri okur, yani `fps`'i değiştirmek yeniden ayrıştırmaz.
 - İki ya da daha çok karesi olan çizim `fps` hızında oynar (prop, yoksa çizimin kendi `fps`'i, o da yoksa 4).
   `loop: false` olan çizim son karesinde durur.
 - Zaman hareket motorunun saatinden gelir: genel hareket hızı ve duraklatma uygulanır, çizim ekran dışındayken hiçbir
@@ -73,5 +74,5 @@ animasyon durur; `playing` ile ayrıca bir duraklatma sunabilirsin.
 - JSX içinde bir sinyal de okuyan satır içi yeni bir çizim nesnesi yazmak: nesne her değişimde yeniden kurulur ve
   kareleri yeniden ayrıştırılır. Çizimleri bileşenin dışında bir kez tanımla.
 - Oynarken `frameIndex`'in kareyi seçmesini beklemek: yalnız çizim oynamıyorken uygulanır.
-- Boş bir `frames` dizisi (örneğin `parseLedJson('{"frames":[]}')` sonucu): yakalanmaz ve çizim hata verir. En az bir
+- Boş bir `frames` dizisi: `{"frames":[]}` bir çizim sayılmaz (`parseLedJson` `null` verir), bu yüzden kalp görünür. En az bir
   kare ver.

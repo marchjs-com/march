@@ -77,5 +77,6 @@ parçalar atlanır. Yalnız ikonlu parçalar bir `title` ister; o, `aria-label`'
 
 - Erişilebilir ad vermemek: araç çubuğundaki bir Segmented'in görünür etiketi yoktur; `aria-label` ver.
 - `title`'sız yalnız ikonlu parçalar: ekran okuyucu adsız bir radyo duyurur.
-- Yerel form verisinde onu beklemek: girdi değil düğme çizer, hiçbir şey gönderilmez; bağlı değeri oku.
+- `name` olmadan `FormData`'da değeri beklemek: düğme çizer; yalnızca `name` verilince gizli bir girdi değeri (metin
+  olarak) yerel forma taşır.
 - Yedi uzun seçenek: satır kırar ve taranması zorlaşır; Select ya da RadioGroup kullan.

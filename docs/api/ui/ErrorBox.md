@@ -19,7 +19,8 @@ rest of the app's messages.
 `<div class="m-alert m-alert-danger m-error m-errorbox" role="alert">`.
 
 - The text is computed live from `error`, then `message`: if the value is an object with a `message`, that message is
-  shown; any other value is converted with `String(value)`; with neither, "Something went wrong." translated to the
+  shown; a plain object without one is shown as its JSON (`{"code":503}`); any other value is converted with
+  `String(value)`; with nothing to show (an empty object included), "Something went wrong." translated to the
   app's locale. Both props may be signals or accessors, so one ErrorBox can follow the latest error of a query.
 - The text is placed in a `<p class="m-errorbox-text">` as text, never as HTML, so an error message cannot inject
   markup.
@@ -78,8 +79,8 @@ the element the person was working in.
 
 ## Common mistakes
 
-- Passing an object without `message` (a JSON error body): it is shown as "[object Object]". Pass
-  `error={body.detail}` or map it to an `Error` first.
+- Passing an object without `message` (a JSON error body): the box shows its JSON, which is rarely what people should
+  read. Pass `error={body.detail}` or map it to an `Error` first.
 - Showing the raw technical message to everyone ("TypeError: Failed to fetch"): give `message` a human sentence and log
   the error yourself.
 - Expecting Retry to show progress: it only calls your function. Let the query's loading state bring back a Loader.

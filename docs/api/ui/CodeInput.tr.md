@@ -50,8 +50,9 @@ birleşimidir.
 - `boxLabel(position, length)` — her kutunun erişilebilir adı. Varsayılan "Character 2 of 6".
 - `autofocus` — açılışta ilk kutuya odaklanır.
 - `onComplete(code)` — tüm kutular dolunca bir kez çağrılır.
-- `disabled`, `readonly`, `invalid`, `labelledby`, `describedby`, `id`, `onBlur`, `class` — ortak denetim prop'ları:
-  `disabled` / `readonly` / `invalid` / `onBlur` her kutuya, etiket ve açıklama gruba gider.
+- `disabled`, `readonly`, `required`, `invalid`, `name`, `aria-label`, `labelledby`, `describedby`, `id`, `onBlur`,
+  `class` — ortak denetim prop'ları: `disabled` / `readonly` / `required` / `invalid` / `onBlur` her kutuya, etiket
+  (`aria-label`, `labelledby`) ve açıklama gruba gider; `name` ise tüm kodu yerel forma taşıyan gizli bir girdiye.
 
 ## Olaylar
 
@@ -92,8 +93,7 @@ takımını gösterir ve ilk kutu işletim sisteminin tek kullanımlık kod öne
 ## Sık yapılan hatalar
 
 - Doğrulamayı `onChange` içinde yapmak: her karakterde çalışır. `onComplete` kullan.
-- `name` ya da `required`'ın yerel bir `<form>` gönderiminde çalışmasını beklemek: kutularda `name` yoktur; bağlı
-  değeri kendin gönder.
-- Grubu `aria-label` ile adlandırmak: uygulanmaz; bir `Field` içine al ya da `labelledby` ver.
+- Her kutunun `name` ile gönderilmesini beklemek: kutularda `name` yoktur. `name` verilince gizli bir girdi birleşik
+  kodu taşır; `FormData`'da şimdiye kadar yazılan karakterlerle tek bir alan olur.
 - Oluşturduktan sonra `length` ya da `groups` değiştirmek: bir kez okunurlar; yeni bir CodeInput çiz.
 - Kodu sayı olarak saklamak: `"012345"` baştaki sıfırını kaybeder. Metin olarak tut.

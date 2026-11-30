@@ -33,8 +33,8 @@ You can mix them: a prop wins over the matching part of `history`. For each butt
 - **tooltip** (`title`) is the name plus the shortcut in parentheses: by default `mod+z` and `mod+shift+z`, shown as
   Ctrl / ⌘ for the platform.
 
-The component only **shows** the shortcut. Binding the keys is the editor's job (a `keydown` handler or `key()` from
-`march/ui`).
+The component only **shows** the shortcut. Binding the keys is the editor's job (`undoKeys()` from `march/ui` handles
+mod+Z, mod+Shift+Z and mod+Y in one call, or use a `keydown` handler or `key()`).
 
 ## Props
 

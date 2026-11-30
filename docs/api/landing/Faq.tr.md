@@ -66,5 +66,6 @@ bölgedir; yazdıktan sonra eşleşme sayısı duyurulur.
 
 - Varsayılan düzende `title` ya da `lead` vermek: yalnız `split`'te çizilirler.
 - `q` içine işaretleme koymak: o bir metindir (aramada ve satır kimliği olarak da kullanılır). İşaretlemeyi `a`'ya koyun.
-- Yinelenen sorular: satırı soru metni tanımlar; her `q` benzersiz olsun.
+- Bir soruyu tekrarlamak: çalışır (tekrarlanan `q`, akordeon kimliğine yerini ekler; her satır kendi başına açılır), ama
+  okuyucu iki aynı başlık görür; birini yeniden yaz.
 - Aramanın düğüm olan cevapların içindeki sözcükleri bulmasına güvenmek: yalnız metin cevaplar aranır; `keywords` ekleyin.

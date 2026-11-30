@@ -15,8 +15,8 @@ dilde yeniden çizilir ve `<html lang dir>` güncellenir. Listeyi sen verirsin; 
 
 Değeri geçerli `locale()` olan, kompakt (`m-select-sm`) bir `Select` çizer. Kullanıcı bir kayıt seçince `setLocale(value)`
 çağrılır; o, `loadLocale` ile kaydedilmiş tembel bir paket varsa önce onu yükler, sonra dili ayarlar ve `<html>` üzerine
-`lang` ile `dir` (sağdan sola diller için `rtl`) yazar. `onChange`, geçiş başlatıldıktan hemen sonra çağrılır (tembel
-paketin yüklenmesini beklemez).
+`lang` ile `dir` (sağdan sola diller için `rtl`) yazar. `onChange`, `setLocale` bittikten sonra çağrılır; yani tembel
+bir paket gerekiyorsa yeni dil o sırada yüklenmiş ve etkindir.
 
 `options` bir dizi ya da erişimci olabilir; liste çalışma zamanında değişebilir. Her kayıt `{ value: "tr", label:
 "Türkçe" }` ya da hem değer hem etiket olarak kullanılan düz metindir. Her dilin **kendi adını** göster ("Deutsch",
@@ -28,7 +28,7 @@ Seçimde boş seçenek yoktur (`placeholder` kapalı) ve erişilebilir adı `lab
 
 - `options` — diller: `{ value, label }` nesneleri ya da metinler; bir değer ya da listeyi döndüren fonksiyon. Zorunlu.
 - `label` — seçim kutusunun erişilebilir adı (varsayılan "Language"; `t` ile çevrilir).
-- `onChange` — `setLocale` başlatıldıktan sonra seçilen dil koduyla çağrılır. Seçimi kaydetmek için kullan
+- `onChange` — `setLocale` bittikten sonra (tembel paket o sırada yüklenmiştir) seçilen dil koduyla çağrılır. Seçimi kaydetmek için kullan
   (`localStorage`, profil).
 - `class` — seçim kutusuna ek sınıflar.
 

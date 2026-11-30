@@ -30,8 +30,8 @@ yapar.
 ## Prop'lar
 
 - `value` / `bind:value` — seçili cihaz kimliği; `""` "Panele sığdır" demektir. `onChange(id)` her seçimi bildirir.
-- `landscape` — bir `Signal<boolean>`. Verilince Dikey / Yatay anahtarı görünür, siluetler ve boyutlar döner ve anahtar
-  sinyale yazar (aynı sinyal nesnesini DevicePreview'e de ver).
+- `landscape` — bir değer ya da `bind:landscape`. Verilince Dikey / Yatay anahtarı görünür, siluetler ve boyutlar döner.
+  Sinyal nesnesine anahtar da yazar (aynı sinyal nesnesini DevicePreview'e de ver); düz değer yalnız görünümü sürer.
 - `fit` — `true` üst satırda bir "Panele sığdır" düğmesi (değeri `""`) gösterir; bir metin verirsen düğmenin yazısı olur.
 - `devices` — gösterilecek liste. Varsayılan: katalog ve kullanıcının kendi cihazları (`allDevices()`). Reaktif.
 - `group` — ilk gösterilen grup: `"all"` (varsayılan), `"phone"`, `"tablet"`, `"desktop"`, `"mine"` ya da sekmeleri
@@ -73,7 +73,7 @@ Formdaki her alanın görünür bir etiketi vardır; kendi cihazının silme dü
 
 - Yalnızca `value={$device}` yazmak: seçici okur ama geri yazamaz. `bind:value={$device}` kullan ya da
   `onChange={(id) => $device = id}` ekle.
-- `landscape={$land}` vermek: prop sinyal nesnesinin kendisini ister, düz bir değer çalışmaz (`false` anahtarı gizler,
-  `true` seçici onu çağırınca hata atar). `signal(false)` ile oluştur.
-- Kioskı Masaüstü sekmesinde aramak: Masaüstü sekmesi yalnızca `kind: "desktop"` olanları gösterir; `"screen"`
-  cihazları Tümü altında, "Masaüstü ve ekranlar" bölümünde görünür.
+- Düz `landscape={$land}` verip anahtarın `$land`'i değiştirmesini beklemek: düz değer yalnız okunur. Anahtar geri yazsın
+  istiyorsan `bind:landscape={$land}` ya da bir `signal(false)` nesnesi kullan.
+- Kioskı Masaüstü sekmesinde aramak: Masaüstü sekmesi `kind: "desktop"` yanında `"screen"`
+  cihazlarını da içerir; Tümü altında "Masaüstü ve ekranlar" bölümünde dururlar.

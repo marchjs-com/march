@@ -36,7 +36,9 @@ inside `min` / `max` with `clampIso`.
 - `onChange(iso)` — called on every pick, like on any March control.
 - `onPick(iso)` — called after a pick; DatePicker uses it to close its popover.
 - `min`, `max` — ISO dates; days before / after are `aria-disabled` and cannot be picked. Live.
-- `isDisabled(iso)` — return `true` for any other day that cannot be picked (holidays, full days).
+- `isDisabled(iso)` — return `true` for any other day that cannot be picked (holidays, full days). A signal read inside
+  it updates the days.
+- `disabled`, `readonly` — no day can be picked; the months can still be browsed.
 - `firstDay` — first column: `0` Sunday … `6` Saturday. Default: from the locale (Monday when the browser has no week
   data).
 - `locale` — language of the month and weekday names. Default: the app locale (`march/i18n`).
@@ -90,9 +92,9 @@ calls `onEscape`. Each day button has a full spoken name ("Saturday March 14, 20
 
 - Passing a `Date` object: the value must be an ISO string. Convert with `date.toISOString().slice(0, 10)` (careful: that
   is the UTC day) or build `"YYYY-MM-DD"` yourself.
-- Expecting `isDisabled` or `renderDay` to react to a signal on their own: they are read when the grid is drawn or the
-  cursor moves, not tracked. Pass `min` / `max` for live limits; for other changing data, draw the Calendar again
-  (for example inside an `<If>`) when the data changes.
-- Using `disabled` / `readonly`: Calendar ignores them; to block picking, make `isDisabled` return `true` or do not
-  render it.
+- Expecting `renderDay` to redraw when the data it shows changes: the day cells are redrawn when the month changes or
+  when you pass a different `renderDay` function, not when a signal read inside it changes. Pass a new function (or draw
+  the Calendar again) when that data changes.
+- Expecting `disabled` / `readonly` to freeze the month: they only stop picking (`aria-disabled` / `aria-readonly` on
+  the grid); the person can still browse months.
 - Expecting `rangeFrom` / `rangeTo` to build a range on click: they only highlight. DateRangePicker builds ranges.

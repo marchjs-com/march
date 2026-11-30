@@ -7,7 +7,7 @@ key of `TreeEditor` call.
 
 - Deleting one key or list item inside a JSON signal.
 - Paired with `renameAt` and `insertAfter` to build your own structure editor.
-- Do not use it to empty the root: see below.
+- Do not use it to empty the root: the empty path keeps the root (see below).
 
 ## Parameters
 
@@ -35,8 +35,8 @@ removeAt($data, ["nope", "x"]); // path does not exist: throws, check with getAt
 
 ## Common mistakes
 
-- Calling it with the empty path: there is no parent to remove from, so you get an unchanged copy, not an empty
-  document. Assign the new root yourself.
+- Calling it with the empty path: there is no parent to remove from, so the root is returned as it is (the root is kept),
+  not an empty document. Assign the new root yourself.
 - Removing several array items one after another by their old indexes: after each removal the indexes shift. Remove from
   the highest index down.
 - Removing under a missing parent: the helper does not check; test with `getAt` first (it throws when the parent is

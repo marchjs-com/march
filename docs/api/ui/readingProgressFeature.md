@@ -13,7 +13,7 @@ much of a long article is left. It is off by default; turn it on per layout or p
 When the feature starts it adds a `div.m-reading-progress` at the end of `<body>` (a fixed, full-width strip above the
 sticky header, with `pointer-events: none`). After the first paint it loads `Progress` and the scroll engine in their
 own chunks and draws a `Progress` line without a track inside it; the line's fill is scaled by the page's scroll
-position, from the inline start (mirrored in right-to-left pages). Because it is information and not decoration, it
+position, from the inline start (mirrored in right-to-left pages), and it sets `aria-valuenow` on the bar as the reader scrolls. Because it is information and not decoration, it
 keeps moving when the user prefers reduced motion. It is hidden when printing. The bar and the scroll listener are
 removed when the layout (or the page that started it) goes away.
 

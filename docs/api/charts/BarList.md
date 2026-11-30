@@ -18,7 +18,7 @@ not fit) and the formatted value.
 
 - **Items:** from `data` each row becomes `{ key, label, value, datum, index }`, where `label` comes from `x` (default
   `"label"`) and `value` from `y` (default `"value"`; with a list, the first). Values that cannot be read as a number count as 0.
-  The row's key is its label.
+  The row's key is its label; a repeated label gets a distinct key (the label plus its occurrence number), so two "A" rows stay two rows.
 - **Order and cut:** sorted by value, largest first, unless `sort={false}`; then cut to `limit` rows.
 - **Bar length:** `value / max × 100 %`, where `max` defaults to the largest value shown. Negative values draw no bar.
 - **Live data:** `data`, `sort`, `limit`, `max`, `format` and `color` may be signals or accessors. On a change, widths
@@ -38,7 +38,7 @@ not fit) and the formatted value.
 - `max` — the value of a full bar. Default: the largest value shown.
 - `color` — palette slot of the bars (0-based). Default 0. `colors` — CSS colours; the first one is used.
 - `title` — accessible name of the list (`aria-label`).
-- `empty` — shown when there are no rows. Default "No data".
+- `empty` — shown when there are no rows. Default "No data" (translated into the page's language).
 - `animate` — `true` (default spring), `false`, an easing name or `{ duration, easing, stagger, delay, enter, update,
   exit }`; `stagger` grows the bars one after another.
 - `class` — extra classes on the root.
@@ -86,8 +86,8 @@ under reduced motion.
 
 ## Common mistakes
 
-- Two rows with the same label: the label is the row key, so they collide (animations and clicks mix up). Make labels
-  unique (`"Paris (FR)"`).
+- Two rows with the same label look alike to the reader: every row has its own key and `rank`, so selecting and animation
+  work, but the labels read as duplicates. Make them unique (`"Paris (FR)"`) when people must tell them apart.
 - Expecting several series: only the first `y` is used. Use a BarChart for grouped values.
 - Setting `max` lower than some values: those bars are all simply full and no longer show the difference. Leave
   `max` unset or use the real maximum.

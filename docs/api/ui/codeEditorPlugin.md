@@ -17,7 +17,7 @@ The plugin has the id `march.code`. When a panel is drawn, it builds a `CodeEdit
 - **Suggestions.** The `"language"` service (marchLanguagePlugin) answers first. In places it does not own (after a dot,
   inside plain code), `typescript`'s completions (the whole JS / TS / DOM API) are added; without the TypeScript plugin
   your `complete` option is used. March snippets (`comp`, `sig`, `eff`...) are offered for scripts. Rows have source
-  chips (file, March, TS, JS, All) and the chosen chip is remembered in localStorage.
+  chips (File, March, TS, JS, All) and the chosen chip is remembered in localStorage.
 - **Problems.** TypeScript's errors and warnings are underlined (red, amber) and counted under the code with the first
   one's line and text.
 - **Hover, F12 (definition), F2 (rename), Shift+Alt+F (format), Shift+F12 (references), Ctrl+. (fixes), signature help,
@@ -74,4 +74,5 @@ function Ide() {
   editor alone gives colouring and basic editing.
 - Calling it with a panel that has `content` instead of `file`: only file panels are drawn by file types.
 - Setting `save` and expecting the toast too: `save` replaces the default "Saved" note.
-- The problem count under the code is currently written in Turkish ("hata", "uyarı") whatever the page language.
+- Expecting the problem count under the code to be fixed text: it follows the page language ("2 errors, 1 warning" in
+  English, "2 hata, 1 uyarı" in Turkish), like the "File" source chip.

@@ -49,8 +49,10 @@ characters joined.
 - `boxLabel(position, length)` — accessible name of each box. Default "Character 2 of 6".
 - `autofocus` — focus the first box on mount.
 - `onComplete(code)` — called once when all boxes are filled.
-- `disabled`, `readonly`, `invalid`, `labelledby`, `describedby`, `id`, `onBlur`, `class` — the common control props:
-  `disabled` / `readonly` / `invalid` / `onBlur` go on every box, the label and description on the group.
+- `disabled`, `readonly`, `required`, `invalid`, `name`, `aria-label`, `labelledby`, `describedby`, `id`, `onBlur`,
+  `class` — the common control props: `disabled` / `readonly` / `required` / `invalid` / `onBlur` go on every box, the
+  label (`aria-label`, `labelledby`) and description on the group, and `name` on a hidden input that carries the whole
+  code into a native form.
 
 ## Events
 
@@ -91,8 +93,7 @@ numeric pattern, and the first box accepts the operating system's one-time-code 
 ## Common mistakes
 
 - Verifying in `onChange`: it fires for every character. Use `onComplete`.
-- Expecting `name` or `required` to work in a native `<form>` post: the boxes carry no `name`; send the bound value
-  yourself.
-- Using `aria-label` to name the group: it is not applied; wrap it in a `Field` or pass `labelledby`.
+- Expecting each box to post under `name`: the boxes carry no `name`. With `name` a hidden input holds the joined code,
+  so `FormData` has one field with the characters typed so far.
 - Changing `length` or `groups` after creation: they are read once; draw a new CodeInput instead.
 - Storing the code as a number: `"012345"` would lose its leading zero. Keep it a string.

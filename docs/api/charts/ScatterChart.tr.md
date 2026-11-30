@@ -18,7 +18,7 @@ noktadır ve anahtarlı bir listeden çizilir: yeni noktalar büyüyerek girer, 
 kayar, kaybolanlar küçülerek çıkar.
 
 - **Veri.** `data` satır listesidir; `x` ve `y` (varsayılan anahtarlar `"x"` ve `"y"`) sayıları okur (anahtar ya da
-  getter). x ya da y'si sonlu sayı olmayan satırlar atlanır. İlk değerler tarihse zaman ekseni algılanır (`xType`
+  getter). x ya da y'si sonlu sayı olmayan satırlar atlanır. İlk 20 satırın x'i hep tarihse zaman ekseni algılanır (`xType`
   `"linear"` ya da `"time"`'ı zorlar).
 - **Kimlik.** Bir noktanın kimliği, veri değişince hangi noktanın nereye gideceğini belirler. `key` ver (anahtar ya da
   getter), ya da `label` ver; yoksa satır sırası kullanılır. Aynı kimlikler `#1`, `#2` ekini alır.

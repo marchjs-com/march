@@ -102,7 +102,8 @@ highlight. A band behind the active bin and the tooltip follow the keyboard. Leg
   use a BarChart.
 - Expecting exactly `bins={7}` bars: the count is rounded to nice thresholds; use `binWidth` for exact control.
 - Expecting `domain={[0, 97]}` to end the last bin at 97: bin edges are rounded outward to the bin width, so the last
-  bin can reach 100 and values up to that edge are counted.
+  bin can reach 100. Values above 97 are still left out of the chart (outside the `domain`), so the last bin is only
+  partly filled.
 - A curve over a group with a single value: the normal and KDE curves need at least two values, so that group draws
   bars only.
 - Reading density heights as counts: with `density`, the area (height × width) is the share, not the height.

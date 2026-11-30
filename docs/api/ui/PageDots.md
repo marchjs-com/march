@@ -68,7 +68,7 @@ A read-only position, for example in a story header: `<PageDots count={5} value=
 
 Interactive: a `group` named by `labels.group`, with one button per page named "Page n"; the current one has
 `aria-current="true"` and is the only Tab stop. ← / → (↑ / ↓ when vertical, mirrored in right-to-left text) move to the
-previous or next page and select it; Home and End go to the first and last. Keys stop at the ends; they do not wrap.
+previous or next page and select it; Home and End go to the first and last. Keys stop at the ends; they do not wrap, and an arrow key at either end does not call `onChange` again with the same page.
 The clickable area around each dot is larger than the dot. Read-only: a single `role="img"` named "Page n of N", or
 hidden entirely with `decorative`. With reduced motion the dot does not animate its size.
 

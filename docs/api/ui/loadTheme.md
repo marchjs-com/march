@@ -21,8 +21,14 @@ time, for example while the pointer hovers a preview card.
   or `themes/<id>.css` under the app's root (see `setThemeBase`; `march build` copies the files; an app on the CDN
   finds them through `<meta name="march-themes">`). The stylesheet comes from your own origin, so a strict
   `style-src 'self'` policy is fine.
-- Calling it again for the same theme returns the same promise: the file is never fetched twice.
-- The promise **never rejects**: it resolves `true` when the file loaded and `false` when it could not.
+  The address goes through `appUrl()` as it is (there is no `http://localhost` fallback).
+- Calling it again for the same theme returns the same promise: the file is not fetched twice. If the theme's `href`
+  changed since (for example `registerThemes` gave it one after the first call), the stale link is replaced and anyone
+  waiting on it gets the new answer.
+- The promise **never rejects**: it resolves `true` when the file loaded and `false` when it could not. A link that
+  failed is removed, so the next call tries again.
+- A colour theme saved by the page at load, before your `registerThemes` ran, is loaded again from its registered
+  `href` or `load()` once it is registered.
 
 ## Parameters
 

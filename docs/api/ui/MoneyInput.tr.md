@@ -18,9 +18,10 @@ değişince izler) ve `NumberInput`'u şu canlı ezmelerle çağırır:
 
 - `decimals` — `props.decimals`, yoksa para biriminin küçük birim basamakları (EUR / USD / TRY için `2`, JPY / KRW
   için `0`).
-- `minDecimals` — aynı sayı; alandan çıkınca `3`, `3.00` olarak gösterilir.
+- `minDecimals` — `props.minDecimals`, yoksa `decimals` ile aynı sayı; alandan çıkınca `3`, `3.00` olarak gösterilir.
 - `grouping` — `props.grouping`, yoksa `true` (`1.250,00`).
-- `prefix` / `suffix` — para biriminin dar simgesi (`$`, `€`, `₺`), dilin koyduğu tarafta; diğer taraf boştur.
+- `prefix` / `suffix` — verdiysen seninkiler, yoksa para biriminin dar simgesi (`$`, `€`, `₺`), dilin koyduğu tarafta;
+  diğer taraf boştur.
 
 Yazma, `min` / `max`, ok adımları ve geri kalanı NumberInput'unkidir: dilin ayırıcıları, ondalık ayırıcı olarak `,` ya
 da `.`, para biriminin ondalıklarını aşan rakamın reddi.
@@ -67,7 +68,8 @@ yanında çerçevenin içinde düz metindir; ekran okuyucu onu alanla birlikte o
 
 - Sent olarak saklamak: değer ana birimdedir (`12.5`). API'n tam sayı sent istiyorsa 100 ile kendin çarp ve yuvarla
   (`Math.round($price * 100)`).
-- Kendi `prefix` / `suffix`'ini vermek: MoneyInput ikisini de para biriminden ayarlar, seninkiler değiştirilir. Özel bir
-  birim için NumberInput kullan.
+- Kendi `prefix` / `suffix`'ini verip para simgesinin de durmasını beklemek: seninkiler o taraftaki simgenin yerini
+  alır; simge yanlarına eklenmez.
 - `currency`'yi değiştirip sayının çevrilmesini beklemek: yalnızca simge ve ondalıklar değişir.
-- `minDecimals` vermek: yok sayılır; gösterilen ondalıklar `decimals`'ı (ya da para birimini) izler.
+- `minDecimals`'ı `decimals`'tan büyük vermek: yazma `decimals`'ta durur, fazladan doldurmanın anlamı olmaz.
+  `minDecimals`'ı `decimals`'a eşit ya da küçük tut.

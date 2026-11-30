@@ -92,6 +92,3 @@ düğmeleri yoktur.
 - `scale` ile `step`'i saklanan birimde düşünmek: adım gösterilen birimdedir (PercentInput'ta `step={5}` %5'tir).
 - `max`'tan büyük yazılan değerin yazarken sıkıştırılmasını beklemek: fazla rakam reddedilir; sıkıştırma çıkışta olur.
 - Baştaki sıfırları olan kodları (`007`) NumberInput'ta saklamak: `7` sayısı saklanır. TextInput kullan.
-- Bu sürümde `scale`'i (`1` dışında) `decimals` ile birlikte kullanmak: çıkıştaki ve ok tuşlarındaki yuvarlama yanlış
-  birimde yapılır (`scale={100}` ve `decimals={2}` ile saklanan değer tam sayıya yuvarlanır). Düzeltilene kadar bu
-  birleşimden kaçın; PercentInput'a bak.

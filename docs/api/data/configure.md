@@ -17,8 +17,9 @@ when a query runs, so call it **before** your first query.
 - `retryDelay` — wait before the first retry in ms; it doubles each time (300, 600, 1200 …). Default `300`.
 - `staleTime` — how long (ms) a cached result counts as fresh: while fresh it is shown without a request. Default `0`
   (always refetch in the background).
-- `cacheTime` — declared (default 5 minutes) but **not used** by the current code: cached entries stay until
-  `clearCache()` or `invalidate()`.
+- `cacheTime` — how long (ms) cached data may stay once it is older than that and no mounted query uses it (default
+  5 minutes). Such entries are dropped before the next request; data a query on screen shows, and requests in flight,
+  are kept. `clearCache()` and `invalidate()` drop entries at once.
 - `refetchOnFocus` — refetch when the window regains focus or the tab becomes visible. Default `true`.
 - `isRetryable` — `(error) => boolean` replacing the built-in rule. The built-in rule retries network errors
   (`TypeError`), HTTP 408, 429 and 5xx, and errors marked `transient: true`; never an aborted request.
@@ -46,5 +47,6 @@ configure({
 ## Common mistakes
 
 - Calling it after queries already ran: they have already read the old defaults.
-- Expecting `cacheTime` to expire data.
+- Confusing `cacheTime` with `staleTime`: `staleTime` decides when data is refetched, `cacheTime` when unused data is
+  thrown away.
 - Setting `retry` for a mutation that is not safe to repeat: mutations do not retry.

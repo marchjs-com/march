@@ -103,7 +103,8 @@ Etkin kutunun arkasındaki bant ve ipucu klavyeyi izler. Gösterge ögeleri `ari
   için BarChart kullan.
 - `bins={7}` ile tam 7 çubuk beklemek: sayı düzgün eşiklere yuvarlanır; kesin denetim için `binWidth` kullan.
 - `domain={[0, 97]}` ile son kutunun 97'de bitmesini beklemek: kutu kenarları kutu genişliğine dışa doğru yuvarlanır,
-  son kutu 100'e uzanabilir ve o kenara kadarki değerler sayılır.
+  son kutu 100'e uzanabilir. 97'nin üstündeki değerler yine de çizelgeye girmez (`domain` dışındadır); son kutu yalnız
+  kısmen dolar.
 - Tek değerli bir grubun üstünde eğri beklemek: normal ve KDE eğrileri en az iki değer ister; o grup yalnızca çubuk
   çizer.
 - Yoğunluk yüksekliklerini sayı gibi okumak: `density` ile pay yükseklik değil, alandır (yükseklik × genişlik).

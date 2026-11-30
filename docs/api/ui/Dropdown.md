@@ -25,8 +25,8 @@ Dropdown returns two nodes: the trigger and the panel region. It keeps one signa
   opening and effects inside are cleaned up on close. Keep values you want to survive in signals outside the Dropdown.
 - `children` may be a function with a parameter: it receives `close(refocus?)`. Call `close()` from a "Done" or
   "Apply" button; `close(true)` also moves focus back to the trigger.
-- Focus is **not** moved into the panel when it opens; the panel itself is focusable (`tabindex="-1"`). If the content
-  starts with a field the user should type in, focus it yourself (for example with `autofocus`).
+- Focus moves into the panel when it opens: to the element marked `data-autofocus`, else the first focusable element,
+  else the panel itself (`tabindex="-1"`). Mark the field the user should type in with `data-autofocus`.
 
 ## Props
 
@@ -67,8 +67,8 @@ function StatusFilter(props: { statuses: string[]; apply: (picked: string[]) => 
 
 The trigger is a native button with `aria-haspopup="dialog"` and `aria-expanded`; Enter and Space open it. The panel
 is `role="dialog"` with the label as its name. Escape closes and returns focus to the trigger; `close(true)` from your
-own button does the same. Because opening does not move focus, make sure keyboard users can reach the content: focus
-the first field yourself, or keep the panel's content short and reachable.
+own button does the same. Opening moves focus to the first focusable element in the panel (or the one marked `data-autofocus`), so keyboard
+users land in the content right away.
 
 ## Common mistakes
 

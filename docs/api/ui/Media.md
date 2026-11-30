@@ -24,7 +24,7 @@ read when the element is built.
 - Image: `<img loading="lazy" decoding="async">` with `alt` (default `""`).
 - Video: `<video>` with `controls` (unless `controls={false}`), `playsinline`, `preload="metadata"` (only the
   first bytes load until played), `poster`, and `autoplay` / `loop` / `muted` when set.
-- Audio: `<audio>` with `controls`, `preload="auto"`, `autoplay` / `loop` when set.
+- Audio: `<audio>` with `controls`, `preload="auto"`, `autoplay` / `loop` / `muted` when set.
 - The element sits in a centred `.m-media-wrap`. If it fires `error`, it is replaced by a
   `<p class="m-media-fallback" role="status">` with `fallback` or "Could not load media".
 - Addresses pass through March's URL check: `http(s)`, relative and `blob:` URLs work; anything else (a `javascript:` URL)
@@ -39,7 +39,7 @@ read when the element is built.
 - `controls` — native player controls for video and audio. Default `true`.
 - `autoplay` — starts by itself. Default `false`. Browsers usually allow it only when the media is muted.
 - `loop` — plays again from the start. Default `false`.
-- `muted` — a video starts muted. Default `false`.
+- `muted` — a video or audio clip starts muted. Default `false`.
 - `size` — `"sm"`: a 4 rem square thumbnail (cropped); `"md"`: at most 12 rem tall. Default: up to 75 % of the
   viewport height.
 - `fallback` — text or a node for "failed" and "no src"; accepts an accessor. Defaults translated.
@@ -75,6 +75,5 @@ it.
 
 - Expecting `kind="auto"` to detect a file served without an extension (`/files/123`): it falls back to `"image"`;
   pass `kind` yourself.
-- Passing `muted` for an audio clip: only video gets the `muted` attribute.
 - Changing `src` on a playing video and expecting playback to continue: a new element is built, playback restarts.
 - Putting `class` on Media to size the wrapper: it goes on the `<img>` / `<video>` / `<audio>`.

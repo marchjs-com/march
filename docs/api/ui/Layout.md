@@ -22,7 +22,7 @@ switched on or off by name. Pages inside the layout can add to it or swap a regi
 draws one of two things:
 
 - **No region given** (and `framed` not set): a `<div class="m-layout">` with `display: contents`, so it adds no box;
-  only its features and corners do anything.
+  only its features and corners do anything. There is no `<main>` then, so `region("main")` is `null`.
 - **Any region given**: the frame. A skip link (`a.m-skip` → `#main`), the nav as `<aside class="m-shell-nav">`, then a
   body column with `top`, a sticky `<header>`, a row of `<main id="main" tabindex="-1">` and the `aside`, and the
   `<footer>`. Below 1100 px the aside turns into a bottom sheet; a "Panel" button appears in the bottom-start corner to
@@ -48,7 +48,8 @@ The component provides its API through `LayoutContext`; components inside read i
 - `children` — the page content, rendered inside `<main>`.
 - `corners` — content for the page corners: `{ "top-end": <Status/>, "bottom-start": [a, b] }`, a node or a list each.
 - `features` — the page-wide behaviours. An object by name: `true` on, `false` off, an object = on with those options,
-  a function = your own feature under that name. A list (`[scrollToTopFeature({ threshold: 600 })]`) replaces the
+  a function = your own feature under that name (the function is wrapped, never changed; features without a name
+  get unique names, so one no longer stops another). A list (`[scrollToTopFeature({ threshold: 600 })]`) replaces the
   defaults; a function `(defaults) => list` edits them. `Layout`'s defaults are `scrollToTop` and `routeFocus`.
 - `titleTemplate` — the document title pattern Page writes through: `"%s · Acme"`. Default `"%s"`.
 - `framed` — `true` draws the frame even with no regions. Default: on when any region is given.
@@ -97,8 +98,9 @@ to `<main>` after each route change and the new document title is announced.
 
 ## Common mistakes
 
-- Expecting `useLayout().set("aside", …)` or Page's `layout={{ aside }}` to create a region: only regions the Layout
-  itself was given are drawn. Give the layout an (even empty) `aside` if pages fill it.
+- Expecting a region to stay hidden when the Layout was not given it: `useLayout().set("aside", …)` or Page's
+  `layout={{ aside }}` fills that slot for as long as the caller lives, and the frame classes follow. Give the layout
+  the region itself when it should always be there.
 - Passing a list to `features` to add one feature: a list replaces the defaults, so back-to-top and route focus are
   gone. Use the object form (`{ readingProgress: true }`) to add.
 - Wrapping each page in its own `<Layout>`: put one Layout at the root and use **Page** (with `layout`, `corners`,

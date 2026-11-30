@@ -21,7 +21,7 @@ content is redrawn when it changes.
 What it understands: headings (`#` … `######`), paragraphs with line breaks, bullet and numbered lists, task lists
 (`- [x]` with a disabled checkbox), block quotes, fenced code blocks (with a `language-…` class for highlighting),
 horizontal rules, inline `code`, **bold**, *italic*, ~~strike~~, links, `<https://…>` autolinks, images and mentions
-(`[@Name](mention:id)`). It does not understand tables, nested lists, footnotes or raw HTML (shown as text).
+(`[@Name](mention:id)`). Lists nest (a list indented under an item belongs to that item). It does not understand tables, footnotes or raw HTML (shown as text).
 
 Safety: links must pass `isSafeLink` (otherwise they become plain text), outside links get
 `rel="noopener noreferrer nofollow"`, images load only from `https`.

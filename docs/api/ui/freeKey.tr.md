@@ -6,7 +6,7 @@ vermek ve `server` kopyasının `server_copy` olmasını hiçbir şeyin üzerine
 
 - Bir nesneye girdi ekliyorsun ve ad henüz kullanıcı tarafından seçilmedi.
 - Bir girdiyi çoğaltıyorsun ve benzersiz ad gerekiyor: `freeKey(parent, "item_copy")`.
-- `insertAfter` (anahtar ister) ve `updateAt` ile birlikte.
+- `insertAfter` (yeni girdinin anahtarını alır) ve `updateAt` ile birlikte.
 
 ## Parametreler
 

@@ -56,7 +56,7 @@ recomputes only what depends on it.
 - `marks` — reference marks across the categories: `{ y: 40, label: "Target" }`, a band `{ y: [30, 50] }`, or a statistic
   of all values `{ y: "average" }`. On a horizontal plot they are drawn along the horizontal value axis.
 - `legend` — off by default here; `true` / `"bottom"` / `"right"` shows one toggle per category, which hides it.
-- `title`, `description`, `empty` (text shown without data, default "No data"), `colors` (one per category, otherwise
+- `title`, `description`, `empty` (text shown without data, default "No data", translated), `colors` (one per category, otherwise
   the theme palette), `class`, `width`, `height`, `export` (PNG / SVG / CSV buttons) — the shared chart props.
 - `xLabel` — header of the category column in the hidden table (default "Category").
 - `tooltip` — `true` (default), `false` or `(point) => content`.

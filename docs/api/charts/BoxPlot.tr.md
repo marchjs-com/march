@@ -57,7 +57,7 @@ bağlı olan kısmı yeniden hesaplar.
   değerlerin bir istatistiği `{ y: "average" }`. Yatay çizimde yatay değer ekseni boyunca çizilir.
 - `legend` — burada varsayılan kapalıdır; `true` / `"bottom"` / `"right"` her kategori için bir düğme gösterir, düğme
   kategoriyi gizler.
-- `title`, `description`, `empty` (veri yokken yazı, varsayılan "No data"), `colors` (kategori başına bir renk, yoksa
+- `title`, `description`, `empty` (veri yokken yazı, varsayılan "No data", çevrilir), `colors` (kategori başına bir renk, yoksa
   tema paleti), `class`, `width`, `height`, `export` (PNG / SVG / CSV düğmeleri) — ortak grafik prop'ları.
 - `xLabel` — gizli tablodaki kategori sütununun başlığı (varsayılan "Category").
 - `tooltip` — `true` (varsayılan), `false` ya da `(point) => content`.

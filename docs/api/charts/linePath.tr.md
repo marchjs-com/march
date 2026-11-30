@@ -15,8 +15,8 @@ Noktalar ekran koordinatında `[x, y]`'dir (y aşağı doğru büyür). `null` g
 boşluktur.
 
 - Varsayılan olarak ardışık noktaların her dizisi kendi alt yolunu (`M…`) oluşturur; boşluk çizgiyi böler.
-- `connect = true` ile boşluklar kaldırılır ve çizgi kalan noktalardan tek parça geçer (yalnız `null` girişler atlanır, sonlu
-  olmayanlar atlanmaz).
+- `connect = true` ile boşluklar kaldırılır ve çizgi kalan noktalardan tek parça geçer (`null` girişler ve sonlu olmayan
+  noktalar birlikte atlanır; varsayılan kipteki boşluklar gibi).
 - Tek noktalık dizi `M x,y` verir; çizilecek bir şey yoktur.
 
 `curve` şunlardan biridir:

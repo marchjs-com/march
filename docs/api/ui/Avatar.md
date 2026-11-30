@@ -23,7 +23,7 @@ content updates.
 - What is drawn inside, in order of priority: your `children`; otherwise the image when `src` is set and has not failed;
   otherwise `text`; otherwise `icon`; otherwise the initials of `name` (`"?"` when there is no name).
 - The image is an `<img alt="">` with `loading="lazy"` by default. If it fires `error`, the avatar switches to the
-  letters for good (it remembers the failure for the life of the component).
+  letters; a new `src` after a failed one is tried again.
 - The background colour comes from a hash of the name: one of eight theme category colours (`--m-cat-1` …
   `--m-cat-8`), drawn as a soft gradient. Give `color` (a theme colour token such as `"brand-orange"` or `"neutral"`)
   and that one colour is used instead, written as `data-m-color` on the root.
@@ -79,6 +79,4 @@ profile, wrap it in a link or a Button that carries the name.
 
 - Writing `alt` or `title` to name it: the name is `label` (or `name`); the inner `<img>` is always `alt=""`.
 - Leaving out `decorative` when the name is printed beside the avatar: screen readers then say the name twice.
-- Changing `src` to a new address after an earlier one failed: the avatar keeps the letters, because the failure is
-  remembered. Re-create the avatar (for example inside a keyed `<For>` row) when the picture really changes.
 - Passing a CSS colour (`"#f60"`) to `color`: it takes a theme colour token (`"brand-orange"`, `"neutral"`, …).

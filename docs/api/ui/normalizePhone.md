@@ -6,8 +6,11 @@ importing a CSV of contacts, before comparing two numbers, or on a server that r
 ## Parameters
 
 - `raw` — anything; it is turned into a string (`null` / `undefined` become `""`).
-- `country` — optional calling code **with** the plus sign (`"+90"`, `"+44"`). It is put in front of a national
-  number (one that starts with neither `+` nor `00`) after its leading zeros (the trunk prefix) are removed.
+- `country` — optional: the calling code (`"+90"`, `"90"`) or an ISO country code (`"TR"`, `"GB"`). Its calling code
+  is put in front of a national number (one that starts with neither `+` nor `00`) after its leading zeros (the trunk
+  prefix) are removed. An ISO code is looked up in the phone formats (`dialCode` in `march/mask`), which must be loaded
+  (`loadPhoneFormats`, which PhoneInput does); with an unknown country, or before they are loaded, the digits are
+  returned unchanged.
 
 ## Returns
 
@@ -16,8 +19,8 @@ A string of digits with at most one leading `+`, or `""` when `raw` has no digit
 1. Every character that is not a digit or `+` is removed; a `+` that is not the first character is dropped.
 2. A number that starts with `+` is returned as it is.
 3. A number that starts with `00` (the international prefix) becomes `+` and the rest.
-4. Otherwise, with `country`, the leading zeros are removed and `country` is prepended; without `country` the digits
-   are returned unchanged (no `+`).
+4. Otherwise, with a known `country`, the leading zeros are removed and its calling code is prepended; without
+   `country` (or with an unknown one) the digits are returned unchanged (no `+`).
 
 It does not check the length or that the country code exists; PhoneInput's mask does that while typing.
 
@@ -41,8 +44,7 @@ const unique = rows.filter((r) => {
 
 ## Common mistakes
 
-- Passing an ISO country code (`"TR"`): it is prepended literally (`"TR532…"`). Pass the calling code `"+90"`;
-  PhoneInput accepts `"TR"` because its mask looks the code up, this function does not.
-- Passing the calling code without `+` (`"90"`): the result has no plus sign.
+- Passing an ISO country code (`"TR"`) before the phone formats are loaded: the code cannot be looked up yet, so the
+  digits come back without a calling code. Call `loadPhoneFormats()` first, or pass `"+90"`.
 - Expecting `"+44 (0)20…"` to lose the `(0)`: only national numbers have their leading zeros removed.
 - Using it as validation: `"+1"` comes back as `"+1"`; check the length (or use PhoneInput's mask state) yourself.

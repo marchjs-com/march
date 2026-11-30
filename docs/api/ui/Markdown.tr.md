@@ -20,7 +20,7 @@ yeniden çizilir.
 Anladıkları: başlıklar (`#` … `######`), satır sonlu paragraflar, madde ve numaralı listeler, görev listeleri (devre dışı
 onay kutulu `- [x]`), alıntılar, çitli kod blokları (vurgulama için `language-…` sınıfıyla), yatay çizgiler, satır içi
 `code`, **kalın**, *italik*, ~~üstü çizili~~, bağlantılar, `<https://…>` otomatik bağlantılar, görseller ve anmalar
-(`[@Ad](mention:id)`). Tabloları, iç içe listeleri, dipnotları ve ham HTML'i (metin olarak gösterilir) anlamaz.
+(`[@Ad](mention:id)`). Listeler iç içe geçer (bir öğenin altına girintilenmiş liste o öğeye aittir). Tabloları, dipnotları ve ham HTML'i (metin olarak gösterilir) anlamaz.
 
 Güvenlik: bağlantılar `isSafeLink`'ten geçmeli (yoksa düz metin olur), dış bağlantılar
 `rel="noopener noreferrer nofollow"` alır, görseller yalnız `https`'ten yüklenir.

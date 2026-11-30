@@ -38,7 +38,7 @@ The component runs once and returns a `<div role="group">` with two live parts:
 - `separator` — the mark between the two fields: `false` removes it, a node / text / `() => node` replaces the "–".
 - `picker` — extra props for both DatePickers (`icon`, `labels`, `calendar`, `locale`, `placeholder`).
 - `id`, `disabled`, `readonly`, `labelledby`, `class` — `id` goes to the preset row; `disabled` disables both rows;
-  `readonly` only the preset row (see Common mistakes).
+  `readonly` reaches the preset row and both date fields.
 
 ## Events
 
@@ -75,6 +75,5 @@ DatePicker (typing, Alt+ArrowDown for the calendar). The separator is `aria-hidd
 
 - Expecting "This month" to end on the last day of the month: it runs from the 1st to today.
 - Reading `value.from` without a check: the value is `null` until something is chosen, and either end may be `null`.
-- Expecting `readonly` to lock the dates: in this version it disables the preset row but not the custom DatePickers.
-  Use `disabled` to lock everything.
+- Expecting `readonly` to grey the pickers out: it locks the preset row and both date fields (the dates stay readable), while `disabled` disables everything.
 - Building presets with `Date` objects: ranges are ISO strings (`addDays`, `todayIso` from `march/forms` help).

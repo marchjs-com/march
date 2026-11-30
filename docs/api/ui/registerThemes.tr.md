@@ -54,4 +54,6 @@ export const Header = () => <header><ThemePicker /></header>;
   kökünden çözülür.
 - Kaydın temaya geçireceğini sanmak: yalnızca seçilebilir yapar.
 - Her çizimde yeniden kaydetmek: zararsızdır (aynı `id`'ler değiştirilir) ama gereksizdir; başlangıçta bir kez yapın.
-- Ziyaretçinin daha önce seçtiği özel `href`'li tema: hatırlanan seçim `march/ui` yüklenir yüklenmez, `registerThemes` çağrınızdan önce uygulanır ve `themes/<id>.css`'i arar. Bu çözülene kadar özel stil dosyalarını o varsayılan yolda tutun.
+- Geç kaydedip ziyaretçinin hatırlanan seçiminin kaybolmasını beklemek: kaybolmaz. Daha önce seçilen tema `march/ui`
+  yüklenir yüklenmez uygulanır; sonra `registerThemes` çağrın ona bir `href` ya da `load()` verince oradan yeniden
+  yüklenir. Yine de ilk boyama doğru olsun diye başlangıçta kaydet.

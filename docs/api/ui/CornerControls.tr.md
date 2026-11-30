@@ -21,9 +21,11 @@ sağ taraftır, sağdan sola bir sayfada (`dir="rtl"`) sol taraftır; aynı kod 
 ## Nasıl çalışır
 
 March her köşe için modül düzeyindeki bir kayıtta tek bir element tutar. `CornerControls` köşe elementini oluşturur ve
-onu o köşe olarak kaydeder. Köşe zaten varsa (bu bileşen çizilmeden önce bir şey `addCornerControl` çağırdıysa) eski
-elementteki denetimler yenisine **taşınır** ve eski element kaldırılır; önceden eklenen hiçbir şey kaybolmaz. Bileşen
-temizlenince kaydını siler; o köşe için bir sonraki `addCornerControl` yine bir sayfa katmanında yeni bir köşe kurar.
+onu o köşe olarak kaydeder. Köşeyi daha önce yalnızca bir `addCornerControl` yaptıysa (hiçbir bileşen çizmediyse), o elementteki denetimler yenisine
+**taşınır** ve eski element kaldırılır; önceden eklenen hiçbir şey kaybolmaz. Köşe başka bir çizilmiş `CornerControls` ise
+ona dokunulmaz, kendi denetimlerini korur ve köşeyi bundan sonra eklenen denetimler için yenisine verir. Bileşen temizlenince
+köşeyi geri verir (öncekinin çizilmiş hâli hâlâ sayfadaysa ona); yoksa o köşe için bir sonraki `addCornerControl` yine bir
+sayfa katmanında yeni bir köşe kurar.
 
 Element şudur: `<div class="m-corner m-corner-<corner>" data-corner="<corner>" role="group" aria-label="…">`. CSS onu
 yapışkan z-index'inde (içeriğin üstünde, pencerelerin altında) `position: fixed` yapar; kenarlardan en az
@@ -81,8 +83,8 @@ köşeler sayfanın geri kalanıyla birlikte `inert` olur.
 
 ## Sık yapılan hatalar
 
-- Aynı köşe için iki `CornerControls` çizmek: ikincisi birincinin denetimlerini alır ve ilk elementi kaldırır. Her köşe
-  için en fazla bir tane çiz.
+- Aynı köşe için iki `CornerControls` çizmek: ikisi de kalır, ama ikincisi oradayken yeni denetimler ona gider; denetimler
+  iki yere bölünür. Her köşe için en fazla bir tane çiz.
 - `corner`'ın sonradan değişmesini beklemek: bir kez okunur. Gerekirse anahtarlı bir dalda başka bir `CornerControls`
   çiz.
 - Denetimlere kendi `position: fixed` değerini vermek: sütundan çıkar ve yine üst üste biner. Yerleştirmeyi köşeye

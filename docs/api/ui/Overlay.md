@@ -39,7 +39,8 @@ nothing from you.
 - `src` — image or video URL; accepts a signal (for images). `type` — force `"image"`, `"video"` or `"svg"`.
 - `srcset` / `sizes` — responsive image sources.
 - `poster` — the video's still image, also the fallback on save-data / reduced motion.
-- `alt` — a meaningful description of an image layer; without it the layer is `aria-hidden`.
+- `alt` — a meaningful description of an image layer; the layer is then an image assistive technology can read (it is not
+  `inert`). Without it the layer is `aria-hidden`.
 - `svg` — an inline SVG element (or a component result); it inherits the colour of `m:color`.
 - `draw` — `(ctx, info) => void`. `info` has `width`, `height` (CSS px), `dpr`, `time` (ms since start), `theme`
   (`primary`, `text`, `surface`, `bg`, `cat[8]` as CSS colours) and `pointer` (`{ x, y }` or `null`).
@@ -83,14 +84,15 @@ const Glow = () => <div class="card">
 
 ## Accessibility and keyboard
 
-Overlays are decoration: `aria-hidden`, `inert`, `pointer-events: none`, so they are never focused, read or clicked.
+Overlays are decoration: `aria-hidden`, `inert`, `pointer-events: none`, so they are never focused, read or clicked. The
+exception is an image with a meaningful `alt`: it is not inert and is read as an image (it still lets clicks through).
 Do not put text people must read into an overlay; keep it in the content. Videos and animated canvases pause off
 screen and stay still under reduced motion or save-data.
 
 ## Common mistakes
 
-- Expecting a meaningful `alt` to be read: the layer is still `inert`, which hides it from assistive technology. Put
-  important images in the content with Picture.
+- Giving `alt` to a layer that is only decoration: a layer with an `alt` is read out, so leave `alt` off a texture or a
+  background photo. Put important images in the content with Picture.
 - Changing `src` from an image to a video URL later: the kind is fixed when the overlay is created; render a new one.
 - A video that never plays: browsers only autoplay muted video (Overlay mutes it) and Overlay skips it on save-data
   and reduced motion; always give a `poster`.

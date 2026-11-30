@@ -19,8 +19,9 @@ decoration that proves a microphone is working.
 idle text. Drawing happens on the canvas only.
 
 - **Source.** `source` goes through march/audio: an `AudioSource` is used as it is; a number, `"mic"`, `"demo"`, an
-  element or a stream becomes a source owned by the scope. A different source later replaces it. Only number sources
-  start by themselves; start the others yourself (`await src.start()`, from a click for the microphone).
+  element or a stream becomes a source owned by the scope. A different source later replaces it. A source made here
+  starts on the page's first gesture (at once when the page already had one; a number starts straight away). An
+  `AudioSource` you pass is yours to start (`await src.start()`, from a click for the microphone).
 - **Frames.** The source reads only while the scope is on screen and calls back after each reading; the scope then
   draws one frame. Off screen it draws nothing; under reduced motion it gets two readings a second.
 - **Wave mode.** `timebase` ms of samples fill the width. With `trigger` on, each sweep starts where the signal rises
@@ -85,8 +86,8 @@ is not focusable and has no keyboard actions; put controls next to it. Under red
 
 ## Common mistakes
 
-- Passing `source="mic"` and waiting: the string makes a source nobody starts. Create it with `audioSource("mic")` and
-  call `start()` from a click.
+- Passing `source="mic"` and expecting the microphone prompt on page load: the source starts on the page's first
+  gesture. To choose the moment, create it with `audioSource("mic")` and call `start()` from a click.
 - A wave that slides: set `trigger` (default on) and a `timebase` that shows a few cycles.
 - Turning up `gain` to see a quiet signal and getting flat tops: anything past full scale is clipped; raise the
   input level instead where you can.

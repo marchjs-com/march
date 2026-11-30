@@ -28,7 +28,8 @@ tablosunda zor görülen örüntüler (yoğun saatler, sakin hafta sonları) gö
   ya da `false`) yazılır; ikisi de yerel ayarı izler.
 - **Düzeyler.** Bir değer `levels` basamaktan birine eşlenir (varsayılan 5): 0. düzey boş ya da ≤ 0'dır, diğerleri
   `max`'a (varsayılan en büyük değer) kadar olan aralığı eşit paylaşır; bkz. `heatLevel`. Renkler temadan gelir
-  (vurgu renginin artan şiddeti); yalnızca ilk beş basamağın ayrı rengi vardır.
+  (vurgu renginin artan şiddeti); 5'ten çok düzeyde o kadar ton elde edersin (vurgu renginin yüzeyle eşit adımlarla karışımı); 5 düzey temanın
+  basamaklarını korur.
 - **Düzey açıklaması.** Izgaranın altında "Az ▢▢▢▢▢ Çok" ölçeği (`levelLegend`; takvim kipinde varsayılan açık;
   `{ less, more }` sözcükleri değiştirir). Seri açıklaması yoktur, bu yüzden `legend` kullanılmaz.
 - **Hücre görünümü.** `cellSize` (px; varsayılan: hücreler genişliğe sığar, en çok 30), `gap` (varsayılan 2, çok küçük
@@ -100,4 +101,3 @@ yineler. Değeri yalnızca renk taşır; bu yüzden `format` ver ve araç ipucun
 - `calendar` olmadan `x` olarak tarih vermek: her ayrı tarih kendi sütununu oluşturur.
 - Sıralı kategoriler için `xDomain` / `yDomain` vermemek: sıra verinin sırasıdır, "Paz" ilk gelebilir.
 - Düzeyleri kesin bir ölçek sanmak: bir renk basamağı geniş bir aralığı kapsar; kesin değeri araç ipucundan oku.
-- `levels`'i 5'ten büyük verip daha çok renk beklemek: temada beş ton tanımlıdır.

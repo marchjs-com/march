@@ -20,7 +20,8 @@ gezgini ekler.
 - **Veri:** `data` bir dizi, sinyal ya da dizi döndüren bir fonksiyondur. Değişince türetilen her şey (ölçekler,
   çentikler, yollar) güncellenir.
 - **x ekseni türü:** x değerlerinden anlaşılır: `Date`'ler ya da ISO tarih metinleri → zaman ekseni, sayılar →
-  doğrusal eksen, diğer her şey → sırasıyla kategoriler. `xType` birini zorlar.
+  doğrusal eksen, diğer her şey → sırasıyla kategoriler. Yalnız ilki değil, her x değeri karar verir: tarihler (ya da sayılar)
+  arasındaki tek bir metin bütün ekseni kategori ekseni yapar. `xType` birini zorlar.
 - **Seriler:** `y` bir anahtar, bir getter, bir `{ key, … }` nesnesi ya da bunların listesidir. Her seri bir palet
   rengi, bir gösterge girdisi (iki ya da daha çok seri varsa gösterilir), bir araç ipucu satırı ve bir tablo sütunu
   alır. Gösterge ögesine tıklamak o seriyi gizler ya da gösterir.

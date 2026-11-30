@@ -24,7 +24,7 @@ and can be hidden from the legend. Hovering or focusing a slice pops it out and 
   hole shows `center` or, by default, the formatted total of the shown slices.
 - **Labels on slices.** `labels="percent"` (or `true`), `"value"` or `"label"` writes text on the slices; the default is none.
   A slice thinner than about 18° (0.32 rad) stays bare so that text never overflows.
-- **Legend.** One toggle per row (unless `legend={false}`). Hiding a slice removes it and the other slices grow to fill the
+- **Legend.** One toggle per row (unless `legend={false}`); a single slice gets no legend unless you ask with `legend`. Hiding a slice removes it and the other slices grow to fill the
   circle; the total in the donut hole and every share are recomputed.
 - **Highlight.** The slice under the pointer or the keyboard focus moves outward by `pop` px (default 6; 0 keeps it in place).
 - **Motion.** Slices open from their start edge, one after another if you give a `stagger`; they turn to new angles on
@@ -35,7 +35,7 @@ and can be hidden from the legend. Hovering or focusing a slice pops it out and 
 
 - `data`, `x`, `y` — the data. `format` — value format for tooltip, centre and table (default `"number"`).
 - `donut`, `padAngle`, `center`, `labels`, `pop` — look.
-- `xLabel` / `yLabel` — headers of the label and value columns in the hidden table (defaults "Label" and "Value").
+- `xLabel` / `yLabel` — headers of the label and value columns in the hidden table (defaults "Label" and "Value", translated).
 - `tooltip` — `true` (default: the percentage and the value), `false` or `(point) => content`.
 - `legend`, `colors` (one colour per slice in data order), `animate`, `title`, `description`, `empty`, `class`, `width`,
   `height`, `export` — shared chart props.

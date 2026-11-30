@@ -19,7 +19,8 @@ düzenini değiştirmez) ve menünün ona göre yerleştirildiği sıfır boyutl
 içindeki bir `contextmenu` olayında `when(target)`'ı çağırır; `false` dönerse hiçbir şey olmaz ve tarayıcının kendi
 menüsü açılır. Aksi hâlde tarayıcı menüsünü engeller, noktayı işaretçiye taşır (dönüştürülmüş bir üst öğe ya da bir
 `<OverlayScope>` için düzelterek), odaktaki öğeyi hatırlar ve açılır. Ev sahibinin içindeki bir öğede Shift+F10 ya da
-Menü tuşu, menüyü o öğenin sol üst köşesine yakın açar.
+Menü tuşu, menüyü o öğenin sol üst köşesine yakın açar; `when` o öğe için `false` döndürürse tuş tarayıcıya bırakılır (hiçbir
+şey engellenmez).
 
 `items(target, point)` her açılışta bir kez, sağ tıklanan öğeyle (en içteki öğe: satırını bulmak için
 `target.closest(...)` kullan) ve işaretçinin `{ x, y }`'siyle çağrılır; gizli girdiler (`hidden`, geçemeyen bir `can`

@@ -39,7 +39,7 @@ Bileşen bir kez çalışır ve iki canlı parçası olan bir `<div role="group"
 - `separator` — iki alan arasındaki işaret: `false` kaldırır; düğüm / metin / `() => node` "–" yerine geçer.
 - `picker` — iki DatePicker'a da ek prop'lar (`icon`, `labels`, `calendar`, `locale`, `placeholder`).
 - `id`, `disabled`, `readonly`, `labelledby`, `class` — `id` hazır aralık satırına gider; `disabled` iki satırı da
-  devre dışı yapar; `readonly` yalnızca hazır aralık satırını (Sık yapılan hatalar'a bak).
+  devre dışı yapar; `readonly` hazır aralık satırına ve iki tarih alanına da geçer.
 
 ## Olaylar
 
@@ -76,7 +76,7 @@ DatePicker gibi davranır (yazma, takvim için Alt+ArrowDown). Ayraç `aria-hidd
 
 - "This month"un ayın son gününde bitmesini beklemek: ayın 1'inden bugüne kadardır.
 - `value.from`'u denetlemeden okumak: bir şey seçilene kadar değer `null`'dır ve uçlardan biri `null` olabilir.
-- `readonly`'nin tarihleri kilitlemesini beklemek: bu sürümde hazır aralık satırını devre dışı yapar ama özel
-  DatePicker'ları yapmaz. Her şeyi kilitlemek için `disabled` kullan.
+- `readonly`'nin seçicileri soluk göstermesini beklemek: hazır aralık satırını ve iki tarih alanını kilitler (tarihler
+  okunabilir kalır); `disabled` ise her şeyi devre dışı yapar.
 - Hazır aralıkları `Date` nesneleriyle kurmak: aralıklar ISO metinleridir (`march/forms`'taki `addDays`, `todayIso`
   yardımcı olur).

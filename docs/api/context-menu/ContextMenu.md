@@ -19,7 +19,8 @@ your layout) around the children, plus a zero-size fixed point element that the 
 `contextmenu` event inside the host it calls `when(target)`; if that returns `false` nothing happens and the browser's
 own menu opens. Otherwise it prevents the browser menu, moves the point to the pointer (correcting for a transformed
 parent or an `<OverlayScope>`), remembers the focused element and opens. Shift+F10 or the Menu key on an element
-inside the host opens it near that element's top-left corner.
+inside the host opens it near that element's top-left corner; when `when` returns `false` for that element, the key is
+left to the browser (nothing is prevented).
 
 `items(target, point)` is called once per opening with the element that was right-clicked (the innermost one: use
 `target.closest(...)` to find your row) and the pointer's `{ x, y }`; the entries that are hidden (`hidden`, a failing

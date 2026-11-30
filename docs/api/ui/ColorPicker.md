@@ -76,8 +76,8 @@ preview is announced as "New color …, was …". When `disabled` or `readonly`,
 
 ## Common mistakes
 
-- Expecting every CSS name to be accepted when typed or bound: `parse` knows `black`, `white` and `transparent` as names; `red` is
-  ignored. Use hex, `rgb()`, `hsl()`, `oklab()` or `oklch()`.
+- Expecting `var(--x)`, `color-mix()` or `currentColor` to be accepted when typed or bound: they are ignored. CSS colour
+  names (`red`, `rebeccapurple`) are accepted in the browser; hex, `rgb()`, `hsl()`, `oklab()` and `oklch()` always work.
 - Setting `alpha={false}` but binding a value with transparency: the picker writes an opaque colour on the next change.
 - Reading the old colour from the signal after a drag and expecting it unchanged: the signal always holds the current one;
   the old value is only kept in the preview.

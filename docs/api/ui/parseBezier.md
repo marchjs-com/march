@@ -40,10 +40,8 @@ function normalise(easing: string): string {
 
 ## Common mistakes
 
-- Trusting `null` to catch typos in names: an easing name the engine does not know currently resolves to the engine's
-  fallback curve (`"out"`), so `parseBezier("fooo")` returns `[0.33, 1, 0.68, 1]` rather than `null`. Check names
-  against your own list (or `EASING_PRESETS`) when that matters.
-- Passing unchecked user input: the pattern accepts any run of digits and dots, so a malformed number such as `1.2.3`
-  is not rejected but comes back as `NaN` in the array. Validate free text first (`Number.isFinite` on each value).
+- Expecting `null` to be a validity check for the whole easing system: it says only "this is not a cubic-bezier
+  curve". An unknown name (`"fooo"`) and a malformed number (`cubic-bezier(1.2.3, 0, 0, 1)`) both give `null`, so a
+  `null` for text the person typed can be a typo as well as a `steps()` or `spring()` easing.
 - Expecting y to be clamped: overshoot is legal in CSS and kept; the editor itself limits y to −0.6–1.6 only when the
   person edits.

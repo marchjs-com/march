@@ -16,7 +16,8 @@ halleder, satır her uygulamaya uyar.
 `MadeWithMarch` bir kez çalışır ve `<p class="m-madewith m-madewith-<variant>">` döndürür. Cümle, iki yer tutuculu
 **tek bir çevrilebilir iletidir**: `Developed with {0} and {1}` (kalp kapalıysa `Developed with {0}`). Bileşen iletiyi
 çevirir, sonra bağlantıyı `{0}`'ın, kalbi `{1}`'in yerine koyar. Bütün cümle tek ileti olduğundan her dil kendi sözcük
-sırasını korur: Türkçede "MarchJS ve 💗 ile geliştirildi" okunur. Başka bir cümle gerekiyorsa `text` iki parçayı sana
+sırasını korur: Türkçede "MarchJS ve 💗 ile geliştirildi" okunur. Tam cümlenin ve kalbin adının ("Love") kendi Türkçe
+metinleri vardır; Türkçe için senin bir dil paketi vermen gerekmez. Başka bir cümle gerekiyorsa `text` iki parçayı sana
 verir, onları sen dizersin.
 
 - Bağlantı, `href`'e (varsayılan `MARCH_URL`; konsol afişinin de kullandığı, `src/brand.js` içindeki tek sabit) giden

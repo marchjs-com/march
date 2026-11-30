@@ -7,8 +7,8 @@ aynıdır: `render(close)` içeriği kurar, `close(value)` sözü çözer, vazge
 
 - Bir işleyiciden açılan ve sonucunu geri almak istediğin yan panel (müşteri seç, ayrıntıları düzenleyip kaydedilen
   kaydı döndür, mobilde eylem sayfası): **openDrawer()**.
-- Sayfa durumunun parçası olan ya da `snapPoints`, `modal={false}` veya özel `handle` gereken çekmece: `open` sinyaliyle
-  **`<Drawer>`** çiz (openDrawer yalnızca aşağıdaki seçenekleri geçirir).
+- Sayfa durumunun parçası olan çekmece (başka yerde okuduğun bir `open` sinyali): **`<Drawer>`** çiz. `snapPoints`,
+  `modal` ve `handle` gibi alt sayfa seçenekleri openDrawer'da da çalışır (aşağıda listelenir).
 - Aynı sözleşmeyle ortada duran pencere: **openDialog()**.
 
 ## Nasıl çalışır
@@ -26,6 +26,8 @@ temizlenir. `target` başka bir şey demedikçe çağıranın en yakın `<Overla
     sağdan sola düzende aynalanır.
   - `size` — `"sm"`, `"md"` (varsayılan), `"lg"`, `"full"`: yan panelin genişliği, üst / alt panelin en büyük yüksekliği.
   - `title`, `footer(close)`, `dismissable`, `dismissValue`, `closeButton`, `closeLabel`, `class`, `target`.
+  - Doğrudan Drawer'a geçen seçenekler: `snapPoints`, `snap`, `onSnap(index)`, `modal`, `dragToClose`, `handle`,
+    `handleLabel`.
   - `motion` — `"none"` hemen görünüp gitmesini sağlar; diğer her değer kaydırır.
 
 ## Dönüş değeri
@@ -54,5 +56,4 @@ async function shareSheet(): Promise<Share | null> {
 
 ## Sık yapılan hatalar
 
-- `snapPoints` ya da `modal: false` vermek: openDrawer bunları yok sayar. Bunlar için `<Drawer>` kullan.
 - `motion: "fade"` ya da `"rise"` beklemek: çekmece her zaman kayar; yalnızca `"none"` bunu değiştirir.

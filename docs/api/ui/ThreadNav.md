@@ -28,8 +28,8 @@ capsule while it is open, and the path capsule while it is closed. With `fixed` 
   chosen directly. A category with pages expands or collapses its pages; one without pages is chosen. Choosing calls
   `onNavigate(item, path)`, where `path` runs from the section to the item, and closes the capsule
   (`closeOnNavigate`, default true). ThreadNav does not navigate: in `onNavigate` you call the router.
-- **Links.** Rows with `href` render as `<a href>` (so a middle click opens a new tab), but a normal click is taken
-  over and reported through `onNavigate` instead of following the link.
+- **Links.** Rows with `href` render as `<a href>`. A Ctrl / Cmd / Shift / Alt click or a middle click opens a new tab
+  (the browser's own), but a normal click is taken over and reported through `onNavigate` instead of following the link.
 - **Search.** Typing filters categories and pages by label and description, ignoring case and accents; matching
   categories open to show their matching pages.
 - **Motion.** The beads magnify like a dock near the pointer or the focused bead, the thread bends toward the pointer
@@ -50,8 +50,9 @@ capsule while it is open, and the path capsule while it is closed. With `fixed` 
 - `search` — `false` removes the search box. Default `true`.
 - `crumbs` — `false` removes the path capsule shown while closed. Default `true`.
 - `closeOnNavigate` — `false` keeps the capsule open after a choice. Default `true`.
-- `labels` — `{ group?, search?, close?, empty? }`: the rail's name ("Navigation"), the search's placeholder and name
-  ("Search"), the close button's name ("Close") and the empty result ("Nothing matches"); all translated by default.
+- `labels` — `{ group?, search?, close?, empty?, here? }`: the rail's name ("Navigation"), the search's placeholder and name
+  ("Search"), the close button's name ("Close"), the empty result ("Nothing matches") and the name of the path capsule
+  ("You are here"); all translated by default.
 - `class` — extra class on the wrapper. CSS tokens `--m-thn-step` (room per bead) and `--m-thn-rail` (rail width).
 
 ## Example

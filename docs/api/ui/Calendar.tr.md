@@ -36,7 +36,9 @@ Bileşen bir kez çalışır. İçinde tek bir sinyal tutar: *odaktaki gün* (kl
 - `onChange(iso)` — her seçimde çağrılır, March'taki her denetimde olduğu gibi.
 - `onPick(iso)` — seçimden sonra çağrılır; DatePicker açılır penceresini bununla kapatır.
 - `min`, `max` — ISO tarihler; öncesi / sonrası `aria-disabled` olur ve seçilemez. Canlıdır.
-- `isDisabled(iso)` — seçilemeyecek başka günler için `true` döndür (tatiller, dolu günler).
+- `isDisabled(iso)` — seçilemeyecek başka günler için `true` döndür (tatiller, dolu günler). İçinde okunan bir sinyal
+  günleri günceller.
+- `disabled`, `readonly` — hiçbir gün seçilemez; aylar yine gezilebilir.
 - `firstDay` — ilk sütun: `0` Pazar … `6` Cumartesi. Varsayılan: dile göre (tarayıcıda hafta bilgisi yoksa Pazartesi).
 - `locale` — ay ve gün adlarının dili. Varsayılan: uygulamanın dili (`march/i18n`).
 - `initial` — değer yokken gösterilen ay. Varsayılan: bugün.
@@ -89,9 +91,9 @@ Escape `onEscape`'i çağırır. Her gün düğmesinin tam okunan bir adı vard�
 
 - `Date` nesnesi vermek: değer bir ISO metni olmalıdır. `date.toISOString().slice(0, 10)` ile çevir (dikkat: bu UTC
   günüdür) ya da `"YYYY-MM-DD"` metnini kendin kur.
-- `isDisabled` ya da `renderDay`'in bir sinyale kendiliğinden tepki vermesini beklemek: ızgara çizilirken ya da imleç
-  hareket ederken okunurlar, izlenmezler. Canlı sınırlar için `min` / `max` ver; değişen başka veriler için Calendar'ı
-  veri değişince yeniden çiz (örneğin bir `<If>` içinde).
-- `disabled` / `readonly` kullanmak: Calendar bunları yok sayar; seçimi engellemek için `isDisabled`'dan `true` döndür
-  ya da bileşeni hiç çizme.
+- `renderDay`'in gösterdiği veri değişince yeniden çizilmesini beklemek: gün hücreleri ay değişince ya da farklı bir
+  `renderDay` fonksiyonu verince yeniden çizilir; içinde okunan bir sinyal değişince çizilmez. Veri değişince yeni bir
+  fonksiyon ver (ya da Calendar'ı yeniden çiz).
+- `disabled` / `readonly`'nin ayı dondurmasını beklemek: yalnızca seçmeyi engellerler (ızgarada `aria-disabled` /
+  `aria-readonly`); aylar yine gezilebilir.
 - `rangeFrom` / `rangeTo`'nun tıklamayla aralık kuracağını sanmak: yalnızca vurgularlar. Aralığı DateRangePicker kurar.

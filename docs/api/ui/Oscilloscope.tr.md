@@ -19,8 +19,8 @@ uygulamalarında, ses özelliklerinde ve mikrofonun çalıştığını gösteren
 
 - **Kaynak.** `source` march/audio'dan geçer: bir `AudioSource` olduğu gibi kullanılır; sayı, `"mic"`, `"demo"`, bir
   öğe ya da akış osiloskobun sahip olduğu bir kaynağa çevrilir. Sonradan verilen farklı kaynak onun yerini alır.
-  Kendiliğinden başlayan yalnız sayı kaynaklarıdır; diğerlerini kendin başlat (`await src.start()`, mikrofon için bir
-  tıklamadan).
+  Burada yapılan kaynak sayfanın ilk kullanıcı hareketinde başlar (sayfada zaten bir hareket olduysa hemen; sayı doğrudan
+  başlar). Verdiğin bir `AudioSource`'u başlatmak sana aittir (`await src.start()`, mikrofon için bir tıklamadan).
 - **Kareler.** Kaynak yalnız osiloskop ekrandayken okur ve her okumadan sonra geri çağırır; osiloskop da bir kare
   çizer. Ekran dışındayken hiç çizmez; azaltılmış harekette saniyede iki okuma alır.
 - **Dalga kipi.** Genişliği `timebase` ms'lik örnek doldurur. `trigger` açıkken her tarama sinyalin 0'dan (ya da
@@ -87,8 +87,8 @@ Odaklanmaz ve klavye eylemi yoktur; denetimleri yanına koy. Azaltılmış harek
 
 ## Sık yapılan hatalar
 
-- `source="mic"` verip beklemek: bu metin kimsenin başlatmadığı bir kaynak yapar. Onu `audioSource("mic")` ile kur ve
-  `start()`'ı bir tıklamadan çağır.
+- `source="mic"` verip mikrofon isteminin sayfa açılırken çıkacağını sanmak: kaynak sayfanın ilk hareketinde başlar. Anı
+  kendin seçmek için onu `audioSource("mic")` ile kur ve `start()`'ı bir tıklamadan çağır.
 - Kayan bir dalga: `trigger`'ı açık tut (varsayılan) ve birkaç periyot gösteren bir `timebase` seç.
 - Sessiz bir sinyali görmek için `gain`'i artırıp düz tepeler almak: tam ölçeği aşan her şey kırpılır; mümkünse giriş
   düzeyini yükselt.

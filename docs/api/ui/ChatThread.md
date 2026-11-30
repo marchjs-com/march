@@ -26,7 +26,8 @@ is a Date, an ISO string or a timestamp.
 - **Group chat.** With `group`, messages from others show the sender's name on the first message of a run (a colour per
   sender, from the four HADİ colours, chosen by hashing the sender) and the avatar on the last one.
 - **Day separators.** Whenever the date changes a separator with `dayLabel(date)` is inserted: "Today", "Yesterday" or
-  the medium date. `days={false}` removes them; `days={(date) => …}` makes your own content. Read once.
+  the medium date. `days={false}` removes them; `days={(date) => …}` makes your own content. Read live: a getter
+  or signal can change it later.
 - **Reactions.** `onReact(message, emoji)` makes reaction chips clickable and adds a reaction picker that opens under a
   message from its bubble tool; picking calls `onReact`, the picker closes (Esc or a click elsewhere also closes it).
   Without `onReact` the chips are read-only. You decide what toggling means: add or remove your reaction and send a new
@@ -100,4 +101,3 @@ reaction picker opens, focus moves into it; Esc closes it. The "N new" button is
 - Mutating a message in place (`m.reactions.push(…)`): create a new message object so the row sees the change.
 - Putting the thread in an auto-height parent: nothing scrolls and "stick to the bottom" has nothing to do. Give it a
   height.
-- Changing `days`, `jump` or `runMinutes` later: these are read once.

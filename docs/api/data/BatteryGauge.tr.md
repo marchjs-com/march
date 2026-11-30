@@ -39,7 +39,7 @@ cihazın şarj olup olmadığını) verirsin; bileşen çizer, canlandırır ve 
 - `chargeIcon` — şarj ikonu (`march/icons`'tan bir ikon, bir düğüm ya da metin); `false` ile yok. Varsayılan şimşek.
 - `color` — durum renkleri yerine dolgu için tema renk belirteci.
 - `size` — uzun kenarın px uzunluğu. Varsayılan 96.
-- `parts` — parçaları kapat: `cap`, `bolt`, `readout`, `frame`. Bir kez okunur.
+- `parts` — parçaları kapat: `cap`, `bolt`, `readout`, `frame`. Canlıdır: bir getter sonradan değiştirebilir.
 - `motion` — `false` / `"none"`: animasyon yok.
 - `label` — erişilebilir ad. Varsayılan "Battery".
 - `class` — köke eklenen sınıf.

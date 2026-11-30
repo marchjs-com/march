@@ -26,7 +26,8 @@ Its methods are reactive: `loading()`, `error()`, `refreshing()`, `state()` (`"l
   shown immediately. If it is older than `staleTime` it is refetched in the background and `refreshing()` is true
   (stale-while-revalidate); `staleTime` default is 0.
 - **Key changes.** The new key loads (or reads the cache). With `keep: true` the old data stays and `refreshing()` is true;
-  without it `loading()` becomes true (and `data` keeps the old value until the new one arrives, so check `loading()`).
+  without it `loading()` becomes true and the old key's data is no longer shown (`initial`, or `undefined`, until the new
+  result arrives).
 - **Retry.** Failed requests retry `retry` times (default 2) with growing delays (300, 600 ms), only for transient
   failures: network errors, HTTP 408, 429, 5xx. Aborted requests are never retried and never reported.
 - **Refresh.** `refetchOnFocus` (default true) refetches when the tab regains focus (at most once a second, and not when it
@@ -77,4 +78,5 @@ export function Users() {
 - Forgetting to pass `signal` to `fetch`: the request still finishes after the query moved on.
 - Reading signals after an `await` in a key-less query: they are not tracked. Use `key`.
 - Using the same key for different data: they share one cache entry.
-- Expecting the data to reset on a key change: it keeps the old value; check `loading()`.
+- Expecting the old page to stay while the next one loads: only `keep: true` does that; otherwise the data is empty
+  (or `initial`) until the new key answers.

@@ -54,4 +54,6 @@ export const Header = () => <header><ThemePicker /></header>;
   from the current URL.
 - Expecting registration to switch to the theme: it only makes it selectable.
 - Re-registering on every render: harmless (same ids are replaced) but pointless; do it once at start-up.
-- A theme with a custom `href` that the visitor chose earlier: the remembered choice is applied as soon as `march/ui` loads, before your `registerThemes` call runs, so it looks for `themes/<id>.css`. Until that is fixed in your setup, keep custom stylesheets at that default path.
+- Registering late and expecting the visitor's remembered choice to be lost: it is not. A theme chosen earlier is applied
+  as soon as `march/ui` loads; when your `registerThemes` call then gives it an `href` or `load()`, it is loaded again from
+  there. Still register at start-up so the first paint is right.

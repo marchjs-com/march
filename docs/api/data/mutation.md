@@ -18,12 +18,13 @@ refresh the queries that show the changed data. It is the write counterpart of `
 2. `pending` becomes true and `error` is cleared.
 3. `fn(vars)` runs. On success: the result is stored (`result()`), every key in `invalidates` is invalidated (cached data
    dropped and active queries refetched), `onSuccess(result, vars)` is awaited, and the promise resolves with the result.
-4. On failure: the undo function runs, `error()` is set, `onError(e, vars)` (or the global one from `configure`) is
+4. On failure: if `fn` failed, the undo function runs (an error after the server accepted the write, in `invalidates` or
+   `onSuccess`, does **not** undo the optimistic change), `error()` is set, `onError(e, vars)` (or the global one from `configure`) is
    called, and the promise **rejects**, so `await save(u)` needs a `try/catch` where you care.
 5. Finally `pending` becomes false.
 
 A mutation is **not retried** automatically (a write may not be safe to repeat). It does not cancel anything; calling it
-twice runs two operations, and `pending()` becomes false when the first one finishes.
+twice runs two operations, and `pending()` stays true until both have settled.
 
 ## Parameters
 

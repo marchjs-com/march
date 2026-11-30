@@ -21,8 +21,8 @@ accessors inside an item (`` text: () => `Ln ${$line}` ``): then only that text 
 
 An item becomes a **button** when it has `onSelect` or a `command`. With `command: "editor.format"` the item is bound
 to a command registered with `command()` from `march/managers`: the text and icon default to the command's title and
-icon, the tooltip shows its shortcut, it is disabled while the command is not enabled, and clicking runs it. An item
-without either is plain text.
+icon, the tooltip shows its shortcut, it is disabled while the command is not enabled, and clicking runs it. A command item the person may not run (its
+`can` check fails) is hidden, and it is not put in the "…" menu either. An item without either is plain text.
 
 An item without an `icon` shows a small `StatusDot` in its tone colour; `"neutral"` items show no dot. A `"busy"` item's
 dot blinks in the primary colour (`pulse={false}` keeps it still). Fitting: the bar measures every item, and when the
@@ -78,7 +78,8 @@ function EditorStatus(props: { pickBranch: () => void; showProblems: () => void 
 
 The bar is a `role="region"` named by `label`. Button items are real buttons, reachable with Tab and activated with
 Enter or Space; their `title` becomes the tooltip and `aria-description`, and a command's shortcut is added to the
-tooltip. Text items are plain text and not focusable. Items moved to the "…" menu stay reachable through it. Tones are
+tooltip; a `title` or shortcut given later is followed too (no wrapper is added, and the hint stays silent while it is
+empty). Text items are plain text and not focusable. Items moved to the "…" menu stay reachable through it. Tones are
 never shown by colour alone: write the state in `text`.
 
 ## Common mistakes
@@ -86,5 +87,3 @@ never shown by colour alone: write the state in `text`.
 - Rebuilding the whole `items` array to change one number: every item is redrawn. Use an accessor for `text` / `tone`.
 - Relying on the dot colour to say "error": add the words to `text` (or an icon), colour alone is not read out.
 - Marking every item `live`: screen readers then talk on every keystroke. Use it for save state or build results.
-- Giving an item a `title` later that it did not have when the bar was built: the tooltip is created only when an item
-  starts with a `title` (or a command shortcut).

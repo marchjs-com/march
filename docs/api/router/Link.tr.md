@@ -32,7 +32,9 @@ dönen gösterge çıkarır.
   boşalınca) ya da `"none"`. Kullanıcıda Save-Data açıksa ya da bağlantı yavaşsa hiçbir şey indirilmez.
 - Bu bağlantının sayfasına gezinme 150 ms'den uzun sürerse bağlantı `aria-busy="true"` alır (stil dosyası dönen
   gösterge çizer).
-- Diğer tüm prop'lar (`class`, `title`, `data-*`, `on:…`) `<a>`'ya geçer.
+- Diğer tüm prop'lar (`class`, `title`, `data-*`, `on:…`) `<a>`'ya geçer. Kendi `onClick`, `onFocus` ve
+  `onPointerenter`'ın önce çalışır, ardından Link'in işi gelir: `onClick`'inde `preventDefault()` çağırmak o tıkta
+  yönlendiriciyi devre dışı bırakır.
 
 ## Örnek
 

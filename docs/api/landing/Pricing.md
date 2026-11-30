@@ -15,7 +15,8 @@ lifted and gets a glowing brand border and an optional badge.
 
 - **Period.** Without `setPeriod` the component keeps the period itself (starting at `period` or `"monthly"`). With
   `setPeriod` it is controlled: the component shows whatever `period` says and calls `setPeriod(next)` when the switch
-  changes, so you can store it (`bind:period` does both).
+  changes, so you can store it (`bind:period` does both). `setPeriod` without `period` is only a callback: it is told of
+  every change, and the period stays the component's own.
 - **Price.** A plan's `price` is `{ monthly, yearly }` (the yearly number is the **monthly equivalent**, e.g. 24 for a
   plan billed 288 a year), a single number for both periods, or `null` for "Custom". A plan whose two prices are both
   missing shows the "Custom" text instead of an amount.
@@ -31,7 +32,8 @@ lifted and gets a glowing brand border and an optional badge.
   included". `cta` is a `SectionAction` (`{ label, href?, onClick?, variant?, icon?, iconEnd? }`); it is primary on the
   featured plan and secondary on the others. `badge` is shown only on the featured plan.
 - `period` — `"monthly"` (default) or `"yearly"`; an accessor works too.
-- `setPeriod` — `(p) => void`; makes the period controlled.
+- `setPeriod` — `(p) => void`; called on every change. Together with `period` it makes the period controlled; without
+  `period` it is just a callback.
 - `toggle` — `false` hides the switch (one period only).
 - `currency` — ISO code, default `"EUR"`.
 - `saving` — a text or node next to "Yearly" (for example "2 months free"); it lights up while yearly is chosen.

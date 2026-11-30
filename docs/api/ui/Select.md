@@ -17,9 +17,9 @@ and it keeps the two in sync.
 The component runs once and returns the `<select>` element.
 
 - **Options.** `options` is `["Tea", "Coffee"]`, `[{ value, label, disabled }]`, a comma-separated text
-  (`"Tea, Coffee"`), or an accessor returning a list; a changing list redraws the options. Each `<option>` gets its
-  position as its `value` attribute, and Select maps the position back to your real value, which is how numbers and
-  objects survive.
+  (`"Tea, Coffee"`), or an accessor returning a list; a changing list redraws the options. Each `<option>` gets
+  the value's text as its `value` attribute (what a native form submits; objects as JSON), and Select reads the choice
+  back by position, which is how numbers and objects survive.
 - **Empty choice.** By default the first option is an empty one whose text is `placeholder` (empty when not given);
   choosing it sets the value to `null`. `placeholder={false}` removes it, for a choice that is never empty (a language,
   a currency).
@@ -77,7 +77,8 @@ the chosen option. Disabled options are announced and skipped.
 
 ## Common mistakes
 
-- Reading the choice from native form data: the `<option>` values are positions (`"0"`, `"1"`); read the bound value.
+- Expecting `FormData` to give back your typed value: a native form submits the option's value as text (a number as
+  `"25"`, an object as its JSON, the empty option as `""`), so convert it back, or read the bound value.
 - `placeholder={false}` with a `null` starting value: nothing is shown as chosen and nothing is written until the
   person picks; give a starting value.
 - Expecting a read-only select to stay focusable: `readonly` disables it; show the value as text when it must be read

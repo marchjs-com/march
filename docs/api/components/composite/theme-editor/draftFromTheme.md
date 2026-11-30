@@ -12,11 +12,14 @@ how a defineTheme JSON is imported. `draftToTheme` goes the other way.
 
 The draft takes the definition's `id`, `name`, `description`, colors, fonts (`font`, `display`, `displayWeight`),
 `radius` and the parts of `style` the draft has fields for (surface, glow, shadow kind, accent, tracking, icon stroke,
-density and border width). `base` is set to the definition's id, so the editor highlights it among the starting
+density and border width). It also reads the definition's `tokens` back into the draft's fields: the type scale (base
+size and ratio), leading, weights and mono font, the radius spread, spacing, density, shadow strength, border width, and
+the durations and easings of motion. `base` is set to the definition's id, so the editor highlights it among the starting
 points. For a theme that is `alwaysDark`, the light side of the draft is filled from the dark colors. Everything the
-`ThemeDef` does not say takes the built-in default: type sizes, spacing, shadow strength and motion.
+`ThemeDef` does not say (a token it does not set) takes the built-in default.
 
-Not read back: `def.tokens`, so extra custom tokens of the definition are lost on a round trip through a draft.
+Not read back: tokens the draft has no field for. Extra custom tokens of the definition are lost on a round trip through
+a draft.
 
 ## Parameters
 
@@ -40,5 +43,5 @@ const sharper = draftToTheme(draft);
 
 ## Common mistakes
 
-- Expecting `draftToTheme(draftFromTheme(def))` to equal `def`: custom `tokens` and fields the draft has no place for are dropped.
+- Expecting `draftToTheme(draftFromTheme(def))` to equal `def`: custom `tokens` the draft has no field for, and other fields it has no place for, are dropped.
 - Reusing the built-in `id` for the edited theme: give it its own (see `presetCopy`).

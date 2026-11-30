@@ -18,8 +18,8 @@ Bileşen bir kez çalışır ve `<select>` öğesini döndürür.
 
 - **Seçenekler.** `options`, `["Tea", "Coffee"]`, `[{ value, label, disabled }]`, virgülle ayrılmış bir metin
   (`"Tea, Coffee"`) ya da bir liste döndüren erişimcidir; değişen liste seçenekleri yeniden çizer. Her `<option>`
-  `value` özniteliği olarak kendi sırasını alır; Select bu sırayı senin gerçek değerine geri çevirir; sayılar ve
-  nesneler böyle korunur.
+  `value` özniteliği olarak değerin metnini alır (yerel formun gönderdiği; nesneler JSON olarak); Select seçimi sıraya
+  göre geri okur; sayılar ve nesneler böyle korunur.
 - **Boş seçim.** Varsayılan olarak ilk seçenek, metni `placeholder` olan (verilmezse boş) bir boş seçenektir; onu
   seçmek değeri `null` yapar. `placeholder={false}` onu kaldırır; hiç boş kalmayan bir seçim için (dil, para birimi).
 - **Değer.** `bind:value`, bir sinyal, `value` + `onChange` ya da denetimsiz başlangıç; varsayılan `null`. Değer ya da
@@ -77,7 +77,8 @@ duyurur. Devre dışı seçenekler duyurulur ve atlanır.
 
 ## Sık yapılan hatalar
 
-- Seçimi yerel form verisinden okumak: `<option>` değerleri sıralardır (`"0"`, `"1"`); bağlı değeri oku.
+- `FormData`'nın yazılı değerini vermesini beklemek: yerel form seçeneğin değerini metin olarak gönderir (sayı `"25"`,
+  nesne JSON'u, boş seçenek `""`); geri çevir ya da bağlı değeri oku.
 - `null` başlangıç değeriyle `placeholder={false}`: kişi seçene kadar hiçbir şey seçili görünmez ve hiçbir şey
   yazılmaz; bir başlangıç değeri ver.
 - Salt okunur select'in odaklanabilir kalmasını beklemek: `readonly` onu devre dışı bırakır; okunup kopyalanması

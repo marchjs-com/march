@@ -17,7 +17,7 @@ switching.
 It renders a compact (`m-select-sm`) `Select` whose value is the current `locale()`. When the person chooses an entry it
 calls `setLocale(value)`, which loads the language's lazy pack first if one was registered with `loadLocale`, then sets
 the locale and writes `lang` and `dir` (`rtl` for right-to-left languages) on `<html>`. `onChange` is called
-immediately after the switch is started (it does not wait for a lazy pack to finish loading).
+after `setLocale` has finished, so when a lazy pack was needed, the new language is already loaded and active.
 
 The `options` can be an array, or an accessor, so the list can change at run time. Each entry is either
 `{ value: "tr", label: "Türkçe" }` or a plain string, which is used as both value and label. Show each language's
@@ -29,7 +29,7 @@ The select has no empty choice (`placeholder` is off), and its accessible name i
 
 - `options` — the languages: `{ value, label }` objects or strings; a value or a function returning the list. Required.
 - `label` — the accessible name of the select (default "Language"; translated through `t`).
-- `onChange` — called with the picked locale code after `setLocale` was started. Use it to save the choice
+- `onChange` — called with the picked locale code after `setLocale` has finished (a lazy pack is loaded by then). Use it to save the choice
   (`localStorage`, a profile).
 - `class` — extra classes on the select.
 

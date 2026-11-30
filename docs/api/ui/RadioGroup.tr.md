@@ -82,8 +82,8 @@ seçenekler atlanır. Çizilen kutular süstür (`aria-hidden`).
 ## Sık yapılan hatalar
 
 - Grubu `group` olmadan bir Field'a sarmak: etiket bu durumda yalnız ilk radyoyu gösterir; `group` ekle.
-- Yerel form gönderiminin seçenek değerini yollamasını beklemek: radyoların `value` özniteliği yoktur; `FormData`
-  yerine bağlı değeri oku (ya da March'ın Form'unu kullan).
+- `FormData`'nın yazılı değerini vermesini beklemek: yerel form seçeneğin değerini metin olarak gönderir (sayı `"25"`,
+  nesne JSON'u olarak); geri çevir ya da bağlı değeri oku (ya da March'ın Form'unu kullan).
 - Seçeneğin nesnesinden biraz farklı yeni bir nesneyi `value` olarak vermek: JSON ile eşleşir, anahtar sırası ve fazla
   alanlar önemlidir; değer olarak id kullanmayı tercih et.
 - Hemen uygulanan evet / hayır ayarı için RadioGroup kullanmak: bunu Toggle daha iyi anlatır.

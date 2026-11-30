@@ -22,8 +22,8 @@ iç içerik güncellenir.
 
 - İçeride ne çizileceği, öncelik sırasıyla: senin `children`'ın; yoksa `src` verilmiş ve hata vermemişse resim; yoksa
   `text`; yoksa `icon`; yoksa `name`'in baş harfleri (ad yoksa `"?"`).
-- Resim bir `<img alt="">`'dir, varsayılan olarak `loading="lazy"`. `error` olayı gelirse avatar kalıcı olarak harflere
-  geçer (hatayı bileşen yaşadığı sürece hatırlar).
+- Resim bir `<img alt="">`'dir, varsayılan olarak `loading="lazy"`. `error` olayı gelirse avatar harflere
+  geçer; hata verenden sonraki yeni bir `src` yeniden denenir.
 - Zemin rengi adın karma değerinden gelir: temanın sekiz kategori renginden biri (`--m-cat-1` … `--m-cat-8`), yumuşak
   bir geçişle çizilir. `color` verirsen (`"brand-orange"`, `"neutral"` gibi bir tema renk adı) onun yerine o tek renk
   kullanılır; köke `data-m-color` olarak yazılır.
@@ -79,6 +79,4 @@ da Button'ın içine koy.
 
 - Adı vermek için `alt` ya da `title` yazmak: ad `label`'dır (ya da `name`); içteki `<img>` her zaman `alt=""`'dır.
 - Ad avatarın yanında yazılıyken `decorative`'i unutmak: ekran okuyucu adı iki kez söyler.
-- Önceki adres hata verdikten sonra `src`'yi yeni bir adrese çevirmek: hata hatırlandığı için avatar harflerde kalır.
-  Resim gerçekten değişiyorsa avatarı yeniden oluştur (örneğin anahtarlı bir `<For>` satırının içinde).
 - `color`'a CSS rengi (`"#f60"`) vermek: tema renk adı alır (`"brand-orange"`, `"neutral"`, …).

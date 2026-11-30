@@ -21,9 +21,9 @@ their own.
 - The dot is a hollow `StatusDot` coloured by `tone` (`primary`, `info`, `success`, `warn`, `danger`; anything else is
   neutral) or by `color` (a theme colour token, which wins over `tone`). `icon` is drawn inside the dot. The entry also
   gets a `m-tl-<tone>` class for your own styling.
-- The time is a `<time>` element. A `Date`, a number or a string that JavaScript can parse as a date is formatted with
+- The time is a `<time>` element. A `Date`, a number or an ISO date string (starting `YYYY-MM-DD`) is formatted with
   the `datetime` pipe (short date and time in the current locale) and gets a machine-readable `datetime` attribute.
-  Numbers below 10¹¹ are read as epoch seconds, larger ones as milliseconds. Text that is not a date is shown as given.
+  Numbers below 10¹¹ are read as epoch seconds, larger ones as milliseconds. Any other string is text and is shown as given.
 - `body` is a node, text, or a function with no parameters that is called to build the body when the entry is drawn.
 
 ## Props
@@ -78,9 +78,9 @@ dot. The line uses logical properties and sits on the right in right-to-left tex
 
 ## Common mistakes
 
-- Free text that happens to parse as a date: strings such as `"Step 1"`, `"Phase 2"` or `"2026"` are accepted by
-  `new Date()` and get reformatted as dates. Pass `formatTime={(v) => v}` (or your own function) when your times are
-  labels, not dates.
+- Expecting a date written as free text to be formatted: only ISO strings (`"2026-01-05T09:12"`) count as dates, so
+  `"Jan 5, 2026"` is shown as typed, just like `"Step 1"` or `"2026"`. Pass a `Date`, epoch number or ISO string, or your own
+  `formatTime`.
 - Passing epoch seconds where you meant milliseconds or the reverse: numbers below 10¹¹ count as seconds.
 - Reading signals inside a `body` function and expecting only that body to update: it is called while the whole list is
   drawn, so put live values in JSX inside the body (`body: <span>{$status}</span>`) instead.

@@ -17,7 +17,8 @@ characters are not in the page at all: not in the DOM and not in the accessibili
 
 - The text is rebuilt whenever `value`, `regions`, `mask`, `maskLength` or `revealed` changes. Hidden parts are cut
   with `secretParts(value, regions)`; each hidden part becomes `span.m-secret-mask` holding the mask characters
-  (`aria-hidden`) and a visually hidden text for screen readers ("hidden, 12 characters").
+  (`aria-hidden`) and a visually hidden text for screen readers ("hidden, 12 characters"; with `maskLength`, the count
+  of the drawn mask, so the real length is not spoken either).
 - Regions are `[start, end]` index pairs, `end` not included; a negative index counts from the end; a missing `end`
   means "to the end". Overlapping or touching ranges merge. The default `[[4, -4]]` keeps the first and last four
   characters; if that would hide nothing (a value of 8 characters or fewer), the whole value is hidden.
@@ -32,7 +33,7 @@ characters are not in the page at all: not in the DOM and not in the accessibili
   `[[4, -4]]`. Live.
 - `mask` — the character drawn for a hidden one. Default `"•"`.
 - `maskLength` — how many mask characters each hidden range draws. Default: as many as it hides. A fixed number
-  (`6`) also hides how long the value is.
+  (`6`) also hides how long the value is, on screen and for screen readers (they hear the drawn length).
 - `revealed` / `bind:revealed` — show the whole value. `setRevealed` is what `bind:` passes; you rarely write it.
 - `onRevealChange(revealed)` — called when the eye button shows or hides the value.
 - `toggle` — the eye button, default `true`. `false`: no button; the value stays as `revealed` says.
@@ -82,7 +83,5 @@ part (`labels.hidden` changes it). The eye is a toggle button: its name says wha
   value off the screen and out of the DOM, nothing more; do not send secrets to the browser that the person may not
   see.
 - Passing `revealed={$show}` without `bind:` or `onRevealChange`: your value wins, so the eye button cannot change it.
-- Expecting `maskLength` to hide the length from screen readers too: the spoken text still says how many characters
-  are hidden. Give `labels.hidden` a fixed text (`() => "hidden"`) when the length is sensitive.
 - Using custom `regions` on very short values: only the default hides a short value whole; `[[4, -4]]` written by hand
   on an 8-character value hides nothing.

@@ -25,8 +25,8 @@ bağlı başlık grubunu (eyebrow, title, lead), altına içeriğini koyar. Baş
 - **Boşluk.** Dikey iç boşluk: `none`, `sm`, `md` (varsayılan) ya da `lg`.
 - **Giriş.** Başlık grubu Reveal ile girer (yükselir, art arda). `reveal={false}` durağan gösterir; efekti değiştirmek
   için Reveal seçenekleri ver.
-- Diğer her prop (`id`, `style`, `data-*`, `aria-*`) `<section>`'a yazılır; `class` ona eklenir. `tone`, `width` ve
-  `space` sınıf işlevine bir kez okunur; dinamik olan her şey için `class` ver.
+- Diğer her prop (`id`, `style`, `data-*`, `aria-*`) `<section>`'a yazılır; `class` ona eklenir. `tone`, `width`,
+  `space` ve `class` canlıdır: sinyal verirsen bölümün sınıfları onu izler.
 
 ## Prop'lar
 
@@ -70,4 +70,3 @@ erişilebilir adı yoktur (`aria-label`'ı kendin ver). Çerçevede etkileşimli
 - Birkaç bölümde `level={1}`: sayfada tek `h1` olmalı.
 - `width="default"` bölümüne tam genişlik görsel koymak: iç kutu ortalanmış ve sınırlıdır; `width="full"` kullan.
 - Farklı arka plan için SiteSection'ı başka birinin içine koymak: bunun yerine içine bir Card ya da kendi kutunu koy.
-- `tone`'un sinyale tepki vermesini beklemek: bir kez okunur; başka bir bölüm çiz ya da kendi sınıfını aç kapat.

@@ -19,9 +19,10 @@ Metin gradyan değilse hata fırlatmaz, `null` döndürür.
 
 Bir `Gradient` ya da `null`.
 
-- `type`: `"linear"`, `"radial"` veya `"conic"`. `repeating-` öneki kabul edilir ama atılır; sonuç tekrarlı değildir.
+- `type`: `"linear"`, `"radial"` veya `"conic"`. `repeating-` öneki `repeating: true` olarak korunur.
+- `shape`: yalnız radial, metinde varsa: duraklardan önceki şekil / boyut / konum metni (`"ellipse at 30% 40%"`).
 - `angle`: derece, 0–360'a normalleştirilir. Linear için `deg`, `turn`, `rad` ve `to top / right / bottom left` gibi
-  yönler okunur; yön yoksa 180'dir (CSS'in "to bottom"u). Conic `from <n>deg` okur, yoksa 0. Radial her zaman 0 verir.
+  yönler okunur; yön yoksa 180'dir (CSS'in "to bottom"u). Conic `from <n>deg` okur, yoksa 0. Radial 0 verir (yönü `shape`'tir).
 - `stops`: `{ color, at }`; `at` 0–100'e sıkıştırılır. Konumsuz durak komşuları arasına eşit dağıtılır (ilk 0, son
   100). İki konumlu durak (`red 10% 30%`) iki durak olur. Rengi çözülemeyen ya da konumu `px` olan duraklar atlanır.
   Duraklar sıralanmaz.
@@ -47,6 +48,6 @@ parseGradient("url(photo.png)"); // null
 ## Sık yapılan hatalar
 
 - `.stops`'u okumadan önce `null` denetimi yapmamak.
-- Metindeki her şeyin korunacağını sanmak: radial şekil ya da konum (`ellipse at 30% 40%`), `repeating-`, renk ipuçları
-  ve `px` konumları kaybolur.
+- Metindeki her şeyin korunacağını sanmak: tür, açı, radial `shape` ve `repeating-` korunur; ama renk ipuçları ve `px`
+  konumları kaybolur.
 - Tema token'larının çözüleceğini beklemek: `brand-orange` CSS rengi değildir; yalnız `parse`'ın anladığı renkler kalır.

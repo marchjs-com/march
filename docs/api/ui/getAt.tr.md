@@ -36,6 +36,6 @@ getAt(config, []);                     // the whole config
 ## Sık yapılan hatalar
 
 - Noktalı dize vermek (`"servers.1.host"`): yol bir dizidir, `["servers", 1, "host"]`. TypeScript dizeyi reddeder,
-  çalışma zamanında hata fırlatır.
+  çalışma zamanında dizi olmayan bir yol hata değil `undefined` verir; bu da eksik bir değer gibi görünür.
 - Dizenin karakterlerini beklemek: dize dolaşılmaz (`getAt("abc", [0])` `undefined` verir).
 - `undefined`'ı "anahtar yok" saymak: `{ a: undefined }` aynı yanıtı verir.

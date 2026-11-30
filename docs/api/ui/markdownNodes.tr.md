@@ -8,7 +8,7 @@ işaretleme enjekte edemez: kaynaktaki HTML düz metin olarak gösterilir, bağl
 - Sayfada Markdown göstermek: bu fonksiyonu saran ve içeriğe biçimli bir kap veren **Markdown** bileşeni
   (`<Markdown source={text} />`); önce onu kullan.
 - Düğümleri kendi öğene koymak, ölçmek ya da March bileşeni olmayan bir yere eklemek için: `markdownNodes`.
-- Güvenilir HTML ya da tam CommonMark (tablolar, dipnotlar, iç içe listeler) çizmek: bu küçük, güvenli bir alt kümedir;
+- Güvenilir HTML ya da tam CommonMark (tablolar, dipnotlar) çizmek: bu küçük, güvenli bir alt kümedir;
   onun için ayrı bir çizici kullan.
 
 ## Nasıl çalışır
@@ -59,6 +59,7 @@ function Release(props: { notes: string }) {
 ## Sık yapılan hatalar
 
 - Markdown içindeki ham HTML'in çalışmasını beklemek: bilerek düz metin olarak gösterilir.
-- İç içe liste ya da tablo yazmak: yalnızca düz listeler desteklenir; girintili öğe üst düzeyde aynı listeye katılır, tablolar metin kalır.
+- Tablo yazmak: tablolar metin kalır. Listeler iç içe geçer: bir öğenin altına girintilenmiş liste (en az iki boşluk,
+  madde işaretli ya da numaralı, her derinlikte) o öğenin kendi listesi olur.
 - Bir kez çağırıp aynı öğeleri iki yere eklemek: bir öğe tek yerde durabilir. Yeniden çağır ya da `source`
   değişince güncellenen `<Markdown>`'ı kullan.

@@ -15,7 +15,8 @@ marka kenarlığı ve isteğe bağlı bir rozet alır.
 
 - **Dönem.** `setPeriod` yoksa dönemi bileşen kendisi tutar (`period` ya da `"monthly"` ile başlar). `setPeriod` varsa
   denetimlidir: bileşen `period`'un söylediğini gösterir, düğme değişince `setPeriod(yeni)` çağırır; böylece seçimi
-  saklayabilirsin (`bind:period` ikisini birden yapar).
+  saklayabilirsin (`bind:period` ikisini birden yapar). `period` olmadan verilen `setPeriod` yalnız bir geri çağrıdır: her
+  değişikliği haber alır, dönem bileşenin kendisinde kalır.
 - **Fiyat.** Planın `price` değeri `{ monthly, yearly }` (yıllık sayı **aylık karşılıktır**; yılda 288 ödenen plan için
   24), her iki dönem için tek bir sayı ya da "Custom" için `null` olabilir. İki fiyatı da olmayan plan tutar yerine
   "Custom" yazar.
@@ -31,7 +32,8 @@ marka kenarlığı ve isteğe bağlı bir rozet alır.
   included" ekler. `cta` bir `SectionAction`'dır (`{ label, href?, onClick?, variant?, icon?, iconEnd? }`); öne çıkan
   planda primary, diğerlerinde secondary olur. `badge` yalnız öne çıkan planda görünür.
 - `period` — `"monthly"` (varsayılan) ya da `"yearly"`; erişimci de verilebilir.
-- `setPeriod` — `(p) => void`; dönemi denetimli yapar.
+- `setPeriod` — `(p) => void`; her değişiklikte çağrılır. `period` ile birlikte dönemi denetimli yapar; `period` olmadan
+  yalnız bir geri çağrıdır.
 - `toggle` — `false` düğmeyi gizler (tek dönem).
 - `currency` — ISO kodu, varsayılan `"EUR"`.
 - `saving` — "Yearly" yanındaki metin ya da düğüm (örneğin "2 ay bedava"); yıllık seçilince parlar.

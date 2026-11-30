@@ -64,7 +64,7 @@ On every tick the current scene draws itself into a frame that an LedMatrix pain
 **Scenes.** Each scene object sets one kind: `text` (string, number or function), `emoji` (a sprite name or object),
 `eye` (an LedEyes expression, optionally with `mouth`), `pixels` (art rows, with `palette`), `clock` (`true` shows
 HH:mm:ss, or HH:mm when it does not fit; or `"HH:mm"` / `"HH:mm:ss"`), `countdown` (a Date, ms or date string; shows
-`mm:ss`, `h:mm:ss` or `3g 04:12` for days, then `done`, default "00:00"), `score` (`[home, away]` or a function, with
+`mm:ss`, `h:mm:ss` or `3d 04:12` for days (the day unit is translated: `3g` in Turkish), then `done`, default "00:00"), `score` (`[home, away]` or a function, with
 optional `teams`), `ticker` (a list of items joined with " • " that scrolls), `bars` (an audio source: `"mic"`,
 `"demo"`, a media element or a march/audio source). Per-scene options: `duration`, `direction`, `speed`, `effect`,
 `transition` (into this scene), `ink`, `label` (what a screen reader hears).

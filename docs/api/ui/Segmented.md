@@ -77,5 +77,6 @@ need a `title`, which becomes their `aria-label`.
 
 - No accessible name: a Segmented in a toolbar has no visible label; give `aria-label`.
 - Icon-only segments without `title`: screen readers then announce an unnamed radio.
-- Expecting it in native form data: it renders buttons, not inputs, so nothing is submitted; read the bound value.
+- Expecting `FormData` to hold the value without `name`: Segmented renders buttons, so only with `name` does a hidden
+  input carry the value (as text) into a native form.
 - Seven long options: they wrap and become hard to scan; use a Select or RadioGroup.

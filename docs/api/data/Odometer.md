@@ -31,13 +31,13 @@ classic red drum), and three looks are built in: metal drums, a lit digital disp
 
 - `value` — the number (required; live). `null` or a non-finite number shows 0.
 - `digits` — integer drums, up to 15. Default 6.
-- `decimals` — fraction drums after the decimal mark, 0–6. Default 0. They are drawn in red, like a
-  mileage counter's tenths.
+- `decimals` — fraction drums after the decimal mark, 0–6. Default 0. They are drawn in red (the default), like a
+  mileage counter's tenths; a `color` gives them that colour.
 - `unit` — text or a node after the drums (`"km"`, `"kWh"`); `false`, `null` or `""` for none.
 - `variant` — `"mechanical"` (default, metal drums), `"digital"` (a lit display) or `"flip"` (split cards).
 - `size` — `"sm"`, `"md"` (default), `"lg"`, or the drum height in px.
-- `color` — theme colour token of the lit digits on the `"digital"` look. Default: the accent. The fraction drums stay
-  red.
+- `color` — theme colour token of the lit digits on the `"digital"` look, and of the fraction drums on every look. Default:
+  the accent for the digits, red for the fraction drums.
 - `frame` — the bezel around the drums. Default true; `false` shows the bare drums.
 - `duration` — roll time of one drum in ms. Default 600 (mechanical), 260 (digital), 420 (flip).
 - `stagger` — delay between neighbouring drums in ms. Default 40.
@@ -83,5 +83,5 @@ digit. It is not focusable and has no keyboard interaction. Under reduced motion
 - Too few `digits` for the value: the high digits are dropped (1,234,567 on 6 drums shows 234567), as on a real
   counter. Give enough drums.
 - Expecting rounding: 9.96 with one decimal drum shows 9.9, not 10.0.
-- Using `color` to change the fraction drums: they stay red by design; `color` affects the digital look's lit digits.
+- Expecting `color` to leave the fraction drums red: a given colour reaches them too; without `color` they stay red.
 - Updating the value many times a second: each change starts a roll. Throttle fast sources, or turn `motion` off.

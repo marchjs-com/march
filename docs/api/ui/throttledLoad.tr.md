@@ -14,8 +14,8 @@ bir bağlantı olmadan "Yavaş 3G"de görürsün. MarchIDE önizlemesi tam olara
 `fn`'in çözdüğü değerin `Promise<T>`'si; bekleyişten sonra çözülür. Profil çevrimdışıysa `fn` çalışmadan çevrimdışı
 `TypeError` ile reddeder ve hata kaydedilir.
 
-Sınırlayıcı atlanmışsa (`throttleBypass`) ya da hiç sınır yoksa yalnızca `fn()` döndürür. `throttledFetch`'ten farklı
-olarak kapsama bakmaz.
+Sınırlayıcı atlanmışsa (`throttleBypass`), hiç sınır yoksa ya da çağıran sınırlayıcının kapsamı (`setThrottleScope`) dışındaysa
+`throttledFetch` gibi yalnızca `fn()` döndürür.
 
 ## Örnek
 

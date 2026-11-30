@@ -13,10 +13,11 @@ gruplamasının motorudur ve saftır (DOM ve sinyal yok).
 ## Nasıl çalışır
 
 - `levels` sırayla gruplama düzeyleridir (dıştaki önce). Her birinde `key` (düzeyin kimliği ve etiketi), grup değerini okuyan
-  `value(row)` ve isteğe bağlı gösterim için `label` fonksiyonu vardır (gruplamayı etkilemez; çizenler kullanır).
+  `value(row)` ve isteğe bağlı gösterim için `label(value)` fonksiyonu vardır (gruplamayı etkilemez). Her başlık sonucu
+  `label` olarak taşır: `label(value)`, `label` fonksiyonu yoksa değerin kendisi.
 - Satırlar **ilk göründükleri sırayla** kovalara ayrılır ve grup içinde sıralarını korur. Grupları sıralamak için
   satırları önceden sırala. `Date` değerleri zaman damgasına göre, `null` ve `undefined` birlikte gruplanır.
-- Sonuç iki tür öğeden oluşan bir listedir. **Başlık** `{ kind: "group", id, level, depth, value, rows, count, aggregates,
+- Sonuç iki tür öğeden oluşan bir listedir. **Başlık** `{ kind: "group", id, level, depth, value, label, rows, count, aggregates,
   open }`: `id` değerlerin yoludur ("Sales/2026"), `rows` alt gruplar dahil gruptaki tüm satırlar, `aggregates` istediğin
   toplamlar. **Satır** `{ kind: "row", row, depth }`; `depth` düzey sayısına eşittir.
 - Katlama: `options.collapsed(id)` true dönerse grup kapalı sayılır (`open: false`) ve içeriği listeye girmez. Kapalı

@@ -19,7 +19,7 @@ cell. It is built on the table engine (`createTable` from `march/table`), so eve
 DOM and recycles them as you scroll, in both directions, so cost depends on what is visible, not on the data size.
 
 - **Data and columns.** `rows` is an array, a signal or a getter; when it changes the grid updates. `columns` is a list
-  of column keys (`"name"`) or column objects. The grid reads `columns` once, when it is created. Besides every column
+  of column keys (`"name"`) or column objects. `columns` may be a getter or a signal too; column definitions and aggregates stay live. Besides every column
   option of the table engine (`label`, `width`, `format`, `render`, `align`, `pin`, `filter`, `editable`, `validate`,
   `hidden`, `sortable`…), a column can have `aggregate` and `groupable`.
 - **Identity.** `rowKey` (default `"id"`) tells the grid which field or function identifies a row, so selection and edits
@@ -87,7 +87,7 @@ with their width, and ← → on a focused handle resize a column. Motion follow
 
 - Expecting the grid to fill its parent: it is a fixed 480 px tall unless you set `height` (a number of px).
 - Rows without a unique `id` field and no `rowKey`: selection and edits attach to the wrong row. Set `rowKey`.
-- Changing `columns` after creation and expecting an update: columns are read once; to change them rebuild the grid, or
-  drive columns through your own `createTable()` and pass it as `table`.
+- Passing a plain `columns` array and mutating it: the grid sees a new array, a getter or a signal, not an edit in place.
+  Give `columns={() => list}` (or a signal) and replace the list.
 - Updating `rows` by mutating the array: replace it (`$rows = [...$rows, row]`) so the signal notices.
 - Doing slow work in `onEdit` and ignoring failures: return the promise and throw on error, so the cell shows the message.

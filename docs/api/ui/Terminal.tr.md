@@ -94,6 +94,6 @@ değilse girişe odaklanır.
   (kaldırıcı döndürür) ya da `defineTerminalCommands` kullan.
 - HTML metni yazdırıp biçimlendirme beklemek: ANSI kodlarını (`ansi.green(...)`) kullan ya da bir düğüm ver.
 - `io.signal`'a hiç bakmayan uzun bir işleyici yazmak: Ctrl+C onu durduramaz.
-- Yerleşiklerin metinlerinin sabit olduğunu unutmak: `help` ve `clear`'ın açıklamaları bugün Türkçedir. Başka bir dil için
-  kendi `help` / `clear` komutlarını ver.
+- Yerleşiklerin dilini düzenleyerek değiştirmeyi beklemek: yerleşik komut açıklamaları İngilizce kaynak metindir ve sayfa
+  dilinde gösterilir (Türkçe karşılıkları vardır). Kendi `help` / `clear` komutlarını yalnız söylediklerini değiştirmek için ver.
 - İki terminalde ortak bir `persist` adı kullanmak: tek bir geçmişi paylaşırlar.

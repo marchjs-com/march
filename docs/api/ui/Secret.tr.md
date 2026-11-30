@@ -17,7 +17,7 @@ sayfada hiç yoktur: ne DOM'da ne erişilebilirlik ağacında. Yalnızca maske �
 
 - `value`, `regions`, `mask`, `maskLength` ya da `revealed` değiştikçe metin yeniden kurulur. Gizli kısımlar
   `secretParts(value, regions)` ile ayrılır; her gizli kısım, maske karakterlerini (`aria-hidden`) ve ekran okuyucu
-  için görünmez bir metni ("gizli, 12 karakter") taşıyan bir `span.m-secret-mask` olur.
+  için görünmez bir metni ("gizli, 12 karakter"; `maskLength` varsa çizilen maskenin sayısı, gerçek uzunluk okunmaz) taşıyan bir `span.m-secret-mask` olur.
 - Bölgeler `[start, end]` dizin çiftleridir, `end` dahil değildir; negatif dizin sondan sayar; `end` yoksa "sonuna
   kadar" demektir. Örtüşen ya da bitişik aralıklar birleşir. Varsayılan `[[4, -4]]` ilk ve son dört karakteri gösterir;
   bu hiçbir şey gizlemeyecekse (8 ya da daha az karakterli değer), değerin tamamı gizlenir.
@@ -33,7 +33,7 @@ sayfada hiç yoktur: ne DOM'da ne erişilebilirlik ağacında. Yalnızca maske �
   `[[4, -4]]`. Canlı.
 - `mask` — gizli bir karakter yerine çizilen karakter. Varsayılan `"•"`.
 - `maskLength` — her gizli aralığın kaç maske karakteri çizeceği. Varsayılan: gizlediği kadar. Sabit bir sayı (`6`)
-  değerin uzunluğunu da gizler.
+  değerin uzunluğunu hem ekranda hem ekran okuyucudan gizler (okuyucu çizilen uzunluğu duyar).
 - `revealed` / `bind:revealed` — değerin tamamını gösterir. `setRevealed`, `bind:`'ın verdiği yazıcıdır; nadiren
   kendin yazarsın.
 - `onRevealChange(revealed)` — göz düğmesi değeri gösterince ya da gizleyince çağrılır.
@@ -84,7 +84,5 @@ Boşluk ile çalışırlar.
 - Secret'ı bir koruma sanmak: tam değer yine JavaScript'inde (ve kopyala düğmesinde) durur. Değeri ekrandan ve DOM'dan
   uzak tutar, o kadar; kullanıcının görmemesi gereken gizli değerleri tarayıcıya hiç gönderme.
 - `bind:` ya da `onRevealChange` olmadan `revealed={$show}` vermek: senin değerin kazanır, göz düğmesi onu değiştiremez.
-- `maskLength`'in uzunluğu ekran okuyucudan da gizlemesini beklemek: okunan metin yine kaç karakter gizli olduğunu
-  söyler. Uzunluk hassassa `labels.hidden`'a sabit bir metin ver (`() => "gizli"`).
 - Çok kısa değerlerde kendi `regions` değerini kullanmak: kısa değeri tümüyle yalnızca varsayılan gizler; 8 karakterli
   bir değere elle yazılmış `[[4, -4]]` hiçbir şey gizlemez.

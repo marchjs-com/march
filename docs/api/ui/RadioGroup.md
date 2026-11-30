@@ -82,8 +82,8 @@ are skipped. The drawn boxes are decorative (`aria-hidden`).
 ## Common mistakes
 
 - Wrapping the group in a Field without `group`: the label then points at the first radio only; add `group`.
-- Expecting the native form submission to send the option value: the radios carry no `value` attribute; read the
-  bound value (or use March's Form) instead of `FormData`.
+- Expecting `FormData` to give back your typed value: a native form submits the option's value as text (a number as
+  `"25"`, an object as its JSON), so convert it back, or read the bound value (or use March's Form).
 - Passing a new object for `value` that differs slightly from the option's object: it is matched by JSON, so key order
   and extra fields matter; prefer ids as values.
 - Using RadioGroup for a yes / no setting that applies at once: a Toggle says that better.

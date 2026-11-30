@@ -27,7 +27,8 @@ bunun yerine grafiğe `animate` verirsiniz.
 oturur; seçeneklerde süre yoksa `duration` `undefined` olur. Süreli bir easing süresiz verilirse 600 ms alır. `delay`,
 `options.delay + options.stagger * index` değeridir (negatif index 0 sayılır); çubukların art arda belirmesi böyle olur.
 
-Azaltılmış hareket (reduced motion) burada karara bağlanmaz: `tween` ve `playMarks` onu kontrol edip atlar.
+Azaltılmış hareket (reduced motion) tek bir yerde, burada karara bağlanır: ziyaretçi sistemden azaltılmış hareket
+istediyse `motionOf` `null` döndürür ve `tween` ile `playMarks` yeni duruma atlar.
 
 ## Parametreler
 
@@ -57,5 +58,6 @@ motionOf(({ key }) => (key === "total" ? "spring-wobbly" : false), { index: 0, k
 
 ## Sık yapılan hatalar
 
-- Reduced motion için `null` beklemek: `motionOf` yine zamanlama döndürür; çağıranlar onu atlar.
+- `null`'ı "`animate` verilmedi" sanmak: ziyaretçinin azaltılmış hareketi tercih ettiği anlamına da gelir. Atlamayı yap,
+  kendi zamanlamanı koyma.
 - `prop` olarak sinyal vermek: önce `animateOf` ile okuyun.

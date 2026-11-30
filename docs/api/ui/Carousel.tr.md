@@ -27,7 +27,8 @@ düzleştirilir.
 - Bir MutationObserver izi izler: sonradan eklenen ya da kaldırılan slaytlar (içerideki bir `<For>`) sayıyı
   günceller. Atlıkarıncanın sahibi temizlenince bağlantısı kesilir.
 - Düğmeler ve noktalar slayta `scrollTo` ile gider; `smooth={false}` değilse yumuşak kayar. Konumlar ilk slayttan
-  ölçüldüğü için sağdan sola sayfalar da çalışır; oklar orada ters döner.
+  ölçüldüğü için sağdan sola sayfalar da çalışır; oklar orada ters döner. Görünen slayt slaytlar arasından ölçülür; bu yüzden
+  CSS'te değiştirdiğin boşluk dikkate alınır.
 - `swipe={true}` fareyle sürüklemeyi ekler: 40 px'ten uzun sürükleme bir slayt ilerletir, daha kısası en yakına
   oturur, sürüklemeyi bitiren tıklama slayta ulaşmaz. `swipe={false}` elle kaydırmayı kapatır; o zaman izi ← / → ile
   bileşenin kendisi hareket ettirir.
@@ -81,7 +82,6 @@ PageDots karşılar. Hiçbir şey kendiliğinden ilerlemez, durdurulacak bir har
 ## Sık yapılan hatalar
 
 - Her slayta farklı genişlik vermek: konum ilk slaytın genişliğinden hesaplanır; slaytları eşit tut.
-- Slaytlar arası boşluğu CSS'te değiştirmek: konum hesabı stil dosyasındaki 1rem boşluğu varsayar.
 - Telefonda `perView={3}` beklemek: dar ekran her zaman bir slayt ve bir kenar gösterir.
 - Önemli bağlantıları hiç görünmeyebilecek slaytlara koymak ya da birkaç atlıkarıncalı sayfada `label`'ı varsayılan
   bırakmak: her birine ad ver.

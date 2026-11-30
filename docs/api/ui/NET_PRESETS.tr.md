@@ -42,6 +42,7 @@ function Tools() {
 
 ## Sık yapılan hatalar
 
-- `label`'ı İngilizce sanmak: listedeki etiketler Türkçe yazılmıştır ("Kısıtsız", "Hızlı 3G", "Yavaş 3G"); yalnızca
-  panel ve `throttleLabel()` çevrimdışı girdiyi çevirir. Özel bir listede kendi `label`'larını ver.
+- `label`'ın kendiliğinden çevrileceğini sanmak: etiketler İngilizce kaynak metindir ("No limit", "Fast 3G", "Slow 3G",
+  "Offline"); panel ve `throttleLabel()` bunları çevrilmiş gösterir. Kendi listendeki `label` yazdığın gibi gösterilir; oraya
+  çevrilmiş metin ver.
 - Bir girdiyi yerinde değiştirmek: liste her panel tarafından paylaşılır. Bunun yerine yeni bir dizi kur.

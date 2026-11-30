@@ -22,8 +22,8 @@ son gruba, diğerleri baş gruba gider, her biri verildiği sırayla. Listenin k
 
 Bir öğe `onSelect` ya da `command` taşıyınca **düğme** olur. `command: "editor.format"` ile öğe, `march/managers`'tan
 `command()` ile kaydedilmiş bir komuta bağlanır: metin ve ikon varsayılan olarak komutun başlığı ve ikonudur, ipucu
-kısayolunu gösterir, komut etkin değilken devre dışıdır, tıklanınca komutu çalıştırır. İkisi de olmayan öğe düz
-metindir.
+kısayolunu gösterir, komut etkin değilken devre dışıdır, tıklanınca komutu çalıştırır. Kişinin çalıştıramayacağı bir komut öğesi (`can`
+denetimi başarısız) gizlenir ve "…" menüsüne de konmaz. İkisi de olmayan öğe düz metindir.
 
 `icon`'u olmayan öğe, tonunun renginde küçük bir `StatusDot` gösterir; `"neutral"` öğelerde nokta yoktur. `"busy"`
 öğenin noktası birincil renkte yanıp söner (`pulse={false}` onu durgun tutar). Sığdırma: çubuk her öğeyi ölçer, yer
@@ -79,7 +79,8 @@ function EditorStatus(props: { pickBranch: () => void; showProblems: () => void 
 ## Erişilebilirlik ve klavye
 
 Çubuk, `label` ile adlandırılmış bir `role="region"`'dır. Düğme öğeler gerçek düğmelerdir; Tab ile ulaşılır, Enter ya
-da Boşluk ile çalışır; `title` ipucu ve `aria-description` olur, komutun kısayolu ipucuna eklenir. Metin öğeler düz
+da Boşluk ile çalışır; `title` ipucu ve `aria-description` olur, komutun kısayolu ipucuna eklenir; sonradan verilen bir `title` ya da kısayol da izlenir (sarmalayıcı eklenmez, ipucu boşken
+sessiz kalır). Metin öğeler düz
 metindir, odaklanamaz. "…" menüsüne taşınan öğelere menüden ulaşılır. Tonlar hiçbir zaman yalnızca renkle
 gösterilmemeli: durumu `text` içinde yaz.
 
@@ -89,5 +90,3 @@ gösterilmemeli: durumu `text` içinde yaz.
   erişimci kullan.
 - "Hata" demek için nokta rengine güvenmek: kelimeleri `text`'e (ya da bir ikon) ekle; renk tek başına okunmaz.
 - Her öğeyi `live` yapmak: ekran okuyucu her tuş vuruşunda konuşur. Kaydetme durumu ya da derleme sonucu için kullan.
-- Çubuk kurulurken olmayan bir `title`'ı öğeye sonradan vermek: ipucu yalnızca baştan `title`'ı (ya da komut kısayolu)
-  olan öğe için oluşturulur.

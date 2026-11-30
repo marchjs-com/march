@@ -13,11 +13,11 @@ DataGrid's row grouping, and it is pure (no DOM, no signals).
 ## How it works
 
 - `levels` are the grouping levels in order (outer first). Each has a `key` (an id and label for the level), a
-  `value(row)` that reads the group value, and optionally a `label` function for display (the function does not
-  affect grouping; renderers use it).
+  `value(row)` that reads the group value, and optionally a `label(value)` function for display (it does not affect
+  grouping). Every header carries the result as `label`: `label(value)`, or the value itself without a `label` function.
 - Rows are bucketed **in the order of their first appearance**, and keep their order inside a group. To order the
   groups, sort the rows before. `Date` values group by timestamp; `null` and `undefined` group together.
-- The result is a list of two item kinds. A **header** `{ kind: "group", id, level, depth, value, rows, count,
+- The result is a list of two item kinds. A **header** `{ kind: "group", id, level, depth, value, label, rows, count,
   aggregates, open }`: `id` is the path of values ("Sales/2026"), `rows` all rows in the group including sub-groups,
   `aggregates` the totals you asked for. A **row** `{ kind: "row", row, depth }` where `depth` equals the number of levels.
 - Collapsing: `options.collapsed(id)` returning true marks the group closed (`open: false`) and its content is left out

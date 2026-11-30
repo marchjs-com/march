@@ -12,11 +12,13 @@ ve bir defineTheme JSON'u bu yolla içe aktarılır. Tersini `draftToTheme` yapa
 
 Taslak tanımın `id`, `name`, `description`, renk, yazı tipi (`font`, `display`, `displayWeight`), `radius` değerlerini
 ve `style`'ın taslakta karşılığı olan parçalarını (yüzey, parıltı, gölge türü, vurgu, harf aralığı, simge kalınlığı,
-yoğunluk, kenarlık kalınlığı) alır. `base` tanımın id'sine ayarlanır; böylece editör onu başlangıç noktaları arasında
+yoğunluk, kenarlık kalınlığı) alır. Ayrıca tanımın `tokens` değerlerini taslağın alanlarına geri okur: yazı ölçeği
+(temel boyut ve oran), satır aralığı, ağırlıklar ve mono yazı tipi, köşe yarıçapı açılımı, aralık, yoğunluk, gölge gücü,
+kenarlık kalınlığı, hareketin süreleri ve ivme eğrileri. `base` tanımın id'sine ayarlanır; böylece editör onu başlangıç noktaları arasında
 vurgular. `alwaysDark` bir temada taslağın açık tarafı koyu renklerden doldurulur. `ThemeDef`'in söylemediği her şey
-yerleşik varsayılanı alır: yazı boyutları, aralık, gölge gücü ve hareket.
+yerleşik varsayılanı alır (ayarlamadığı bir token).
 
-Geri okunmayan: `def.tokens`; yani tanımın ek özel token'ları taslak üzerinden gidiş-dönüşte kaybolur.
+Geri okunmayan: taslakta alanı olmayan token'lar. Tanımın ek özel token'ları taslak üzerinden gidiş-dönüşte kaybolur.
 
 ## Parametreler
 
@@ -40,5 +42,5 @@ const sharper = draftToTheme(draft);
 
 ## Sık yapılan hatalar
 
-- `draftToTheme(draftFromTheme(def))`'in `def`'e eşit olmasını beklemek: özel `tokens` ve taslakta yeri olmayan alanlar atılır.
+- `draftToTheme(draftFromTheme(def))`'in `def`'e eşit olmasını beklemek: taslakta alanı olmayan özel `tokens` ve taslakta yeri olmayan diğer alanlar atılır.
 - Düzenlenen tema için yerleşik `id`'yi korumak: ona kendi id'sini ver (bkz. `presetCopy`).

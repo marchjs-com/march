@@ -7,8 +7,10 @@ bir formdan numara alan bir sunucuda.
 ## Parametreler
 
 - `raw` — herhangi bir değer; metne çevrilir (`null` / `undefined` `""` olur).
-- `country` — isteğe bağlı, artı işaretiyle **birlikte** ülke telefon kodu (`"+90"`, `"+44"`). Ulusal bir numaranın
-  (ne `+` ne `00` ile başlayan) başındaki sıfırlar (şehir içi önek) atıldıktan sonra önüne eklenir.
+- `country` — isteğe bağlı: telefon kodu (`"+90"`, `"90"`) ya da ISO ülke kodu (`"TR"`, `"GB"`). Telefon kodu, ulusal
+  bir numaranın (ne `+` ne `00` ile başlayan) başındaki sıfırlar (şehir içi önek) atıldıktan sonra önüne eklenir. ISO
+  kodu telefon biçimlerinde aranır (`march/mask`'taki `dialCode`); biçimler yüklenmiş olmalıdır (`loadPhoneFormats`,
+  PhoneInput bunu yapar); bilinmeyen bir ülkede ya da yüklenmeden önce rakamlar değişmeden döner.
 
 ## Dönüş değeri
 
@@ -17,8 +19,8 @@ En fazla bir baştaki `+` ile rakamlardan oluşan bir metin; `raw`'da hiç rakam
 1. Rakam ya da `+` olmayan her karakter silinir; ilk karakter olmayan `+` atılır.
 2. `+` ile başlayan numara olduğu gibi döner.
 3. `00` (uluslararası önek) ile başlayan numara `+` ve geri kalanı olur.
-4. Aksi hâlde `country` varsa baştaki sıfırlar atılır ve `country` öne eklenir; `country` yoksa rakamlar değişmeden
-   döner (`+` olmadan).
+4. Aksi hâlde bilinen bir `country` varsa baştaki sıfırlar atılır ve telefon kodu öne eklenir; `country` yoksa (ya da
+   bilinmiyorsa) rakamlar değişmeden döner (`+` olmadan).
 
 Uzunluğu ya da ülke kodunun var olduğunu denetlemez; bunu yazarken PhoneInput'un maskesi yapar.
 
@@ -42,9 +44,8 @@ const unique = rows.filter((r) => {
 
 ## Sık yapılan hatalar
 
-- ISO ülke kodu vermek (`"TR"`): olduğu gibi öne eklenir (`"TR532…"`). Telefon kodunu `"+90"` ver; PhoneInput `"TR"`'yi
-  kabul eder çünkü maskesi kodu bulur, bu işlev bulmaz.
-- Telefon kodunu `+` olmadan vermek (`"90"`): sonuçta artı işareti olmaz.
+- Telefon biçimleri yüklenmeden ISO ülke kodu vermek (`"TR"`): kod henüz aranamaz, rakamlar telefon kodu olmadan
+  döner. Önce `loadPhoneFormats()` çağır ya da `"+90"` ver.
 - `"+44 (0)20…"`'nin `(0)`'ı kaybetmesini beklemek: yalnız ulusal numaraların baştaki sıfırları atılır.
 - Doğrulama olarak kullanmak: `"+1"` `"+1"` olarak döner; uzunluğu kendin denetle (ya da PhoneInput'un maske durumunu
   kullan).

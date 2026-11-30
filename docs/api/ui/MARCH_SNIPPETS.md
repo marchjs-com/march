@@ -22,8 +22,8 @@ The set today: `comp` (component), `acomp` (async component), `gcomp` (generator
 parts), `query`, `onclick` (`on:click`) and `imp` (a `march/ui` import). The `$` in `sig` and `forj` is part of the
 inserted text (`let $name`, `$items`), not a placeholder, because March signals start with `$`.
 
-Note: the titles are written in Turkish today ("Bileşen", "Sinyal ($ değişken)"...) and show so in the list whatever the
-page language.
+Note: the titles are English source text ("Component", "Signal ($ variable)"...) with Turkish entries, so the list shows
+them in the page language. A snippet you add yourself shows its `title` as written.
 
 ## Example
 

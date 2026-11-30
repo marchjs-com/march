@@ -9,8 +9,8 @@ fix a visitor stuck on stale files, or when your app signs a user out and must n
 
 ## How it works
 
-1. Unregisters the registration kept from `registerServiceWorker` (if this page session registered one; nothing
-   happens to a worker registered earlier in a previous page session until you register again in this one).
+1. Unregisters the page's worker: the registration kept from `registerServiceWorker`, or, when this visit did not
+   register one (a settings page after a reload), the registration the browser has for the page.
 2. Lists the browser's Cache Storage and deletes every cache whose name starts with `march-`. Other caches of your own
    are left alone.
 3. Sets `swState` to `"off"`.
@@ -45,6 +45,6 @@ function OfflineSettings() {
 
 ## Common mistakes
 
-- Expecting it to remove a worker you never registered in this page session: it only knows the registration made by
-  `registerServiceWorker`.
+- Expecting it to remove a worker of another scope or a worker that is not March's: it removes the registration of the
+  page and the `march-` caches only.
 - Expecting the open page to change: only later loads are affected.

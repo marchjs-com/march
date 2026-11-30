@@ -23,8 +23,8 @@ it back with `gradientCss`, so what you read is always the editor's normalised f
 - Click on the bar to add a stop whose colour is the gradient's colour at that point (`colorAt`), so adding never
   changes the look. Drag a stop sideways to move it. Drag it far down, or press Delete / Backspace on it, to remove it.
   At least two stops always remain.
-- The angle applies to linear (direction) and conic (start angle); a radial gradient is always a centred circle, so the angle
-  controls hide for it.
+- The angle applies to linear (direction) and conic (start angle); a radial gradient has no angle, so the angle controls
+  hide for it. Its shape / position text (`ellipse at 30% 40%`) is kept from the value you bind.
 - A preset that is a list of colours or theme tokens is spread evenly along the bar and uses the current type and angle;
   a preset that is a CSS gradient replaces everything.
 - Theme tokens (`"brand-orange"`) are resolved to real colours, so the value never contains a token.
@@ -77,7 +77,7 @@ toggle buttons. The preview has a text description of the CSS, and the copy butt
 - Binding a value that is not a linear, radial or conic gradient (a plain colour, `url(...)`): it is ignored and the
   editor shows its default or last good gradient.
 - Expecting the written CSS to be the text you provided: it is rewritten (positions rounded to one decimal, colours as the
-  colour editor writes them), and `repeating-` or a radial position is dropped.
-- Setting an angle for a radial gradient and expecting a visible effect: the angle is kept in the value but a radial
-  gradient is always a circle, so nothing changes.
+  colour editor writes them); `repeating-` and a radial shape / position are kept.
+- Setting an angle for a radial gradient and expecting a visible effect: a radial gradient ignores the angle, so nothing
+  changes (use a shape such as `ellipse at top`).
 - Wanting one stop: the editor needs at least two.

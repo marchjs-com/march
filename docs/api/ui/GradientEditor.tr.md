@@ -23,8 +23,8 @@ yazar; yani okuduğun şey her zaman editörün normalleştirilmiş biçimidir. 
 - Çubuğa tıklamak, rengi o noktadaki gradyan rengi olan (`colorAt`) bir durak ekler; yani ekleme görünümü değiştirmez.
   Durağı yana sürüklemek taşır. Çok aşağı sürüklemek ya da üzerindeyken Delete / Backspace basmak siler. En az iki durak
   her zaman kalır.
-- Açı linear (yön) ve conic (başlangıç açısı) için geçerlidir; radial hep ortalanmış bir dairedir, bu yüzden açı denetimleri
-  onda gizlenir.
+- Açı linear (yön) ve conic (başlangıç açısı) için geçerlidir; radial gradyanın açısı yoktur, bu yüzden açı denetimleri
+  onda gizlenir. Şekil / konum metni (`ellipse at 30% 40%`) bağladığın değerden korunur.
 - Renk ya da tema token'ı listesi olan hazır gradyan çubuk boyunca eşit dağıtılır ve mevcut tür ile açıyı kullanır; CSS
   gradyanı olan hazır ayar her şeyin yerine geçer.
 - Tema token'ları (`"brand-orange"`) gerçek renklere çözülür; yani değer asla token içermez.
@@ -77,6 +77,7 @@ düğmeleridir. Önizlemenin CSS'i anlatan bir metin açıklaması vardır, kopy
 - Linear, radial ya da conic gradyan olmayan bir değer bağlamak (düz renk, `url(...)`): yok sayılır; editör varsayılanını ya da
   son geçerli gradyanı gösterir.
 - Yazılan CSS'in verdiğin metin olacağını beklemek: yeniden yazılır (konumlar tek ondalığa yuvarlanır, renkler renk
-  düzenleyicinin yazdığı biçimde olur); `repeating-` ve radial konum atılır.
-- Radial gradyan için açı verip görünür etki beklemek: açı değerde kalır ama radial her zaman daire olduğundan hiçbir şey değişmez.
+  düzenleyicinin yazdığı biçimde olur); `repeating-` ve radial şekil / konum korunur.
+- Radial gradyan için açı verip görünür etki beklemek: radial gradyan açıyı yok sayar, hiçbir şey değişmez (`ellipse at top`
+  gibi bir şekil kullan).
 - Tek durak istemek: editör en az iki durak ister.

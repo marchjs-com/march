@@ -34,7 +34,7 @@ stereo korelasyonun (sol ve sağ kanalın aynı fazda olup olmadığının) ikin
 
 ## Prop'lar
 
-- `source` — canlı ses: bir `AudioSource` ya da onu yapan şey. Mikrofon ya da dosya kaynağının başlatılması gerekir.
+- `source` — canlı ses: bir `AudioSource` ya da onu yapan şey. Burada yapılan kaynak sayfanın ilk hareketinde başlar; verdiğin `AudioSource`'u (mikrofon ya da dosya) sen başlatmalısın.
 - `value` — kaynak yerine okumalar: `{ momentary, shortTerm, integrated, correlation }`, sayı ya da `null`.
 - `span` — geçmişin saniyesi, 2–3600. Varsayılan `30`. `rate` — saniyede kaydedilen okuma, 0,5–60. Varsayılan `10`.
 - `show` — ses yüksekliği çizgileri: `"momentary"`, `"shortTerm"`, `"integrated"` içinden. Varsayılan ilk ikisi.

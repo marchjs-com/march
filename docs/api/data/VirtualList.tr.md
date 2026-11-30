@@ -39,8 +39,9 @@ bağlı `footer` çizer. Pencerenin üst ve alt iç boşluğu, çizilmeyen satı
 
 - `items` — ögeler: dizi, sinyal ya da erişimci. Güncellemek için diziyi değiştir; yerinde değiştirmeyi görmez.
 - `key` — `(item, index) => string | number`: kalıcı anahtar. Varsayılan: sıra numarası. Değişen her listede ver.
-- `render` — `(item, index) => node`: bir satır çizer; `item()` aynı anahtarın güncellemelerini izler. `index`, satır
-  oluşturulduğundaki konumdur. `render` yoksa satır ögenin `title`, `label` ya da `name` alanını, yoksa ögenin metnini
+- `render` — `(item, index, liveIndex) => node`: bir satır çizer; `item()` aynı anahtarın güncellemelerini izler. `index`,
+  satır oluşturulduğundaki konumdur; üçüncü argüman `liveIndex()` ögeler yer değiştirdiğinde satırın güncel konumunu
+  izleyen bir erişimcidir. `render` yoksa satır ögenin `title`, `label` ya da `name` alanını, yoksa ögenin metnini
   gösterir.
 - `estimate` — henüz ölçülmemiş satırlar için varsayılan px yükseklik. Varsayılan 120. Tahmin yakınsa düzeltme azalır.
 - `overscan` — görünür alanın iki yanında da çizilen ek px. Varsayılan 600.
@@ -115,7 +116,7 @@ sonraki satırları çizer. Çizilmeyen satırlar tarayıcının sayfada aramas�
 - Değişen bir listede `key` vermemek: satırlar ve ölçülen yükseklikler konumları izler; başa ekleme sonrası her satır
   önceden orada olan ögenin DOM durumunu ve yüksekliğini korur, içerik zıplar.
 - `item`'ı çağırmadan okumak (`post.text`): bir erişimcidir; `post().text` yaz.
-- Ögeler yer değiştirdikten sonra `index`'e güvenmek: oluşturulma anındaki konumdur, canlı değildir; konumu verinde tut
-  ya da `item()` kullan.
+- Ögeler yer değiştirdikten sonra `index`'e güvenmek: oluşturulma anındaki konumdur, canlı değildir; güncel konum için
+  `liveIndex()` oku (`render`'ın üçüncü argümanı).
 - `onEndReached` işini korumasız yazmak: öge sayısı başına bir kez çalışır, ama yükleyicin yine de istek sürerken
   gelen çağrıları yok saymalıdır.

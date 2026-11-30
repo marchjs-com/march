@@ -63,8 +63,9 @@ order are the same, because it never reorders the children.
 
 ## Common mistakes
 
-- `align="between"` or `justify="stretch"` / `justify="baseline"`: these produce a class with no style. `between`
-  belongs to `justify`; `stretch` and `baseline` belong to `align`.
+- Mixing up the two axes: `align="between"` spreads the lines of a wrapping row (`align-content: space-between`),
+  `justify="stretch"` makes every item grow to share the free space, and `justify="baseline"` packs the items at the
+  start. For spreading items along the axis use `justify="between"`; for aligning them across it use `align`.
 - Passing a CSS length to `gap` (`gap="12px"`): it takes a token step 0–8; use `sx` or `style` for an exact length.
 - Nesting many Stacks to build a two-dimensional layout: a **Grid** keeps the columns aligned.
 - Wrapping each child in an extra `<div>` for spacing: the gap already spaces them; margins on the children add to it.

@@ -10,7 +10,7 @@ The 30 names: `heart`, `heartbeat`, `smile`, `wink`, `sad`, `laugh`, `star`, `su
 
 ## When to use
 
-- Building a picker or a gallery of the available drawings (an emoji menu for an LED sign editor).
+- Building a picker or a gallery of the available drawings (sprites you add with `defineSprite` join the list) (an emoji menu for an LED sign editor).
 - Validating a name that came from users or data before showing it: an unknown name silently falls back to the heart
   in PixelSprite and stays plain text in LED text.
 

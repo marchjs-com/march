@@ -40,7 +40,8 @@ beklemez.
   zorla.
 - `srcset` / `sizes` — duyarlı görsel kaynakları.
 - `poster` — videonun durağan görseli; veri tasarrufu / azaltılmış harekette de yedektir.
-- `alt` — görsel katmanın anlamlı açıklaması; verilmezse katman `aria-hidden` olur.
+- `alt` — görsel katmanın anlamlı açıklaması; katman o zaman yardımcı teknolojinin okuyabileceği bir görsel olur (`inert`
+  değildir). Verilmezse katman `aria-hidden` olur.
 - `svg` — satır içi bir SVG öğesi (ya da bileşen sonucu); `m:color`'ın rengini alır.
 - `draw` — `(ctx, info) => void`. `info` içinde `width`, `height` (CSS px), `dpr`, `time` (başlangıçtan beri ms),
   `theme` (CSS rengi olarak `primary`, `text`, `surface`, `bg`, `cat[8]`) ve `pointer` (`{ x, y }` ya da `null`) var.
@@ -85,14 +86,15 @@ const Glow = () => <div class="card">
 
 ## Erişilebilirlik ve klavye
 
-Katmanlar süstür: `aria-hidden`, `inert`, `pointer-events: none`; hiçbir zaman odaklanmaz, okunmaz, tıklanmaz.
+Katmanlar süstür: `aria-hidden`, `inert`, `pointer-events: none`; hiçbir zaman odaklanmaz, okunmaz, tıklanmaz. Tek istisna
+anlamlı `alt`'ı olan görseldir: `inert` değildir ve görsel olarak okunur (tıklamaları yine geçirir).
 Okunması gereken metni katmana koyma; içerikte tut. Videolar ve canlandırılan canvas'lar ekran dışında durur,
 azaltılmış hareket ya da veri tasarrufunda durgun kalır.
 
 ## Sık yapılan hatalar
 
-- Anlamlı bir `alt`'ın okunacağını beklemek: katman yine `inert`'tir ve bu onu yardımcı teknolojiden gizler. Önemli
-  görselleri Picture ile içeriğe koy.
+- Yalnız süs olan bir katmana `alt` vermek: `alt`'lı katman okunur; bu yüzden doku ya da arka plan fotoğrafında `alt`
+  verme. Önemli görselleri Picture ile içeriğe koy.
 - `src`'yi sonradan görselden video adresine çevirmek: tür katman kurulurken sabitlenir; yenisini çiz.
 - Hiç oynamayan video: tarayıcılar yalnız sessiz videoyu kendiliğinden oynatır (Overlay sessize alır) ve Overlay onu
   veri tasarrufu ve azaltılmış harekette atlar; her zaman `poster` ver.

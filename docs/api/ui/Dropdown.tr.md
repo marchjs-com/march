@@ -25,8 +25,8 @@ Dropdown iki düğüm döndürür: tetikleyici ve panel bölgesi. Tek bir sinyal
   etkiler kapanınca temizlenir. Korunmasını istediğin değerleri Dropdown'ın dışındaki sinyallerde tut.
 - `children` parametreli bir fonksiyon olabilir: `close(refocus?)` alır. "Bitti" ya da "Uygula" düğmesinden `close()`
   çağır; `close(true)` odağı da tetikleyiciye geri taşır.
-- Açılınca odak panele **taşınmaz**; panelin kendisi odaklanabilir (`tabindex="-1"`). İçerik kullanıcının yazacağı bir
-  alanla başlıyorsa onu kendin odakla (ör. `autofocus` ile).
+- Açılınca odak panele taşınır: `data-autofocus` işaretli öğeye, yoksa ilk odaklanabilir öğeye, o da yoksa panelin
+  kendisine (`tabindex="-1"`). Kullanıcının yazacağı alanı `data-autofocus` ile işaretle.
 
 ## Prop'lar
 
@@ -67,8 +67,8 @@ function StatusFilter(props: { statuses: string[]; apply: (picked: string[]) => 
 
 Tetikleyici `aria-haspopup="dialog"` ve `aria-expanded` taşıyan yerel bir düğmedir; Enter ve Space açar. Panel adı
 etiket olan bir `role="dialog"`'dur. Escape kapatır ve odağı tetikleyiciye döndürür; kendi düğmendeki `close(true)` da
-aynısını yapar. Açılış odağı taşımadığından klavye kullanıcılarının içeriğe ulaşabildiğinden emin ol: ilk alanı kendin
-odakla ya da panel içeriğini kısa ve ulaşılır tut.
+aynısını yapar. Açılış odağı paneldeki ilk odaklanabilir öğeye (ya da `data-autofocus` işaretli olana) taşır; klavye
+kullanıcıları hemen içeriğe düşer.
 
 ## Sık yapılan hatalar
 

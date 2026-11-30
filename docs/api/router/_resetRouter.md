@@ -11,12 +11,12 @@ address. It is not for application code.
 ## How it works
 
 It disposes the current router (removes the `popstate`, `hashchange` and `beforeunload` listeners), forgets it, empties
-the `beforeLeave` checks and the cache of loaded page modules, and resets the signals to `path() === "/"`, an empty
-query, no match, and no "slow navigation" flag. After it, `route()` is `null` and `navigate()` throws "call
+the `beforeLeave` checks and the cache of loaded page modules, cancels a navigation in progress, and resets the signals
+to `path() === "/"`, an empty query and hash, no match, no "slow navigation" flag, no pending navigation, no open modal
+and empty named outlets. After it, `route()` is `null` and `navigate()` throws "call
 createRouter() first" until a new router is created.
 
-It does not touch the real browser address or history, does not reset the `hash()` signal or the modal and named-outlet
-state, and does not undo `setHeadHandler` / `setNavigationWrapper`. In tests that depend on those, set them again.
+It does not touch the real browser address or history, and does not undo `setHeadHandler` / `setNavigationWrapper`. In tests that depend on those, set them again.
 
 ## Example
 

@@ -13,7 +13,7 @@ It takes the word before the caret and keeps the snippets whose `word` **starts 
 part). Fewer than two typed characters return an empty list, so one letter never floods the list. For each match it builds
 a `CodeSuggestion`:
 
-- `label`: the snippet's word; `hint`: its title; `group`: `"Kalıplar"` (written in Turkish today); `source`: `"march"`;
+- `label`: the snippet's word; `hint`: its title (translated for March's own snippets, as written for yours); `group`: "Snippets" (translated); `source`: `"march"`;
 - `insert`: the body with `$0` removed and every new line followed by `pad`, so the snippet keeps the indent of the line it
   is written on;
 - `back`: how many characters the caret moves back from the end of the inserted text, so it lands where `$0` was (0 when

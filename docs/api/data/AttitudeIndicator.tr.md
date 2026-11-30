@@ -32,10 +32,11 @@ yüzüne `inlay` ile çizilen bir SVG'dir.
 - `roll` — derece cinsinden yatış, pozitif sağ kanat aşağı (zorunlu; canlı).
 - `range` — ufuktan kenara kadar yunuslama derecesi; merdivenin ölçeğini belirler. Varsayılan 40, 10–90'a sıkıştırılır.
 - `colors` — `{ sky, ground }` tema renk belirteçleri. Varsayılan `{ sky: "info", ground: "brand-orange" }`. Canlı.
-- `color` — uçak simgesinin tema renk belirteci. Varsayılan `"warning"`.
+- `color` — işaretin tema renk belirteci: uçak simgesi ve kenardaki gök işaretçisi (kökte `--m-att-mark`). Varsayılan
+  `"warning"`.
 - `size` — px cinsinden genişlik. Varsayılan 220.
 - `parts` — parçaları kapat: `face`, `ladder`, `labels` (merdiven sayıları), `rollScale`, `pointer`, `aircraft`,
-  `glass`. Bir kez okunur.
+  `glass`. Canlıdır: bir getter sonradan değiştirebilir.
 - `motion` — `false` / `"none"`: animasyon yok.
 - `label` — erişilebilir ad. Varsayılan "Attitude".
 - `class` — köke (`m-att`) eklenen sınıf.
@@ -72,5 +73,3 @@ Azaltılmış harekette ufuk yaysız hareket eder.
 - İşaretleri ters çevirmek: pozitif `roll` sağ kanadın aşağıda olmasıdır, bu yüzden ekranda ufuk ters yöne eğilir.
   Veri kaynağının işaret kuralını kontrol et.
 - Radyan vermek: iki değer de derecedir.
-- `color`'ın gök işaretçisini boyamasını beklemek: uçak simgesini boyar; işaretçi temanın uyarı rengini kullanır.
-- `parts`'ın yerleştikten sonra değişmesini beklemek: bir kez okunur.

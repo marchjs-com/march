@@ -25,10 +25,11 @@ yüklemeden önce kullanın.
 - her düğümün boş olmayan, nokta içermeyen, benzersiz bir metin `id`'si ile sayısal `x` ve `y` değeri vardır;
 - `types` verilirse: her düğümün `type`'ı vardır; her kenarın `from` ucu var olan bir düğümün **çıkışını**, `to` ucu var
   olan bir düğümün **girişini** adlandırır; `types` yoksa uçların yalnızca var olan bir düğümü adlandırması yeter;
-- her grup yalnızca var olan düğümleri adlandırır.
+- her grup yalnızca var olan düğümleri adlandırır;
+- kenarlar döngü oluşturmaz: bir döngünün düğümleri birbirini bekler ve hiç çalışmaz, bu yüzden döngü bir sorun olarak bildirilir.
 
-Döngüleri, yinelenen kenar kimliklerini ve yinelenen kenarları **denetlemez**. Döngüyü kullanıcı çizerken `flow.connect`
-engeller; yüklenen belge bu konularda güvenilir sayılır.
+Yinelenen kenar kimliklerini ve yinelenen kenarları **denetlemez**; yüklenen belge bu konularda güvenilir sayılır.
+`flow.connect` döngü çizmeyi reddeder; bu yüzden döngü yalnız elle yazılmış ya da üretilmiş bir belgede olabilir.
 
 ## Örnek
 

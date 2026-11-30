@@ -26,8 +26,8 @@ Dönen `Query` çağrılabilirdir: `users()` veridir (`initial` verilmedikçe il
   hemen gösterilir. `staleTime`'dan eskiyse arka planda yeniden çekilir ve `refreshing()` true olur (stale-while-revalidate);
   `staleTime` varsayılanı 0'dır.
 - **Anahtar değişimi.** Yeni anahtar yüklenir (ya da önbellekten okunur). `keep: true` ile eski veri kalır ve
-  `refreshing()` true olur; yoksa `loading()` true olur (ve yeni veri gelene dek `data` eski değeri korur; bu yüzden
-  `loading()`'e bak).
+  `refreshing()` true olur; yoksa `loading()` true olur ve eski anahtarın verisi artık gösterilmez (yeni sonuç gelene dek `initial`
+  ya da `undefined`).
 - **Yeniden deneme.** Başarısız istekler `retry` kez (varsayılan 2) artan beklemeyle (300, 600 ms) yeniden denenir; yalnızca
   geçici hatalarda: ağ hataları, HTTP 408, 429, 5xx. İptal edilmiş istekler asla yeniden denenmez ve bildirilmez.
 - **Tazeleme.** `refetchOnFocus` (varsayılan true), sekme odağı geri alınca yeniden çeker (saniyede en fazla bir kez, gizliyken
@@ -78,4 +78,5 @@ export function Users() {
 - `fetch`'e `signal` vermeyi unutmak: sorgu ilerledikten sonra bile istek tamamlanır.
 - Anahtarsız sorguda `await`'ten sonra sinyal okumak: izlenmezler. `key` kullan.
 - Farklı veriler için aynı anahtarı kullanmak: tek önbellek girdisini paylaşırlar.
-- Anahtar değişince verinin sıfırlanmasını beklemek: eski değeri korur; `loading()`'e bak.
+- Sonraki sayfa yüklenirken eskisinin kalmasını beklemek: bunu yalnız `keep: true` yapar; yoksa yeni anahtar yanıtlayana
+  dek veri boştur (ya da `initial`).

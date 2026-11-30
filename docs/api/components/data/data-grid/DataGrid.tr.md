@@ -18,7 +18,7 @@ imleci. Tablo motoru (`march/table`'daki `createTable`) üzerine kuruludur; o mo
 tutar ve kaydırdıkça iki yönde geri dönüştürür; maliyet veri boyutuna değil, görünene bağlıdır.
 
 - **Veri ve sütunlar.** `rows` dizi, sinyal ya da getter'dır; değişince ızgara güncellenir. `columns` sütun anahtarlarının
-  (`"name"`) ya da sütun nesnelerinin listesidir. Izgara `columns`'u oluşurken bir kez okur. Tablo motorunun her sütun
+  (`"name"`) ya da sütun nesnelerinin listesidir. `columns` bir getter ya da sinyal de olabilir; sütun tanımları ve toplamlar canlı kalır. Tablo motorunun her sütun
   seçeneğine (`label`, `width`, `format`, `render`, `align`, `pin`, `filter`, `editable`, `validate`, `hidden`,
   `sortable`…) ek olarak bir sütunda `aggregate` ve `groupable` olabilir.
 - **Kimlik.** `rowKey` (varsayılan `"id"`) satırı hangi alanın ya da fonksiyonun tanımladığını söyler; böylece veri
@@ -89,7 +89,7 @@ bağlıdır; azaltılmış hareket tercihi geçerlidir.
 
 - Izgaranın kabını doldurmasını beklemek: `height` (px sayısı) vermezsen 480 px yüksekliğindedir.
 - Benzersiz `id` alanı olmayan satırlar ve `rowKey` vermemek: seçim ve düzenlemeler yanlış satıra bağlanır. `rowKey` ver.
-- `columns`'u sonradan değiştirip güncelleme beklemek: sütunlar bir kez okunur; değiştirmek için ızgarayı yeniden kur ya da
-  sütunları kendi `createTable()`'ında yönetip `table` olarak ver.
+- Düz bir `columns` dizisini yerinde değiştirmek: ızgara yeni bir diziyi, getter'ı ya da sinyali görür, yerinde düzenlemeyi
+  görmez. `columns={() => list}` (ya da sinyal) ver ve listeyi değiştir.
 - `rows`'u diziyi değiştirerek güncellemek: sinyal fark etsin diye diziyi yenisiyle değiştir (`$rows = [...$rows, row]`).
 - `onEdit`'te hatayı yutmak: promise döndür ve hatada fırlat; hücre iletiyi gösterir.

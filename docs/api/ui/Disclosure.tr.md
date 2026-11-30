@@ -23,7 +23,7 @@ gövdenin içinde reaktif ifadeler olarak çizilir. Temizlenecek bir şey yoktur
 
 - `title` — özet satırı, zorunlu. Metin ya da herhangi bir düğüm (bir ikon ve etiket, sayılı bir rozet).
 - `open` — açık başlaması için `true`; `open={$open}` onu sinyalinle (tek yönlü) eşit tutar. Düz koddan bir sinyal ya
-  da `reactive()` erişimcisi ver: etiketlenmemiş sıradan bir işlev `true` sayılır. Varsayılan `false`.
+  da `reactive()` erişimcisi ver: sıradan bir işlev de çağrılıp değeri alınır. Varsayılan `false`.
 - `onToggle` — `(open: boolean) => void`; her açılış ya da kapanıştan sonra çağrılır, ister kullanıcı ister senin
   değerin yol açsın.
 - `marker` — başlığın önündeki işaret. `true` (varsayılan): dönen Chevron. `false`: işaret yok. Bir düğüm: kendi

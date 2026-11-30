@@ -18,10 +18,9 @@ ipucu satırı ("Taşımak için bir etkinliği sürükle") da taşıyabilir.
 ## Nasıl çalışır
 
 `LiveStatus` bir kez çalışır. `role="status"` ve `aria-live` taşıyan durum öğesini (varsayılan `<span>`) oluşturur ve
-içine `text`'i (ya da alt öğeleri) koyar. `text` bir kez, LiveStatus oluşturulurken okunur: JSX'te bir fonksiyon ver
-(``text={() => `${$n} seçildi`}``; `h()` ile bir sinyal de olur), öğenin içeriği her değişimde yerinde güncellenir;
-ekran okuyucunun duyurduğu da bu değişikliktir. Düz bir değer, `text={$n}` ya da bir sinyalden kurulan şablon metni
-bile, ilk okunduğu gibi kalır.
+içine `text`'i (ya da alt öğeleri) koyar. `text` canlıdır: JSX'te ``text={`${$n} seçildi`}`` da
+``text={() => `${$n} seçildi`}`` de çalışır (`h()` ile fonksiyon ya da sinyal ver), öğenin içeriği her değişimde
+yerinde güncellenir; ekran okuyucunun duyurduğu da bu değişikliktir.
 
 - Canlı bölge, metni değişmeden önce sayfada olmalıdır; metniyle birlikte beliren bir bölge çoğu zaman okunmaz. Bu
   yüzden LiveStatus'u bir kez ve her zaman çiz, yalnızca metnini değiştir.
@@ -64,7 +63,7 @@ function FileList(props: { files: { id: string; name: string }[] }) {
         <li><Checkbox label={f().name} value={$selected.includes(f().id)} onChange={() => toggle(f().id)} /></li>}
       </For>
     </ul>
-    {/* rendered once; text is an accessor, so only its words change and every change is announced */}
+    {/* rendered once; only its words change and every change is announced */}
     <LiveStatus as="p" text={() => `${$selected.length} of ${props.files.length} selected`}
       help="Tab moves between files; Space selects one." helpId="files-help" />
   </section>;
@@ -84,5 +83,5 @@ bileşen odak alınca `aria-describedby` üzerinden okunur.
   çoğu zaman duyurulmaz. Sayfada tut, yalnızca metni değiştir.
 - Sayaçlar için `assertive` kullanmak: her seçim okuyucunun sözünü keser. Varsayılan `polite`'ı kullan.
 - `display: none` ya da `hidden` ile gizlemek: o zaman hiç okunmaz. `visible={false}` kullan.
-- ``text={`${$n} seçildi`}`` yazmak: prop bir kez okunur, metin hiç değişmez ve hiçbir şey duyurulmaz. Fonksiyon ver:
-  ``text={() => `${$n} seçildi`}``. Aynısı `text={$moved}` için de geçerlidir.
+- Kodda önceden alınmış düz bir metin kopyası vermek (``const msg = `${$n} seçildi`;`` sonra `text={msg}`): değer
+  sabittir. İfadeyi prop'a yaz ya da fonksiyon ver; metin sinyali izlesin.

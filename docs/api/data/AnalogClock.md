@@ -41,7 +41,7 @@ the time into hand values and keeps the beat.
 - `readout` — `(date) => node`: a small window under the hub (a date, a digital time). Default: none.
 - `color` — theme colour token of the second hand. Default `"danger"`.
 - `size` — width in px. Default 220.
-- `parts` — turn parts off: `face`, `ticks`, `numbers`, `hub`, `glass`, `caption`. Read once.
+- `parts` — turn parts off: `face`, `ticks`, `numbers`, `hub`, `glass`, `caption`. Live: a getter can change it later.
 - `motion` — `false` / `"none"`: hands jump.
 - `label` — accessible name before the spoken time. Default "Clock".
 - `class` — extra class on the root (`m-clock`, plus `m-clock-tick`, `m-clock-smooth` or `m-clock-none`).
@@ -84,5 +84,4 @@ stays correct.
 - Passing `time={new Date()}` and expecting it to run: a fixed Date shows a fixed time. Leave `time` out for a live
   clock, or pass a function or a signal.
 - Writing a city name in `timeZone` (`"Tokyo"`): it must be an IANA identifier (`"Asia/Tokyo"`).
-- Expecting `numerals` to hide with `parts.numbers` changed later: `parts` is read once.
 - Using `onTick` to drive your own state when the clock is off screen: it fires only while the clock is visible.

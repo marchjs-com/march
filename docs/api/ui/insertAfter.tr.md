@@ -14,12 +14,14 @@ kullandığın satırın altında belirir.
 - `root` — JSON değeri (değiştirilmez).
 - `p` — ardına eklenecek girdinin yolu. En az bir adım ister: son adım, arkasına eklenecek indeks ya da anahtardır.
 - `value` — eklenecek değer.
-- `key` — üst öğe nesneyse zorunlu: yeni girdinin adı. Dizilerde yok sayılır.
+- `key` — üst öğe nesneyse yeni girdinin adı. Dizilerde yok sayılır. Eksik ya da zaten alınmış bir anahtar boş bir ad
+  (`key`, `key2`, …) alır; hiçbir şeyin üzerine yazılmaz.
 
 ## Dönüş değeri
 
 Yeni bir kök. Üst öğe diziyse `value`'nun indeks + 1'e eklendiği yeni dizi (sonraki öğeler bir kayar); nesneyse `key: value`
-çiftinin `p`'deki anahtarın hemen ardına yerleştirildiği yeni nesne.
+çiftinin `p`'deki anahtarın hemen ardına yerleştirildiği yeni nesne. `p` nesnede hiçbir anahtarı göstermiyorsa girdi sona
+eklenir.
 
 ## Örnek
 
@@ -39,6 +41,8 @@ getAt($doc, ["limits", "disk"]); // 10
 
 ## Sık yapılan hatalar
 
-- Nesne için `key`'i unutmak: girdi `"undefined"` anahtarıyla saklanır. Her zaman ver ve `freeKey` ile benzersiz yap.
-- Zaten var olan bir `key` vermek: sonuç güvenilmez olur: o anahtar nesnenin ilerisindeyse eski değerini korur ve yeni değerin kaybolur.
-- Ardına eklenecek kardeşin yolu yerine üst öğenin yolunu vermek.
+- Nesne için `key`'i unutmak: girdi seçtiğin bir adla değil, üretilen bir adla (`key`, `key2`, …) saklanır. İstediğin adı
+  ver; adı bilmen gerekiyorsa `freeKey` kullan.
+- Zaten var olan bir `key` vermek: yeni girdi boş bir ad alır (var olan hiçbir zaman ezilmez); yani verdiğin adın altında
+  olmayabilir.
+- Ardına eklenecek kardeşin yolu yerine üst öğenin yolunu vermek: nesnede bilinmeyen bir çıpa girdiyi sona ekler.

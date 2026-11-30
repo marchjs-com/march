@@ -18,10 +18,11 @@ not a gradient it returns `null` instead of throwing.
 
 A `Gradient` or `null`.
 
-- `type`: `"linear"`, `"radial"` or `"conic"`. A `repeating-` prefix is accepted but dropped, so the result is not
-  repeating.
+- `type`: `"linear"`, `"radial"` or `"conic"`. A `repeating-` prefix is kept as `repeating: true`.
+- `shape`: radial only, present when the text has one: the shape / size / position text before the stops
+  (`"ellipse at 30% 40%"`).
 - `angle`: degrees, normalised to 0–360. Linear accepts `deg`, `turn`, `rad` and `to top / right / bottom left` and so
-  on; with no direction it is 180 (CSS "to bottom"). Conic reads `from <n>deg`, otherwise 0. Radial always gives 0.
+  on; with no direction it is 180 (CSS "to bottom"). Conic reads `from <n>deg`, otherwise 0. Radial gives 0 (its direction is the `shape`).
 - `stops`: `{ color, at }` with `at` clamped to 0–100. A stop without a position is spread evenly between its
   neighbours (the first is 0, the last 100). A stop with two positions (`red 10% 30%`) becomes two stops. Stops with a
   colour that does not parse or a position in `px` are skipped. Stops are not sorted.
@@ -47,6 +48,6 @@ parseGradient("url(photo.png)"); // null
 ## Common mistakes
 
 - Not checking for `null` before reading `.stops`.
-- Expecting everything in the text to survive: a radial shape or position (`ellipse at 30% 40%`), `repeating-`,
-  colour hints and `px` positions are lost.
+- Expecting everything in the text to survive: the type, angle, a radial `shape` and `repeating-` are kept, but colour
+  hints and `px` positions are lost.
 - Expecting theme tokens to parse: `brand-orange` is not a CSS colour; only colours `parse` understands are kept.

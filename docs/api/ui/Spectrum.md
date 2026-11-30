@@ -18,8 +18,9 @@ much room as the treble. Small peak caps sit on top of the bars and fall slowly,
 `Spectrum` runs once and returns a `<div class="m-spec" role="img">` with one `<canvas>` and an idle text.
 
 - **Source.** `source` goes through march/audio: an `AudioSource` is used as it is; a number, `"mic"`, `"demo"`, an
-  element or a stream becomes a source owned by the view, and a different source later replaces it. Only number
-  sources start by themselves; start the others with `await src.start()` (the microphone from a click).
+  element or a stream becomes a source owned by the view, and a different source later replaces it. A source made
+  here starts on the page's first gesture (at once when the page already had one; a number starts straight away). An
+  `AudioSource` you pass is yours to start with `await src.start()` (the microphone from a click).
 - **Readings.** The source analyses the sound with an FFT only while the view is on screen and calls back after each
   reading. The view then groups the FFT bins into `bars` bands between `minHz` and `maxHz` (log or linear), applies
   `gain`, moves the peak caps down by `peakFall` heights per second (or up to a louder bar at once), and draws.
@@ -81,8 +82,8 @@ bars update twice a second.
 
 ## Common mistakes
 
-- Passing `source="mic"` and waiting: nothing starts that source. Create it with `audioSource("mic")` and call
-  `start()` from a click.
+- Passing `source="mic"` and expecting the microphone prompt on page load: the source starts on the page's first
+  gesture. To choose the moment, create it with `audioSource("mic")` and call `start()` from a click.
 - Showing up to 16 kHz for speech: most of the view stays empty. Narrow `minHz` / `maxHz` to the material.
 - Giving `colors` and expecting `color` to apply: a list wins; set `colors="single"` (or leave it out) to use `color`.
 - Expensive work in `draw`: it runs on every frame.

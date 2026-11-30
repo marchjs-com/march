@@ -20,7 +20,7 @@ with exactly the colour that was already there, so adding a stop does not change
 
 A colour string: `#rrggbb`, or `#rrggbbaa` when the blended alpha is below 1. The blend is done per channel in sRGB
 (red, green, blue and alpha each move in a straight line), the same maths as `mix`, not in OKLab like the motion engine.
-A stop whose colour cannot be parsed counts as opaque black. Two stops at the same position are fine (no division by zero): exactly there the
+A gradient with no stops gives `"transparent"`. A stop whose colour cannot be parsed counts as opaque black. Two stops at the same position are fine (no division by zero): exactly there the
 earlier one's colour is returned, just after it the later one's.
 
 ## Example
@@ -41,7 +41,7 @@ const withStop = { ...g, stops: [...g.stops, { color: colorAt(g, 30), at: 30 }] 
 ## Common mistakes
 
 - Passing a gradient with no stops: `parseGradient` never returns one (it needs at least two), but a hand-built
-  object with `stops: []` makes `colorAt` throw.
+  object with `stops: []` gives `"transparent"`, not a colour you may have expected.
 - Giving a theme token (`"brand-orange"`) as a stop colour: it does not parse and counts as black. Resolve it with
   `resolveColor` first.
 - Expecting the blend to look like the browser's gradient when the colours have alpha: the channels are blended

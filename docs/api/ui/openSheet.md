@@ -7,7 +7,8 @@ call **`openDrawer()`** instead, which picks the overlay scope for you and keeps
 
 It creates a new reactive root holding an `open` signal set to `true` and renders a Drawer with the options mapped
 from `DialogOptions`: `side`, `size`, `title`, `footer(close)`, `dismissable`, `class`, `closeButton`, `closeLabel`,
-and `motion` (`"none"` turns the slide off; any other value slides). The content is created by `render(close)` when the
+`motion` (`"none"` turns the slide off; any other value slides). The Drawer's own options (`snapPoints`, `snap`,
+`onSnap`, `modal`, `dragToClose`, `handle`, `handleLabel`) are passed through unchanged. The content is created by `render(close)` when the
 panel is built. `close(value)` sets `open` to `false` and resolves the promise at once; the drawer then slides out, and
 the root is disposed in a microtask after the panel has left the document. Escape, the scrim, the × and a drag past the
 edge resolve `dismissValue`.

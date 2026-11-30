@@ -12,15 +12,17 @@ change to paint its preview and to produce the value you bind to.
 
 ## Parameters
 
-- `g` — a `Gradient`: `{ type, angle, stops }`. Each stop is `{ color, at }`: `color` is any CSS colour string and `at`
-  is a percentage.
+- `g` — a `Gradient`: `{ type, angle, stops }`, optionally `repeating` and (radial) `shape`. Each stop is `{ color, at }`:
+  `color` is any CSS colour string and `at` is a percentage.
 
 ## Returns
 
 A CSS image string:
 
 - `linear`: `linear-gradient(<angle>deg, stops)`.
-- `radial`: `radial-gradient(circle, stops)`. The angle is ignored; the shape is always a centred circle.
+- `radial`: `radial-gradient(<shape>, stops)`. The angle is ignored; `shape` is the gradient's `shape` text
+  (`"ellipse at top"`), `circle` when it has none.
+- With `repeating: true` the function name gets the `repeating-` prefix (`repeating-linear-gradient(...)`).
 - `conic`: `conic-gradient(from <angle>deg, stops)`.
 
 Stops are written as `color position%`, sorted by position (the input array is not changed), and the numbers are
@@ -47,5 +49,5 @@ function Banner() {
 
 - Putting a theme token such as `"brand-orange"` in `color`: the string is written as is, so the browser sees invalid
   CSS and drops the whole `background`. Use real CSS colours, or turn tokens into colours with `resolveColor` first.
-- Expecting `repeating-*` gradients or a radial shape other than a circle: only the three forms above are written.
-- Expecting the angle to matter for `radial`: it does not.
+- Expecting the angle to matter for `radial`: it does not; steer a radial gradient with `shape`.
+- Writing a radial position into the object as a stop or angle: it goes in `shape` (`"circle at 20% 80%"`).

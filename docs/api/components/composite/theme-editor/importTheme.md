@@ -16,8 +16,8 @@ The text is trimmed, then tried in this order:
    goes through `defineTheme` and `draftFromTheme` (an invalid definition gives `null`); otherwise it is read as a draft
    with `normalizeDraft`. Broken JSON gives `null`.
 3. **A share link** (contains `?theme=`, `#theme=` or `&theme=`): `sharedDraft`.
-4. **A bare code** (40 or more letters, digits, `-`, `_`): `decodeDraft`.
-5. **Any other CSS**, such as `themeCss` output of another tool: the colors of the first rule block become the light
+4. **A bare code** (letters, digits, `-`, `_`; any length): `decodeDraft`.
+5. **Any other CSS** (text that is not a bare code), such as `themeCss` output of another tool: the colors of the first rule block become the light
    mode, those of the last block the dark mode, plus fonts and radius. Only the variables it knows (`--m-bg`,
    `--m-surface`, `--m-primary` …, `cat-1…8`, `brand-*`) are read; the draft is named "Imported" with id `imported`.
    CSS without any of them gives `null`.
@@ -57,4 +57,5 @@ export function Paste() {
 ## Common mistakes
 
 - Expecting every setting from foreign CSS: only colors, fonts and radius come back (spacing, motion and style are defaults).
-- Giving it a bare code shorter than 40 characters: it is read as CSS and returns `null`; use `decodeDraft` for those.
+- Pasting a code with spaces or line breaks inside it: only an unbroken run of letters, digits, `-` and `_` is read as a
+  share code; anything else is tried as CSS and gives `null`. Trim and join the code first.

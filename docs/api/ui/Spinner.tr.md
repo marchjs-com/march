@@ -26,7 +26,7 @@ olmaz.
   temada tek rengi zorlar (HADİ teması göstergeleri varsayılan olarak birkaç renkle boyar).
 - `size="em"`: halka 1em genişliğindedir ve başı `currentColor` kullanır; danger bir düğmenin içinde düğmenin metin
   rengini ve boyutunu alır.
-- Dönüş bir CSS animasyonudur (tur başına 0.7s; azaltılmış hareket tercihinde durur). Temizlenecek zamanlayıcısı
+- Dönüş bir CSS animasyonudur (tur başına 0.7s; azaltılmış hareket tercihinde yavaşça, 2.4s'de bir tur döner). Temizlenecek zamanlayıcısı
   yoktur; öğeyi kaldırmak onu durdurur.
 
 ## Prop'lar
@@ -70,9 +70,9 @@ function Comments(props: { api: { comments(o: { signal: AbortSignal }): Promise<
 Adı olan bir Spinner, etiketiyle birlikte `role="status"`'tür; belirince ekran okuyucu onu duyurur. Ona neyin
 yüklendiğini söyleyen bir etiket ver. Yanındaki görünür metin bunu zaten söylüyorsa ("Yorumlar yükleniyor…") ya da
 çevreleyen bölge zaten bir durumsa (Loader, `loading`'li Button), durum iki kez okunmasın diye `decorative` kullan.
-Spinner odaklanamaz. Kullanıcı azaltılmış hareket istediğinde temanın genel kuralı CSS animasyonlarını tek bir 1 ms'lik
-çalışmaya indirir, halka durur; bu yüzden işin sürdüğünü etiket (ya da süs amaçlı halkanın yanındaki metin)
-söylemelidir.
+Spinner odaklanamaz. Kullanıcı azaltılmış hareket istediğinde temanın genel kuralı CSS animasyonlarını kısaltır, ama halka bunun
+dışındadır: yavaşça dönmeye devam eder, böylece yükleme durumu canlı görünür. İşin sürdüğünü yine de etiket (ya da süs
+amaçlı halkanın yanındaki metin) söylemelidir.
 
 ## Sık yapılan hatalar
 

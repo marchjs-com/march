@@ -23,9 +23,11 @@ sayıyı her saniye güncellemek ucuzdur.
 - Genişlik: metnin genişliği artı `2 × margin`, ya da verildiyse `cols` (metin o zaman `align`'a göre yerleşir, daha
   genişse kırpılır). Yükseklik: her zaman `8 + 2 × margin` satır.
 - Yazı tipinde olmayan bir karakter önce temel harfine (é → e, Å → A), o da yoksa "?" işaretine düşer.
-- `:ad:` yalnız ad hazır ya da kayıtlı bir çizimse piksel emoji olur; değilse metin yazıldığı gibi kalır. Hareketli
+- `:ad:` yalnız ad hazır ya da kayıtlı bir çizimse piksel emoji olur (ad büyük harf, rakam, `-` ve `_` içerebilir);
+  değilse metin yazıldığı gibi kalır ve yazıldığı gibi okunur. Hareketli
   emojiler ilk kareleriyle çizilir (PixelFont canlandırmaz).
-- Erişilebilir ad metnin kendisidir; `:ad:` belirteçleri adlarıyla okunur (`:thumbs-up:` → "thumbs up").
+- Erişilebilir ad metnin kendisidir; bilinen `:ad:` belirteçleri adlarıyla okunur (`:thumbs-up:` → "thumbs up"); bilinmeyen
+  belirteç yazıldığı gibi okunur.
 
 ## Prop'lar
 

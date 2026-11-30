@@ -29,8 +29,9 @@ sets the value to `""`.
 ## Props
 
 - `value` / `bind:value` — the selected device id; `""` means "Fit the panel". `onChange(id)` reports each choice.
-- `landscape` — a `Signal<boolean>`. When given, a Portrait / Landscape switch appears, the silhouettes and sizes turn,
-  and the switch writes the signal (pass the same signal object to DevicePreview).
+- `landscape` — a value or `bind:landscape`. When given, a Portrait / Landscape switch appears and the silhouettes and
+  sizes turn. A signal object is also written by the switch (pass the same signal object to DevicePreview); a plain value
+  only drives the look.
 - `fit` — `true` shows a "Fit the panel" button (value `""`) in the top row; a string is used as its text instead.
 - `devices` — the list to show. Default: the catalog and the user's own devices (`allDevices()`). Reactive.
 - `group` — the group shown first: `"all"` (default), `"phone"`, `"tablet"`, `"desktop"`, `"mine"`, or a signal of it
@@ -73,7 +74,7 @@ is a labelled search box. In the form every field has a visible label, and the r
 
 - Writing `value={$device}` alone: the picker reads it but cannot write back. Use `bind:value={$device}`, or add
   `onChange={(id) => $device = id}`.
-- Passing `landscape={$land}`: the prop needs the signal object itself, and a plain value does not work (`false` hides
-  the switch, `true` throws when the picker calls it). Create it with `signal(false)`.
-- Looking for the kiosk under Desktop: the Desktop tab shows only `kind: "desktop"`; `"screen"` devices appear under
-  All, in the "Desktop and screens" section.
+- Passing a plain `landscape={$land}` and expecting the switch to change `$land`: a plain value is only read. Use
+  `bind:landscape={$land}` or a `signal(false)` object when the switch should write back.
+- Looking for the kiosk under Desktop: the Desktop tab includes `kind: "screen"` devices too, next to
+  `kind: "desktop"`; under All they sit in the "Desktop and screens" section.

@@ -49,7 +49,8 @@ screen readers. Cells are created once and reused while their number stays the s
 ## Events
 
 - `onSettle(text)` — every cell has reached its character after a flapping change; receives the shown text, trimmed.
-  It is not called when a text appears at once (the first value, or motion off).
+  It also fires when the text changes with motion off or reduced motion (once per text). It is not called for the first
+  text.
 
 ## Example
 
@@ -82,5 +83,5 @@ The cards stay dark in both themes; choose a `color` that keeps contrast on them
 - A reel without the blank first: the first flap is used for padding; put a space first.
 - Long `length` with a large reel and a slow `flapTime`: a cell may have to pass 50 flaps; keep boards short or speed
   them up.
-- Using `onSettle` as "value changed": it fires only after an animated turn, so it is silent for the first value and
-  with motion off. Watch the value itself for changes.
+- Using `onSettle` as "value changed": it fires once per new text (with motion off it fires as soon as the text is shown),
+  but not for the first text. Watch the value itself for changes.

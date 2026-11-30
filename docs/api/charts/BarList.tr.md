@@ -19,7 +19,7 @@ bir `<button>` taşıyan bir liste ögesidir; içinde bir SVG çubuk (`aria-hidd
 
 - **Ögeler:** `data`'daki her satır `{ key, label, value, datum, index }` olur; `label` `x`'ten (varsayılan
   `"label"`), `value` `y`'den (varsayılan `"value"`; liste verilirse ilki) gelir. Sayı olarak okunamayan değerler 0
-  sayılır. Satırın anahtarı etiketidir.
+  sayılır. Satırın anahtarı etiketidir; tekrarlanan etiket ayrı bir anahtar alır (etiket ve kaçıncı olduğu), yani iki "A" satırı iki satır olarak kalır.
 - **Sıra ve kesme:** `sort={false}` değilse değere göre büyükten küçüğe sıralanır; sonra `limit` satıra kesilir.
 - **Çubuk boyu:** `value / max × %100`; `max` varsayılan olarak gösterilen en büyük değerdir. Negatif değerler çubuk
   çizmez.
@@ -41,7 +41,7 @@ bir `<button>` taşıyan bir liste ögesidir; içinde bir SVG çubuk (`aria-hidd
 - `max` — dolu bir çubuğun değeri. Varsayılan: gösterilen en büyük değer.
 - `color` — çubukların palet sırası (0'dan başlar). Varsayılan 0. `colors` — CSS renkleri; ilki kullanılır.
 - `title` — listenin erişilebilir adı (`aria-label`).
-- `empty` — satır yokken gösterilir. Varsayılan "No data".
+- `empty` — satır yokken gösterilir. Varsayılan "No data" (sayfanın diline çevrilir).
 - `animate` — `true` (varsayılan yay), `false`, bir easing adı ya da `{ duration, easing, stagger, delay, enter, update,
   exit }`; `stagger` çubukları sırayla büyütür.
 - `class` — köke eklenen sınıflar.
@@ -89,8 +89,8 @@ azaltılmış harekette durur.
 
 ## Sık yapılan hatalar
 
-- Aynı etiketli iki satır: etiket satır anahtarıdır, çakışırlar (animasyonlar ve tıklamalar karışır). Etiketleri tekil
-  yap (`"Paris (FR)"`).
+- Aynı etiketli iki satır okuyana aynı görünür: her satırın kendi anahtarı ve `rank`'ı vardır, seçim ve animasyon doğru
+  çalışır ama etiketler tekrar gibi okunur. İnsanlar ayırt edecekse tekil yap (`"Paris (FR)"`).
 - Birden çok seri beklemek: yalnızca ilk `y` kullanılır. Gruplu değerler için BarChart kullan.
 - `max`'ı bazı değerlerden küçük vermek: o çubukların hepsi dolu görünür, aradaki fark kaybolur. `max`'ı boş bırak ya
   da gerçek en büyük değeri ver.

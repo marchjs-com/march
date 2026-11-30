@@ -14,8 +14,8 @@ without a real slow connection. MarchIDE's preview does exactly this.
 A `Promise<T>` of what `fn` resolves to, resolved after the wait. If the profile is offline it rejects with the offline
 `TypeError` before `fn` runs, and the failure is recorded.
 
-When the throttle is bypassed (`throttleBypass`) or no limit is set, it just returns `fn()` untouched. Unlike
-`throttledFetch` it does not look at the scope.
+When the throttle is bypassed (`throttleBypass`), no limit is set, or the caller is outside the throttle's scope
+(`setThrottleScope`), it just returns `fn()` untouched, like `throttledFetch`.
 
 ## Example
 

@@ -24,10 +24,11 @@ only when you want to show or handle them differently.
 - every node has a non-empty string `id` with no dots, unique ids, numeric `x` and `y`;
 - with `types`: every node's `type` exists, and every edge's `from` names an existing node's **output** and `to` an
   existing node's **input**; without `types` the edge ends only have to name an existing node;
-- every group names only existing nodes.
+- every group names only existing nodes;
+- the edges form no loop: the nodes of a loop wait for each other and would never run, so a loop is reported as a problem.
 
-It does **not** check for cycles, duplicate edge ids or duplicate edges. `flow.connect` enforces cycles when a user draws
-one; a loaded document is trusted on those.
+It does **not** check for duplicate edge ids or duplicate edges; a loaded document is trusted on those. `flow.connect`
+refuses to draw a loop, so only a hand-written or generated document can have one.
 
 ## Example
 

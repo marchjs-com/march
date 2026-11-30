@@ -26,7 +26,8 @@ settle by themselves, so `duration` is `undefined` for them unless the options g
 `duration` gets 600 ms. `delay` is `options.delay + options.stagger * index` (a negative index counts as 0), which is how
 bars appear one after another.
 
-Reduced motion is not decided here: `tween` and `playMarks` check it and jump instead.
+Reduced motion is decided here, in this one place: when the visitor asks the system for reduced motion, `motionOf`
+answers `null` and `tween` and `playMarks` jump to the new state.
 
 ## Parameters
 
@@ -56,5 +57,6 @@ motionOf(({ key }) => (key === "total" ? "spring-wobbly" : false), { index: 0, k
 
 ## Common mistakes
 
-- Expecting `null` for reduced motion: `motionOf` still returns a timing; the callers skip it.
+- Treating `null` as "no `animate` given": it also means the visitor prefers reduced motion. Do the jump, do not
+  substitute your own timing.
 - Passing a signal as `prop`: read it with `animateOf` first.

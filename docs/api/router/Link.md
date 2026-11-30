@@ -33,7 +33,9 @@ when the navigation is slow.
   `"none"`. Nothing is fetched when the person has Save-Data on or a slow connection.
 - While a navigation to this link's page takes longer than 150 ms, the link gets `aria-busy="true"` (the stylesheet
   shows a spinner).
-- Every other prop (`class`, `title`, `data-*`, `on:…`) goes to the `<a>`.
+- Every other prop (`class`, `title`, `data-*`, `on:…`) goes to the `<a>`. Your own `onClick`, `onFocus` and
+  `onPointerenter` run first and Link's work follows: calling `preventDefault()` in your `onClick` keeps the router
+  out of that click.
 
 ## Example
 

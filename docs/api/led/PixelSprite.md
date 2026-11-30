@@ -13,8 +13,9 @@ sprite in the `.led.json` format (`{ fps, palette, frames }`). It is an `LedMatr
 
 ## How it works
 
-- `sprite` is resolved to a sprite object: a built-in or `defineSprite` name, or your object. An unknown name (or none)
-  shows the heart. The sprite's frames are parsed into LED frames once and cached.
+- `sprite` is resolved to a sprite object: a built-in or `defineSprite` name, or your object. An unknown name (or none), or an object with an empty
+  `frames` list, shows the heart. The sprite's frames are parsed into LED frames once and cached; a given `fps` reads
+  those cached frames too, so changing `fps` never parses again.
 - A sprite with two or more frames plays at `fps` (the prop, else the sprite's own `fps`, else 4). A sprite with
   `loop: false` stops on its last frame.
 - Time comes from the motion engine's clock: the global motion speed and pause apply, and nothing runs while the
@@ -73,5 +74,5 @@ reduced-motion setting, and `playing` lets you offer a pause.
 - Writing a new sprite object inline in JSX that also reads a signal: the object is rebuilt on every change and its
   frames are parsed again. Define sprites once, outside the component.
 - Expecting `frameIndex` to pick the frame while playing: it only applies when the sprite is not animating.
-- An empty `frames` array (for example from `parseLedJson('{"frames":[]}')`): it is not caught and drawing fails.
-  Give at least one frame.
+- An empty `frames` array: `{"frames":[]}` is no sprite (`parseLedJson` gives `null`), so the heart shows. Give at
+  least one frame.

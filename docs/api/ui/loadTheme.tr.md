@@ -21,8 +21,14 @@ seçici, geçişten önce bunu çağırır; böylece sayfa yarım biçimli gör�
   uygulamanın kökü altında `themes/<id>.css`'tir (bkz. `setThemeBase`; `march build` dosyaları kopyalar; CDN'deki bir
   uygulama onları `<meta name="march-themes">` ile bulur). Stil dosyası kendi kökeninden gelir; katı bir
   `style-src 'self'` politikası sorun olmaz.
-- Aynı tema için yeniden çağırmak aynı söz (promise) nesnesini döndürür: dosya iki kez çekilmez.
-- Söz **asla reddedilmez**: dosya yüklendiyse `true`, yüklenemediyse `false` ile çözülür.
+  Adres `appUrl()`'dan olduğu gibi geçer (`http://localhost` yedeği yoktur).
+- Aynı tema için yeniden çağırmak aynı söz (promise) nesnesini döndürür: dosya iki kez çekilmez. Temanın `href`'i o
+  arada değiştiyse (örneğin `registerThemes` ilk çağrıdan sonra bir `href` verdiyse) eskimiş bağlantı değiştirilir ve onu
+  bekleyenler yeni yanıtı alır.
+- Söz **asla reddedilmez**: dosya yüklendiyse `true`, yüklenemediyse `false` ile çözülür. Yüklenemeyen bağlantı
+  kaldırılır; bir sonraki çağrı yeniden dener.
+- Sayfanın açılışta kaydettiği bir renk teması, senin `registerThemes`'ın çalışmasından önceyse, kaydolunca kayıtlı
+  `href`'inden ya da `load()`'undan yeniden yüklenir.
 
 ## Parametreler
 

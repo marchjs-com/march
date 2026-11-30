@@ -21,9 +21,9 @@ başlarına güncellenir.
 - Nokta, `tone` (`primary`, `info`, `success`, `warn`, `danger`; diğerleri nötr) ya da `color` (bir tema renk
   belirteci; `tone`'a üstün gelir) ile renklenen içi boş bir `StatusDot`'tur. `icon` noktanın içine çizilir. Girdi kendi
   biçimlemen için ayrıca `m-tl-<tone>` sınıfı alır.
-- Zaman bir `<time>` ögesidir. `Date`, sayı ya da JavaScript'in tarih olarak çözebildiği bir metin `datetime` pipe'ıyla
+- Zaman bir `<time>` ögesidir. `Date`, sayı ya da ISO tarih metni (`YYYY-MM-DD` ile başlayan) `datetime` pipe'ıyla
   (geçerli dilde kısa tarih ve saat) biçimlenir ve makinece okunur bir `datetime` özniteliği alır. 10¹¹'den küçük
-  sayılar epoch saniye, büyükleri milisaniye sayılır. Tarih olmayan metin verildiği gibi gösterilir.
+  sayılar epoch saniye, büyükleri milisaniye sayılır. Başka her metin serbest metindir ve verildiği gibi gösterilir.
 - `body` bir düğüm, metin ya da girdi çizilirken gövdeyi kurmak için çağrılan parametresiz bir fonksiyondur.
 
 ## Prop'lar
@@ -78,9 +78,9 @@ odaklanacak bir şey yoktur. Anlamı yalnızca renge bırakma: yalnızca kırmı
 
 ## Sık yapılan hatalar
 
-- Tarih olarak çözülebilen serbest metin: `"Step 1"`, `"Phase 2"` ya da `"2026"` gibi metinleri `new Date()` kabul
-  eder ve bunlar tarih olarak yeniden biçimlenir. Zamanların tarih değil etiketse `formatTime={(v) => v}` (ya da kendi
-  fonksiyonunu) ver.
+- Serbest metin olarak yazılmış tarihin biçimlenmesini beklemek: yalnız ISO metinler (`"2026-01-05T09:12"`) tarih sayılır;
+  `"Jan 5, 2026"` da `"Step 1"` ya da `"2026"` gibi yazıldığı haliyle gösterilir. `Date`, epoch sayısı ya da ISO metni ver, ya
+  da kendi `formatTime`'ını yaz.
 - Milisaniye yerine epoch saniye vermek ya da tersi: 10¹¹'den küçük sayılar saniye sayılır.
 - `body` fonksiyonunda sinyal okuyup yalnızca o gövdenin güncellenmesini beklemek: fonksiyon tüm liste çizilirken
   çağrılır; canlı değeri gövdenin içinde JSX olarak yaz (`body: <span>{$status}</span>`).

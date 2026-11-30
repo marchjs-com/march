@@ -10,7 +10,8 @@ paletiyle renkli, ayrıntılar boşluk olarak çizildiği için tek renkli ekran
 
 ## Ne zaman kullanılır
 
-- Mevcut çizimlerin bir seçicisini ya da galerisini kurarken (bir LED tabela düzenleyicisi için emoji menüsü).
+- Mevcut çizimlerin bir seçicisini ya da galerisini kurarken (bir LED tabela düzenleyicisi için emoji menüsü; `defineSprite`
+  ile eklediğin çizimler de listeye katılır).
 - Kullanıcıdan ya da veriden gelen bir adı göstermeden önce doğrularken: bilinmeyen ad PixelSprite'ta sessizce kalbe
   düşer, LED metninde ise düz metin olarak kalır.
 

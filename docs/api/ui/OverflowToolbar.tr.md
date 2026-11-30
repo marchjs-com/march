@@ -76,12 +76,11 @@ function EditorBar(props: { create: () => void; remove: () => void }) {
 `aria-label`'lı `role="toolbar"`. Tek Tab durağı: ← ve → (sağdan sola metinde yer değiştirir), Home ve End More düğmesi
 dahil düğmeler arasında gezer; gizli ve devre dışı düğmeler atlanır. Aç/kapa düğmeleri `aria-pressed` kullanır,
 kısayollar `aria-keyshortcuts` ile bildirilir, yalnız ikonlu düğmelerin her zaman adı vardır (etiket artı kısayol) ve
-üzerine gelince ve odakta ipucu gösterir. More menüsüne taşınan öğelere orada menü girdisi olarak ulaşılır.
+üzerine gelince ve odakta ipucu gösterir. More menüsüne taşınan öğelere orada menü girdisi olarak ulaşılır; aç/kapa öğesi (`pressed`) durumunu koruyan bir
+`menuitemcheckbox` olur.
 
 ## Sık yapılan hatalar
 
 - Her öğeye aynı önceliği vermek: o zaman sondan başlayarak taşarlar. Önemlileri daha yüksek sırala.
 - Bir öğenin `shortcut`'ının tuşu bağlamasını beklemek: araç çubuğu onu yalnızca gösterir (ipucu,
   `aria-keyshortcuts`, menü).
-- More menüsünde basılı durumuna güvenmek: taşan bir aç/kapa öğesi onay işaretsiz düz bir menü girdisi olarak görünür;
-  önemli aç/kapa öğelerine yüksek öncelik ver.

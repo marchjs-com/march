@@ -25,7 +25,7 @@ parçanın (widget, rota, sunucudan yüklenen liste) çevresine koy; tek bir hat
    gösterge yerine onu gösterir. `loading` yoksa varsayılan, küçük bir döner göstergedir (`.m-loading`, `role="status"`).
 
 `fallback` verilmezse varsayılan kutu (`.m-error`, `role="alert"`) hata iletisini ve bir **Retry** düğmesini gösterir
-(düğme metni İngilizcedir; başka dil ya da marka için kendi `fallback`'ini ver). Olay işleyicilerindeki hatalar yakalanmaz:
+(düğme metni sayfanın diline çevrilir; başka bir ifade ya da marka için kendi `fallback`'ini ver). Olay işleyicilerindeki hatalar yakalanmaz:
 bileşen ağacının dışında çalışırlar; oldukları yerde ele al (`try / catch`) ya da `action` (hata bildirimi gösterir) veya
 `mutation` (`.error()`) kullan.
 

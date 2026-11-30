@@ -13,7 +13,7 @@ Tüm çalıştırmanın durumu (Ready, Running, Paused, Finished) için kendi et
 
 - `status`: bir metin, çoğunlukla `NodeStatus`: `"idle" | "queued" | "running" | "done" | "error" | "skipped"`.
 - Çevrilmiş kelimeyi döndürür. Eşleme: `queued` "queued", `running` "running", `done` "done", `error` "failed",
-  `skipped` "skipped". Başka her şey, `"idle"` dahil, değişmeden (çevrilmeden) geri gelir.
+  `skipped` "skipped", `idle` "idle". Başka her şey değişmeden (çevrilmeden) geri gelir.
 
 Kelimeler `t`'den geçer; uygulamanın diline uyar.
 
@@ -34,6 +34,6 @@ import { flowStatusText } from "march/flow";
 
 ## Sık yapılan hatalar
 
-- `"idle"` için çeviri beklemek: durumu olmayan düğümün `flow.status()` içinde kaydı yoktur; o durum için kendi
-  metninizi gösterin.
+- `flow.status()` içinde `"idle"` olmasını beklemek: durumu olmayan düğümün orada kaydı yoktur; örnekteki `?? "idle"`
+  sizindir ve `flowStatusText("idle")` çevrilmiş kelimeyi verir.
 - Sonucu bir metinle karşılaştırmak. Gösterim içindir; `NodeStatus`'un kendisini karşılaştırın.

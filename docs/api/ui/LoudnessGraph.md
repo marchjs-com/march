@@ -33,7 +33,7 @@ stereo correlation (whether the left and right channels are in phase).
 
 ## Props
 
-- `source` — a live sound: an `AudioSource` or what makes one. A microphone or file source has to be started.
+- `source` — a live sound: an `AudioSource` or what makes one. A source made here starts on the page's first gesture; an `AudioSource` you pass (microphone or file) has to be started by you.
 - `value` — readings instead of a source: `{ momentary, shortTerm, integrated, correlation }`, numbers or `null`.
 - `span` — seconds of history, 2–3600. Default `30`. `rate` — readings recorded per second, 0.5–60. Default `10`.
 - `show` — loudness lines: any of `"momentary"`, `"shortTerm"`, `"integrated"`. Default the first two.

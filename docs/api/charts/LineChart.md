@@ -20,7 +20,8 @@ navigator when you ask for them.
 - **Data:** `data` is an array, a signal or a function returning an array. When it changes, every derived value
   (scales, ticks, paths) updates.
 - **x axis type:** detected from the x values: `Date`s or ISO date strings → a time axis, numbers → a linear axis,
-  anything else → categories in order. `xType` forces one.
+  anything else → categories in order. Every x value decides, not only the first: one text among dates (or among
+  numbers) makes the whole axis a band axis. `xType` forces one.
 - **Series:** `y` is a key, a getter, a `{ key, … }` object or a list of them. Each series gets a palette colour,
   a legend entry (shown when there are two or more), a tooltip line and a table column. Clicking a legend item hides
   or shows that series.

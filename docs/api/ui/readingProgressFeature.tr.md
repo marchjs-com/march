@@ -13,7 +13,7 @@ kaldığını gösterir. Varsayılan olarak kapalıdır; düzen ya da sayfa baş
 Özellik başlarken `<body>`'nin sonuna bir `div.m-reading-progress` ekler (yapışkan üst çubuğun üstünde, sabit, tam
 genişlikte, `pointer-events: none` bir şerit). İlk boyamadan sonra `Progress`'i ve kaydırma motorunu kendi
 parçalarında yükler ve içine izsiz (track'siz) bir `Progress` çizgisi çizer; çizginin dolgusu sayfanın kaydırma
-konumuna göre baş taraftan ölçeklenir (sağdan sola sayfalarda aynalanır). Süs değil bilgi olduğu için kullanıcı azaltılmış
+konumuna göre baş taraftan ölçeklenir (sağdan sola sayfalarda aynalanır) ve okuyucu kaydırdıkça çubuğun `aria-valuenow` değerini yazar. Süs değil bilgi olduğu için kullanıcı azaltılmış
 hareketi tercih etse de hareket etmeye devam eder. Yazdırırken gizlenir. Çubuk ve kaydırma dinleyicisi, düzen (ya da
 onu başlatan sayfa) gidince kaldırılır.
 

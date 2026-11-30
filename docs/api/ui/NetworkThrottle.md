@@ -34,8 +34,9 @@ The sliders are on a logarithmic scale from 20 kb/s to 100 Mb/s; the far right i
 
 - `scope` — a function `(stack) => boolean` choosing which calls are slowed (see `setThrottleScope`). Default: the whole
   page. The scope is set while the panel exists and the previous one is restored when it goes.
-- `value` — a signal holding the `NetProfile`, kept in step in both directions. When the panel starts and either the
-  signal or the global state holds a limit, the signal's value is applied.
+- `value` — a signal holding the `NetProfile`, kept in step in both directions: it follows `setThrottle()` calls from
+  elsewhere, and setting the signal changes the network. When the panel starts and either the signal or the global state
+  holds a limit, the signal's value is applied.
 - `onChange` — called with the new `NetProfile` after the user picks a network or moves a slider.
 - `presets` — the networks shown as chips, `NetPreset[]` (`{ id, label, profile }`). Default: `NET_PRESETS`. Accepts a
   getter.
@@ -79,6 +80,6 @@ decorative (`aria-hidden`): its numbers are written next to it as text. The clea
 - Mounting several panels with different `scope`s: the scope is one global value; the last one mounted wins and each
   restores what was there before when it is removed.
 - Expecting the panel to slow images or CSS: only script-driven requests are covered.
-- Reading the preset chip labels as English: the built-in list has Turkish labels (see `NET_PRESETS`); pass your own
-  `presets` for another language.
+- Expecting your own `presets` labels to be translated: the built-in labels are English source text shown translated; a
+  label in your own list is shown as written.
 - Leaving it on a page that ships: the panel wraps the page's `fetch` for as long as it exists.

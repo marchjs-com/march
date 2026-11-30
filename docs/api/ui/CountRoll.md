@@ -25,8 +25,8 @@ and a visually hidden copy for screen readers. An effect watches `value`, `forma
 
 ## Props
 
-- `value` (required) — the number, plain or accessor / signal. `null` / `undefined` draw `0` and leave the screen-reader
-  text empty.
+- `value` (required) — the number, plain or accessor / signal. `null` / `undefined` show nothing (not `0`) and leave the
+  screen-reader text empty.
 - `format` — `"compact"` (default): short from 1,000 on; `"full"`: every digit, grouped (`1,234`); or an object
   `{ format?: Intl.NumberFormatOptions; decimals?: number }` for your own Intl formatting, e.g.
   `{ format: { notation: "compact", maximumFractionDigits: 1 } }`. Below 1,000 compact and full look the same.

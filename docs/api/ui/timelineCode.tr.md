@@ -18,6 +18,18 @@ Hedef adı bir id seçicisine dönüşür (`#logo`), `at` önceki karenin zaman�
 `easing` ise sonraki karenin yumuşatmasıdır (varsayılan `"in-out"`). `x` ve `y` `translate`'i, `scale` `scale`'i,
 `rotate` derece olarak `rotate`'i, `opacity` `opacity`'yi kullanır. Tek anahtar karesi olan iz satır üretmez.
 
+Bir hedefin hem `x` hem `y` izi varsa ikisi aynı `translate` özelliğine yazar ve birbirini ezerdi. Bu yüzden kod onun yerine
+`--x` ve `--y` CSS değişkenlerini canlandırır ve ikisini birleştiren tek kuralı veren bir yorum satırıyla başlar:
+
+```
+// #logo { translate: var(--x, 0px) var(--y, 0px) }
+timeline()
+  .add("#logo", [{ "--x": "-120px" }, { "--x": "0px" }], { at: 0, duration: 800, easing: "out" })
+  .add("#logo", [{ "--y": "40px" }, { "--y": "0px" }], { at: 0, duration: 800, easing: "out" })
+```
+
+Bu `translate` kuralını stil dosyana koyarsan iki eksen düzenleyicinin önizlemesindeki gibi birlikte hareket eder.
+
 ## Örnek
 
 ```ts
@@ -37,7 +49,6 @@ timelineCode(model);
 
 - Sonuç bir başlangıç noktasıdır: `timeline()` duraklatılmış oluşturulur, yani uygulama kodunda yine `.play()`
   çağırman gerekir ve öğelerin id'leri hedef adlarına eşit olmalıdır.
-- `x` ve `y` ikisi de CSS `translate` özelliğine yazar, diğer eksen için sıfırla. Bir hedefin hem `x` hem `y` izi varsa
-  bu koddan oynatıldığında iki `translate` animasyonu birbirini ezer; düzenleyicinin kendi önizlemesi ise ikisini
-  birleştirir.
+- Hem `x` hem `y` izi olan bir hedef için üretilen kod `--x` / `--y` değişkenlerini canlandırır: ilk yorum satırındaki
+  `translate: var(--x, 0px) var(--y, 0px)` kuralını CSS'ine kopyala, yoksa hiçbir şey hareket etmez.
 - Aynı özelliğin çakışan parçaları birleştirilmez; kod onları yazıldığı gibi oynatır.

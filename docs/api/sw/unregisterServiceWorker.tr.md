@@ -10,8 +10,8 @@ sayfalarını tutmaması gerektiğinde kullan.
 
 ## Nasıl çalışır
 
-1. `registerServiceWorker`'dan tutulan kaydı siler (bu sayfa oturumunda biri kaydedildiyse; önceki bir sayfa
-   oturumunda kaydedilmiş worker'a, bu oturumda yeniden kayıt yapana kadar bir şey olmaz).
+1. Sayfanın worker'ının kaydını siler: `registerServiceWorker`'dan tutulan kayıt ya da bu ziyaret kayıt yapmadıysa
+   (yeniden yüklemeden sonraki bir ayarlar sayfası) tarayıcının sayfa için tuttuğu kayıt.
 2. Tarayıcının Cache Storage'ını listeler ve adı `march-` ile başlayan her önbelleği siler. Kendi önbelleklerine
    dokunulmaz.
 3. `swState`'i `"off"` yapar.
@@ -46,6 +46,6 @@ function OfflineSettings() {
 
 ## Sık yapılan hatalar
 
-- Bu sayfa oturumunda kaydetmediğin bir worker'ın silinmesini beklemek: yalnızca `registerServiceWorker`'ın yaptığı
-  kaydı bilir.
+- Başka bir kapsamın ya da March'a ait olmayan bir worker'ın silinmesini beklemek: yalnızca sayfanın kaydını ve `march-`
+  önbelleklerini siler.
 - Açık sayfanın değişmesini beklemek: yalnızca sonraki yüklemeler etkilenir.

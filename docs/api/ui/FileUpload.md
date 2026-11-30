@@ -45,14 +45,14 @@ The component runs once. Its root is a `div.m-upload` holding a hidden `<input t
 - `removeIcon` — content of a row's remove button instead of "×".
 - `labels` — every other text: `max(size)`, `uploaded`, `cancel`, `uploading(name)`, `cancelUpload(name)`,
   `remove(name)`, `typeNotAllowed(name)`, `tooLarge(name, max)`, `tooMany(max)`.
-- `onError` — `(message, file) => void` for a rejected file.
+- `onError` — `(message, file) => void` for a rejected file or a failed upload.
 - `disabled` / `readonly` — no choosing or dropping; `readonly` also hides the remove buttons. Common props: `id`,
   `name`, `aria-label`, `class` (on the root).
 
 ## Events
 
 `onChange(value)` whenever the kept files or finished uploads change, and `onError(message, file)` when a file is
-rejected by `accept`, `maxSize` or `maxFiles`.
+rejected by `accept`, `maxSize` or `maxFiles`, or when its upload fails (the row also shows the error).
 
 ## Example
 
@@ -93,5 +93,6 @@ its row.
 - Expecting a URL in the value without `upload`: the value is the `File`; upload it yourself or give `upload`.
 - Not passing `signal` to `fetch`: Cancel removes the row, but the request keeps running.
 - Relying on `accept` as security: it only filters in the browser; check type and size again on the server.
-- Expecting `onError` for a failed upload: it is called for rejected files; a failed upload shows its error on the row.
+- Treating every `onError` as a rejected file: a failed upload calls it too, with the error's message and the file; the
+  file is already on a row marked as failed.
 - Setting `maxFiles` without `multiple`: single mode always keeps one file and ignores it.

@@ -39,7 +39,7 @@ readout is a CountRoll.
 - `readout` — `true` (default, rolling "045° NE"), `(heading) => node` (heading is 0–360), or `false`.
 - `color` — theme colour token of the north needle, the lubber line and the bearing marker. Default `"danger"`.
 - `size` — width in px. Default 220.
-- `parts` — turn parts off: `face`, `ticks`, `labels`, `lubber`, `bearing`, `readout`, `hub`, `glass`. Read once.
+- `parts` — turn parts off: `face`, `ticks`, `labels`, `lubber`, `bearing`, `readout`, `hub`, `glass`. Live: a getter can change it later.
 - `motion` — `false` / `"none"`: no animation.
 - `label` — accessible name. Default "Compass".
 - `class` — extra class on the root (`m-compass`, plus `m-compass-rose` or `m-compass-needle`).
@@ -75,4 +75,3 @@ Reduced motion turns the card without the spring.
 - Giving 4 `cardinals` with `points={8}` (or 8 with `points={4}`): the names decide the readout's point names, the
   `points` prop decides the ticks; keep them consistent.
 - Showing a wind direction with the rose mode: a wind dial usually keeps north up. Use `mode="needle"`.
-- Changing `parts` after mount: it is read once.

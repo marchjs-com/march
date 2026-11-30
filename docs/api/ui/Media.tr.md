@@ -24,7 +24,7 @@ kurulurken okunur.
 - Görsel: `alt` (varsayılan `""`) ile `<img loading="lazy" decoding="async">`.
 - Video: `controls` (`controls={false}` değilse), `playsinline`, `preload="metadata"` (oynatılana kadar yalnız ilk
   baytlar yüklenir), `poster` ve verilmişse `autoplay` / `loop` / `muted` ile `<video>`.
-- Ses: `controls`, `preload="auto"` ve verilmişse `autoplay` / `loop` ile `<audio>`.
+- Ses: `controls`, `preload="auto"` ve verilmişse `autoplay` / `loop` / `muted` ile `<audio>`.
 - Öğe ortalanmış bir `.m-media-wrap` içinde durur. `error` olayı gelirse yerini `fallback` ya da "Could not load
   media" içeren bir `<p class="m-media-fallback" role="status">` alır.
 - Adresler March'ın adres denetiminden geçer: `http(s)`, göreli ve `blob:` adresleri çalışır; başka bir şey
@@ -39,7 +39,7 @@ kurulurken okunur.
 - `controls` — video ve ses için tarayıcının oynatıcı denetimleri. Varsayılan `true`.
 - `autoplay` — kendiliğinden başlar. Varsayılan `false`. Tarayıcılar bunu çoğunlukla yalnız sessiz medyada izin verir.
 - `loop` — başa dönüp yeniden çalar. Varsayılan `false`.
-- `muted` — video sessiz başlar. Varsayılan `false`.
+- `muted` — video ya da ses kaydı sessiz başlar. Varsayılan `false`.
 - `size` — `"sm"`: 4 rem'lik kare küçük resim (kırpılır); `"md"`: en çok 12 rem yükseklik. Varsayılan: görüntü alanı
   yüksekliğinin en çok %75'i.
 - `fallback` — "yüklenemedi" ve "adres yok" için metin ya da düğüm; erişimci alabilir. Varsayılanlar çevrilir.
@@ -75,6 +75,5 @@ kaybeder.
 
 - Uzantısız sunulan bir dosyayı (`/files/123`) `kind="auto"`'nun tanımasını beklemek: `"image"`'a düşer; `kind`'ı
   kendin ver.
-- Bir ses kaydı için `muted` vermek: `muted` özniteliğini yalnız video alır.
 - Oynayan bir videonun `src`'sini değiştirip oynatmanın süreceğini sanmak: yeni öğe kurulur, oynatma baştan başlar.
 - Sarmalayıcıyı boyutlamak için Media'ya `class` vermek: sınıf `<img>` / `<video>` / `<audio>`'ya gider.

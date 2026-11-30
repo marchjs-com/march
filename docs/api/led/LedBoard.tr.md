@@ -66,7 +66,7 @@ Her adımda o anki sahne kendini bir resme çizer; resmi bir LedMatrix boyar (ya
 **Sahneler.** Her sahne nesnesi bir tür belirler: `text` (dize, sayı ya da fonksiyon), `emoji` (çizim adı ya da
 nesnesi), `eye` (bir LedEyes ifadesi, isteğe bağlı `mouth` ile), `pixels` (çizim satırları, `palette` ile), `clock`
 (`true` HH:mm:ss gösterir, sığmazsa HH:mm; ya da `"HH:mm"` / `"HH:mm:ss"`), `countdown` (Date, ms ya da tarih metni;
-`mm:ss`, `h:mm:ss` ya da günler için `3g 04:12` gösterir, sonra `done`, varsayılan "00:00"), `score` (`[ev, deplasman]`
+`mm:ss`, `h:mm:ss` ya da günler için `3g 04:12` gösterir (gün birimi çevrilir: İngilizcede `3d`), sonra `done`, varsayılan "00:00"), `score` (`[ev, deplasman]`
 ya da fonksiyon, isteğe bağlı `teams` ile), `ticker` (" • " ile birleştirilip kayan öğe listesi), `bars` (ses kaynağı:
 `"mic"`, `"demo"`, bir medya öğesi ya da bir march/audio kaynağı). Sahneye özel seçenekler: `duration`, `direction`,
 `speed`, `effect`, `transition` (bu sahneye geçiş), `ink`, `label` (ekran okuyucunun duyduğu).

@@ -15,12 +15,14 @@ sormak için kullan.
 
 - `input` — metin. Anlaşılan biçimler: 3, 4, 6 ya da 8 haneli hex (`#f80`, `#f2801f`, `#f2801f80`), `rgb()` /
   `rgba()`, `oklab()`, `oklch()`, `hsl()` / `hsla()` (virgül ya da boşlukla ayrılmış, isteğe bağlı `/ alfa`) ve üç anahtar
-  sözcük: `black`, `white`, `transparent`. Harf boyutu ve baştaki/sondaki boşluk önemli değildir.
+  sözcük: `black`, `white`, `transparent` ve tarayıcının canvas'ının çözdüğü diğer tüm CSS renk adları (`red`,
+  `rebeccapurple`). Harf boyutu ve baştaki/sondaki boşluk önemli değildir.
 
 ## Dönüş değeri
 
 `{ r, g, b, a }`: `r`, `g`, `b` 0–255 arası sayılar (yuvarlanmaz; gamut dışı OKLab / OKLCH renkleri sıkıştırılır), `a` 0–1
-arası. Diğer her şey için `null`.
+arası. Diğer her şey için `null`. Canvas yoksa (sunucu tarafı, DOM'suz test) ad olarak yalnız yukarıdaki üç anahtar sözcük
+çalışır.
 
 ## Örnek
 
@@ -36,8 +38,8 @@ const ok = parse(userText) !== null;
 
 ## Sık yapılan hatalar
 
-- Her CSS renk adının çalışacağını sanmak: burada yalnız `black`, `white` ve `transparent` anahtar sözcüktür.
-  `parse("red")` `null` döner; `#f00` yaz.
+- DOM olmayabilecek yerde renk adına güvenmek: adlar tarayıcının canvas'ından geçer; sunucuda `parse("red")` `null`
+  döner (yalnız `black`, `white` ve `transparent` yerleşiktir). Her yerde çözülmesi gereken değerlerde hex kullan.
 - Tema token'ı (`"primary"`, `"brand-blue"`) vermek: renk değildir, `null` döner. `resolveColor(token, element)` kullan.
 - `var(--x)`, `color-mix()` ya da `currentColor` vermek: desteklenmez, `null` döner.
 - Ad genel bir ad ve `march/ui`'dan `format` ve `mix` ile birlikte dışa aktarılıyor; modülünde zaten bir `parse` varsa

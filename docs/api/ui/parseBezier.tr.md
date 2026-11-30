@@ -40,10 +40,8 @@ function normalise(easing: string): string {
 
 ## Sık yapılan hatalar
 
-- Adlardaki yazım hatalarını `null`'ın yakalayacağına güvenmek: motorun bilmediği bir ad şu an motorun yedek eğrisine
-  (`"out"`) çözülür; `parseBezier("fooo")` `null` değil `[0.33, 1, 0.68, 1]` döndürür. Önemliyse adları kendi
-  listene (ya da `EASING_PRESETS`'e) göre denetle.
-- Denetlenmemiş kullanıcı girdisi vermek: kalıp her rakam ve nokta dizisini kabul eder; `1.2.3` gibi bozuk bir sayı
-  reddedilmez, dizide `NaN` olarak döner. Serbest metni önce doğrula (her değerde `Number.isFinite`).
+- `null`'ın tüm easing sisteminin geçerlilik denetimi olduğunu sanmak: yalnızca "bu bir cubic-bezier eğrisi değil"
+  der. Bilinmeyen bir ad (`"fooo"`) ve bozuk bir sayı (`cubic-bezier(1.2.3, 0, 0, 1)`) ikisi de `null` verir; yani
+  kullanıcının yazdığı metin için `null` bir yazım hatası da olabilir, `steps()` ya da `spring()` easing'i de.
 - y'nin sınırlanmasını beklemek: aşma CSS'te geçerlidir ve korunur; düzenleyici y'yi yalnızca kullanıcı düzenlerken
   −0.6–1.6 arasında tutar.

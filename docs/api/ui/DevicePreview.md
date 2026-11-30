@@ -43,8 +43,8 @@ and turning animates the body into the new orientation.
 
 - `device` — a catalog id (`"iphone-15"`, the default; see **DEVICES**), an id from **addDevice()**, or a `DeviceSpec`
   object. An unknown id falls back to the iPhone 15. Reactive.
-- `landscape` — `true` turns the device sideways. Pass a signal object (from `signal()`) for two-way use: the rail's
-  turn button writes into it. A function (`() => $land`) follows your value one way.
+- `landscape` — `true` turns the device sideways. `landscape={$land}` stays live and follows your value one way. Pass a
+  signal object (from `signal()`) for two-way use: the rail's turn button writes into it.
 - `touch` — the mouse acts as fingers. Default: the device's own (phones, tablets and devices with `touch: true`).
 - `fingers` — a `Signal<number>` (1–3) for how many fingers a drag uses; the rail's hand button cycles it.
 - `fit` — `true` (default): fit the width and at most `fitHeight`; `"contain"`: fit both the width and the height of
@@ -110,8 +110,8 @@ The turn, the shake and the fling run on the motion engine, so reduced motion an
 
 ## Common mistakes
 
-- Writing `landscape={$land}` and expecting it to follow `$land`: today the prop is read once at setup, so only the
-  first value counts. Pass a `signal()` object, or `landscape={() => $land}` for a one-way live value.
+- Expecting the rail's turn button to change your `$land` when you pass `landscape={$land}`: that is one way (your value
+  drives the device). Pass a `signal()` object when the button should write back.
 - Pointing `src` at another site: cross-origin addresses are replaced by `about:blank`. Show your own pages, or render
   the content as children.
 - Expecting mouse events in the content on a touch device: they are stopped. Listen to `pointer*` or `touch*` events,

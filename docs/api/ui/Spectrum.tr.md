@@ -21,8 +21,8 @@ döndürür.
 
 - **Kaynak.** `source` march/audio'dan geçer: bir `AudioSource` olduğu gibi kullanılır; sayı, `"mic"`, `"demo"`, bir
   öğe ya da akış görünümün sahip olduğu bir kaynağa çevrilir ve sonradan verilen farklı kaynak onun yerini alır.
-  Kendiliğinden başlayan yalnız sayı kaynaklarıdır; diğerlerini `await src.start()` ile başlat (mikrofonu bir
-  tıklamadan).
+  Burada yapılan kaynak sayfanın ilk kullanıcı hareketinde başlar (sayfada zaten bir hareket olduysa hemen; sayı doğrudan
+  başlar). Verdiğin bir `AudioSource`'u `await src.start()` ile başlatmak sana aittir (mikrofonu bir tıklamadan).
 - **Okumalar.** Kaynak sesi yalnız görünüm ekrandayken FFT ile çözümler ve her okumadan sonra geri çağırır. Görünüm
   FFT kutularını `minHz` ile `maxHz` arasında (log ya da doğrusal) `bars` banda toplar, `gain` uygular, tepe
   başlıklarını saniyede `peakFall` yükseklik kadar indirir (daha yüksek bir çubuğa hemen çıkarır) ve çizer.
@@ -87,8 +87,8 @@ değişir, ekran okuyucular boğulmaz. Odaklanmaz ve klavye eylemi yoktur. Azalt
 
 ## Sık yapılan hatalar
 
-- `source="mic"` verip beklemek: o kaynağı hiçbir şey başlatmaz. `audioSource("mic")` ile kur ve `start()`'ı bir
-  tıklamadan çağır.
+- `source="mic"` verip mikrofon isteminin sayfa açılırken çıkacağını sanmak: kaynak sayfanın ilk hareketinde başlar. Anı
+  kendin seçmek için `audioSource("mic")` ile kur ve `start()`'ı bir tıklamadan çağır.
 - Konuşma için 16 kHz'e kadar göstermek: görünümün çoğu boş kalır. `minHz` / `maxHz`'i malzemeye göre daralt.
 - `colors` verip `color`'ın uygulanmasını beklemek: liste kazanır; `color`'ı kullanmak için `colors="single"` ver ya
   da hiç verme.

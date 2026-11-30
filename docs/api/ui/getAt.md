@@ -36,6 +36,6 @@ getAt(config, []);                     // the whole config
 ## Common mistakes
 
 - Passing a dotted string (`"servers.1.host"`): a path is an array, `["servers", 1, "host"]`. TypeScript rejects a string
-  there, and at runtime it throws.
+  there, and at runtime a non-array path gives `undefined` rather than an error, which looks like a missing value.
 - Expecting characters of a string: a string is not walked (`getAt("abc", [0])` is `undefined`).
 - Treating `undefined` as "the key does not exist": `{ a: undefined }` gives the same answer.

@@ -43,8 +43,8 @@ değiştirir, çevirme gövdeyi yeni yöne hareketle döndürür.
 
 - `device` — bir katalog kimliği (`"iphone-15"`, varsayılan; bkz. **DEVICES**), **addDevice()**'tan bir kimlik ya da
   bir `DeviceSpec` nesnesi. Bilinmeyen kimlik iPhone 15'e döner. Reaktif.
-- `landscape` — `true` cihazı yan çevirir. İki yönlü kullanım için bir sinyal nesnesi (`signal()`) ver: kumandanın
-  çevir düğmesi ona yazar. Bir işlev (`() => $land`) senin değerini tek yönlü izler.
+- `landscape` — `true` cihazı yan çevirir. `landscape={$land}` canlı kalır ve senin değerini tek yönlü izler. İki yönlü
+  kullanım için bir sinyal nesnesi (`signal()`) ver: kumandanın çevir düğmesi ona yazar.
 - `touch` — fare parmak gibi davranır. Varsayılan: cihazın kendisi (telefon, tablet ve `touch: true` olanlar).
 - `fingers` — bir sürüklemenin kaç parmak kullandığı, `Signal<number>` (1–3); kumandanın el düğmesi bunu döndürür.
 - `fit` — `true` (varsayılan): genişliğe ve en çok `fitHeight` yüksekliğe sığdır; `"contain"`: kapsayıcının hem
@@ -111,8 +111,8 @@ doğrudan ulaşır. Çevirme, sallama ve fırlatma hareket motorunda çalışır
 
 ## Sık yapılan hatalar
 
-- `landscape={$land}` yazıp `$land`'i izlemesini beklemek: prop bugün kurulumda bir kez okunur, yalnızca ilk değer
-  sayılır. Bir `signal()` nesnesi ya da tek yönlü canlı değer için `landscape={() => $land}` ver.
+- `landscape={$land}` verip kumandanın çevir düğmesinin `$land`'i değiştirmesini beklemek: bu tek yönlüdür (senin değerin
+  cihazı sürer). Düğme geri yazsın istiyorsan bir `signal()` nesnesi ver.
 - `src`'yi başka bir siteye yöneltmek: farklı kaynaktan adresler `about:blank` ile değiştirilir. Kendi sayfalarını
   göster ya da içeriği alt öğe olarak çiz.
 - Dokunmatik cihazda içerikte fare olayları beklemek: durdurulurlar. Gerçek telefondaki gibi `pointer*` ya da `touch*`

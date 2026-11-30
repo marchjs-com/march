@@ -39,7 +39,7 @@ Children are created on every opening, as with Dialog.
 - `side` — `"end"` (default), `"start"`, `"top"` or `"bottom"`. Start / end follow the writing direction (end is
   the right edge in English, the left in Arabic); `"left"` / `"right"` are aliases of start / end.
 - `size` — without snap points: `"sm"`, `"md"` (default), `"lg"`, `"full"`. Side sheets: width 20rem / 30rem / 44rem /
-  full screen. Top and bottom sheets: as tall as their content, at most 30vh / 92vh / 70vh / 100vh; beyond that the
+  full screen. Top and bottom sheets: as tall as their content, at most 30vh / 92vh / 96vh / 100vh; beyond that the
   body scrolls while the handle and head stay.
 - `snapPoints` — resting sizes: fractions of the screen (`0.4`) or pixels (`320`). The largest sets the panel size,
   cut down to the content's height, so a short sheet never grows past its content.

@@ -25,7 +25,7 @@ eyebrow, başlık, alt başlık, eylemler, not, sonra `children`. Metin parçala
   `center` (varsayılan) ya da `end`; `width`: `"text"` (okunaklı satır uzunluğu, varsayılan) ya da `"full"`. Üçü de
   sinyal alır.
 - **Eylemler.** `actions` eylem nesneleri (bkz. `sectionActions`: ilki primary, diğerleri secondary) ve / veya kendi
-  düğümlerini alır. Düğmeler başlangıçtaki boyuta göre bir kez kurulur (`lg` ve `xl` başlıklar büyük düğme alır).
+  düğümlerini alır. Düğmeler başlığın boyutunu izler, `size` sinyal olsa da (`lg` ve `xl` başlıklar büyük, `sm` küçük düğme alır).
 - **Giriş.** `reveal={true}` başlık görünüme kayınca parçaları art arda yükseltir; ayar için Reveal seçenekleri ver.
   Varsayılan giriş yoktur.
 
@@ -75,6 +75,5 @@ da bağlantılardır.
 ## Sık yapılan hatalar
 
 - Daha büyük görünüm için `h2`'ye `size="xl"` vermek: boyut ve başlık düzeyi bağımsızdır; ikisini de ayarla.
-- `size` sinyal olunca eylem düğmelerinin boyut değiştirmesini beklemek: bir kez kurulurlar.
 - `actions`'a hazır düğüm verip `variant` uygulanmasını beklemek: hazır düğümler olduğu gibi geçer.
 - İlk ekranda olan bir başlığa `reveal` vermek: yüklemede yine bir kez oynar.

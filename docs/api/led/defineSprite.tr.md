@@ -21,8 +21,8 @@ sönük); isteğe bağlı olarak `palette` (`{ karakter: "#renk" }`), `fps` (var
 
 ## Parametreler
 
-- `name` — ad. Metinde `:ad:` belirteci olarak çalışması için yalnız küçük harf, rakam ve tire içermelidir
-  (`"my-logo"`, `"MyLogo"` değil).
+- `name` — ad. Metinde `:ad:` belirteci olarak çalışması için harf (büyük harf dahil), rakam, tire ve alt çizgi içerebilir
+  (`"my-logo"`, `"My_Logo_1"`). Yeni ad `LED_SPRITE_NAMES`'e eklenir.
 - `sprite` — çizim nesnesi.
 
 ## Dönüş değeri

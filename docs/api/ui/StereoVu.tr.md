@@ -32,7 +32,7 @@ ve tepe ışığını taşıyan bir alt sıradan oluşur.
 
 ## Prop'lar
 
-- `source` — canlı ses: bir `AudioSource` ya da onu yapan şey. Kendin başlat (`await src.start()`).
+- `source` — canlı ses: bir `AudioSource` ya da onu yapan şey. Burada yapılan kaynak (`"mic"`, `"demo"`, öğe, akış) sayfanın ilk hareketinde başlar; verdiğin `AudioSource`'u başlatmak sana aittir (`await src.start()`).
 - `value` — bunun yerine 0–1 düzeyler: `[sol, sağ]` ya da tek sayı; sinyal alabilir. `source` varken yok sayılır.
 - `reference` — 0 VU okunan 0–1 düzey. Varsayılan `0.5`; ≤ 0 değerler varsayılana döner.
 - `peak` — ışığın yandığı VU dB; `false` ışıkları kaldırır. Varsayılan `1`.
@@ -87,7 +87,7 @@ harekette ibreler atlar ve canlı kaynak saniyede iki kez okur.
 
 ## Sık yapılan hatalar
 
-- Bir kaynak verip hiç başlatmamak: ibreler dipte kalır.
+- Bir `AudioSource` verip hiç başlatmamak: ibreler dipte kalır.
 - `value`'ya dB değerleri vermek: 0–1 doğrusal düzey alır. Elinde dBFS varsa `10 ** (db / 20)` ile çevir.
 - `value`'nun `source` ile birlikte çalışmasını beklemek: `source` varken `value` yok sayılır.
 - −18 dBFS civarında duran stüdyo malzemesinde `reference`'ı 0,5'te bırakmak: ibreler zar zor kıpırdar. `0.126`

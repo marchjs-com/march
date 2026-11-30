@@ -42,11 +42,12 @@ varsa pencere `open` true iken görünür ve kapatma düğmesi yalnızca `onClos
 - `chrome` — `"hadi"` (varsayılan), `"mac"` ya da `"windows"`. Canlıdır.
 - `x`, `y`, `width`, `height` — px cinsinden başlangıç yeri ve boyutu. Varsayılan 32 × 20 rem, alanın ortasında.
 - `minWidth`, `minHeight` — boyutlandırırken en küçük boyut, varsayılan 220 × 120 px.
-- `state` — başlangıç durumu ya da dışarıdan yönetmek için bir erişimci. `onStateChange(state)` — kullanıcı (ya da API)
-  durumu değiştirince çağrılır.
+- `state` — başlangıç durumu ya da dışarıdan yönetmek için bir erişimci. `persist` ile kaydedilmiş durum başlangıç
+  değerinin önüne geçer; canlı bir `state`'in sonraki değişiklikleri yine uygulanır. `onStateChange(state)` — kullanıcı
+  (ya da API) durumu değiştirince çağrılır.
 - `open` — true iken görünür (canlı). `onClose()` — kapatma düğmesine basıldı.
 - `minimizable`, `maximizable`, `closable` — `false` o düğmeyi gizler. `maximizable={false}` çubuğa çift tıklamanın
-  alanı kaplatmasını da durdurur.
+  ve Enter tuşunun alanı kaplatmasını da durdurur.
 - `movable` — `false` yeri sabitler (sürükleme ve ok tuşları bir şey yapmaz; düğmeler çalışır).
 - `resizable` — `false` boyutlandırma tutamaçlarını ve Shift + ok ile boyutlandırmayı kaldırır.
 - `snap` — `false` bırakınca yanaşmayı kapatır.
@@ -94,7 +95,7 @@ function Desk(props: { notes: unknown; chat: unknown }) {
 
 Pencere, başlığıyla etiketlenen (`aria-labelledby`) bir `<section>`'dır. Başlık çubuğu odaklanabilir
 (`role="toolbar"`, adı "Pencereyi taşı", tuşlarını anlatan bir açıklamayla). Odaktaki çubukta: oklar pencereyi 16 px
-taşır (Alt: 1 px), Shift + oklar boyutlandırır, Enter alanı kaplatır ya da eski boyutuna getirir, Escape kaplamış,
+taşır (Alt: 1 px), Shift + oklar boyutlandırır, Enter alanı kaplatır ya da eski boyutuna getirir (`maximizable={false}` iken değil), Escape kaplamış,
 yanaşmış ya da katlanmış bir pencereyi eski hâline getirir. Her düğmenin durumu izleyen bir adı vardır ("Alanı kapla" /
 "Eski boyutuna getir", "Küçült" / "Eski boyutuna getir"). Sistemin hareketi azaltma ayarı geçişleri kısaltır.
 
@@ -104,4 +105,5 @@ yanaşmış ya da katlanmış bir pencereyi eski hâline getirir. Her düğmenin
   `position: relative` ve bir yükseklik ver.
 - `open` verip `onClose`'da onu hiç false yapmamak: kapatma düğmesi o zaman hiçbir şey yapmıyor gibi görünür.
 - Kapatılan (`open`'sız) pencerenin kaldırılacağını sanmak: yalnızca gizlenir; kaldırmak için `<If>` içinde çiz.
-- `persist` ile `state`'i birlikte kullanmak: `state` prop'u başta uygulanır ve kaydedilmiş durumu ezer.
+- `persist` ile `state`'i birlikte kullanmak: başta kaydedilmiş durum `state` prop'unun önüne geçer (kişinin son düzeni
+  döner); canlı bir `state` erişimcisinin sonraki değişiklikleri yine uygulanır.

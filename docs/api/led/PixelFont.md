@@ -23,9 +23,11 @@ every second is cheap.
 - Width: the text's width plus `2 × margin`, or `cols` when given (the text is then placed by `align`, and clipped if
   it is wider). Height: always `8 + 2 × margin` rows.
 - A character the font does not have falls back to its base letter (é → e, Å → A), then to "?".
-- `:name:` is a pixel emoji only when the name is a built-in or registered sprite; otherwise the text stays as typed.
+- `:name:` is a pixel emoji only when the name is a built-in or registered sprite (the name may use capitals, digits,
+  `-` and `_`); otherwise the text stays as typed and is spoken as written.
   Animated emoji are drawn on their first frame (PixelFont does not animate).
-- The accessible name is the text itself, with `:name:` tokens read as their names (`:thumbs-up:` → "thumbs up").
+- The accessible name is the text itself, with known `:name:` tokens read as their names (`:thumbs-up:` → "thumbs up");
+  an unknown token is spoken as written.
 
 ## Props
 

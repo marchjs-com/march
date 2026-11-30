@@ -20,8 +20,9 @@ alanla `prompt` açar:
 - Bir mesaj: `await onSubmit(text)`. `onSubmit` bir promise döndürürse teşekkür onu bekler.
 - Sonra, `thanks` `false` değilse bildirim modülü yüklenir ve `thanks` metniyle bir başarı bildirimi gösterilir.
 
-`onSubmit` hata fırlatırsa ya da promise'i reddedilirse teşekkür gösterilmez ve hatayı özellik yakalamaz (yakalanmamış
-bir ret olarak kalır): hataları `onSubmit` içinde yakala ve kişiye kendin söyle. Düzen gidince düğme kaldırılır.
+`onSubmit` hata fırlatırsa ya da promise'i reddedilirse teşekkür gösterilmez; özellik yakalanmamış bir ret yerine bir
+tehlike bildirimi ("Geri bildirimin gönderilemedi.") gösterir. Kendi iletini istiyorsan hataları `onSubmit` içinde kendin
+yakala. Düzen gidince düğme kaldırılır.
 
 ## Seçenekler
 

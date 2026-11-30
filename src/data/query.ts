@@ -21,7 +21,7 @@ export interface DataDefaults {
 const defaults: DataDefaults = { retry: 2, retryDelay: 300, staleTime: 0, cacheTime: 5 * 60_000, refetchOnFocus: true, isRetryable: null, onError: null };
 /**
  * Change the global defaults of queries and mutations (retry, retryDelay, staleTime, refetchOnFocus, isRetryable,
- * onError); call it before the first query. Note: `cacheTime` is declared but not used yet.
+ * onError, cacheTime); call it before the first query. `cacheTime` drops cached data that no mounted query uses once it is older than that.
  *   configure({ retry: 1, onError: (e) => toast.error(e.message) })
  */
 export function configure(o: Partial<DataDefaults>): void { Object.assign(defaults, o); }

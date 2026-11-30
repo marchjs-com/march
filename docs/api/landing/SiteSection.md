@@ -26,7 +26,7 @@ at the chosen width. If you give any of `title`, `eyebrow` or `lead`, a `Section
 - **Entrance.** The heading group enters with Reveal (rise, one after another). `reveal={false}` shows it still; pass
   Reveal options to change the effect.
 - Any other prop (`id`, `style`, `data-*`, `aria-*`) is set on the `<section>`; `class` is added to it. `tone`,
-  `width` and `space` are read once into the class function; give `class` for anything dynamic.
+  `width`, `space` and `class` are live: pass a signal and the section's classes follow it.
 
 ## Props
 
@@ -70,4 +70,3 @@ title has no accessible name (give it `aria-label` yourself). Nothing in the fra
 - Using `level={1}` on several sections: one `h1` per page.
 - Putting a full-bleed image in a section with `width="default"`: the inner box is centred and limited; use `width="full"`.
 - Nesting a SiteSection in another to get a different background: put a Card or your own box inside instead.
-- Expecting `tone` to react to a signal: it is read once; render a different section or toggle your own class.

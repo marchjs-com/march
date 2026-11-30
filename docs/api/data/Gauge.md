@@ -68,7 +68,8 @@ redrawn when it changes.
 - `turn` — degrees the scale turns clockwise (a compass rose: `turn={-heading}`).
 - `inlay` — your own node or function drawn on the face, under the scale and the needles.
 - `parts` — turn parts off: `face`, `track`, `arc`, `zones`, `ticks`, `labels`, `caption`, `needle`, `needles`, `hub`,
-  `peak`, `readout`, `glass`, `inlay`. Read once.
+  `peak`, `readout`, `glass`, `inlay`. Live: a getter (or signal) can turn parts on and off later; a part is drawn
+  anew only when its own switch flips.
 - `color` — theme colour token of the needle and the value arc. Default: the accent.
 - `motion` — `false` / `"none"`: no animation.
 - `label` — accessible name. Default "Gauge".
@@ -115,7 +116,7 @@ interaction: it only displays. The red zone is told by the value and the red tic
 ## Common mistakes
 
 - Passing `value={$speed.peek()}` or a plain number copied once: the needle never moves. Pass the signal or a function.
-- Expecting `variant` or `parts` to change later: both are read when the gauge is created.
+- Expecting `variant` to change later: it is read when the gauge is created (`parts` is live).
 - Setting `value` and `source` together and wondering why `value` is ignored: the source wins while it is set.
 - Forgetting `unit` and `label`: the screen reader then hears "Gauge: 72" with no meaning.
 - Drawing a clock or a compass by hand on top of Gauge: use AnalogClock or Compass, which already set `sweep`,

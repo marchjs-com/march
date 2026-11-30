@@ -76,11 +76,10 @@ function EditorBar(props: { create: () => void; remove: () => void }) {
 `role="toolbar"` with `aria-label`. One Tab stop: ← and → (swapped in right-to-left text), Home and End move among the
 buttons, the More button included; hidden and disabled buttons are skipped. Toggles use `aria-pressed`, shortcuts are
 exposed with `aria-keyshortcuts`, icon-only buttons always have a name (label plus shortcut) and show a tooltip on
-hover and focus. Items that moved into the More menu are reachable there as menu items.
+hover and focus. Items that moved into the More menu are reachable there as menu items; a toggle (`pressed`) becomes a
+`menuitemcheckbox` that keeps its checked state.
 
 ## Common mistakes
 
 - Giving every item the same priority: then they overflow simply from the end. Rank the important ones higher.
 - Expecting an item's `shortcut` to bind the key: the toolbar only displays it (tooltip, `aria-keyshortcuts`, menu).
-- Relying on the pressed state inside the More menu: an overflowed toggle shows as a plain menu entry without a check
-  mark; give important toggles a high priority.

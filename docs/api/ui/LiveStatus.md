@@ -18,10 +18,9 @@ points at with `aria-describedby`.
 ## How it works
 
 `LiveStatus` runs once. It creates the status element (a `<span>` by default) with `role="status"` and `aria-live`,
-and puts `text` (or the children) inside it. `text` is read once, when LiveStatus is created: in JSX pass a
-function (``text={() => `${$n} selected`}``; with `h()` a signal works too) and the element's content updates in place
-whenever it changes; that change is what the screen reader announces. A plain value, even `text={$n}` or a template
-string built from a signal, stays as it was first read.
+and puts `text` (or the children) inside it. `text` is live: in JSX ``text={`${$n} selected`}`` and
+``text={() => `${$n} selected`}`` both work (with `h()` pass a function or a signal), and the element's content updates
+in place whenever it changes; that change is what the screen reader announces.
 
 - A live region must already be on the page before its text changes; a region that appears together with its text is
   often not read. So render LiveStatus once, always, and change only its text.
@@ -64,7 +63,7 @@ function FileList(props: { files: { id: string; name: string }[] }) {
         <li><Checkbox label={f().name} value={$selected.includes(f().id)} onChange={() => toggle(f().id)} /></li>}
       </For>
     </ul>
-    {/* rendered once; text is an accessor, so only its words change and every change is announced */}
+    {/* rendered once; only its words change and every change is announced */}
     <LiveStatus as="p" text={() => `${$selected.length} of ${props.files.length} selected`}
       help="Tab moves between files; Space selects one." helpId="files-help" />
   </section>;
@@ -84,5 +83,5 @@ paragraph, read through `aria-describedby` when the widget gets focus.
   text and is often not announced. Keep it on the page and set the text.
 - Using `assertive` for counters: every selection interrupts the reader. Use the default `polite`.
 - Hiding it with `display: none` or `hidden`: then it is never read. Use `visible={false}`.
-- Writing ``text={`${$n} selected`}``: the prop is read once, so the text never changes and nothing is announced.
-  Pass a function: ``text={() => `${$n} selected`}``. The same holds for `text={$moved}`.
+- Passing a plain string snapshot taken earlier in code (``const msg = `${$n} selected`;`` then `text={msg}`): the
+  value is fixed. Put the expression in the prop, or pass a function, so the text follows the signal.

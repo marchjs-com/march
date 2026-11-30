@@ -36,7 +36,8 @@ arasındadır.
 
 - `scope` — hangi çağrıların yavaşlayacağını seçen `(stack) => boolean` işlevi (bkz. `setThrottleScope`). Varsayılan:
   bütün sayfa. Kapsam panel var olduğu sürece geçerlidir; panel kalkınca öncekisi geri konur.
-- `value` — `NetProfile` tutan bir sinyal; iki yönlü eşit tutulur. Panel başlarken sinyalde ya da genel durumda bir
+- `value` — `NetProfile` tutan bir sinyal; iki yönlü eşit tutulur: başka yerden yapılan `setThrottle()` çağrılarını izler,
+  sinyali değiştirmek de ağı değiştirir. Panel başlarken sinyalde ya da genel durumda bir
   sınır varsa sinyalin değeri uygulanır.
 - `onChange` — kullanıcı bir ağ seçtikten ya da kaydırıcıyı oynattıktan sonra yeni `NetProfile` ile çağrılır.
 - `presets` — çip olarak gösterilen ağlar, `NetPreset[]` (`{ id, label, profile }`). Varsayılan: `NET_PRESETS`. Getter
@@ -81,6 +82,6 @@ Gösterge süstür (`aria-hidden`): sayıları yanında metin olarak yazılır. 
 - Farklı `scope`'larla birkaç panel bağlamak: kapsam tek bir genel değerdir; en son bağlanan kazanır ve her biri
   kalkarken önceki değeri geri koyar.
 - Panelin görselleri ya da CSS'i yavaşlatmasını beklemek: yalnızca betikle yapılan istekler kapsanır.
-- Hazır ayar çiplerinin etiketlerini İngilizce sanmak: yerleşik listenin etiketleri Türkçedir (bkz. `NET_PRESETS`); başka
-  bir dil için kendi `presets` listeni ver.
+- Kendi `presets` etiketlerinin çevrileceğini sanmak: yerleşik etiketler çevrilmiş gösterilen İngilizce kaynak metindir;
+  kendi listendeki etiket yazdığın gibi gösterilir.
 - Yayına çıkan bir sayfada bırakmak: panel var olduğu sürece sayfanın `fetch`'ini sarar.

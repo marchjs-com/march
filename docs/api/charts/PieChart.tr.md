@@ -24,7 +24,7 @@ ve göstergeden gizlenebilir. Bir dilimin üstüne gelmek ya da odaklanmak onu d
   delik `center`'ı, verilmezse gösterilen dilimlerin biçimlenmiş toplamını gösterir.
 - **Dilim yazıları.** `labels="percent"` (ya da `true`), `"value"` ya da `"label"` dilimlerin üstüne yazı koyar;
   varsayılan yazı yok. Yaklaşık 18°'den (0.32 rad) ince dilimler, yazı taşmasın diye yazısız kalır.
-- **Gösterge.** Satır başına bir düğme (`legend={false}` olmadıkça). Bir dilimi gizlemek onu kaldırır, diğer dilimler daireyi
+- **Gösterge.** Satır başına bir düğme (`legend={false}` olmadıkça); tek dilimde, `legend` ile istemedikçe gösterge olmaz. Bir dilimi gizlemek onu kaldırır, diğer dilimler daireyi
   doldurmak için büyür; halkanın ortasındaki toplam ve her pay yeniden hesaplanır.
 - **Vurgu.** İmlecin ya da klavye odağının üstündeki dilim `pop` px (varsayılan 6; 0 yerinde tutar) dışarı kayar.
 - **Hareket.** Dilimler başlangıç kenarlarından açılır; `stagger` verirsen sırayla; veri değişince yeni açılarına döner
@@ -35,7 +35,7 @@ ve göstergeden gizlenebilir. Bir dilimin üstüne gelmek ya da odaklanmak onu d
 
 - `data`, `x`, `y` — veri. `format` — araç ipucu, merkez ve tablo için değer biçimi (varsayılan `"number"`).
 - `donut`, `padAngle`, `center`, `labels`, `pop` — görünüm.
-- `xLabel` / `yLabel` — gizli tablodaki etiket ve değer sütunlarının başlıkları (varsayılan "Label" ve "Value").
+- `xLabel` / `yLabel` — gizli tablodaki etiket ve değer sütunlarının başlıkları (varsayılan "Label" ve "Value"; çevrilir).
 - `tooltip` — `true` (varsayılan: yüzde ve değer), `false` ya da `(point) => content`.
 - `legend`, `colors` (veri sırasıyla dilim başına bir renk), `animate`, `title`, `description`, `empty`, `class`, `width`,
   `height`, `export` — ortak grafik prop'ları.

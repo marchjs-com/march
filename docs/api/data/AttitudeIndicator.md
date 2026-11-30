@@ -33,10 +33,11 @@ Gauge's face through its `inlay`.
 - `roll` — bank in degrees, positive is the right wing down (required; live).
 - `range` — degrees of pitch from the horizon to the rim; sets the ladder's scale. Default 40, clamped to 10–90.
 - `colors` — `{ sky, ground }` theme colour tokens. Default `{ sky: "info", ground: "brand-orange" }`. Live.
-- `color` — theme colour token of the aircraft symbol. Default `"warning"`.
+- `color` — theme colour token of the mark: the aircraft symbol and the sky pointer on the rim (`--m-att-mark` on the root).
+  Default `"warning"`.
 - `size` — width in px. Default 220.
 - `parts` — turn parts off: `face`, `ladder`, `labels` (the ladder numbers), `rollScale`, `pointer`, `aircraft`,
-  `glass`. Read once.
+  `glass`. Live: a getter can change it later.
 - `motion` — `false` / `"none"`: no animation.
 - `label` — accessible name. Default "Attitude".
 - `class` — extra class on the root (`m-att`).
@@ -73,6 +74,3 @@ interaction. Under reduced motion the horizon moves without the spring.
 - Swapping the signs: positive `roll` is the right wing down, so the horizon tilts the other way on screen. Check the
   sign convention of your data source.
 - Passing radians: both values are degrees.
-- Expecting `color` to tint the sky pointer: it colours the aircraft symbol; the pointer uses the theme's warning
-  colour.
-- Expecting `parts` to change after mount: it is read once.

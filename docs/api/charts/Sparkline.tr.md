@@ -28,8 +28,9 @@ başına yanıt süreleri). Üç çeşidi var: eğilim çizgisi, minik sütunlar
   Bütün değerleri eşit seri ortada düz bir çizgi olur.
 - **Çok nokta.** Değer sayısı piksel genişliğinin iki katından fazlaysa çizgi, biçimi koruyan bir algoritmayla (LTTB)
   seyreltilir; böylece tepeler ve çukurlar kaybolmaz.
-- **Boyut.** `width` (varsayılan 120) ve `height` (varsayılan 32), px cinsinden; sayıdır. Svg
-  `preserveAspectRatio="none"` kullanır; CSS onu esnetirse çizim de esner.
+- **Boyut.** `width` (varsayılan 120) ve `height` (varsayılan 32), px cinsinden sayı ya da öğeyi boyutlandıran bir CSS
+  uzunluğudur (`"100%"`). Svg `preserveAspectRatio="none"` ve ölçeklenmeyen çizgi kalınlığı kullanır; öğe esnetilince
+  çizim de esner, çizgi kalınlığını korur.
 - **Renk.** Paletin ilk rengi (`color` başka bir sırayı seçer, 0'dan başlar) ya da kendi rengin için `colors[0]`.
   Çizgi, alan, çubuklar ve işaret seri rengini kullanır (negatif çubuklar biraz daha soluk). Kazan / kaybet'te kazanç
   temanın iyi rengini, kayıp kötü rengini, beraberlik soluk bir rengi alır.
@@ -40,13 +41,13 @@ başına yanıt süreleri). Üç çeşidi var: eğilim çizgisi, minik sütunlar
 
 - `data`, `y` — veri.
 - `variant` — `"line"` (varsayılan), `"bar"` ya da `"winloss"`.
-- `width`, `height` — px cinsinden boyut (varsayılan 120 ve 32).
+- `width`, `height` — px cinsinden boyut ya da `"100%"` gibi bir CSS uzunluğu (varsayılan 120 ve 32).
 - `zero` — çizginin değer aralığına 0'ı katar (çubuklar her zaman katar).
 - `area`, `dot` — çizginin altını doldur; son noktada işaret.
 - `color`, `colors` — renk.
 - `format` — erişilebilir özette kullanılan sayı biçimi.
 - `title` — özetten önce okunan erişilebilir ad.
-- `empty` — veri yokken erişilebilir metin (varsayılan "No data").
+- `empty` — veri yokken erişilebilir metin (varsayılan "No data", çevrilir).
 - `animate` — `true` (varsayılan), `false`, bir easing adı ya da seçenek nesnesi.
 
 ## Olaylar
@@ -88,14 +89,12 @@ function Watchlist() {
 ## Erişilebilirlik ve klavye
 
 `<svg>`, `role="img"` taşır ve `aria-label`'ı `title` ile bir özetten oluşur: çizgi ve çubuklarda "N values, from ilk to
-son, min, max" (İngilizce; `format` ile biçimlenir), kazan / kaybet'te "N wins, M losses". Odaklanamaz ve etkileşimi yoktur;
+son, min, max" (çevrilmiş; sayılar `format` ile biçimlenir), kazan / kaybet'te "N wins, M losses". Odaklanamaz ve etkileşimi yoktur;
 ekran okuyucu kullanıcıları özeti, görenler şekli alır. Her sparkline'a `title` ver ve yanında güncel sayıyı göster; çünkü
 değersiz bir sparkline tek başına yetmez.
 
 ## Sık yapılan hatalar
 
-- `width` / `height` için yüzde ya da CSS birimi kullanmak (`"100%"`): yalnızca px cinsinden sayılar anlaşılır; kabı CSS'te
-  boyutlandır ya da kendin ölç.
 - İki sparkline'ı yükseklikle karşılaştırmak: her biri kendi aralığına sığar (`zero` vermezsen), eşit görünen çizgiler çok
   farklı miktarlar olabilir.
 - Verinin `y`'ye ya da zamana göre sıralanmasını beklemek: noktalar dizi sırasıyla, eşit aralıklı çizilir.

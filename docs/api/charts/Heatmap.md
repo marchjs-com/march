@@ -28,7 +28,8 @@ hours, the quiet weekends) that are hard to see in a table of numbers.
   `"all"`, or `false`); both follow the locale.
 - **Levels.** A value is mapped to one of `levels` steps (default 5): level 0 is empty or ≤ 0, the others share the range
   up to `max` (default the largest value) equally; see `heatLevel`. Colours come from the theme (the accent in
-  increasing strength); only the first five steps have distinct colours.
+  increasing strength); with more than 5 levels you get as many tones (the accent mixed with the surface in even steps); 5 levels keep the
+  theme's steps.
 - **Level legend.** A "Less ▢▢▢▢▢ More" scale under the grid (`levelLegend`; on by default in calendar mode;
   `{ less, more }` changes the words). There is no series legend, so `legend` is not available.
 - **Cell look.** `cellSize` (px; default: the cells fit the width, at most 30), `gap` (default 2, 1 for tiny cells),
@@ -99,4 +100,3 @@ colour alone carries the value, so give `format` and keep the tooltip on.
 - Passing dates as `x` without `calendar`: each distinct date becomes its own column.
 - Forgetting `xDomain` / `yDomain` for ordered categories: the order is the data's, so "Sun" may come first.
 - Using levels as a precise scale: one colour step covers a wide range; read exact values from the tooltip.
-- Giving `levels` above 5 and expecting more colours: the theme defines five tones.

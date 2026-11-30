@@ -27,7 +27,7 @@ down.
    it instead of the default spinner. Without `loading`, the default is a small spinner (`.m-loading`, `role="status"`).
 
 If no `fallback` is given, a default box (`.m-error`, `role="alert"`) shows the error message and a **Retry** button (the
-button text is English; give your own `fallback` for other languages or branding). Errors in event handlers are not
+button text is translated into the page's language; give your own `fallback` for other wording or branding). Errors in event handlers are not
 caught: they run outside the component tree, so handle them where they happen (`try / catch`) or use `action` (shows
 an error toast) or `mutation` (`.error()`).
 

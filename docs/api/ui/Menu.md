@@ -39,7 +39,8 @@ and at the end a check mark (for `checked`) and the shortcut in `Kbd` style.
 
 - `items` — required. The entries, a list or an accessor returning one. Each entry is one of:
   - `{ label, onSelect?, icon?, href?, danger?, disabled?, hidden?, can?, shortcut?, checked?, radio?, current?, sub? }`.
-    `label`, `disabled`, `hidden`, `checked`, `current` and `sub` may be accessors. `disabled` applies to button entries.
+    `label`, `disabled`, `hidden`, `checked`, `current` and `sub` may be accessors. `disabled` applies to button and link entries (a disabled `href` entry is not a link: no address,
+    `aria-disabled`, and a click does nothing).
     `checked` (even `false`) makes a `menuitemcheckbox`, or a `menuitemradio` with `radio: true`. `current` tints the
     entry of where the user is now. `shortcut` is only displayed (`"mod+e"` shows as Ctrl+E or ⌘E).
   - an `action()` object: label, icon, danger, shortcut (`key`), disabled and visibility come from it.
@@ -96,5 +97,4 @@ the tick itself is decorative. Separators are `role="separator"`. The panel is n
 - Expecting a `checked` entry to flip itself: change your signal in `onSelect`; Menu only reflects `checked`.
 - Giving only `icon` without `label`: the trigger then has no accessible name.
 - Putting form fields or long content in a Menu: use `Dropdown`; a menu panel only moves between menu items.
-- Expecting `disabled` on an `href` entry to block it: link entries ignore it; leave the entry out (`hidden`) instead.
 - Catching errors of an action entry around the Menu: they are shown as a toast by the action and not rethrown.

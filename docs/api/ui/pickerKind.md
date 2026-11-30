@@ -23,8 +23,8 @@ the first match wins:
 
 ## Parameters
 
-- `options` — the options **already normalised**: objects with a string `label` (`{ value, label, preview? }`). The
-  function reads `label.length` and `preview`; it does not accept plain values or a comma-separated string.
+- `options` — the same list ChoicePicker takes: bare values (`["S", "M"]`), option objects (`{ value, label, preview? }`)
+  or a comma-separated text (`"S, M"`). It is normalised first; the rule reads each label's length and `preview`.
 - `kind` — `"auto"` (default) or one of `"segmented"`, `"chips"`, `"cards"`, `"grid"`, `"combobox"` to force.
 
 ## Returns
@@ -45,7 +45,7 @@ pickerKind(cities);                     // "combobox": 10 or more options
 
 ## Common mistakes
 
-- Passing `["S", "M"]` or `"S, M"`: strings have no `label`, so a list of up to 6 throws
-  and longer ones get a look without their labels counted. Map them to `{ value, label }` first.
+- Expecting a bare value's label to be anything but its text: `["S", "M"]` and `"S, M"` work, and each value's own text
+  is its label. Give option objects when the label differs from the value.
 - Expecting labels in other scripts to be measured by width: the rule counts characters, not pixels, so 42 wide CJK
   characters still count as "short".

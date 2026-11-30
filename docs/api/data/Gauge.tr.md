@@ -69,7 +69,8 @@ ilgili yol ya da öznitelik yeniden çizilir.
 - `turn` — ölçeğin saat yönünde döndüğü derece (pusula gülü: `turn={-heading}`).
 - `inlay` — kadran yüzüne, ölçeğin ve ibrelerin altına çizilen kendi düğümün ya da işlevin.
 - `parts` — parçaları kapat: `face`, `track`, `arc`, `zones`, `ticks`, `labels`, `caption`, `needle`, `needles`,
-  `hub`, `peak`, `readout`, `glass`, `inlay`. Bir kez okunur.
+  `hub`, `peak`, `readout`, `glass`, `inlay`. Canlıdır: bir getter (ya da sinyal) parçaları sonradan açıp kapatabilir;
+  bir parça yalnız kendi anahtarı değişince yeniden çizilir.
 - `color` — ibrenin ve değer yayının tema renk belirteci. Varsayılan: vurgu rengi.
 - `motion` — `false` / `"none"`: animasyon yok.
 - `label` — erişilebilir ad. Varsayılan "Gauge".
@@ -116,7 +117,7 @@ yalnızca gösterir. Kırmızı bölge yalnızca renkle değil, değerle ve kır
 ## Sık yapılan hatalar
 
 - `value={$speed.peek()}` ya da bir kez kopyalanmış düz sayı vermek: ibre hiç kıpırdamaz. Sinyali ya da bir işlevi ver.
-- `variant` ya da `parts`'ın sonradan değişmesini beklemek: ikisi de kadran oluşturulurken okunur.
+- `variant`'ın sonradan değişmesini beklemek: kadran oluşturulurken okunur (`parts` canlıdır).
 - `value` ve `source`'u birlikte verip `value`'nun neden yok sayıldığını sormak: kaynak verildiği sürece o kazanır.
 - `unit` ve `label`'ı unutmak: ekran okuyucu anlamsız bir "Gauge: 72" duyar.
 - Gauge üzerine elle saat ya da pusula çizmek: `sweep`, `wrap`, `needles` ve `turn`'ü zaten ayarlayan AnalogClock ya

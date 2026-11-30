@@ -20,7 +20,8 @@ text label, or, with `iconOnly`, an `IconButton` whose accessible name is the la
    `navigator.clipboard.writeText(String(text ?? ""))`.
 2. On success: "copied" becomes true, `onCopy()` is called, and after `duration` ms (default 1500) "copied" returns to
    false. While copied, the label is `copiedLabel`, the icon is `copiedIcon`, the element gets the class `is-copied`
-   and the success text colour (or `copiedColor`).
+   and the success text colour (or `copiedColor`); your own `m:color` on the button is the colour the rest of the time and
+   comes back when the copied state ends.
 3. On failure: unless `errorText` is `false`, a danger toast shows `errorText` (default "Could not copy to the
    clipboard.", translated); then `onError(error)` is called.
 
@@ -38,7 +39,8 @@ while it shows "Copied" copies again and starts another timer.
   only when you give one; `true` asks for the default glyph.
 - `copiedIcon` — the icon after a copy. Default: a tick. `false` keeps the copy icon.
 - `copiedColor` — a colour token used while copied (`"brand-blue"`). Without it the success text colour is used.
-- `duration` — how long the copied state stays, in milliseconds. Default `1500`.
+- `duration` — how long the copied state stays, in milliseconds. Default `1500`. The timer belongs to the component: it
+  is cleared when the button is removed.
 - `errorText` — text of the failure toast (string or accessor); `false` shows no toast.
 - `onCopy()` — called after a successful copy.
 - `onError(error)` — called when the clipboard refused.

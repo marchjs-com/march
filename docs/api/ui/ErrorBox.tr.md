@@ -19,7 +19,8 @@ mesajlarıyla aynı görünür.
 `<div class="m-alert m-alert-danger m-error m-errorbox" role="alert">`.
 
 - Metin canlı olarak önce `error`'dan, sonra `message`'tan hesaplanır: değer `message` alanı olan bir nesneyse o mesaj
-  gösterilir; başka her değer `String(value)` ile metne çevrilir; ikisi de yoksa uygulamanın diline çevrilmiş
+  gösterilir; `message`'ı olmayan düz bir nesne JSON'u olarak gösterilir (`{"code":503}`); başka her değer
+  `String(value)` ile metne çevrilir; gösterilecek bir şey yoksa (boş nesne de dahil) uygulamanın diline çevrilmiş
   "Something went wrong." yazar. İki prop da sinyal ya da erişimci olabilir; tek bir ErrorBox bir sorgunun son hatasını
   izleyebilir.
 - Metin bir `<p class="m-errorbox-text">` içine HTML olarak değil metin olarak konur; hata mesajı sayfaya işaretleme
@@ -79,8 +80,8 @@ basılır. Odağı ona taşımak sana kalmıştır; bunu yalnızca hata, kullan�
 
 ## Sık yapılan hatalar
 
-- `message` alanı olmayan bir nesne (bir JSON hata gövdesi) vermek: "[object Object]" olarak görünür.
-  `error={body.detail}` ver ya da önce bir `Error`'a çevir.
+- `message` alanı olmayan bir nesne (bir JSON hata gövdesi) vermek: kutu onun JSON'unu gösterir; insanların okuması
+  gereken bu nadiren olur. `error={body.detail}` ver ya da önce bir `Error`'a çevir.
 - Ham teknik mesajı herkese göstermek ("TypeError: Failed to fetch"): `message`'a insanca bir cümle yaz, hatayı kendin
   kaydet.
 - Retry'ın ilerleme göstermesini beklemek: yalnızca fonksiyonunu çağırır. Loader'ı sorgunun yükleniyor durumu geri

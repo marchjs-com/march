@@ -17,7 +17,8 @@ layout so the line fits any app.
 translatable message** with two placeholders, `Developed with {0} and {1}` (or `Developed with {0}` when the heart is
 off). The component translates the message, then puts the link where `{0}` is and the heart where `{1}` is. Because
 the whole sentence is one message, each language keeps its own word order: Turkish reads "MarchJS ve 💗 ile
-geliştirildi". If you need a different sentence, `text` hands you the two parts and you arrange them yourself.
+geliştirildi". The full sentence and the heart's name ("Love") ship with their own Turkish texts, so Turkish needs no language pack
+from you. If you need a different sentence, `text` hands you the two parts and you arrange them yourself.
 
 - The link is an `<a class="m-madewith-link">` to `href` (default `MARCH_URL`, the one constant in `src/brand.js` that
   the console banner also uses). It opens in a new tab with `rel="noopener"`.

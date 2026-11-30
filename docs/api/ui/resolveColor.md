@@ -20,10 +20,12 @@ so that the palette swatches and preset gradients that list theme tokens show, a
 
 ## Returns
 
-A CSS colour string. If `token` is already a colour (`#f2801f`, `rgb(…)`, `white`) or does not look like a token, it is
-returned unchanged. For a real token the function looks up the theme variables that token stands for on `el` and
-returns the first value that is a colour you can `parse`. When nothing is found (no element, server-side rendering,
-the variable is not defined) the token comes back unchanged, so check the result with `parse` if it matters.
+A CSS colour string. If `token` is already a colour (`#f2801f`, `rgb(…)`) or does not look like a token, it is
+returned unchanged. Anything that looks like a token, a plain colour name such as `gold` included, is asked of the theme
+first: the function looks up the theme variables that token stands for on `el` and returns the first value that is a
+colour you can `parse`, so a theme that defines `gold` wins over the CSS name. When nothing is found (no element, server-side rendering,
+the variable is not defined) the token comes back unchanged (`"gold"` stays `"gold"`, which `parse` can still read as a
+CSS name in a browser), so check the result with `parse` if it matters.
 
 ## Example
 

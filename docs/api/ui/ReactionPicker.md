@@ -15,7 +15,8 @@ photo or in a composer.
 ## How it works
 
 `ReactionPicker` runs once and returns `<div class="m-react" role="toolbar">`. The buttons inside are one reactive
-block: when `emojis`, `selected` or `layout` changes, the buttons are drawn again.
+block: when `emojis` or `layout` changes, the buttons are drawn again. A new `selected` keeps the buttons (and the
+focus) and only updates their pressed state.
 
 - The list is `emojis`, or by default **QUICK_REACTIONS** (6) in a row and **EMOJI_SET** (36) in a grid.
 - The emoji equal to `selected` gets `is-on` (a soft accent circle) and `aria-pressed="true"`; the others

@@ -39,8 +39,8 @@ işareti (`checked` için) ve `Kbd` biçiminde kısayol.
 
 - `items` — zorunlu. Girdiler; bir liste ya da liste döndüren erişimci. Her girdi şunlardan biridir:
   - `{ label, onSelect?, icon?, href?, danger?, disabled?, hidden?, can?, shortcut?, checked?, radio?, current?, sub? }`.
-    `label`, `disabled`, `hidden`, `checked`, `current` ve `sub` erişimci olabilir. `disabled` düğme girdilerinde
-    geçerlidir. `checked` (`false` bile olsa) bir `menuitemcheckbox` yapar, `radio: true` ile `menuitemradio`.
+    `label`, `disabled`, `hidden`, `checked`, `current` ve `sub` erişimci olabilir. `disabled` düğme ve bağlantı girdilerinde
+    geçerlidir (devre dışı bir `href` girdisi bağlantı değildir: adres yok, `aria-disabled`, tıklamak bir şey yapmaz). `checked` (`false` bile olsa) bir `menuitemcheckbox` yapar, `radio: true` ile `menuitemradio`.
     `current` kullanıcının şu an bulunduğu yerin girdisini renklendirir. `shortcut` yalnızca gösterilir (`"mod+e"`,
     Ctrl+E ya da ⌘E olarak görünür).
   - bir `action()` nesnesi: etiket, ikon, tehlike, kısayol (`key`), devre dışı ve görünürlük ondan gelir.
@@ -98,7 +98,5 @@ süstür. Ayraçlar `role="separator"`'dır. Panelin adı `label`'dır.
   `checked`'i yansıtır.
 - `label` olmadan yalnızca `icon` vermek: tetikleyicinin erişilebilir adı olmaz.
 - Menu'ye form alanları ya da uzun içerik koymak: `Dropdown` kullan; menü paneli yalnızca menü girdileri arasında gezer.
-- `href` girdisinde `disabled`'ın onu engellemesini beklemek: bağlantı girdileri bunu yok sayar; girdiyi `hidden` ile
-  çıkar.
 - Eylem girdisinin hatalarını Menu'nün çevresinde yakalamaya çalışmak: eylem onları bildirim olarak gösterir, yeniden
   fırlatılmaz.
