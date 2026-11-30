@@ -597,3 +597,25 @@ test("the typing area has no focus ring (the page's :focus-visible loses to the 
   assert.match(css, /\.m-ced-input:focus-visible[^{]*\{[^}]*outline:\s*0/);
   assert.match(css, /\.m-ced:has\(\.m-ced-input:focus-visible\)\s*\{[^}]*box-shadow/);
 });
+
+test("CodeEditor format button: shown with `format`, formats like Shift+Alt+F; hidden when read-only, without `format` or with formatButton={false}", async () => {
+  const code = signal("a  b");
+  const [el, stop] = mount(() => h(CodeEditor, { value: code, format: (v) => (v === "a b" ? [] : [{ from: 0, to: v.length, text: "a b" }]) }));
+  const btn = el.querySelector(".m-ced-format");
+  assert.ok(btn, "the foot line has the format button");
+  assert.match(btn.textContent, /Format|Biçimlendir/);
+  caretOf(el.querySelector("textarea"));
+  btn.dispatchEvent(new Event("click", { bubbles: true }));
+  await tick(); await tick();
+  assert.equal(code(), "a b", "the click formats the text");
+  stop();
+  const [ro, stopRo] = mount(() => h(CodeEditor, { value: signal("x"), readonly: true, format: () => [] }));
+  assert.equal(ro.querySelector(".m-ced-format"), null, "read-only: no button");
+  stopRo();
+  const [none, stopNone] = mount(() => h(CodeEditor, { value: signal("x") }));
+  assert.equal(none.querySelector(".m-ced-format"), null, "no format function: no button");
+  stopNone();
+  const [off, stopOff] = mount(() => h(CodeEditor, { value: signal("x"), format: () => [], formatButton: false }));
+  assert.equal(off.querySelector(".m-ced-format"), null, "formatButton={false}: no button");
+  stopOff();
+});
