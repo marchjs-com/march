@@ -1352,7 +1352,8 @@ export function CodeEditor(props: CodeEditorProps): Element {
       if (/[(,]$/.test(typed) || sig.peek()) askSignature();
     },
     onKeyUp: (e: KeyboardEvent) => { readSel(); if (sig.peek() && /^(Arrow|Home|End|Page)/.test(e.key)) askSignature(); },
-    onMouseDown: (e: MouseEvent) => { altFrom = e.altKey && multiOn() ? primary() : null; },
+    // a press: no hover tip may open over the word being clicked (a double click would land on it, not on the word)
+    onMouseDown: (e: MouseEvent) => { altFrom = e.altKey && multiOn() ? primary() : null; hideHover(); },
     onClick: (e: MouseEvent) => {
       // Alt+click: one more caret (the one before stays); a plain click: one caret again
       if (altFrom) { const keep = altFrom; altFrom = null; extra.set([...extra.peek(), keep]); }

@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "5fb91ca6d423df5458640f18d760d8f4"
+   "hash": "553a6226853104b3f842f63c745cb1f6"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -824,7 +824,7 @@
    "paths": [
     "src/components/overlays/popover"
    ],
-   "hash": "6e4c92dd46669ed0f16d583ba0308e73"
+   "hash": "9ed9951556cd367e94aced2042f17576"
   },
   "PostCard": {
    "frozen": "2026-11-20",
@@ -5998,6 +5998,24 @@
    "name": "Testimonials",
    "what": "refresh",
    "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "A press hides the hover tip, so a click or double click lands on the word"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Popover",
+   "what": "refresh",
+   "reason": "A test that the panel stays hidden until placed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Popover",
+   "what": "refresh",
+   "reason": "A test that the panel stays hidden until placed"
   }
  ]
 }

@@ -9,7 +9,7 @@ import { dismiss } from "../behaviors/dismiss/index.ts";
 
 export type Placement = "bottom-start" | "bottom-end" | "top-start" | "top-end" | "top" | "bottom" | "right-start" | "left-start";
 /** Fixed position as a style object. */
-export interface PlacedStyle { top: string; left: string; "min-width"?: string | null }
+export interface PlacedStyle { top: string; left: string; "min-width"?: string | null; visibility?: string | null }
 
 /** Compute a fixed position for `panel` next to `anchor`. */
 export function place(anchor: Element, panel: Element | null | undefined, placement: Placement = "bottom-start", gap = 6): PlacedStyle {
@@ -58,9 +58,11 @@ export interface FloatingOptions {
 
 /** Render a floating panel in a Portal. Call inside a reactive branch that exists only while open. */
 export function floating(o: FloatingOptions): unknown {
-  const pos = signal<PlacedStyle>({ top: "0px", left: "0px" });
+  // hidden until it is placed in the page: placed before that, it has no size, so a panel over its anchor ("top") sat on
+  // the anchor itself for a frame and caught the pointer (a code editor's hover tip covered the word, then closed)
+  const pos = signal<PlacedStyle>({ top: "0px", left: "0px", visibility: "hidden" });
   let panel: HTMLElement | undefined;
-  const update = (): void => { if (panel && o.anchor) pos.set(place(o.anchor, panel, o.placement)); };
+  const update = (): void => { if (panel?.isConnected && o.anchor) pos.set({ ...place(o.anchor, panel, o.placement), visibility: null }); };
   // the panel lives in a Portal: carry over the anchor's color token and theme so it looks like its control. The page's
   // own (on its root) is not copied: the panel is under the root and wears it anyway, and a copy taken when it opened
   // would keep the old one when the page's changes (a theme menu would stay in the theme it was opened in)
@@ -70,7 +72,8 @@ export function floating(o: FloatingOptions): unknown {
   };
   const el = h("div", { ...(o.attrs ?? {}), class: cx("m-pop", o.class), role: o.role, id: o.id, "data-m-color": scoped("data-m-color"), "data-m-theme": scoped("data-m-theme"),
     style: () => pos(), ref: (x: HTMLElement) => { panel = x; o.ref?.(x); } }, o.children);
-  update();
+  // placed once the Portal has put it in the page (before the next paint), then each frame's layout changes again
+  queueMicrotask(update);
   const raf = globalThis.requestAnimationFrame?.(update);
   onCleanup(() => globalThis.cancelAnimationFrame?.(raf as number));
   // a press outside (panel and anchor are inside) or Escape (capture: the innermost popover first) closes it
