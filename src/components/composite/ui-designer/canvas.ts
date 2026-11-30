@@ -556,7 +556,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     props.interact === undefined ? h(IconButton, { icon: play, size: "sm" as const, variant: () => (interactOwn() ? "solid" : "ghost"), "aria-pressed": () => String(interactOwn()), label: L("interact", () => t`Use the page (the designer lets go of the pointer)`), onClick: () => interactOwn.set(!untrack(interactOwn)) }) : null,
   ));
 
-  const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", editing() && "is-editing", props.motion === false && "no-motion", val(props.class)) },
+  const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", editing() && "is-editing", props.motion === false && "is-still", val(props.class)) },
     toolbarEl(),
     h("div", { class: "m-dz-viewwrap" },
       h("div", { class: "m-dz-stage", ref: (x: HTMLElement) => { stage = x; ro?.observe(x); x.addEventListener("scroll", () => redraw(), { passive: true }); } },

@@ -60,7 +60,7 @@ export interface UiDesignerProps {
 export function UiDesigner(props: UiDesignerProps): Element {
   const d = props.designer ?? createDesigner({ file: props.file ?? { path: "App.tsx", text: () => "" }, palette: props.palette, props: props.props });
   const side = signal<"palette" | "layers">("palette");
-  return h("div", { class: () => cx("m-uid", val(props.side) === false && "no-side", val(props.inspector) === false && "no-inspector", val(props.class)) },
+  return h("div", { class: () => cx("m-uid", val(props.side) === false && "is-no-side", val(props.inspector) === false && "is-no-inspector", val(props.class)) },
     () => (val(props.side) === false ? null : h("aside", { class: "m-uid-side" },
       h(Segmented, { size: "sm" as const, class: "m-uid-tabs", "aria-label": t`Side panel`, value: side, onChange: (v: unknown) => side.set(v as "palette"), options: [
         { value: "palette", label: props.labels?.components ?? t`Components` }, { value: "layers", label: props.labels?.layers ?? t`Layers` }] }),

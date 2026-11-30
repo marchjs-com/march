@@ -126,7 +126,7 @@ test("UiDesigner: every part can be turned off; texts are replaceable", () => {
   ], host);
   assert.equal(host.querySelector(".m-uid-side"), null);
   assert.equal(host.querySelector(".m-uid-insp"), null);
-  assert.ok(host.querySelector(".m-uid.no-side.no-inspector"));
+  assert.ok(host.querySelector(".m-uid.is-no-side.is-no-inspector"));
   assert.match(host.textContent, /Hiçbiri/);
   assert.equal(host.querySelector(".m-dzl").getAttribute("aria-label"), "Ağaç");
   assert.match(host.textContent, /Seçim yok/);
