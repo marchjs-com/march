@@ -39,7 +39,7 @@ export interface CodeEditorPluginOptions {
   /** Ctrl+S in a file (default: a short "Saved" note; the files are kept as they are typed). */
   save?: ((file: AppFile) => void) | undefined;
   /** The paths it opens (default: the code extensions above). */
-  match?: RegExp | undefined;
+  match?: RegExp | ((path: string) => boolean) | undefined;
   /** A file's errors and warnings changed (TypeScript's): `list` is empty when it has none or its editor closed. */
   problems?: ((path: string, list: readonly CodeProblem[], text: string) => void) | undefined;
   /** Pressing the problem count under a file's code (e.g. open a Problems panel). */
