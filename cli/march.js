@@ -21,7 +21,9 @@
 //   budget: { entry, route, part, css, routes: { "/x": bytes }, fail } (gzip bytes; false = off), sw: true (offline service worker), headers: false (no _headers),
 //   credit: true (adds <!-- Built with MarchJS --> to the built index.html and prints the one-line console banner in production too; off by default),
 //   banner: false (no console banner in `march dev`; production never prints one unless credit is on) }.
-//   seo: { site, prerender: true | ["/a"], sitemap, robots, head } (compiler/prerender.js: static HTML per route + sitemap.xml/robots.txt) }.
+//   seo: { site, prerender: true | ["/a"], sitemap, robots, head } (compiler/prerender.js: static HTML per route + sitemap.xml/robots.txt),
+//   i18n: true | { exclude: ["src/bench/"] } (every text the app's own files show follows the locale, the source text its key;
+//   outdir/i18n-keys.json lists them with the t`` keys: `march i18n` reports what a translation file lacks) }.
 import { createServer } from "node:http";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, cpSync, rmSync, watch } from "node:fs";
 import { join, resolve, relative, dirname, extname, basename, sep } from "node:path";
@@ -99,7 +101,7 @@ function buildOptions(cfg, esbuild, { dev, plan = null }) {
     loader: { ".svg": "file", ".png": "file", ".woff2": "file", ".jpg": "file", ".webp": "file" },
     // compile cache (compiler/esbuild.js): every build and every planner pass reuses March modules compiled before;
     // off with cache: false in march.config.js
-    plugins: [march({ components: resolve(cwd, cfg.components), dev, i18nOut: resolve(cwd, cfg.outdir, "i18n-keys.json"), ...(cfg.cache === false ? {} : { cache: resolve(cwd, "node_modules", ".cache", "march", "compile") }), ...(plan ? { inline: plan.inline, groups: plan.groups } : {}), ...(cfg.cdnData ? { cdn: cfg.cdnData } : {}) })],
+    plugins: [march({ components: resolve(cwd, cfg.components), dev, i18nOut: resolve(cwd, cfg.outdir, "i18n-keys.json"), ...(cfg.i18n ? { i18n: cfg.i18n } : {}), ...(cfg.cache === false ? {} : { cache: resolve(cwd, "node_modules", ".cache", "march", "compile") }), ...(plan ? { inline: plan.inline, groups: plan.groups } : {}), ...(cfg.cdnData ? { cdn: cfg.cdnData } : {}) })],
   };
 }
 

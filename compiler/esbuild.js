@@ -47,7 +47,11 @@ function packageModules(all = false) {
 }
 
 /**
- * @param {{ components?: string|string[], i18nOut?: string, dev?: boolean, filter?: RegExp, onKeys?: (keys: string[]) => void, cssSplit?: boolean, deepImports?: boolean }} [opts]
+ * @param {{ components?: string|string[], i18nOut?: string, i18n?: boolean | { exclude?: string[] }, dev?: boolean, filter?: RegExp, onKeys?: (keys: string[]) => void, cssSplit?: boolean, deepImports?: boolean }} [opts]
+ * i18n: the app's own files (not March's) are compiled with the compiler's i18n option: every text people read (JSX text,
+ * the read attributes, {expression} children, toast / alert messages) is shown in the active locale, the source text its
+ * key; i18nOut then lists those texts too, beside the t`` keys. `{ exclude: ["src/bench/"] }` leaves files whose path
+ * (relative to the build's folder, with /) starts with one of those as they are (a benchmark measures plain March).
  * cssSplit (default true): component CSS follows the component's code into the output chunk that uses it (css-split.js).
  * noSplitEffects (default true): in a build without `splitting`, March's own files count as having side effects (every
  * module March uses gets initialized; see the comment in setup). false: as in a split build (a test that shows why).
@@ -100,6 +104,13 @@ export function march(opts = {}) {
       const keys = new Set();
       const css = new Map();
       const cwd = build.initialOptions.absWorkingDir ?? process.cwd();
+      // i18n builds: only the app's own files, not March's (its texts go through t``) nor an excluded folder
+      const skip = [].concat(opts.i18n?.exclude ?? []).map((x) => x.split("\\").join("/"));
+      const i18nFor = (file) => {
+        if (!opts.i18n || file.startsWith(join(MARCH_ROOT, "src") + sep)) return false;
+        const rel = relative(cwd, file).split(sep).join("/");
+        return !skip.some((x) => rel.startsWith(x));
+      };
       // March from the CDN (opts.cdn, from loadCdn): before css-split, which would take March's stylesheets
       const cdn = opts.cdn;
       // Without code splitting (a widget or a library in one file) esbuild can leave some of March's modules
@@ -191,8 +202,10 @@ export function march(opts = {}) {
       build.onLoad({ filter, namespace: "file" }, async (a) => {
         const source = await readFile(a.path, "utf8");
         try {
-          const r = await compiled(source, a.path, () => compile(source, { filename: a.path, autoImports: auto, dev: opts.dev }));
+          const tr = i18nFor(a.path);
+          const r = await compiled(source, a.path, () => compile(source, { filename: a.path, autoImports: auto, dev: opts.dev, ...(tr ? { i18n: true, i18nTemplates: true } : {}) }), tr);
           for (const k of r.keys) keys.add(k);
+          if (tr) for (const k of r.texts ?? []) keys.add(k);
           let contents = fixDyn(deep(tagLoaders(r.code, a.path, cwd)), a.path);
           if (r.css) { css.set(a.path, r.css); contents += `\nimport ${JSON.stringify(`march-css:${a.path}`)};`; }
           return { contents, loader: a.path.endsWith(".tsx") ? "ts" : "js", resolveDir: dirname(a.path), warnings: r.warnings.map((text) => ({ text })) };
@@ -237,20 +250,20 @@ function compileCache(opts, auto) {
   const salt = sha1(`${compilerSalt()}|${JSON.stringify(auto)}|${!!opts.dev}`);
   const dir = opts.cache;
   let made = false;
-  return async (source, file, run) => {
+  return async (source, file, run, i18n = false) => {
     const hit = mem.get(file);
-    if (hit && hit.source === source) return hit.r;
-    const key = dir ? join(dir, `${sha1(`${salt}|${file}|${source}`)}.json`) : null;
+    if (hit && hit.source === source && hit.i18n === i18n) return hit.r;
+    const key = dir ? join(dir, `${sha1(`${salt}|${i18n ? "i18n|" : ""}${file}|${source}`)}.json`) : null;
     let r = null;
     if (key) try { r = JSON.parse(await readFile(key, "utf8")); } catch { /* not cached */ }
     if (!r) {
       const c = run();
-      r = { code: c.code, css: c.css, keys: [...c.keys], warnings: c.warnings };
+      r = { code: c.code, css: c.css, keys: [...c.keys], ...(i18n ? { texts: [...c.texts] } : {}), warnings: c.warnings };
       if (key) {
         try { if (!made) { await mkdir(dir, { recursive: true }); made = true; } await writeFile(key, JSON.stringify(r)); } catch { /* best effort */ }
       }
     }
-    mem.set(file, { source, r });
+    mem.set(file, { source, r, i18n });
     return r;
   };
 }

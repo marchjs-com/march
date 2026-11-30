@@ -65,3 +65,31 @@ test("i18n off (default): the compiled code has no _tr", () => {
   const r = compile(`export const A = () => <b title="Başlık">Merhaba {name}</b>`, { filename: "a.tsx" });
   assert.doesNotMatch(r.code, /_\$tr/);
 });
+
+test("march build with i18n: the app's files show texts in the active locale, i18n-keys.json lists them; an excluded folder stays plain", async () => {
+  const esbuild = await import("esbuild");
+  const { march: plugin } = await import("../compiler/esbuild.js");
+  const { readFileSync, mkdirSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "m-i18n-build-"));
+  mkdirSync(join(dir, "bench"));
+  try {
+    writeFileSync(join(dir, "main.tsx"), `import { Row } from "./bench/row.tsx";\nexport const App = () => <main title="Vitrin"><h1>Merhaba dünya</h1><Row /></main>;\n`);
+    writeFileSync(join(dir, "bench", "row.tsx"), `export const Row = () => <p>Ölçüm satırı</p>;\n`);
+    const build = (i18n) => esbuild.build({ entryPoints: [join(dir, "main.tsx")], absWorkingDir: dir, bundle: true, format: "esm", write: false, logLevel: "silent", charset: "utf8",
+      external: ["march", "march/*"], plugins: [plugin({ i18nOut: join(dir, "keys.json"), ...(i18n ? { i18n } : {}) })] });
+    const plain = (await build(null)).outputFiles[0].text;
+    assert.doesNotMatch(plain, /_tr/, "off by default: the code is as before");
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")), [], "off: no shown texts listed");
+    const on = (await build({ exclude: ["bench/"] })).outputFiles[0].text;
+    // a template's fixed texts stay template data, its clone handed to _trt (i18n templates); else each goes through _tr
+    const row = on.slice(on.indexOf("// bench/row.tsx"), on.indexOf("// main.tsx"));
+    const app = on.slice(on.indexOf("// main.tsx"));
+    assert.ok(/_trt\b/.test(app) || /_tr\w*\("Merhaba dünya"\)/.test(app), "the app's texts follow the locale");
+    assert.ok(/_trt\b/.test(app) || /_tr\w*\("Vitrin"\)/.test(app), "a read attribute too");
+    assert.match(row, /"Ölçüm satırı"/);
+    assert.doesNotMatch(row, /_tr/, "an excluded folder stays plain");
+    const keys = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8"));
+    assert.ok(keys.includes("Merhaba dünya") && keys.includes("Vitrin"), `listed: ${keys}`);
+    assert.ok(!keys.includes("Ölçüm satırı"), "an excluded file's texts are not listed");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
