@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "cfd33f50856880a3c96598fe5b27c399"
+   "hash": "d200fc8b7507eb4a4f810a0c1b84a1c4"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "4bb8823de175ebf63043a15290130816"
+   "hash": "9cfc793e75dac2fe5f02e74e65fca495"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -4420,6 +4420,18 @@
    "name": "Splitter",
    "what": "refresh",
    "reason": "unused imports removed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
   }
  ]
 }
