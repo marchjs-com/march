@@ -76,6 +76,7 @@ export interface Ctx {
   limit: Sig<number>;
   doPush(force?: boolean): Promise<void>;
   doPull(rebase?: boolean): Promise<void>;
+  doFetch(): Promise<void>;
 }
 
 export const STATUS_LETTER: Record<string, string> = { added: "A", modified: "M", deleted: "D", untracked: "U", conflicted: "!", renamed: "R" };

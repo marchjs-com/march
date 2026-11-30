@@ -24,16 +24,11 @@ import { still } from "../../../motion/engine/parts.ts";
 import { isActivateKey } from "../../../ui/behave.ts";
 import type { Repo, FileChange, LogEntry, BranchInfo, StashEntry, MergeOutcome } from "../../../git/repo.ts";
 import type { RemoteOptions, Credentials, Progress } from "../../../git/remote.ts";
-import type { MenuItem } from "../../actions/menu/index.ts";
 import { Button } from "../../actions/button/index.ts";
 import { IconButton } from "../../actions/icon-button/index.ts";
 import { Textarea } from "../../forms/textarea/index.ts";
-import { Checkbox } from "../../forms/checkbox/index.ts";
 import { Badge } from "../../data/badge/index.ts";
-import { Empty } from "../../feedback/empty/index.ts";
 import { Spinner } from "../../feedback/spinner/index.ts";
-import { Skeleton } from "../../feedback/skeleton/index.ts";
-import { Tabs } from "../../navigation/tabs/index.ts";
 import { gitBranch } from "../../../icons/glyphs/gitBranch.ts";
 import { refresh as refreshIcon } from "../../../icons/glyphs/refresh.ts";
 import { plus } from "../../../icons/glyphs/plus.ts";
@@ -53,8 +48,20 @@ export type { SourceControlProps, SourceControlView, SourceControlLabels } from 
 // What the first screen does not need loads on first use: the dialogs, the history, the branch / stash lists, the
 // diff and conflict views, the menus' panels and the toasts (the panel's first chunk stays small)
 const dialogs = () => import("./dialogs.ts");
-const menuModule = signal<typeof import("../../actions/menu/index.ts") | null>(null);
-const loadMenu = (): void => { if (!menuModule()) void import("../../actions/menu/index.ts").then((m) => menuModule.set(m)); };
+// the header's menus and the section tabs arrive right after the first paint (the changes list shows meanwhile)
+const menuModule = signal<typeof import("./menus.ts") | null>(null);
+const tabsModule = signal<typeof import("../../navigation/tabs/index.ts") | null>(null);
+const loadSoon = (): void => {
+  if (!menuModule()) void import("./menus.ts").then((m) => menuModule.set(m));
+  if (!tabsModule()) void import("../../navigation/tabs/index.ts").then((m) => tabsModule.set(m));
+};
+// the empty states (Empty brings the actions helpers with it): loaded with the first one shown
+const emptyModule = signal<typeof import("../../feedback/empty/index.ts") | null>(null);
+const empty = (p: Record<string, unknown>) => () => {
+  const m = emptyModule();
+  if (!m) { void import("../../feedback/empty/index.ts").then((x) => emptyModule.set(x)); return null; }
+  return m.Empty(p as never);
+};
 
 /** The git panel of an IDE: changes, commit, history graph, branches, stashes, sync and GitHub. */
 export function SourceControl(props: SourceControlProps = {}): Element {
@@ -182,50 +189,29 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     if (res) notify(t`Pushed`, "success");
   };
   const sync = async () => { const b = current(); if (b?.upstream && b.behind) await doPull(); await doPush(); };
-  const ctx: Ctx = { props, L, repoOf, run, busy, progress, tab, selected, enter, outcome, notify, confirm, remoteOpts, current, branchList, stashes, tags, remotes, log, limit, doPush, doPull };
+  const ctx: Ctx = { props, L, repoOf, run, busy, progress, tab, selected, enter, outcome, notify, confirm, remoteOpts, current, branchList, stashes, tags, remotes, log, limit, doPush, doPull, doFetch: async () => { await doFetch(); } };
   /** A lazy section: a skeleton until its module is here, then the module's view (made under this panel's owner). */
   const later = (load: () => Promise<(c: Ctx) => unknown>) => {
     const view = signal<{ v: unknown } | null>(null), owner = getOwner();
     void load().then((f) => view.set({ v: runWithOwner(owner, () => f(ctx)) }));
-    return () => view()?.v ?? h("div", { class: "m-scm-pad" }, Skeleton({ lines: 4 } as never));
+    return () => view()?.v ?? h("div", { class: "m-scm-pad" }, Spinner({ size: "sm" } as never));
   };
 
   // ---------- header ----------
-  // the menus' panels load right after the first paint; until then their buttons wait, disabled
-  loadMenu();
-  const menu = (o: Record<string, unknown>) => () => {
+  // the menus load right after the first paint; until then their buttons wait, disabled
+  loadSoon();
+  const menu = (o: Record<string, unknown>, items: "branchItems" | "moreItems") => () => {
     const m = menuModule();
-    return m ? m.Menu(o as never) : Button({ variant: "ghost", size: "sm", icon: o["icon"] as never, disabled: true, class: o["class"] as ClassProp, children: o["label"] } as never);
+    return m ? m.Menu({ ...o, items: () => m[items](ctx) } as never) : Button({ variant: "ghost", size: "sm", icon: o["icon"] as never, disabled: true, class: o["class"] as ClassProp, children: o["label"] } as never);
   };
-  const branchItems = (): MenuItem[] => {
-    const local = branchList().filter((b) => !b.remote), remote = branchList().filter((b) => b.remote && !local.some((l) => b.name.endsWith("/" + l.name)));
-    return [
-      { label: t`New branch…`, icon: plus, onSelect: () => dialogs().then((d) => d.newBranchDialog(ctx)) },
-      ...local.map((b) => ({ label: b.name, icon: b.current ? check : gitBranch, disabled: b.current, onSelect: () => run(t`Switching`, (r) => r.checkout(b.name), { filesChanged: true }) })),
-      ...remote.map((b) => ({ label: b.name, icon: gitBranch, onSelect: () => run(t`Switching`, (r) => r.checkout(b.name), { filesChanged: true }) })),
-    ] as MenuItem[];
-  };
-  const moreItems = (): MenuItem[] => [
-    { label: t`Fetch`, onSelect: () => doFetch() },
-    { label: t`Pull`, onSelect: () => doPull() },
-    { label: t`Pull (rebase)`, onSelect: () => doPull(true) },
-    { label: t`Push`, onSelect: () => doPush() },
-    { label: t`Force push…`, onSelect: () => doPush(true) },
-    { label: t`Stash changes`, onSelect: () => run(t`Stashing`, (r) => r.stash({ includeUntracked: true }), { filesChanged: true }) },
-    { label: t`New tag…`, onSelect: () => dialogs().then((d) => d.tagDialog(ctx)) },
-    { label: t`Add remote…`, onSelect: () => dialogs().then((d) => d.addRemoteDialog(ctx)) },
-    { label: t`Create GitHub repository…`, onSelect: () => dialogs().then((d) => d.createGithubDialog(ctx)) },
-    { label: t`Open pull request…`, onSelect: () => dialogs().then((d) => d.pullRequestDialog(ctx)) },
-    ...(props.onClone ? [{ label: t`Clone…`, onSelect: () => dialogs().then((d) => d.cloneDialog(ctx)) }] : []),
-  ] as MenuItem[];
   const header = () => h("header", { class: "m-scm-head" },
-    menu({ label: () => repoOf()?.branch() ?? (repoOf()?.head() ? t`detached` : t`no branch`), icon: gitBranch, variant: "ghost", size: "sm", items: branchItems, class: "m-scm-branch" }),
+    menu({ label: () => repoOf()?.branch() ?? (repoOf()?.head() ? t`detached` : t`no branch`), icon: gitBranch, variant: "ghost", size: "sm", class: "m-scm-branch" }, "branchItems"),
     h("span", { class: "m-scm-spacer" }),
     Button({ variant: "ghost", size: "sm", class: "m-scm-sync", disabled: () => !!busy(), onClick: sync, title: L.sync ?? t`Sync: pull, then push`,
       children: [h("span", { class: "m-scm-count" }, IconButton({ icon: arrowDown, label: t`behind`, size: "xs", tabIndex: -1, class: "m-scm-mini" } as never), () => String(current()?.behind ?? 0)),
         h("span", { class: "m-scm-count" }, IconButton({ icon: arrowUp, label: t`ahead`, size: "xs", tabIndex: -1, class: "m-scm-mini" } as never), () => String(current()?.ahead ?? 0))] }),
     IconButton({ icon: refreshIcon, label: t`Refresh`, size: "sm", onClick: () => run(t`Refreshing`, (r) => r.refresh()) }),
-    menu({ icon: more, label: t`More`, variant: "ghost", size: "sm", items: moreItems, class: "m-scm-more" }));
+    menu({ icon: more, label: t`More`, variant: "ghost", size: "sm", class: "m-scm-more" }, "moreItems"));
 
   const busyBar = () => busy() ? h("div", { class: "m-scm-busy", role: "status", "aria-live": "polite" }, Spinner({ size: "sm" } as never),
     h("span", null, () => { const p = progress(); return `${busy()}${p?.total ? ` · ${Math.round(((p.loaded ?? 0) / p.total) * 100)}%` : p?.message ? ` · ${p.message}` : "…"}`; })) : null;
@@ -246,7 +232,8 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     Textarea({ value: message, rows: 2, get placeholder() { return amend() ? t`Message (empty: keep the last one)` : L.message ?? t`Message (Ctrl+Enter to commit)`; }, "aria-label": L.message ?? t`Commit message`,
       onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void commit(e.shiftKey ? "push" : undefined); } } } as never),
     h("div", { class: "m-scm-commit-row" },
-      Checkbox({ value: amend, label: L.amend ?? t`Amend last commit` } as never),
+      // a toggle button (aria-pressed): amend the last commit instead of making a new one
+      Button({ variant: "ghost", size: "sm", pressed: amend, onClick: () => amend.set(!amend()), class: "m-scm-amend", children: L.amend ?? t`Amend last commit` }),
       h("span", { class: "m-scm-spacer" }),
       Button({ variant: "secondary", size: "sm", disabled: () => !!busy(), onClick: () => commit("push"), children: L.commitPush ?? t`Commit & push` }),
       Button({ variant: "primary", size: "sm", icon: check, disabled: () => !!busy(), onClick: () => commit(), children: () => (amend() ? t`Amend` : L.commit ?? t`Commit`) })));
@@ -308,7 +295,7 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   const changesView = () => () => {
     const r = repoOf();
     if (!r) return null;
-    if (!changes().length) return Empty({ icon: check, title: L.noChanges ?? t`No changes`, size: "sm", children: t`Everything is committed.` } as never);
+    if (!changes().length) return empty({ icon: check, title: L.noChanges ?? t`No changes`, size: "sm", children: t`Everything is committed.` });
     return h("div", { class: "m-scm-changes" },
       group(L.conflicts ?? t`Merge conflicts`, conflicted, "c"),
       group(L.staged ?? t`Staged`, staged, "s", () => IconButton({ icon: minus, label: t`Unstage all`, size: "xs", onClick: () => unstage(staged().map((c) => c.path)) } as never)),
@@ -323,9 +310,9 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   const stashView = () => later(() => import("./lists.ts").then((m) => m.stashView));
 
   // ---------- no repository ----------
-  const noRepo = () => Empty({ icon: gitBranch, title: L.noRepo ?? t`No git repository here`, children: t`Start one to track your changes, or clone an existing project.`,
+  const noRepo = () => empty({ icon: gitBranch, title: L.noRepo ?? t`No git repository here`, children: t`Start one to track your changes, or clone an existing project.`,
     action: [props.onInit ? Button({ variant: "primary", onClick: async () => { busy.set(t`Initializing`); try { await props.onInit!(); } finally { busy.set(null); } }, children: L.init ?? t`Initialize repository` }) : null,
-      props.onClone ? Button({ variant: "secondary", onClick: () => dialogs().then((d) => d.cloneDialog(ctx)), children: L.clone ?? t`Clone…` }) : null].filter(Boolean) } as never);
+      props.onClone ? Button({ variant: "secondary", onClick: () => dialogs().then((d) => d.cloneDialog(ctx)), children: L.clone ?? t`Clone…` }) : null].filter(Boolean) });
 
   const views = props.views ?? ["changes", "history", "branches", "stashes"];
   const tabSpec = (v: SourceControlView) => ({
@@ -336,7 +323,12 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   })[v];
   const root = h("div", { class: cx("m-scm", props.class), role: "region", "aria-label": t`Source control`, "aria-busy": () => String(!!busy()), ...(props.height ? { style: { blockSize: props.height } } : {}) },
     () => repoOf() ? [header(), busyBar, opBanner, views.includes("changes") ? commitBox() : null,
-      Tabs({ tabs: views.map(tabSpec), value: tab, onChange: (id: string) => tab.set(id as SourceControlView), class: "m-scm-tabs" } as never)]
+      () => {
+        const T = tabsModule();
+        // until the tabs are here, the first section is shown as it will be inside them
+        if (!T) return h("div", { class: "m-scm-tabs" }, h("div", { class: "m-tabs-panel" }, tabSpec(tab())?.content()));
+        return untrack(() => T.Tabs({ tabs: views.map(tabSpec), value: tab, onChange: (id: string) => tab.set(id as SourceControlView), class: "m-scm-tabs" } as never));
+      }]
       : [busyBar, noRepo()]);
   return root;
 }
