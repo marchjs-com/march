@@ -19,13 +19,37 @@ export interface FileType {
   title?: string;
   /** Higher wins when two types match (default 0). */
   priority?: number;
-  /** Draws the file (called once per panel; the text stays live through `file.text`). */
+  /** Draws the file (called once per panel; the text stays live through `file.text`). `null`: this type passes, the
+   *  next matching one (lower priority) is tried, and plain text when none is left. */
   mount: (file: AppFile) => unknown;
+  /** Its icon (an icon object or a name) for menus such as "open with" and "new file". */
+  icon?: unknown;
+  /** Entries this type adds to a "new file" dialog: a title, the file name proposed and its starting text. */
+  newFile?: readonly NewFileEntry[];
+  /** false: no text view toggle for it (a viewer of a binary file); default true. */
+  raw?: boolean;
 }
+/** A "new file" dialog entry of a file type. */
+export interface NewFileEntry {
+  title: string;
+  /** The proposed file name ("theme.theme.json"). */
+  name: string;
+  /** Its dialog group ("Veri", "Tasarım"…). */
+  group?: string;
+  description?: string;
+  /** The new file's text. */
+  text: () => string;
+}
+/** How a file is drawn by the types of a kit: `skip` leaves those type ids out (a text view of a visual editor). */
+export interface MountOptions { skip?: readonly string[] }
 /** What a plugin gets in `activate`: every add returns a remover, and everything is removed with the plugin. */
 export interface PluginContext {
   readonly id: string;
   fileType(type: FileType): () => void;
+  /** The file types that open a path, best first. */
+  typesOf(path: string): FileType[];
+  /** Draws a file with the best type that takes it (fall-through on `null`), else null. */
+  mountFile(file: AppFile, o?: MountOptions): unknown;
   panel(panel: DockPanel): () => void;
   /** A command (palette, shortcuts, menus): the command manager's spec. */
   command(spec: CommandSpec): () => void;
@@ -58,6 +82,10 @@ export interface AppKit {
   panels: Signal<readonly DockPanel[]>;
   /** The file type that opens a path, or null. */
   typeOf(path: string): FileType | null;
+  /** Every file type that opens a path, best first (equal priorities: the one added first). */
+  typesOf(path: string): FileType[];
+  /** Draws a file with the best type whose mount does not return null (skipping `o.skip`); null when none does. */
+  mount(file: AppFile, o?: MountOptions): unknown;
   service<T = unknown>(name: string): T | undefined;
   emit(event: string, data?: unknown): void;
   /** Start a plugin (its `requires` first); false when one is missing. */
@@ -89,6 +117,8 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
     const ctx: PluginContext = {
       id: p.id,
       fileType: (t) => own(listAdd(fileTypes, t)),
+      typesOf: (path) => typesOf(path),
+      mountFile: (file, o) => mountFile(file, o),
       panel: (x) => own(listAdd(panels, x)),
       command: (spec) => { const c = command(spec); return own(() => c.dispose()); },
       provide: (name, svc) => {
@@ -127,6 +157,16 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
     emit("plugin:removed", id);
   }
   const known = new Map(plugins.map((p) => [p.id, p] as const));
+  const typesOf = (path: string): FileType[] => fileTypes().filter((t) => matches(t, path)).map((t, i) => [t, i] as const)
+    .sort((a, b) => (b[0].priority ?? 0) - (a[0].priority ?? 0) || a[1] - b[1]).map((x) => x[0]);
+  const mountFile = (file: AppFile, o?: MountOptions): unknown => {
+    for (const t of typesOf(file.path)) {
+      if (o?.skip?.includes(t.id)) continue;
+      const v = t.mount(file);
+      if (v != null) return v;
+    }
+    return null;
+  };
   const kit: AppKit = {
     fileTypes, panels,
     typeOf: (path) => {
@@ -134,6 +174,7 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
       for (const t of fileTypes()) if (matches(t, path) && (!best || (t.priority ?? 0) > (best.priority ?? 0))) best = t;
       return best;
     },
+    typesOf, mount: mountFile,
     service: <T>(name: string) => services.get(name) as T | undefined,
     emit,
     add: (p) => { known.set(p.id, p); return add(p); },
