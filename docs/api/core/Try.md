@@ -24,7 +24,10 @@ down.
 3. **Reset:** a function `fallback` gets `(error, reset)`. Calling `reset()` clears the error and the children are created
    again from scratch (new state).
 4. **Loading:** while `loading` is given, every `async` component, and the first value of an `async function*`, inside shows
-   it instead of the default spinner. Without `loading`, the default is a small spinner (`.m-loading`, `role="status"`).
+   it instead of the default spinner. Without `loading`, the default is a small spinner (`.m-loading`, `role="status"`). Its screen-reader label is the
+   English word "Loading" in every locale (it is part of the smallest bundle, which carries no translations): give
+   `loading` your own node, such as `<Loader />` (translated) or `` <p>{t`Loading orders…`}</p> ``, to have it read in the
+   app's language.
 
 If no `fallback` is given, a default box (`.m-error`, `role="alert"`) shows the error message and a **Retry** button (the
 button text is translated into the page's language; give your own `fallback` for other wording or branding). Errors in event handlers are not

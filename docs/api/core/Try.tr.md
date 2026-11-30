@@ -22,7 +22,9 @@ parçanın (widget, rota, sunucudan yüklenen liste) çevresine koy; tek bir hat
 3. **Sıfırlama:** fonksiyon olan `fallback`, `(error, reset)` alır. `reset()` hatayı temizler ve çocuklar sıfırdan (yeni
    durumla) yeniden yaratılır.
 4. **Yükleme:** `loading` verildiğinde içerideki her `async` bileşen ve `async function*`'ın ilk değeri, varsayılan
-   gösterge yerine onu gösterir. `loading` yoksa varsayılan, küçük bir döner göstergedir (`.m-loading`, `role="status"`).
+   gösterge yerine onu gösterir. `loading` yoksa varsayılan, küçük bir döner göstergedir (`.m-loading`, `role="status"`). Ekran okuyucu etiketi her
+   dilde İngilizce "Loading" sözcüğüdür (çevirisi olmayan en küçük paketin parçasıdır): uygulamanın dilinde okunsun diye
+   `loading`'e kendi düğümünü ver, örneğin `<Loader />` (çevrilir) ya da `` <p>{t`Siparişler yükleniyor…`}</p> ``.
 
 `fallback` verilmezse varsayılan kutu (`.m-error`, `role="alert"`) hata iletisini ve bir **Retry** düğmesini gösterir
 (düğme metni sayfanın diline çevrilir; başka bir ifade ya da marka için kendi `fallback`'ini ver). Olay işleyicilerindeki hatalar yakalanmaz:

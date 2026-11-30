@@ -113,8 +113,8 @@ export interface UpdateBannerProps {
   class?: ClassProp;
 }
 /**
- * Shows "A new version is available · Reload" when the text at `url` changes: your deploy writes a build id there (any
- * text that changes with each deploy, e.g. the commit hash).
+ * Shows "A new version is available · Reload" when the text at `url` changes: `march build` writes a build id there (a
+ * `public/build.txt` of your own wins; built another way, your deploy writes any text that changes with each release).
  * Polls every `every` minutes and when the tab becomes visible. `<UpdateBanner url="/build.txt" every={5} />`
  */
 export function UpdateBanner(props: UpdateBannerProps = {}): () => unknown {

@@ -107,6 +107,19 @@ test("entrances end on the plain text; exits keep the parts hidden; out: true re
   assert.equal(el.textContent, "Merhaba");
 });
 
+test("the catalog's exit family is exactly the animations that end hidden; enter ones end on the plain text", async () => {
+  for (const meta of TEXT_ANIMATIONS.filter((a) => a.family === "enter" || a.family === "exit")) {
+    const el = make("Merhaba");
+    const a = T[meta.name](el, { duration: 100, stagger: 0 });
+    run(1500); await flush();
+    const hidden = el.childNodes.length !== 1;
+    assert.equal(hidden, meta.family === "exit", `${meta.name}: family "${meta.family}"`);
+    a.stop();
+    assert.equal(el.textContent, "Merhaba");
+  }
+  assert.equal(TEXT_ANIMATIONS.find((a) => a.name === "explode").family, "exit");
+});
+
 test("starting a new animation on the same element replaces the old one", () => {
   const el = make("Merhaba");
   const a = T.wave(el);

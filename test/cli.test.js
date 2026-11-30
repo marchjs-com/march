@@ -149,6 +149,26 @@ test("march build: base \"./\" writes only relative asset URLs (the app works fr
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("march build: writes build.txt (the id UpdateBanner polls, new when the output changes); public/build.txt wins; served no-cache", () => {
+  const dir = mkdtempSync(join(tmpdir(), "march-buildid-"));
+  try {
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src/main.jsx"), "render(() => <p>one</p>, document.getElementById('app'))\n");
+    writeFileSync(join(dir, "package.json"), "{\"type\":\"module\"}");
+    execFileSync(process.execPath, [CLI, "build"], { cwd: dir, stdio: "pipe" });
+    const first = readFileSync(join(dir, "dist/build.txt"), "utf8");
+    assert.match(first, /^[0-9a-f]{12}\n$/);
+    assert.match(readFileSync(join(dir, "dist/_headers"), "utf8"), /\/build\.txt\n {2}Cache-Control: no-cache/);
+    writeFileSync(join(dir, "src/main.jsx"), "render(() => <p>two, longer</p>, document.getElementById('app'))\n");
+    execFileSync(process.execPath, [CLI, "build"], { cwd: dir, stdio: "pipe" });
+    assert.notEqual(readFileSync(join(dir, "dist/build.txt"), "utf8"), first, "a new build, a new id");
+    mkdirSync(join(dir, "public"));
+    writeFileSync(join(dir, "public/build.txt"), "v1.2.3\n");
+    execFileSync(process.execPath, [CLI, "build", "--force"], { cwd: dir, stdio: "pipe" });
+    assert.equal(readFileSync(join(dir, "dist/build.txt"), "utf8"), "v1.2.3\n", "the app's own id is kept");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("march build: credit: true adds the Built with MarchJS comment; off by default", () => {
   const dir = mkdtempSync(join(tmpdir(), "march-credit-"));
   try {
