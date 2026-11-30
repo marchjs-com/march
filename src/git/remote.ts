@@ -183,8 +183,11 @@ export async function fetchRemote(repo: Repo, o: RemoteOptions & { remote?: stri
 export async function clone(fs: FileSystem, url: string, o: RemoteOptions & RepoOptions & { branch?: string | undefined; depth?: number | undefined; remote?: string | undefined } = {}): Promise<Repo> {
   const remote = o.remote ?? "origin";
   const repo = await initRepo(fs, { ...o, defaultBranch: o.branch ?? "main" });
-  await repo.addRemote(remote, url);
-  const r = await fetchRemote(repo, { ...o, remote });
+  // .git/config gets the URL without credentials (later fetch / push sign in through `auth`); this fetch still uses them
+  await repo.addRemote(remote, url.replace(/\/\/[^@/]*@/, "//"));
+  let r: FetchResult;
+  try { r = await fetchRemote(repo, { ...o, remote, url }); }
+  catch (e) { await fs.rm(repo.gitdir, { recursive: true }).catch(() => {}); throw e; }   // no half-made .git left
   const branch = o.branch ?? r.defaultBranch;
   if (branch && (await repo.refs.resolve(`refs/remotes/${remote}/${branch}`))) {
     o.onProgress?.({ phase: "checking out" });

@@ -52,6 +52,10 @@ test("snapshot is frozen; readonly throws on write; patch deep-merges", () => {
   const ro = readonly(app);
   assert.equal(ro.a.b, 2);
   assert.throws(() => { ro.a.b = 3; }, /read-only/);
+  assert.throws(() => ro.a.c.push(5), /read-only/);
+  assert.throws(() => ro.a.c.sort(), /read-only/);
+  assert.deepEqual(snapshot(app).a.c, [1]);
+  assert.deepEqual(ro.a.c.map((x) => x * 2), [2], "reading methods still work");
   patch(app, { a: { c: [9] } });
   assert.deepEqual(snapshot(app), { a: { b: 2, c: [9] } });
 });

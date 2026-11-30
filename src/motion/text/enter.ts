@@ -41,8 +41,8 @@ export const bounceIn: Anim = (el, o) => perPart(el, o, { duration: 900, easing:
 export const tilt: Anim = (el, o) => { const s = isRtl(el) ? -1 : 1; return perPart(el, o, { by: "word", duration: 800, origin: s > 0 ? "0% 50%" : "100% 50%", easing: "expo" }, () => tf(`perspective(600px) rotateY(${70 * s}deg)`, "perspective(600px) rotateY(0deg)")); };
 /** Words come forward out of the depth (3D). */
 export const perspective: Anim = (el, o) => perPart(el, o, { by: "word", duration: 900, easing: "expo" }, () => tf("perspective(500px) translateZ(-400px) rotateX(50deg)", "perspective(500px) translateZ(0px) rotateX(0deg)"));
-/** Characters slide in leaning forward. */
-export const skewIn: Anim = (el, o) => { const s = isRtl(el) ? -1 : 1; return perPart(el, o, { duration: 600, easing: "expo" }, () => tf(`translateX(${s}em) skewX(${-40 * s}deg)`, "translateX(0em) skewX(0deg)")); };
+/** Characters slide in from the inline start (like slideIn), leaning forward. */
+export const skewIn: Anim = (el, o) => { const s = isRtl(el) ? -1 : 1; return perPart(el, o, { duration: 600, easing: "expo" }, () => tf(`translateX(${-s}em) skewX(${-40 * s}deg)`, "translateX(0em) skewX(0deg)")); };
 /** Alternate characters come from above and below. */
 export const splitReveal: Anim = (el, o) => perPart(el, o, { duration: 700, easing: "expo", stagger: 20 }, (i) => tf(`translateY(${i % 2 ? -110 : 110}%)`, "translateY(0%)"));
 /** Words rise out of a mask (clip-path). */

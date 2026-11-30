@@ -9,6 +9,14 @@ installDom();
 const M = await import("../src/motion/index.ts");
 M.usePageTransitions(...M.PAGE_VARIANTS);
 
+test("circle: the first navigation already starts at the pressed point (the press is tracked from registration)", () => {
+  const de = document.documentElement, rect = de.getBoundingClientRect;
+  de.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100 });
+  globalThis.dispatchEvent(Object.assign(new Event("pointerdown"), { clientX: 20, clientY: 80 }));
+  assert.match(M.transitionFrames("circle", "in", "forward")[0].clipPath, /at 10% 80%/);
+  de.getBoundingClientRect = rect;
+});
+
 test("registered variants resolve from meta.transition (string or function of params)", () => {
   const r = M.resolveTransition({}, { meta: { transition: "cube" } }, null, "forward");
   assert.equal(r.type, "cube");

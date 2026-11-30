@@ -59,6 +59,18 @@ test("icon packs: icon() and <Icon name> resolve 'pack:name' and plain names (Ma
   assert.ok(P.iconPacks().some((p) => p.id === "march"));
   off();
   assert.equal(P.iconPack("hadi"), undefined);
+  assert.deepEqual(P.icon("hadi:star").d, [], "a removed pack's icons are not served from the cache");
+  assert.equal(svg.childNodes.length, 0, "a drawn icon of a removed pack goes blank");
+  // a failed lazy load is tried again on the next ask
+  let tries = 0;
+  const offFlaky = P.registerIconPack({ id: "flaky", name: "Flaky", license: "MIT", resolve: () => (++tries === 1 ? Promise.reject(new Error("offline")) : Promise.resolve(hadi)) });
+  P.icon("flaky:star");
+  await new Promise((r) => setTimeout(r, 0));
+  P.icon("flaky:star");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(P.icon("flaky:star").name, "hadi-star");
+  assert.equal(tries, 2);
+  offFlaky();
   // a name asked for before its pack is registered draws once the pack arrives
   const late = mount(() => h(P.Icon, { name: "late:dot" }));
   assert.equal(late.querySelector("svg").childNodes.length, 0);

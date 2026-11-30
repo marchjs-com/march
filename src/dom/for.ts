@@ -18,7 +18,7 @@ export interface ForProps<T> {
   children: (item: Accessor<T>, index: Accessor<number>) => unknown;
   /** Rendered while the list is empty. @tr Liste boşken gösterilir. */
   fallback?: unknown;
-  /** FLIP-animate moves, enter and leave (needs march/motion). @tr Yer değiştirme, giriş ve çıkışı FLIP ile canlandırır (march/motion gerekir). */
+  /** FLIP-animate moves and entering rows (needs march/motion's installFlip()); leaving rows go at once. @tr Yer değiştirme ve girişi FLIP ile canlandırır (march/motion'ın installFlip()'i gerekir); çıkan satırlar hemen gider. */
   animate?: unknown;
 }
 /** A row is its own owner (what it creates is disposed with it) carrying its item, index, key and nodes: one object. */

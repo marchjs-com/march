@@ -69,6 +69,7 @@ export interface FieldTypeDef {
   check?: (value: never, field: Field) => Message;
   /** Table/display format (pipe name or [pipe, ...args]). */
   format?: (field: Field) => unknown;
+  /** Never shown as a table column (secrets, internal values): password, hidden. */
   hidden?: boolean;
 }
 
@@ -151,7 +152,7 @@ export const TYPES: Record<string, FieldTypeDef> = {
   json: { coerce: (v) => { if (typeof v !== "string") return v; if (!v.trim()) return null; try { return JSON.parse(v) as unknown; } catch { return { __invalid: v }; } }, empty: null, check: (v: { __invalid?: unknown } | null) => (v && v.__invalid !== undefined ? t`Invalid JSON` : null) },
   color: { coerce: str, empty: "", check: (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? null : t`Use a #RRGGBB color`) },
   file: { coerce: (v) => v ?? null, empty: null },
-  hidden: { coerce: (v) => v, empty: null },
+  hidden: { coerce: (v) => v, empty: null, hidden: true },
 };
 function num(v: unknown): number | null {
   if (v == null || v === "") return null;
@@ -257,7 +258,7 @@ export function schema(spec: SchemaSpec, opts: SchemaOptions<Values> = {}): Sche
       return { ok: !Object.keys(errors).length, errors, values: s.parse(values) };
     },
     columns(over = {}) {
-      return fields.filter((f) => f.column !== false && !f.hidden && f.type !== "password" && f.type !== "hidden").map((f): Column => ({
+      return fields.filter((f) => f.column !== false && !f.hidden && !typeDef(f).hidden).map((f): Column => ({
         key: f.name, label: f.label, type: f.type,
         format: f.format ?? typeDef(f).format?.(f),
         sortable: !["json", "list", "multi", "file"].includes(f.type),

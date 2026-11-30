@@ -67,6 +67,18 @@ test("shapePolygon: same point count for every shape; shapeMorph remembers the c
   assert.equal(el.style.getPropertyValue("clip-path"), M.shapePolygon("star", 60));
 });
 
+test("shapeMorph: the first morph starts from the element's whole box (not a circle), then from the last shape", () => {
+  const el = document.createElement("div");
+  const firsts = [];
+  el.animate = (frames) => { firsts.push(frames[0].clipPath); return { finished: Promise.resolve(), cancel() {}, finish() {}, pause() {}, play() {}, playState: "running", effect: null }; };
+  M.shapeMorph(el, "star", { duration: 10 }).finish();
+  const pts = firsts[0].slice(8, -1).split(", ").map((p) => p.split(" ").map(parseFloat));
+  assert.equal(pts.length, 60);
+  assert.ok(pts.every(([x, y]) => Math.max(Math.abs(x - 50), Math.abs(y - 50)) >= 50), "every point on or outside the box: nothing is clipped at the start");
+  M.shapeMorph(el, "circle", { duration: 10 }).finish();
+  assert.equal(firsts[1], M.shapePolygon("star", 60));
+});
+
 // what a morph may leave on an element: nothing (inline styles of the effects, the source's visibility)
 const clean = (el) => ["transform", "clip-path", "background-color", "opacity", "visibility"].every((k) => !el.style.getPropertyValue(k));
 const tick = () => new Promise((r) => setTimeout(r, 5));

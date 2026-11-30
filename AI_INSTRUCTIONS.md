@@ -393,7 +393,7 @@ second code block: use the point.
 ## 15. Motion and fx
 
 ```tsx
-import "march/motion";                    // registers blur/fly transitions and <For animate> FLIP
+import "march/motion/install";            // registers blur/fly transitions and <For animate> FLIP
 const $x = spring(() => $target, { stiffness: 200, damping: 20 });
 <div style={{ transform: `translateX(${$x}px)` }} use:drag={{ axis: "x" }} transition:blur />
 <For each={$items} key="id" animate>{(it) => <li use:reveal>{it().name}</li>}</For>
