@@ -31,6 +31,8 @@ export type PresetName = keyof typeof PRESETS;
 /** Register the built-in keyframes (fadeUp, pop, shake, spin…) so they can be played by name. */
 export function installPresets(): Record<PresetName, KeyframesDef> {
   const out = {} as Record<PresetName, KeyframesDef>;
-  for (const [name, [frames, defaults]] of Object.entries(PRESETS)) out[name as PresetName] = keyframes(name, frames as never, defaults as never);
+  // the inline slides swap in RTL (start is on the right)
+  const mirror: Partial<Record<PresetName, string>> = { slideInStart: "slideInEnd", slideInEnd: "slideInStart" };
+  for (const [name, [frames, defaults]] of Object.entries(PRESETS)) out[name as PresetName] = keyframes(name, frames as never, defaults as never, mirror[name as PresetName]);
   return out;
 }

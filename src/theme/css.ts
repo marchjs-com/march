@@ -96,7 +96,8 @@ export function defineTheme(def: ThemeDef): ThemeDef {
     const c = def[m];
     if (!c || c.cat?.length !== 8 || c.glow?.length !== 4) throw new Error(`March: theme "${def.id}" ${m} needs 8 cat colors and 4 glow colors.`);
   }
-  return Object.freeze({ ...def, swatches: def.swatches ?? [def.light.solid, def.light.primary, ...def.light.cat.slice(0, 3)] });
+  const shown = def.alwaysDark ? def.dark : def.light;   // the colors the theme is seen in
+  return Object.freeze({ ...def, swatches: def.swatches ?? [shown.solid, shown.primary, ...shown.cat.slice(0, 3)] });
 }
 
 // ---- contrast helpers (WCAG relative luminance)

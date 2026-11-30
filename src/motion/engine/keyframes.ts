@@ -13,13 +13,14 @@ export interface Timing {
   direction?: PlaybackDirection;
   fill?: FillMode;
 }
-export interface KeyframesDef { readonly name: string; readonly frames: Frames; readonly defaults: Timing }
+export interface KeyframesDef { readonly name: string; readonly frames: Frames; readonly defaults: Timing; /** Keyframes played instead on a right-to-left element. */ readonly mirror?: string | undefined }
 
 const REG = new Map<string, KeyframesDef | { name: string; use: string; defaults: Timing }>();
 
-/** Register named keyframes with default timing. Returns the definition (usable directly with animate()). */
-export function keyframes(name: string, frames: Frames, defaults: Timing = {}): KeyframesDef {
-  const def: KeyframesDef = { name, frames, defaults };
+/** Register named keyframes with default timing (`mirror`: the keyframes an RTL element plays instead, e.g. a slide
+ *  from the inline start). Returns the definition (usable directly with animate()). */
+export function keyframes(name: string, frames: Frames, defaults: Timing = {}, mirror?: string): KeyframesDef {
+  const def: KeyframesDef = { name, frames, defaults, mirror };
   REG.set(name, def);
   return def;
 }
@@ -35,7 +36,7 @@ export function getKeyframes(name: string): KeyframesDef | null {
   if (!d) return null;
   if ("frames" in d) return d;
   const base = getKeyframes(d.use);
-  return base ? { name, frames: base.frames, defaults: { ...base.defaults, ...d.defaults } } : null;
+  return base ? { ...base, name, defaults: { ...base.defaults, ...d.defaults } } : null;
 }
 /** Names of every registered keyframe preset. */
 export const keyframeNames = (): string[] => [...REG.keys()];
@@ -80,6 +81,7 @@ export function keyframesCss({ names, prefix = "m-" }: { names?: string[]; prefi
     // springs and bounces: linear() for browsers that have it, a close cubic-bezier before it for the rest
     const lin = e.css?.startsWith("linear(") ? ` animation-timing-function: ${e.css};` : "";
     out.push(`.${prefix}anim-${name} { animation: ${kf} ${Math.round(dur)}ms ${cssFallback(e)} ${d.delay ?? 0}ms ${iter} ${d.direction ?? "normal"} ${d.fill ?? "both"};${lin} }`);
+    if (def.mirror) out.push(`.${prefix}anim-${name}:dir(rtl) { animation-name: ${prefix}${def.mirror}; }`);
   }
   if (list.length) {
     const sel = list.map((n) => `.${prefix}anim-${n}`).join(", ");

@@ -81,7 +81,7 @@ test("track: fractions of the area from the press on, RTL mirror, clamped, ends 
   el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0 });
   const log = [];
   let rtl = false;
-  const off = D.track(el, { rtl: () => rtl, onMove: (p) => log.push(`m ${p.x.toFixed(2)},${p.y.toFixed(2)} ${p.dx}`), onEnd: (p) => log.push(`e ${p.x.toFixed(2)}`) });
+  const off = D.track(el, { rtl: () => rtl, onMove: (p) => log.push(`m ${p.x.toFixed(2)},${p.y.toFixed(2)} ${p.dx}`), onEnd: (p, cancelled) => log.push(`e ${p.x.toFixed(2)}${cancelled ? " cancelled" : ""}`) });
   el.dispatchEvent(ptr("pointerdown", 50, 50)); document.dispatchEvent(ptr("pointermove", 300, 50)); document.dispatchEvent(ptr("pointerup", 300, 50));
   assert.deepEqual(log, ["m 0.25,0.50 0", "m 1.00,0.50 250", "e 1.00"]);
   log.length = 0; rtl = true;
@@ -92,6 +92,7 @@ test("track: fractions of the area from the press on, RTL mirror, clamped, ends 
   document.dispatchEvent(Object.assign(new Event("keydown", { bubbles: true, cancelable: true }), { key: "Escape" }));
   document.dispatchEvent(ptr("pointermove", 150, 0));
   assert.equal(log.length, 3, "press, move, end; nothing after Escape");
+  assert.match(log[2], / cancelled$/, "Escape ends it as cancelled");
   off();
   el.dispatchEvent(ptr("pointerdown", 0, 0));
   assert.equal(log.length, 3);

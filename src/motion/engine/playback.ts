@@ -15,7 +15,7 @@ import { driverFor, type Driver } from "./drivers.ts";
 import { getKeyframes, type KeyframesDef, type Timing } from "./keyframes.ts";
 import { isVisible, watchVisibility } from "./visibility.ts";
 import { ours, setRate } from "./native.ts";
-import { clamp, type Handler } from "../../core/util.ts";
+import { clamp, isRtl, type Handler } from "../../core/util.ts";
 
 export type { Timing };
 export type Target = unknown;
@@ -264,17 +264,19 @@ export class Playback {
       this.#mark(at, at + target.duration);
       return this;
     }
-    let fr: Frames, base: Timing = {};
-    if (typeof frames === "string") { const d = getKeyframes(frames); if (!d) throw new Error(`motion: unknown keyframes "${frames}"`); fr = d.frames; base = d.defaults; }
-    else if (frames && "frames" in frames && "name" in frames && "defaults" in frames) { fr = (frames as KeyframesDef).frames; base = (frames as KeyframesDef).defaults; }
-    else fr = (frames ?? {}) as Frames;
+    let fr: Frames, base: Timing = {}, def: KeyframesDef | null = null;
+    if (typeof frames === "string") { def = getKeyframes(frames); if (!def) throw new Error(`motion: unknown keyframes "${frames}"`); }
+    else if (frames && "frames" in frames && "name" in frames && "defaults" in frames) def = frames as KeyframesDef;
+    if (def) { fr = def.frames; base = def.defaults; } else fr = (frames ?? {}) as Frames;
+    // a direction-aware def (slideInStart…): RTL elements play its mirror
+    const rtlFr = def?.mirror && getKeyframes(def.mirror)?.frames;
     const o: StepOptions = { ...stripRuntime(this.defaults), ...base, ...opts };
     const list = resolveTargets(target, opts.root ?? this.defaults.root);
     const at = this.#position(opts.at);
     const st = typeof o.stagger === "function" ? o.stagger : o.stagger ? stagger(o.stagger) : null;
     let end = at;
     list.forEach((el, i) => {
-      const fx = new Effect(el, fr, { ...o, delay: (o.delay ?? 0) + (st ? st(i, list.length) : 0) }, !!o.js);
+      const fx = new Effect(el, rtlFr && isRtl(el as Element) ? rtlFr : fr, { ...o, delay: (o.delay ?? 0) + (st ? st(i, list.length) : 0) }, !!o.js);
       this.items.push({ at, node: fx });
       end = Math.max(end, at + finite(fx.end === Infinity ? fx.delay + fx.duration : fx.end));
     });

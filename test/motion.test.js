@@ -109,6 +109,26 @@ test("drag moves with the pointer and the keyboard; swipe detects direction", ()
   s.dispatchEvent(ev("pointerdown", 100, 0, 0));
   s.dispatchEvent(ev("pointerup", 20, 5, 100));
   assert.equal(dir, "left");
+  assert.equal(s.style.getPropertyValue("touch-action"), "pan-y", "a sideways touch swipe is not taken by the page");
+  dir = null;
+  s.dispatchEvent(ev("pointerdown", 100, 0, 0));
+  s.dispatchEvent(ev("pointercancel", 100, 0, 50));
+  s.dispatchEvent(ev("pointerup", 20, 5, 100));
+  assert.equal(dir, null, "a cancelled pointer (the browser scrolled) is no swipe");
+  s.dispatchEvent(ev("pointerup", 20, 5, 100));
+  assert.equal(dir, null, "no release without a press");
+});
+
+test("drag: a plain element joins the tab order for the arrow keys (and leaves it on cleanup); a focusable one is left alone", () => {
+  const el = document.createElement("div");
+  const off = M.drag(el);
+  assert.equal(el.getAttribute("tabindex"), "0");
+  off();
+  assert.equal(el.hasAttribute("tabindex"), false);
+  const own = document.createElement("div");
+  own.setAttribute("tabindex", "-1");
+  M.drag(own)();
+  assert.equal(own.getAttribute("tabindex"), "-1");
 });
 
 // Regression: release animations must not keep a filled transform, or the gesture works only once (WAAPI fill emulated).

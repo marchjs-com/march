@@ -5,7 +5,7 @@ installDom({ url: "http://localhost/" });
 const { errors, AppError, ErrorInline, ErrorPage } = await import("../src/errors/index.ts");
 const { createNet } = await import("../src/net/index.ts");
 await import("../src/net/mock.ts");
-const { h, render, Try, lazyChildren } = await import("../src/index.ts");
+const { h, render, Try, lazyChildren, signal } = await import("../src/index.ts");
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,6 +20,10 @@ test("errors: AppError normalization", () => {
   assert.equal(AppError.from(new TypeError("Failed to fetch"), { source: "net" }).type, "network");
   assert.equal(AppError.from(new RangeError("bad")).type, "runtime");
   assert.equal(AppError.from(s), s);
+  // 400 is "validation" only with field errors; a bare 400 is a plain HTTP error
+  assert.equal(new AppError("x", { status: 400 }).type, "http");
+  assert.equal(new AppError("x", { status: 400, context: { body: { errors: { name: "Required" } } } }).type, "validation");
+  assert.equal(new AppError("x", { status: 422 }).type, "validation");
 });
 
 test("errors: capture, dedupe, rules, report hook, events", async () => {
@@ -84,6 +88,38 @@ test("errors: ErrorPage and ErrorInline render and close", async () => {
   errors.inline("form").set(new AppError("Bad email", { status: 422, context: { fields: { email: "invalid" } } }));
   await tick();
   assert.ok(el.querySelector(".m-error-inline li").textContent.includes("email"));
+  errors.clear();
+});
+
+test("errors: error:cleared fires; a target given on a second capture shows it inline; ErrorInline target is live", async () => {
+  errors.install({ window: false });
+  errors.clear();
+  const cleared = [];
+  const off = errors.on("error:cleared", (c) => cleared.push(c.error.message));
+  // net reported it first (no target): a toast; the form then captures it with its target
+  const err = new AppError("Name taken", { status: 409, source: "net" });
+  errors.capture(err);
+  errors.capture(err, { context: { target: "signup" } });
+  assert.equal(errors.inline("signup")(), err);
+  const page = new AppError("gone", { status: 500, severity: "fatal" });
+  errors.capture(page);
+  assert.equal(errors.page(), page);
+  errors.clear("page");
+  assert.deepEqual(cleared, ["gone"]);
+  errors.clear();
+  assert.deepEqual(cleared, ["gone", "gone", "Name taken"]);
+  off();
+  const target = signal("a");
+  const el = document.createElement("div");
+  render(() => h(ErrorInline, { get target() { return target(); } }), el);
+  errors.inline("b").set(new AppError("for b", { status: 422 }));
+  await tick();
+  assert.equal(el.textContent, "");
+  target.set("b");
+  await tick();
+  assert.ok(el.textContent.includes("for b"));
+  el.querySelector(".m-error-inline button").click();
+  assert.equal(errors.inline("b")(), null);
   errors.clear();
 });
 

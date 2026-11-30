@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "fb1ff843751efd659fed774fd21c4390"
+   "hash": "970ed0c618909b52a7b4c9d53f2100e7"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -4885,6 +4885,12 @@
   },
   {
    "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "march/editors: file-type editors in AppUI"
+  },
+  {
+   "at": "2026-11-30",
    "name": "Accordion",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -5938,12 +5944,6 @@
    "name": "Wizard",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "LiveStatus",
-   "what": "refresh",
-   "reason": "docs: JSDoc follows the fixed behaviour"
   }
  ]
 }

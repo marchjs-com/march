@@ -32,3 +32,17 @@ test("dismiss: on click, escape off", () => {
   document.body.dispatchEvent(new Event("click", { bubbles: true }));
   assert.deepEqual(log, ["outside"]);
 });
+
+test("dismiss: one Escape closes only the newest open surface", () => {
+  const a = document.createElement("div"), b = document.createElement("div");
+  document.body.append(a, b);
+  const log = [];
+  const stopA = dismiss(a, { onDismiss: (why) => log.push(`a:${why}`) });
+  const stopB = dismiss(b, { onDismiss: (why) => log.push(`b:${why}`) });
+  document.body.dispatchEvent(new Event("keydown", { bubbles: true, cancelable: true, key: "Escape" }));
+  assert.deepEqual(log, ["b:escape"]);
+  stopB();
+  document.body.dispatchEvent(new Event("keydown", { bubbles: true, cancelable: true, key: "Escape" }));
+  assert.deepEqual(log, ["b:escape", "a:escape"]);
+  stopA();
+});

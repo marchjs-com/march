@@ -37,19 +37,19 @@ export function scrollFraction(o: ScrollSource): number {
     const size = y ? port.height : port.width, start = y ? r.top - port.top : r.left - port.left, len = y ? r.height : r.width;
     p = (size - start) / (size + len || 1);
   }
-  const [a, b] = o.range ?? [0, 1];
-  return clamp((p - a) / ((b - a) || 1), 0, 1);
+  return windowed(p, o.range);
 }
+const windowed = (p: number, [a, b] = [0, 1]): number => clamp((p - a) / ((b - a) || 1), 0, 1);
 
 /** Call `fn(progress)` whenever the scroll (or the size) changes, once per frame in the read phase. */
 export function onScrollProgress(o: ScrollSource, fn: (p: number) => void): () => void {
-  let queued = false;
-  const run = (): void => { queued = false; fn(scrollFraction(o)); };
-  const on = (): void => { if (!queued) { queued = true; measure(run); } };
+  let queued: (() => void) | null = null;
+  const run = (): void => { queued = null; fn(scrollFraction(o)); };
+  const on = (): void => { queued ??= measure(run); };
   const offA = listen(o.source ?? globalThis, { scroll: on }, { passive: true });
   const offB = listen(globalThis, { resize: on }, { passive: true });
   on();
-  return () => { offA(); offB(); };
+  return () => { offA(); offB(); queued?.(); queued = null; };
 }
 
 export interface ScrollTimelineOptions extends ScrollSource, Omit<AnimateOptions, "autoplay"> {}
@@ -104,10 +104,11 @@ export function stickyReveal(section: HTMLElement, o: StickyRevealOptions = {}):
     if (i < n - 1) tl.add(s, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-24px) scale(.98)" }], { at: (i + 1) * seg - seg * 0.15, duration: seg * 0.3 });
   });
   let last = -1;
-  // the passage of a sticky section: from its top at the scrollport top to its bottom at the scrollport bottom
+  // the passage of a sticky section (or `track`): from its start at the scrollport start to its end at the scrollport end
   const stop = onScrollProgress({ ...o, track: null }, () => {
-    const r = section.getBoundingClientRect(), port = o.source?.getBoundingClientRect() ?? { top: 0, height: globalThis.innerHeight || 1 };
-    const p = clamp((port.top - r.top) / ((r.height - port.height) || 1), 0, 1);
+    const x = o.axis === "x", r = (o.track ?? section).getBoundingClientRect();
+    const port = o.source?.getBoundingClientRect() ?? { top: 0, left: 0, height: globalThis.innerHeight || 1, width: globalThis.innerWidth || 1 };
+    const p = windowed(clamp(x ? (port.left - r.left) / ((r.width - port.width) || 1) : (port.top - r.top) / ((r.height - port.height) || 1), 0, 1), o.range);
     section.style.setProperty("--m-scroll", p.toFixed(4));
     if (!pausedNow()) tl.seek(reducedNow() ? Math.round(p * (n - 1)) * seg + seg * 0.5 : p * 1000);
     const i = Math.min(n - 1, Math.floor(p * n));

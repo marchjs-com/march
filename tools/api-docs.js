@@ -21,15 +21,18 @@ export const PENDING = new Set([
   "march/base", "march/icons", "march/icons/packs", "march/landing", "march/motion",
   "march/router", "march/seo/hydrate", "march/ui", "march/led",
   "march/app-ui",
-  "march/db", "march/fs", "march/vault", "march/ai", "march/git",
+  "march/db", "march/fs", "march/vault", "march/ai", "march/git", "march/editors", "march/editors/form", "march/editors/types",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
 ]);
 /** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
- *  missing doc of any other subpath, and when a listed subpath is already complete. Every subpath is complete now: a
- *  new subpath gets its docs with its code (list it here only while they are being written). */
-export const MD_PENDING = new Set([]);
+ *  missing doc of any other subpath, and when a listed subpath is already complete. A new subpath gets its docs with its
+ *  code (list it here only while they are being written). */
+export const MD_PENDING = new Set([
+  // the form-editor modules: their pages come next
+  "march/editors", "march/editors/form", "march/editors/types",
+]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;
 

@@ -108,14 +108,21 @@ export function crud<T extends Record<string, unknown>>(path: string, seed: T[] 
 const fakeFor = (seed: number): Fake => fake(seed);
 
 // ---------------------------------------------------------------- OpenAPI
-type Schema = { $ref?: string; type?: string; format?: string; enum?: unknown[]; items?: Schema; properties?: Record<string, Schema>; example?: unknown; default?: unknown; minimum?: number; maximum?: number };
+type Schema = { $ref?: string; type?: string; format?: string; enum?: unknown[]; items?: Schema; properties?: Record<string, Schema>; example?: unknown; default?: unknown; minimum?: number; maximum?: number; oneOf?: Schema[]; anyOf?: Schema[]; allOf?: Schema[] };
 type OpenApi = { openapi?: string; servers?: Array<{ url: string }>; paths?: Record<string, Record<string, { responses?: Record<string, { content?: Record<string, { example?: unknown; schema?: Schema }> }> }>>; components?: { schemas?: Record<string, Schema> } };
 
-/** Example data for a JSON schema (seeded; follows $ref, enum, format, example). */
-export function sample(s: Schema | undefined, doc: OpenApi, f: Fake, key = "", depth = 0): unknown {
+/** Example data for a JSON schema (seeded; follows $ref, enum, format, example; oneOf / anyOf take the first,
+ * allOf merges). Without a document a $ref gives null. */
+export function sample(s: Schema | undefined, doc: OpenApi | undefined, f: Fake, key = "", depth = 0): unknown {
   if (!s || depth > 6) return null;
-  if (s.$ref) return sample(doc.components?.schemas?.[s.$ref.split("/").pop() as string], doc, f, key, depth + 1);
+  if (s.$ref) return sample(doc?.components?.schemas?.[s.$ref.split("/").pop() as string], doc, f, key, depth + 1);
   if (s.example !== undefined) return s.example;
+  const one = s.oneOf?.[0] ?? s.anyOf?.[0];
+  if (one) return sample(one, doc, f, key, depth + 1);
+  if (s.allOf) {
+    const parts = s.allOf.map((x) => sample(x, doc, f, key, depth + 1));
+    return parts.every((x) => x && typeof x === "object" && !Array.isArray(x)) ? Object.assign({}, ...parts) as unknown : parts[0] ?? null;
+  }
   if (s.enum) return f.pick(s.enum);
   if (s.default !== undefined) return s.default;
   switch (s.type) {
@@ -134,14 +141,22 @@ export function sample(s: Schema | undefined, doc: OpenApi, f: Fake, key = "", d
   }
 }
 
-/** Handlers for every operation of an OpenAPI 3 document (its examples, else data generated from the schemas). */
+const METHODS = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
+/** Handlers for every operation of an OpenAPI 3 document (its examples, else data generated from the schemas). The
+ * success response by default; a request with `Prefer: code=404` gets that documented response (errors too). */
 export function fromOpenApi(doc: OpenApi): MockHandlers {
   const out: MockHandlers = {};
   const base = (doc.servers?.[0]?.url ?? "").replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/\/$/, "");
+  // a path item also holds parameters, summary, servers…: only the operations become handlers
   for (const [path, ops] of Object.entries(doc.paths ?? {})) for (const [method, op] of Object.entries(ops)) {
-    const [code, res] = Object.entries(op.responses ?? {}).find(([c]) => /^2/.test(c)) ?? ["200", undefined];
-    const media = res?.content?.["application/json"];
-    out[`${method.toUpperCase()} ${base}${path.replace(/\{(\w+)\}/g, ":$1")}`] = (r: MockRequest) => reply(Number(code) || 200, media?.example ?? sample(media?.schema, doc, r.fake));
+    if (!METHODS.has(method.toLowerCase())) continue;
+    const ok = Object.entries(op.responses ?? {}).find(([c]) => /^2/.test(c)) ?? ["200", undefined];
+    out[`${method.toUpperCase()} ${base}${path.replace(/\{(\w+)\}/g, ":$1")}`] = (r: MockRequest) => {
+      const want = /\bcode=(\d{3})\b/.exec(r.headers["prefer"] ?? "")?.[1];
+      const [code, res] = want && op.responses?.[want] ? [want, op.responses[want]] : ok;
+      const media = res?.content?.["application/json"];
+      return reply(Number(code) || 200, media?.example ?? sample(media?.schema, doc, r.fake));
+    };
   }
   return out;
 }

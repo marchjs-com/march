@@ -1,5 +1,20 @@
 // CSV / JSON export and file download (Blob + object URL, revoked right after).
-import { valueOf, type Column, type Row } from "./filters.ts";
+import { applyPipe } from "../core/pipes.ts";
+import { t } from "../core/i18n.ts";
+import { valueOf, optionsOf, type Column, type Row } from "./filters.ts";
+
+/** Display text of a cell: `format` (fn | pipe name | [pipe, ...args]), option labels, Yes/No, lists. */
+export function formatValue<R>(row: R, col: Column<R>): unknown {
+  const v = valueOf(row, col), f = col.format;
+  if (typeof f === "function") return f(v, row);
+  if (typeof f === "string") return applyPipe(f, v);
+  if (Array.isArray(f)) { const [name, ...args] = f as readonly [string, ...unknown[]]; return applyPipe(name, v, ...args); }
+  if (col.options) { const o = optionsOf(col).find((x) => x.value === v); if (o) return o.label; }
+  if (typeof v === "boolean") return v ? t`Yes` : t`No`;
+  if (Array.isArray(v)) return v.join(", ");
+  if (v instanceof Date) return applyPipe("date", v);
+  return v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+}
 
 /** Raw value → plain export value. */
 export function rawValue(v: unknown): unknown {
@@ -29,7 +44,7 @@ function cell<R>(row: R, c: Column<R>, formatted: boolean, format: CellFormatter
 
 /** Rows to CSV text, using the columns' keys and labels (formula-safe, optional BOM, raw or formatted values; pass `format: formatValue` for display text). */
 export function toCSV<R>(rows: readonly R[], columns: readonly Column<R>[], opts: CSVOptions<R> = {}): string {
-  const { bom = false, formatted = false, separator = ",", eol = "\r\n", header = true, safe = true, format = (r: R, c: Column<R>) => rawValue(valueOf(r, c)) } = opts;
+  const { bom = false, formatted = false, separator = ",", eol = "\r\n", header = true, safe = true, format = formatValue } = opts;
   const cols = exportable(columns);
   const lines: string[] = [];
   if (header) lines.push(cols.map((c) => csvField(c.label ?? c.key, separator, safe)).join(separator));
@@ -39,11 +54,12 @@ export function toCSV<R>(rows: readonly R[], columns: readonly Column<R>[], opts
 
 /** Rows to a JSON array of objects keyed by column key (raw values unless `formatted`; `export: false` columns are left out). */
 export function toJSON<R>(rows: readonly R[], columns: readonly Column<R>[], opts: JSONOptions<R> = {}): string {
-  const { formatted = false, format = (r: R, c: Column<R>) => rawValue(valueOf(r, c)), space = 2 } = opts;
+  const { formatted = false, format = formatValue, space = 2 } = opts;
   const cols = exportable(columns);
   const out = rows.map((r) => {
     const o: Record<string, unknown> = {};
-    for (const c of cols) { const v = c.exportValue ? c.exportValue(r) : formatted ? format(r, c) : valueOf(r, c); o[String(c.key)] = v === undefined ? null : v; }
+    // a computed column (exportValue, no key) is keyed by its label, as in the CSV header
+    for (const c of cols) { const v = c.exportValue ? c.exportValue(r) : formatted ? format(r, c) : valueOf(r, c); o[String(c.key ?? c.label)] = v === undefined ? null : v; }
     return o;
   });
   return JSON.stringify(out, null, space);

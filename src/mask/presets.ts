@@ -60,18 +60,20 @@ export function plateTR(): Mask {
 
 const POSTAL: Record<string, string> = {
   TR: "99999", US: "99999[-9999]", DE: "99999", FR: "99999", IT: "99999", ES: "99999", NL: "9999 AA", BE: "9999", AT: "9999",
-  CH: "9999", PL: "99-999", PT: "9999-999", SE: "999 99", JP: "999-9999", CA: "A9A 9A9", BR: "99999-999", IN: "999999", AZ: "AZ 9999",
+  CH: "9999", PL: "99-999", PT: "9999-999", SE: "999 99", JP: "999-9999", CA: "A9A 9A9", BR: "99999-999", IN: "999999", AZ: "\\A\\Z 9999",
 };
 /** Postal code of a country ("TR" by default: 5 digits; "US": 12345[-6789]; "CA": "A1A 1A1"…). */
 export function postalCode(o: { country?: string | undefined } = {}): Mask {
   const c = (o.country ?? "TR").toUpperCase();
-  return pattern(POSTAL[c] ?? "*{3,10}", { name: c, autocomplete: "postal-code", hint: POSTAL[c]?.replace(/[[\]]/g, ""), locale: "en" });
+  return pattern(POSTAL[c] ?? "*{3,10}", { name: c, autocomplete: "postal-code", hint: POSTAL[c]?.replace(/[[\]\\]/g, ""), locale: "en" });
 }
 
 /** E-mail address field: no spaces, at most 254 characters, the format checked when the text is finished. The case is left as typed. */
 export function email(): Mask {
   return text({
     name: "email", allow: /^[^\s]$/u, inputmode: "email", autocomplete: "email", max: 254,
+    // the domain is case-insensitive: kept in lower case (the local part is left as typed)
+    accept: (raw) => { const i = raw.lastIndexOf("@"); return i < 0 ? true : raw.slice(0, i + 1) + raw.slice(i + 1).toLowerCase(); },
     check: (raw) => msg(emailOk(raw), () => t`Enter a valid email address`),
   });
 }
@@ -294,12 +296,12 @@ export function macAddress(): Mask {
   return pattern("HH:HH:HH:HH:HH:HH", { name: "mac", tokens: { H: HEX }, inputmode: "text", hint: "00:1A:2B:3C:4D:5E", prepare: (s) => s.replace(/[^0-9a-f]/gi, "") });
 }
 
-/** Hex color written "#RRGGBB"; 3 ("#RGB"), 6 and 8 digits ("#RRGGBBAA") are valid, other lengths are reported. */
+/** Hex color written "#RRGGBB"; 3 ("#RGB"), 4 ("#RGBA"), 6 and 8 digits ("#RRGGBBAA") are valid, other lengths are reported. */
 export function hexColor(): Mask {
   return pattern("#HHH[HHH][HH]", {
     name: "color", tokens: { H: HEX }, inputmode: "text", hint: "#FF8800",
-    toValue: (raw) => (raw.length === 3 || raw.length === 6 || raw.length === 8 ? `#${raw}` : ""),
-    check: (raw) => msg([3, 6, 8].includes(raw.length), () => t`Use a #RRGGBB color`),
+    toValue: (raw) => ([3, 4, 6, 8].includes(raw.length) ? `#${raw}` : ""),
+    check: (raw) => msg([3, 4, 6, 8].includes(raw.length), () => t`Use a #RRGGBB color`),
   });
 }
 

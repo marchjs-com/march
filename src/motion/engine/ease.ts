@@ -42,6 +42,7 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
 /** A stepped easing: the value jumps through `n` equal stages instead of gliding (CSS `steps(n, position)`), e.g. for sprite sheets. `position` says where each jump happens (default "end"). */
 export function steps(n: number, pos: "start" | "end" | "jump-start" | "jump-end" | "jump-none" | "jump-both" = "end"): Ease {
   const p = pos === "start" ? "jump-start" : pos === "end" ? "jump-end" : pos;
+  n = Math.max(p === "jump-none" ? 2 : 1, n | 0); // CSS's minimum (jump-none needs 2): no 0 / NaN steps
   const jumps = p === "jump-none" ? n - 1 : p === "jump-both" ? n + 1 : n;
   return make((t) => {
     if (t >= 1) return 1;

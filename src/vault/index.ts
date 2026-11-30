@@ -177,7 +177,7 @@ export function createVault(opts: VaultOptions = {}): Vault {
     async create(passphrase, o) {
       await ready;
       if (await meta.get("meta")) throw new VaultError("exists", "march/vault: the vault exists (unlock it, or reset)");
-      if (passphrase.length < minLength) throw new VaultError("short", `march/vault: the passphrase needs ${minLength}+ characters`);
+      if (passLength(passphrase) < minLength) throw new VaultError("short", `march/vault: the passphrase needs ${minLength}+ characters`);
       const iterations = opts.iterations ?? 600_000, salt = rand(16), more = extra(passphrase, o?.hint);
       const fresh: Keys = {
         dek: await subtle().generateKey(AES, true, ["encrypt", "decrypt"]) as CryptoKey,
@@ -194,11 +194,12 @@ export function createVault(opts: VaultOptions = {}): Vault {
       await ready;
       const m = await meta.get("meta");
       if (!m) throw new VaultError("missing", "march/vault: no vault yet (create it)");
-      if (keys) { arm(); return true; }
       const left = m.until - Date.now();
       if (left > 0) throw new VaultError("wait", `march/vault: too many wrong tries; wait ${Math.ceil(left / 1000)} s`, left);
+      // checked even while open (keys in memory): a wrong passphrase is never "true"
       try {
-        keys = await unwrap(await wrappingKey(passphrase, m.salt, m.iterations), m);
+        const got = await unwrap(await wrappingKey(passphrase, m.salt, m.iterations), m);
+        keys ??= got;
       } catch {
         const fails = m.fails + 1, next = { ...m, fails, until: Date.now() + unlockDelay(fails) };
         await meta.put(next, "meta");
@@ -246,7 +247,7 @@ export function createVault(opts: VaultOptions = {}): Vault {
     },
     async changePassphrase(current, next, o) {
       await ready;
-      if (next.length < minLength) throw new VaultError("short", `march/vault: the passphrase needs ${minLength}+ characters`);
+      if (passLength(next) < minLength) throw new VaultError("short", `march/vault: the passphrase needs ${minLength}+ characters`);
       const more = extra(next, o?.hint);
       const m = await meta.get("meta");
       if (!m) throw new VaultError("missing", "march/vault: no vault yet");

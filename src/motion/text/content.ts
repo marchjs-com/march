@@ -39,7 +39,11 @@ export const typewriter = (el: El, o: TypeOptions = {}): TextAnimation => ticker
   };
 });
 
-export interface CycleOptions extends TextOptions {
+// the whole word changes at once: no split unit, no stagger between parts
+export interface CycleOptions extends Omit<TextOptions, "by" | "stagger" | "from" | "duration"> {
+  /** Change time (ms): one character typed or deleted (typeLoop, default 70); the roll / blend from one word to the
+   *  next (wordCycle, morph, default 500). */
+  duration?: number;
   /** The words to cycle through (default: the element's text split at "|"). */
   words?: string[];
   /** Time each word stays (ms). */
@@ -49,7 +53,7 @@ const wordsOf = (s: SplitText, o: CycleOptions): string[] => (o.words?.length ? 
 
 /** Types a word, deletes it, types the next one: forever. */
 export const typeLoop = (el: El, o: CycleOptions = {}): TextAnimation => {
-  const hold = o.hold ?? 1200, speed = 70;
+  const hold = o.hold ?? 1200, speed = Math.max(1, o.duration ?? 70);
   return run(el, { ...o, by: "word" }, { iterations: Infinity, keep: true }, (s, tl) => {
     const words = wordsOf(s, o).map(graphemes);
     srOf(s).textContent = words.map((w) => w.join("")).join(", ");
@@ -173,10 +177,10 @@ function stack(s: SplitText, words: string[]): HTMLElement[] {
 function cycle(el: El, o: CycleOptions, show: (spans: HTMLElement[], i: number, t: number, w: number) => void): TextAnimation {
   return run(el, { ...o, by: "word" }, { iterations: Infinity, keep: true }, (s, tl) => {
     const spans = stack(s, wordsOf(s, o));
-    const each = (o.hold ?? 1600) + 500, total = each * spans.length;
+    const change = Math.max(1, o.duration ?? 500), each = (o.hold ?? 1600) + change, total = each * spans.length;
     const st = { t: 0 };
     tl.add(st, { t: [0, total] }, { at: 0, duration: total, easing: "linear", iterations: o.iterations ?? Infinity });
-    const draw = (): void => { const i = Math.min(spans.length - 1, Math.floor(st.t / each)); show(spans, i, (st.t - i * each) / each, 500 / each); };
+    const draw = (): void => { const i = Math.min(spans.length - 1, Math.floor(st.t / each)); show(spans, i, (st.t - i * each) / each, change / each); };
     tl.onUpdate = draw;
     draw();
   });

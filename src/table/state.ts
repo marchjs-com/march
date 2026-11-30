@@ -1,14 +1,14 @@
 // createTable(): headless table state — data (client rows or server source), sorting, filtering, search, paging,
 // selection, expansion, inline edit, column layout, saved views, URL sync and export. <Table> renders it; you can too.
 import { signal, computed, effect, untrack, batch, onCleanup, createRoot, type Accessor, type Signal } from "../core/reactive.ts";
-import { applyPipe } from "../core/pipes.ts";
 import { t, locale } from "../core/i18n.ts";
 import { query as dataQuery, type QueryOptions } from "../data/query.ts";
 import { setQuery } from "../router/router.ts";
 import type { Schema } from "../schema/index.ts";
 import { fold, prop, valueOf, optionsOf, optionLabels, filterFn, isEmptyFilter, describeFilter, sortRows, encodeFilter, decodeFilter } from "./filters.ts";
 import type { Column, ColumnInput, TableColumn, FilterOption, Pin, Row, SortDir, SortSpec } from "./filters.ts";
-import { toCSV, toJSON, download, type CSVOptions, type JSONOptions } from "./export.ts";
+import { toCSV, toJSON, download, formatValue, type CSVOptions, type JSONOptions } from "./export.ts";
+export { formatValue };
 import { clamp, uid, load, save, debounce, type Handler } from "../core/util.ts";
 import { createSelection } from "../core/selection.ts";
 
@@ -30,19 +30,6 @@ export function column<R = Row>(c: ColumnInput<R>): TableColumn<R> {
   const d = (typeof c === "string" ? { key: c } : c) as Column<R>;
   const filter = d.filter === true ? "text" : d.filter ?? null;
   return { sortable: d.key != null || !!d.sortValue, searchable: d.key != null && filter !== "range" && filter !== "dateRange", minWidth: 48, ...d, align: d.align ?? defaultAlign({ ...d, filter }), filter, label: d.label ?? titleCase(d.key ?? "") };
-}
-
-/** Display text of a cell: `format` (fn | pipe name | [pipe, ...args]), option labels, Yes/No, lists. */
-export function formatValue<R>(row: R, col: Column<R>): unknown {
-  const v = valueOf(row, col), f = col.format;
-  if (typeof f === "function") return f(v, row);
-  if (typeof f === "string") return applyPipe(f, v);
-  if (Array.isArray(f)) { const [name, ...args] = f as readonly [string, ...unknown[]]; return applyPipe(name, v, ...args); }
-  if (col.options) { const o = optionsOf(col).find((x) => x.value === v); if (o) return o.label; }
-  if (typeof v === "boolean") return v ? t`Yes` : t`No`;
-  if (Array.isArray(v)) return v.join(", ");
-  if (v instanceof Date) return applyPipe("date", v);
-  return v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
 }
 
 /** Server request parameters before `paramNames` (see mapParams). */

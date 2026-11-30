@@ -71,14 +71,17 @@ export function themeWave(change: () => void, o: ThemeWaveOptions = {}, taken?: 
   return vt.finished.catch(() => undefined).then(() => { if (!--running) root.removeAttribute("data-m-wave"); });
 }
 
+let installed: (() => void) | null = null;
 /**
  * From now on every page-wide restyle (setTheme, setColorTheme, setAccent — so ThemeMenu, ThemePicker, ThemeToggle,
  * AccentPicker and your own calls) runs as a wave, from the point that was pressed last (a click, a tap, or the
  * focused control for a key press). A painted shape's part is loaded ahead. Returns a function that turns it off.
+ * Installing again replaces the previous wave (its listeners go with it).
  */
 export function installThemeWave(o: Omit<ThemeWaveOptions, "origin"> = {}): () => void {
   const view = globalThis.document;
   if (!view) return () => undefined;
+  installed?.();
   // a painted shape: its part and the copy's styles are made ahead; the copy of the old look is taken before a setter
   // changes anything (prepare), so the controls showing the choice keep their old state on it
   const painted = !!o.shape && o.shape !== "circle";
@@ -98,5 +101,6 @@ export function installThemeWave(o: Omit<ThemeWaveOptions, "origin"> = {}): () =
   view.addEventListener("keydown", key, { capture: true, passive: true });
   // a press counts for a while: a theme's stylesheet may still be loading when the choice is made
   const off = setRestyleTransition((apply) => { const t = taken; taken = null; void themeWave(apply, { ...o, origin: last && Date.now() - last.at < 5000 ? last : null }, t); }, painted ? prepare : undefined);
-  return () => { off(); view.removeEventListener("pointerdown", press, { capture: true }); view.removeEventListener("keydown", key, { capture: true }); };
+  const stop = (): void => { if (installed === stop) installed = null; off(); view.removeEventListener("pointerdown", press, { capture: true }); view.removeEventListener("keydown", key, { capture: true }); };
+  return (installed = stop);
 }

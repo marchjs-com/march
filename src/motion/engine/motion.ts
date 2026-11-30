@@ -52,13 +52,13 @@ export function defineMotion(ext: MotionExtension): void {
 interface VT { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void>; skipTransition?: () => void }
 /**
  * Run a DOM update as a View Transition where supported (the browser animates old → new snapshots on the
- * compositor); without support, with reduced motion or while paused, the update simply runs.
+ * compositor); without support, with reduced motion or while paused, the update simply runs. Either way an error
+ * thrown by `update` rejects the returned promise.
  */
 export async function viewTransition(update: () => void | Promise<void>): Promise<void> {
   const doc = globalThis.document as Document & { startViewTransition?: (cb: () => void | Promise<void>) => VT };
   if (!doc?.startViewTransition || reducedNow() || pausedNow()) { await update(); return; }
   const vt = doc.startViewTransition(update);
   vt.ready.catch(() => undefined);
-  await vt.updateCallbackDone.catch(() => undefined);
-  await vt.finished.catch(() => undefined);
+  try { await vt.updateCallbackDone; } finally { await vt.finished.catch(() => undefined); }
 }

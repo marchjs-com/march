@@ -1,5 +1,5 @@
-// Enter/leave transitions for the `transition:` directive: fade, slide, scale, blur, fly. Registered when
-// march/motion is imported. Leaving elements stay in the DOM until their animation finished.
+// Enter/leave transitions for the `transition:` directive: fade, slide, scale, blur, fly. Registered by
+// installTransitions() (or import "march/motion/install"). Leaving elements stay in the DOM until their animation finished.
 import { registerTransition } from "../dom/h.ts";
 import { animate, type Frames } from "./animate.ts";
 
