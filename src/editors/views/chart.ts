@@ -32,7 +32,7 @@ export function ChartFile(props: { file: AppFile; ctx: EditorMountContext }): un
     parse: (text) => { const v = JSON.parse(text) as ChartDoc; if (!v || !Array.isArray(v.labels) || !Array.isArray(v.series)) throw new Error(t`A chart needs "labels" and "series".`); return v; },
     serialize: (d) => stableJson(d, { order: ["kind", "title", "stacked", "labels", "series", "name", "values"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, {
+  return DocGuard({
     doc, ctx: props.ctx,
     children: (value: () => ChartDoc) => {
       const rows = computed(() => rowsOf(value()));

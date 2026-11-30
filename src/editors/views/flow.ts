@@ -34,7 +34,7 @@ export function FlowFile(props: { file: AppFile; ctx: EditorMountContext }): unk
     parse: (text) => { const v = JSON.parse(text) as FlowDoc; const e = validateFlow(v); if (e.length) throw new Error(e[0]); return v; },
     serialize: (d) => stableJson(noView(d), { order: ["schema", "name", "nodes", "edges", "groups", "id", "type", "label", "x", "y", "data", "from", "to"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, {
+  return DocGuard({
     doc, ctx: props.ctx,
     children: (value: () => FlowDoc) => {
       const first = untrack(value);

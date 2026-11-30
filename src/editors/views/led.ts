@@ -5,6 +5,7 @@
 import { h } from "../../dom/h.ts";
 import { signal, computed, untrack, effect, onCleanup } from "../../core/reactive.ts";
 import { t } from "../../core/i18n.ts";
+import { isActivateKey } from "../../ui/behave.ts";
 import { LedMatrix } from "../../components/media/led-matrix/index.ts";
 import { ledArt } from "../../components/media/led-matrix/frame.ts";
 import type { LedSprite } from "../../components/media/pixel-sprite/sprites.ts";
@@ -56,7 +57,7 @@ function Painter(props: { doc: EditorDoc<Sprite>; value: () => Sprite }): Elemen
       ref: (b: HTMLElement) => { effect(() => { const ch = current()[y]?.[x] ?? "."; if (ch === ".") b.style.removeProperty("--m-ed-c"); else b.style.setProperty("--m-ed-c", palette()[ch] ?? "var(--m-accent)"); }); },
       "on:keydown": (e: KeyboardEvent) => {
         const mv: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-        if (e.key === " " || e.key === "Enter") { e.preventDefault(); put(x, y, current()[y]?.[x] === untrack(ink)); return; }
+        if (isActivateKey(e)) { e.preventDefault(); put(x, y, current()[y]?.[x] === untrack(ink)); return; }
         const d = mv[e.key]; if (!d) return;
         e.preventDefault();
         (grid.querySelector(`[data-x="${Math.min(w - 1, Math.max(0, x + d[0]))}"][data-y="${Math.min(hh - 1, Math.max(0, y + d[1]))}"]`) as HTMLElement | null)?.focus();
@@ -68,7 +69,7 @@ function Painter(props: { doc: EditorDoc<Sprite>; value: () => Sprite }): Elemen
     h("div", { class: "m-ed-pad m-ed-led-paint" },
       h("div", { class: "m-ed-led-inks", role: "radiogroup", "aria-label": t`Colors` },
         () => Object.entries(palette()).map(([k, c]) => h("span", { class: () => (ink() === k ? "m-ed-led-ink is-on" : "m-ed-led-ink") },
-          h("button", { type: "button", role: "radio", "aria-checked": () => String(ink() === k), "aria-label": `${k} ${c}`, class: "m-ed-led-chip", ref: (b: HTMLElement) => b.style.setProperty("--m-ed-c", c), onclick: () => ink.set(k) }, k),
+          h("button", { type: "button", role: "radio", "aria-checked": () => String(ink() === k), "aria-label": `${k} ${c}`, class: "m-ed-led-chip", ref: (b: HTMLElement) => b.style.setProperty("--m-ed-c", c), onClick: () => ink.set(k) }, k),
           h(ColorInput, { value: c, onChange: (v: string) => set((s) => ({ ...s, palette: { ...s.palette, [k]: v } }), t`Change color`, `c${k}`), "aria-label": t`Color ${k}` }))),
         h(IconButton, { icon: plus, size: "sm", variant: "ghost", label: t`Add color`, onClick: newColor })),
       grid,
@@ -76,7 +77,7 @@ function Painter(props: { doc: EditorDoc<Sprite>; value: () => Sprite }): Elemen
     h("div", { class: "m-ed-view m-ed-led-side" },
       h(LedMatrix, { get frame() { return ledArt(current(), palette()); }, label: t`Frame preview` }),
       h("div", { class: "m-ed-led-frames", role: "tablist", "aria-label": t`Frames` },
-        () => frames().map((f, i) => h("button", { type: "button", role: "tab", class: "m-ed-led-thumb", "aria-selected": () => String(frame() === i), onclick: () => frame.set(i), "aria-label": t`Frame ${i + 1}` },
+        () => frames().map((f, i) => h("button", { type: "button", role: "tab", class: "m-ed-led-thumb", "aria-selected": () => String(frame() === i), onClick: () => frame.set(i), "aria-label": t`Frame ${i + 1}` },
           h(LedMatrix, { frame: ledArt(f, untrack(palette)), label: "" })))),
       h("div", { class: "m-ed-i18n-add" },
         h(Button, { size: "sm", icon: plus, onClick: () => { set((s) => ({ ...s, frames: [...s.frames, fit([], ...sizeOf(s))] }), t`Add frame`); frame.set(untrack(frames).length); } }, t`Frame`),
@@ -98,5 +99,5 @@ export function LedFile(props: { file: AppFile; ctx: EditorMountContext }): unkn
     },
     serialize: (s) => stableJson(s, { order: ["w", "h", "fps", "loop", "palette", "frames"], width: 120 }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => Sprite) => h(Painter, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => Sprite) => h(Painter, { doc, value }) });
 }

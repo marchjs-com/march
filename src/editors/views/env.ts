@@ -82,5 +82,5 @@ function EnvList(props: { doc: EditorDoc<EnvLine[]>; value: () => EnvLine[] }): 
 export function EnvFile(props: { file: AppFile; ctx: EditorMountContext }): unknown {
   // the lines keep their ids while the text is the editor's own; an outside edit reads them again
   const doc = createEditorDoc<EnvLine[]>(props.file, { parse: parseEnv, serialize: serializeEnv });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => EnvLine[]) => h(EnvList, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => EnvLine[]) => h(EnvList, { doc, value }) });
 }

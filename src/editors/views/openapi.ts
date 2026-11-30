@@ -91,5 +91,5 @@ export function OpenApiFile(props: { file: AppFile; ctx: EditorMountContext }): 
     },
     serialize: (d) => stableJson(d, { order: ["openapi", "swagger", "info", "servers", "tags", "paths", "components", "title", "version", "description", "summary", "operationId", "parameters", "requestBody", "responses"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => OpenApiDoc) => h(Api, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => OpenApiDoc) => h(Api, { doc, value }) });
 }

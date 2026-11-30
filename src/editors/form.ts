@@ -262,8 +262,25 @@ function itemsControl(s: EditorSchema): PropertyControl {
   };
 }
 
+/** Props of FormFields. */
+export interface FormFieldsProps {
+  /** The object schema whose fields are drawn. @tr Alanları çizilen nesne şeması. */
+  schema: EditorSchema;
+  /** Order, groups and widgets. @tr Sıra, gruplar ve denetimler. */
+  ui?: EditorDef["ui"];
+  /** The edited object (a getter). @tr Düzenlenen nesne (bir erişimci). */
+  value: () => Values;
+  /** Called with the new object on every edit. @tr Her düzenlemede yeni nesneyle çağrılır. */
+  onChange: (v: Values) => void;
+  /** Stacked labels, no search, group tools or change marks (a nested form). @tr Üst üste etiketler; arama, grup araçları ve değişiklik işaretleri yok (iç içe form). */
+  compact?: boolean;
+  /** Accessible name of the fields. @tr Alanların erişilebilir adı. */
+  label?: string;
+  /** Own widgets by name (they win over `WIDGETS`). @tr Ada göre kendi denetimlerin (`WIDGETS`'in önüne geçer). */
+  components?: Record<string, PropertyControl>;
+}
 /** The fields of a schema as a compact PropertyGrid (no header, history or footer): a nested editor's body. */
-export function FormFields(props: { schema: EditorSchema; ui?: EditorDef["ui"]; value: () => Values; onChange: (v: Values) => void; compact?: boolean; label?: string; components?: Record<string, PropertyControl> }): unknown {
+export function FormFields(props: FormFieldsProps): unknown {
   const rows = rowsOf({ schema: props.schema, ...(props.ui ? { ui: props.ui } : {}) }, props.components ? { components: props.components } : {});
   const flat = computed((): Values => { const v = props.value() ?? {}; return Object.fromEntries(rows.map((r) => [r.key, getPath(v, r.key.split("."))])); });
   return h(PropertyGrid, {
@@ -287,8 +304,21 @@ const defaultViews: ViewResolver = async (name) => {
   return typeof m[name] === "function" ? (m[name] as (p: Record<string, unknown>) => unknown) : undefined;
 };
 
+/** Props of FormEditor. */
+export interface FormEditorProps {
+  /** The form editor definition (march.editor/1). @tr Form düzenleyici tanımı (march.editor/1). */
+  def: EditorDef;
+  /** The edited object (a getter). @tr Düzenlenen nesne (bir erişimci). */
+  value: () => Values;
+  /** Called with the new object on every edit. @tr Her düzenlemede yeni nesneyle çağrılır. */
+  onChange: (v: Values) => void;
+  /** Where `view` components come from (default: March's components). @tr `view` bileşenlerinin kaynağı (varsayılan: March bileşenleri). */
+  views?: ViewResolver;
+  /** Own widgets by name. @tr Ada göre kendi denetimlerin. */
+  components?: Record<string, PropertyControl>;
+}
 /** A form editor over a document: the form, its problems and the live view. */
-export function FormEditor(props: { def: EditorDef; value: () => Values; onChange: (v: Values) => void; views?: ViewResolver; components?: Record<string, PropertyControl> }): Element {
+export function FormEditor(props: FormEditorProps): Element {
   const def = props.def;
   const problems = computed(() => validateJson(props.value(), def.schema as unknown as JsonSchema).slice(0, 6));
   const form = h("div", { class: "m-edf" },
@@ -319,10 +349,23 @@ const objectFormat: DocFormat<Values> = {
   serialize: (v) => stableJson(v),
 };
 
+/** Props of FormFile. */
+export interface FormFileProps {
+  /** The file (its text and setter). @tr Dosya (metni ve yazıcısı). */
+  file: AppFile;
+  /** The form editor definition. @tr Form düzenleyici tanımı. */
+  def: EditorDef;
+  /** The mount context (text view switch). @tr Bağlama bağlamı (metin görünümüne geçiş). */
+  ctx?: EditorMountContext;
+  /** Where `view` components come from. @tr `view` bileşenlerinin kaynağı. */
+  views?: ViewResolver;
+  /** Own widgets by name. @tr Ada göre kendi denetimlerin. */
+  components?: Record<string, PropertyControl>;
+}
 /** A form editor's view of a file (with its own undo / redo and the "fix in the text view" guard). */
-export function FormFile(props: { file: AppFile; def: EditorDef; ctx?: EditorMountContext; views?: ViewResolver; components?: Record<string, PropertyControl> }): Element {
+export function FormFile(props: FormFileProps): Element {
   const doc = createEditorDoc(props.file, { ...objectFormat, serialize: (v) => stableJson(v, { order: props.def.ui?.order ?? Object.keys(props.def.schema.properties ?? {}) }) });
-  return h(DocGuard as (p: Record<string, unknown>) => Element, {
+  return DocGuard({
     doc, ...(props.ctx ? { ctx: props.ctx } : {}),
     children: (value: () => Values) => h(FormEditor, { def: props.def, value, onChange: (v: Values) => doc.set(v, { label: t`Edit ${titleOf(props.def)}`, merge: "form" }), ...(props.views ? { views: props.views } : {}), ...(props.components ? { components: props.components } : {}) }),
   }) as Element;

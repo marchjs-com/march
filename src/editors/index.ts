@@ -284,8 +284,21 @@ export function createEditorDoc<T>(file: AppFile, format: DocFormat<T>): EditorD
   };
 }
 
+/** Props of DocGuard. */
+export interface DocGuardProps<T> {
+  /** The document the editor shows. @tr Düzenleyicinin gösterdiği belge. */
+  doc: EditorDoc<T>;
+  /** The mount context (its "fix in the text view" button). @tr Bağlama bağlamı ("metin görünümünde düzelt" düğmesi için). */
+  ctx?: EditorMountContext;
+  /** Draws the editor with the document's last valid value. @tr Düzenleyiciyi belgenin son geçerli değeriyle çizer. */
+  children: (value: () => T) => unknown;
+  /** Extra tools beside Undo / Redo in the bar. @tr Çubukta Geri al / Yinele'nin yanındaki ek araçlar. */
+  tools?: unknown;
+  /** Own texts of the broken-text note. @tr Bozuk metin notunun kendi metinleri. */
+  labels?: { broken?: string; fix?: string };
+}
 /** An editor's body guarded by its document: a file that does not parse shows why, with the way to the text view. */
-export function DocGuard<T>(props: { doc: EditorDoc<T>; ctx?: EditorMountContext; children: (value: () => T) => unknown; tools?: unknown; labels?: { broken?: string; fix?: string } }): Element {
+export function DocGuard<T>(props: DocGuardProps<T>): Element {
   const d = props.doc;
   const ok = computed(() => d.value() !== null);
   return h("div", { class: "m-ed-doc", "on:keydown": (e: KeyboardEvent) => onUndoKeys(e, d) },

@@ -46,5 +46,5 @@ export function MockFile(props: { file: AppFile; ctx: EditorMountContext }): unk
     },
     serialize: (d) => stableJson(d),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => Mock) => h(Collections, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => Mock) => h(Collections, { doc, value }) });
 }

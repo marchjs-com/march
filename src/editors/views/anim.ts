@@ -25,7 +25,7 @@ export function AnimFile(props: { file: AppFile; ctx: EditorMountContext }): unk
     parse: (text) => { const v = JSON.parse(text) as TimelineModel; const e = checkTimeline(v); if (e) throw new Error(e); return v; },
     serialize: (m) => stableJson(m, { order: ["duration", "tracks", "id", "target", "prop", "color", "keys", "at", "value", "easing"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, {
+  return DocGuard({
     doc, ctx: props.ctx,
     children: (value: () => TimelineModel) => h("div", { class: "m-ed-pad" },
       h(KeyframeTimeline, { get value() { return value(); }, onChange: (m: TimelineModel) => doc.set(structuredClone(m), { label: t`Edit animation`, merge: "anim" }), loop: true })),

@@ -10,7 +10,7 @@
 // own visual editor). Form editors (march.editor/1, the same format a project's *.editor.json uses): .seo.json,
 // .routes.json, march.project.json, .db.json, .palette.json, .easing.json, .icons.json.
 import { defineFileType, stableJson, type FileTypeSpec } from "./index.ts";
-import { editorJsonType, defaultsOf, type EditorDef } from "./form.ts";
+import { editorJsonType, type EditorDef } from "./form.ts";
 
 type View = { [k: string]: (p: { file: import("./index.ts").AppFile; ctx: import("./index.ts").EditorMountContext }) => unknown };
 /** A file type whose editor is the export `name` of a lazily loaded module. */
@@ -19,11 +19,13 @@ const custom = (o: Omit<FileTypeSpec<View>, "mount" | "load">, load: () => Promi
 const json = (v: unknown): (() => string) => () => stableJson(v);
 
 // ------------------------------------------------------------------------------------------------- custom editors
+/** .theme.json: a theme draft in the ThemeEditor with its live preview. */
 export const themeType = custom({
   id: "theme", title: "Tema · Theme", match: { suffix: [".theme.json"] }, description: "Colors, type, shape and motion of a theme with a live preview",
   newFile: [{ title: "Tema", name: "brand.theme.json", group: "Tasarım", text: json({ name: "My theme", light: {}, dark: {} }) }],
 }, () => import("./views/theme.ts"), "ThemeFile");
 
+/** .anim.json: keyframe tracks in the KeyframeTimeline. */
 export const animType = custom({
   id: "anim", title: "Animasyon · Animation", match: { suffix: [".anim.json"] }, description: "Keyframe tracks played with the motion engine",
   newFile: [{ title: "Animasyon", name: "intro.anim.json", group: "Tasarım", text: json({ duration: 1600, tracks: [
@@ -32,16 +34,19 @@ export const animType = custom({
   ] }) }],
 }, () => import("./views/anim.ts"), "AnimFile");
 
+/** .flow.json: a march.flow/v1 document on the FlowCanvas with its palette. */
 export const flowType = custom({
   id: "flow", title: "Akış · Flow", match: { suffix: [".flow.json"] }, description: "A node flow (march.flow/v1) on the canvas",
   newFile: [{ title: "Akış", name: "orders.flow.json", group: "Veri", text: json({ schema: "march.flow/v1", name: "New flow", nodes: [], edges: [] }) }],
 }, () => import("./views/flow.ts"), "FlowFile");
 
+/** .i18n.json: every key and language in one translation table. */
 export const i18nType = custom({
   id: "i18n", title: "Çeviriler · Translations", match: { suffix: [".i18n.json"] }, description: "Every key and language in one table; missing texts marked",
   newFile: [{ title: "Çeviriler", name: "app.i18n.json", group: "Veri", text: json({ en: { hello: "Hello" }, tr: { hello: "Merhaba" } }) }],
 }, () => import("./views/i18n.ts"), "I18nFile");
 
+/** openapi.json / .api.json: the API info and its endpoints. */
 export const openApiType = custom({
   id: "openapi", title: "API · OpenAPI", match: { suffix: [".api.json"], names: ["openapi.json"] }, description: "API info and endpoints",
   // an .api.json that is not OpenAPI (another tool's) passes to the next type
@@ -49,11 +54,13 @@ export const openApiType = custom({
   newFile: [{ title: "API (OpenAPI)", name: "openapi.json", group: "Veri", text: json({ openapi: "3.1.0", info: { title: "My API", version: "1.0.0" }, paths: { "/items": { get: { summary: "List items", responses: { "200": { description: "OK" } } } } } }) }],
 }, () => import("./views/openapi.ts"), "OpenApiFile");
 
+/** .env files: variables with masked values, comments kept. */
 export const envType = custom({
   id: "env", title: "Ortam · Environment", match: { names: [".env"], regex: /(^|\/)\.env\.[\w.-]+$/ }, description: "Variables with masked values",
   newFile: [{ title: "Ortam değişkenleri", name: ".env.example", group: "Proje", text: () => "# Copy to .env and fill in\nAPI_URL=https://api.example.com\nAPI_KEY=\n" }],
 }, () => import("./views/env.ts"), "EnvFile");
 
+/** .srt / .vtt / .lrc: caption and lyrics cues with their timing. */
 export const captionsType = custom({
   id: "captions", title: "Altyazı · Captions", match: { suffix: [".srt", ".vtt", ".lrc"] }, description: "Cue timing and text (SRT, WebVTT, LRC lyrics)",
   newFile: [
@@ -63,21 +70,25 @@ export const captionsType = custom({
   ],
 }, () => import("./views/captions.ts"), "CaptionsFile");
 
+/** .led.json: LED pixel art, frame by frame, with a live LED preview. */
 export const ledType = custom({
   id: "led", title: "LED çizimi · LED sprite", match: { suffix: [".led.json"] }, description: "Pixel art for LED boards, frame by frame",
   newFile: [{ title: "LED çizimi", name: "heart.led.json", group: "Medya", text: () => stableJson({ fps: 4, palette: { r: "#ff3b5c" }, frames: [[".rr.rr..", "rrrrrrr.", "rrrrrrr.", ".rrrrr..", "..rrr...", "...r....", "........", "........"]] }, { width: 120 }) }],
 }, () => import("./views/led.ts"), "LedFile");
 
+/** .chart.json: chart data in a form with the live chart beside it. */
 export const chartType = custom({
   id: "chart", title: "Grafik · Chart", match: { suffix: [".chart.json"] }, description: "Chart data with the live chart beside it",
   newFile: [{ title: "Grafik", name: "sales.chart.json", group: "Veri", text: json({ kind: "bar", title: "Sales", labels: ["Q1", "Q2", "Q3", "Q4"], series: [{ name: "2026", values: [12, 18, 15, 24] }] }) }],
 }, () => import("./views/chart.ts"), "ChartFile");
 
+/** .mock.json: record collections of a mock backend in the TreeEditor. */
 export const mockType = custom({
   id: "mock", title: "Örnek veri · Mock data", match: { suffix: [".mock.json"] }, description: "Collections of records for a mock backend",
   newFile: [{ title: "Örnek veri", name: "seed.mock.json", group: "Veri", text: json({ users: [{ id: 1, name: "Ada" }, { id: 2, name: "Can" }] }) }],
 }, () => import("./views/mock.ts"), "MockFile");
 
+/** .editor.json: the visual editor of a march.editor/1 form editor definition. */
 export const editorDefType = custom({
   id: "editor-def", title: "Form düzenleyici · Form editor", match: { suffix: [".editor.json"] }, priority: 11,
   description: "Fields of a march.editor/1 form editor with its form live beside them",
@@ -137,4 +148,3 @@ export const formTypes: FileTypeSpec<undefined>[] = Object.values(FORM_DEFS).map
 export const builtinTypes: readonly FileTypeSpec<never>[] = [
   themeType, animType, flowType, i18nType, openApiType, envType, captionsType, ledType, chartType, mockType, editorDefType, ...formTypes,
 ] as unknown as readonly FileTypeSpec<never>[];
-export { defaultsOf };

@@ -11,7 +11,7 @@ export function ThemeFile(props: { file: AppFile; ctx: EditorMountContext }): un
     parse: (text) => normalizeDraft(JSON.parse(text)) ?? (() => { throw new Error(t`A theme needs "light" and "dark" colors.`); })(),
     serialize: (d) => stableJson(d, { order: ["name", "light", "dark", "type", "shape", "style", "motion"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, {
+  return DocGuard({
     doc, ctx: props.ctx,
     children: (value: () => ThemeDraft) => h(ThemeEditor, { get value() { return value(); }, onChange: (d: ThemeDraft) => doc.set(d, { label: t`Edit theme`, merge: "theme" }), storageKey: false }),
   });

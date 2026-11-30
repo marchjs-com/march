@@ -125,5 +125,5 @@ const cx2 = (...c: string[]): string => c.filter(Boolean).join(" ");
 export function CaptionsFile(props: { file: AppFile; ctx: EditorMountContext }): unknown {
   const f = formatOf(props.file.path);
   const doc = createEditorDoc<CaptionDoc>(props.file, { parse: (text) => parseCaptions(text, f), serialize: serializeCaptions });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => CaptionDoc) => h(CueList, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => CaptionDoc) => h(CueList, { doc, value }) });
 }

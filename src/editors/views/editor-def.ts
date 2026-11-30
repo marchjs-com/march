@@ -115,5 +115,5 @@ export function EditorDefFile(props: { file: AppFile; ctx: EditorMountContext })
     parse: (text) => { const v = JSON.parse(text) as Obj; if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error(t`An editor definition is a JSON object.`); return v; },
     serialize: (v) => stableJson(v, { order: ["format", "id", "title", "x-tr", "description", "icon", "group", "match", "schema", "ui", "view", "type", "required", "properties"] }),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => Obj) => h(DefEditor, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => Obj) => h(DefEditor, { doc, value }) });
 }

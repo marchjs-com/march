@@ -90,5 +90,5 @@ export function I18nFile(props: { file: AppFile; ctx: EditorMountContext }): unk
     parse: (text) => { const v = JSON.parse(text.trim() ? text : "{}") as I18nDoc; const e = checkI18n(v); if (e) throw new Error(e); return v; },
     serialize: (d) => stableJson(d),
   });
-  return h(DocGuard as (p: Record<string, unknown>) => unknown, { doc, ctx: props.ctx, children: (value: () => I18nDoc) => h(Table, { doc, value }) });
+  return DocGuard({ doc, ctx: props.ctx, children: (value: () => I18nDoc) => h(Table, { doc, value }) });
 }
