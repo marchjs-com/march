@@ -130,3 +130,13 @@ test("ts-worker: a project's files: `from \"./` completes its folders and files,
   assert.doesNotMatch(after, /STATS/);
   assert.match(after, /FAQ/);
 });
+
+test("ts-worker: a dependency's .d.ts files sent under /node_modules/<name>/ type its bare import", () => {
+  call("update", { path: "/node_modules/tiny-pkg/package.json", text: JSON.stringify({ name: "tiny-pkg", version: "1.0.0", types: "dist/index.d.ts" }) });
+  call("update", { path: "/node_modules/tiny-pkg/dist/index.d.ts", text: "export declare function slug(s: string): string\n" });
+  call("update", { path: "src/use.ts", text: 'import { slug } from "tiny-pkg"\nexport const a: number = slug("x")\n' });
+  const list = call("diagnostics", { path: "src/use.ts" });
+  const text = JSON.stringify(list);
+  assert.doesNotMatch(text, /Cannot find module/, text);
+  assert.match(text, /not assignable to type 'number'/, text);
+});

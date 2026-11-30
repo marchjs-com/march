@@ -100,7 +100,8 @@ function start() {
     fileExists: (p) => p === ENV || files.has(p) || typeFile(p) !== undefined || (/lib\.[\w.]*d\.ts$/.test(p) && readLib(p) !== undefined),
     readFile: (p) => (p === ENV ? envText() : files.get(p)?.text ?? typeFile(p) ?? (/lib\.[\w.]*d\.ts$/.test(p) ? readLib(p) : undefined)),
     // inside node_modules only march's folders are there (other packages: none)
-    directoryExists: (p) => !p.startsWith("/node_modules") || (typed() && (dirs.has(p.replace(/\/$/, "")) || /^\/node_modules\/march\/src\/icons\/packs\/[\w-]+$/.test(p))),
+    // a folder of node_modules: March's own types, or a package's .d.ts files the app sent (a project's dependencies)
+    directoryExists: (p) => !p.startsWith("/node_modules") || (typed() && (dirs.has(p.replace(/\/$/, "")) || /^\/node_modules\/march\/src\/icons\/packs\/[\w-]+$/.test(p))) || hasFilesIn(p),
     // the workspace's own folders and files (a project's src/, data/…): what `from "./` completes and where an
     // import's path is looked for; node_modules has only march's types (above), never listed
     getDirectories: (p) => {
@@ -123,6 +124,8 @@ const PATH_KINDS = new Set(["directory", "script", "external module name"]);
 const COMPLETE_PREFS = { includeCompletionsWithInsertText: true, includeCompletionsForModuleExports: true, includeCompletionsForImportStatements: true, importModuleSpecifierPreference: "relative", importModuleSpecifierEnding: "js" };
 /** A relative import's path from a file ("/src/main.tsx" + "./data/x" → "/src/data/x"). */
 const resolvePath = (from, rel) => { const parts = from.split("/").slice(0, -1); for (const s of rel.split("/")) { if (s === "..") parts.pop(); else if (s && s !== ".") parts.push(s); } return parts.join("/"); };
+/** Whether a file the app sent lives in folder `p` (a dependency's .d.ts files under /node_modules/<name>/). */
+const hasFilesIn = (p) => { const d = p.replace(/\/$/, "") + "/"; for (const k of files.keys()) if (k.startsWith(d)) return true; return false; };
 /** A file of the workspace for a module TypeScript names ("/src/data/faq" → "/src/data/faq.ts"). */
 const fileOf = (mod) => (files.has(mod) ? mod : [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"].map((x) => mod + x).find((x) => files.has(x)));
 /** The import a suggestion from another module needs (CodeEditor writes it at the top with the pick): a workspace file
