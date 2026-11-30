@@ -29,11 +29,16 @@ const FLOW_TAGS = new Set(["If", "Else", "For", "Switch", "Match", "Await", "Try
 const { sx: resolveSx } = await importTs(new URL("../src/core/sx.ts", import.meta.url));
 
 /** Attributes whose string value people read (collected into `texts` with the JSX text). */
-const TEXT_ATTRS = new Set(["title", "placeholder", "label", "alt", "aria-label", "aria-description", "description", "hint", "message"]);
+// the attributes and props whose text people read (i18n builds show them in the active locale; lang.json collects them):
+// the HTML ones, then the text props of components (a page's lead, a card's heading, a field's helper text…)
+const TEXT_ATTRS = new Set(["title", "placeholder", "label", "alt", "aria-label", "aria-description", "description", "hint", "message",
+  "lead", "kicker", "eyebrow", "subtitle", "heading", "caption", "summary", "tagline", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
 // an object's fields whose string is read by people (lang.json collects them): `{ label: "Enerjik", hint: "…" }`
 const TEXT_KEYS = new Set(["label", "title", "text", "message", "description", "placeholder", "hint", "caption", "subtitle", "heading", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
-const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd" };
-const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr", rd: "_rd" };
+const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd", trt: "_$trt" };
+const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr", rd: "_rd", trt: "_trt" };
+// helpers that live in another entry of the runtime than its core (`march/i18n`: the core has no room for them)
+const HELPER_ENTRY = { trt: "/i18n" };
 // Templates: a native element subtree is built once (DOM calls, no HTML strings) and cloned; only its dynamic parts
 // (bound attributes, events, refs, directives, {expressions}, components) are wired on the clone. Not templated:
 // SVG (namespace), forbidden tags (h() throws for them), spreads.
@@ -236,7 +241,9 @@ class Transformer {
     // a template its parent element took in is not referenced any more: declare only the used ones
     const tpls = [...(this.tpls ?? [])].filter(([name]) => code.includes(`${name}(`));
     if (!tpls.length) { this.helpers.delete("tpl"); this.helpers.delete("p"); this.helpers.delete("ins"); }
-    if (this.helpers.size) lines.push(`import { ${[...this.helpers].map((k) => `${HELPER_SOURCE[k]} as ${H[k]}`).join(", ")} } from ${JSON.stringify(rt)};`);
+    const core = [...this.helpers].filter((k) => !HELPER_ENTRY[k]);
+    if (core.length) lines.push(`import { ${core.map((k) => `${HELPER_SOURCE[k]} as ${H[k]}`).join(", ")} } from ${JSON.stringify(rt)};`);
+    for (const k of this.helpers) if (HELPER_ENTRY[k]) lines.push(`import { ${HELPER_SOURCE[k]} as ${H[k]} } from ${JSON.stringify(rt + HELPER_ENTRY[k])};`);
     const auto = this.opts.autoImports ?? {};
     const bySpec = new Map();
     for (const name of this.used) {
@@ -791,7 +798,7 @@ class Transformer {
       if (TEXT_ATTRS.has(name) && /\p{L}/u.test(v)) {
         this.texts.add(v.trim());
         // i18n: shown in the active locale (a live attribute; a locale switch writes it again)
-        if (this.opts.i18n) return { name, code: `${this.helper("tr")}(${JSON.stringify(v)})`, dynamic: true };
+        if (this.opts.i18n) return { name, code: `${this.helper("tr")}(${JSON.stringify(v)})`, dynamic: true, trLiteral: v };
       }
       return { name, code: JSON.stringify(v), dynamic: false, literal: v };
     }
@@ -883,7 +890,7 @@ class Transformer {
             ? `${this.helper("trf")}(${JSON.stringify(key)}, [${run.filter((k) => !k.text).map((k) => `${this.helper("r")}(() => (${k.code}))`).join(", ")}])`
             : `${this.helper("tr")}(${JSON.stringify(key)})`;
           if (lead) kids.push({ code: JSON.stringify(lead), dynamic: false, text: true });
-          kids.push(slots ? { code: shownCode, dynamic: false } : { code: shownCode, dynamic: true });
+          kids.push(slots ? { code: shownCode, dynamic: false } : { code: shownCode, dynamic: true, trText: key });
           if (trail) kids.push({ code: JSON.stringify(trail), dynamic: false, text: true });
         }
       }
@@ -911,8 +918,10 @@ class Transformer {
         const raw0 = this.containerExpr(end).trim();
         this.pos = end + 1;
         // i18n: what an {expression} shows is in the active locale too (a string from data: a label, a message)
-        const code = i18n && !isStaticCode(raw0) ? `${this.helper("tr")}(${raw0})` : raw0;
-        kids.push({ code, dynamic: !isStaticCode(raw0) });
+        // a plain name counts too ({group}: a string a map gave), live, so a locale switch writes it again
+        const shownName = i18n && /^[A-Za-z_$][\w$]*$/.test(raw0) && !/^(true|false|null|undefined)$/.test(raw0);
+        const code = i18n && (!isStaticCode(raw0) || shownName) ? `${this.helper("tr")}(${raw0})` : raw0;
+        kids.push({ code, dynamic: !isStaticCode(raw0) || shownName });
         said += `{${slots++}}`;
         continue;
       }
@@ -925,8 +934,13 @@ class Transformer {
   tnode(tag, attrs, kids, childCode) {
     if (TPL_SKIP_TAGS.has(tag) || !/^[a-z][\w-]*$/.test(tag)) return null;
     const statics = [], props = [];
+    // i18nTemplates (march build's i18n): fixed texts and text attributes stay in the template; _trt keeps them in the
+    // active locale when a clone is made (one call per template, not code per text)
+    const trt = !!this.opts.i18nTemplates;
+    let tr = false;
     for (const a of attrs) {
       if (a.spread) return null;
+      if (trt && a.trLiteral !== undefined && staticAttr(a.name)) { statics.push([a.name, a.trLiteral]); tr = true; continue; }
       const literal = a.literal !== undefined ? a.literal : a.code === "true" && !a.raw && !a.dynamic ? "" : undefined;
       if (literal !== undefined && staticAttr(a.name)) { statics.push([a.name, literal]); continue; }
       if ((a.name === "class" || a.name === "className") && a.literal !== undefined) { statics.push(["class", a.literal]); continue; }
@@ -944,10 +958,11 @@ class Transformer {
     const out = [];
     for (const k of kids) {
       if (k.text) out.push({ text: JSON.parse(k.code) });
+      else if (trt && k.trText !== undefined) { out.push({ text: k.trText }); tr = true; }
       else if (!k.dynamic && this.tnodes?.has(k.code)) out.push(this.tnodes.get(k.code));
       else out.push({ expr: childCode(k), raw: k.dynamic ? k.code : null });
     }
-    return { tag, statics, props, kids: out };
+    return { tag, statics, props, kids: out, tr };
   }
 
   /**
@@ -1028,6 +1043,8 @@ class Transformer {
       });
     };
     walk(tn, "_r");
+    const hasTr = (n) => n.tr || n.kids.some((k) => k.tag && hasTr(k));
+    const trt = hasTr(tn) ? this.helper("trt") : null;
     if (fx.length) {
       // a part that reads nothing on the effect's first run (a prop's plain text, a constant class) is not run again
       // when another part changes: `_m` keeps a bit per part still live (all set, and negative, until the first run ends)
@@ -1043,9 +1060,9 @@ class Transformer {
       if (guard) wire.push(`let ${m} = -1, ${r} = 0;`);
       wire.push(`${this.helper("fx")}(() => { ${guard ? `const ${n} = ${m}; ` : ""}${parts.join("; ")}; ${guard ? `if (${n} < 0) ${m} &= 0x7fffffff; ` : ""}});`);
     }
-    if (!wire.length) return `${name}()`;
-    // every node is named before anything is inserted (inserting changes the sibling chain)
-    return `${name}((_r) => { ${decl.length ? `const ${decl.join(", ")}; ` : ""}${wire.join(" ")} })`;
+    if (!wire.length) return trt ? `${name}(${trt})` : `${name}()`;
+    // every node is named before anything is inserted (inserting changes the sibling chain); _trt reads the clone before
+    return `${name}((_r) => { ${trt ? `${trt}(_r); ` : ""}${decl.length ? `const ${decl.join(", ")}; ` : ""}${wire.join(" ")} })`;
   }
 
   element(tag, isComp, attrs, kids, start) {

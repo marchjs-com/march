@@ -14,11 +14,12 @@ const march = await import("../src/index.ts");
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // compile a component with i18n and load it (its "march" import is this repo's)
-async function load(src) {
-  const r = compile(src, { filename: "a.tsx", i18n: true });
+async function load(src, opts = {}) {
+  const r = compile(src, { filename: "a.tsx", i18n: true, ...opts });
   const dir = mkdtempSync(join(tmpdir(), "m-i18n-"));
   const file = join(dir, "a.mjs");
-  writeFileSync(file, r.code.replace(/from "march"/g, `from ${JSON.stringify(pathToFileURL(join(process.cwd(), "src/index.ts")).href)}`));
+  const at = (p) => JSON.stringify(pathToFileURL(join(process.cwd(), p)).href);
+  writeFileSync(file, r.code.replace(/from "march"/g, `from ${at("src/index.ts")}`).replace(/from "march\/i18n"/g, `from ${at("src/i18n/index.ts")}`));
   const mod = await import(pathToFileURL(file).href);
   return { mod, r, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
@@ -58,6 +59,79 @@ export function Pick() {
   march.locale.set("tr"); await tick();
   assert.equal(btn.textContent, "Gönder (3)");
   assert.equal(div.getAttribute("title"), "Ruh hali");
+  dispose(); done();
+});
+
+test("i18n: a plain name shown as a child ({group} from a map) follows the locale too; a node in a name stays as it is", async () => {
+  const { mod, done } = await load(`
+const groups = ["Form kurma", "Seçim"]
+export function Groups() {
+  const note = <em>not</em>
+  return <div>{groups.map((g) => <h2>{g}</h2>)}{note}</div>
+}`);
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Groups, {}), host);
+  const h2 = host.querySelector("h2");
+  assert.equal(h2.textContent, "Form kurma");
+  march.messages("en", { "Form kurma": "Building forms", "Seçim": "Choice" });
+  march.locale.set("en"); await tick();
+  assert.deepEqual([...host.querySelectorAll("h2")].map((e) => e.textContent), ["Building forms", "Choice"]);
+  assert.equal(host.querySelector("h2"), h2, "the same heading, its text written again");
+  assert.equal(host.querySelector("em")?.textContent, "not", "an element held in a name is inserted as it is");
+  march.locale.set("tr"); await tick();
+  assert.equal(h2.textContent, "Form kurma");
+  dispose(); done();
+});
+
+test("i18n: a component's text props (lead, heading, caption…) are shown in the locale; other props stay as written", async () => {
+  const { mod, r, done } = await load(`
+function Card(props) { return <section data-v={props.variant}><h3>{props.heading}</h3><p>{props.lead}</p></section> }
+export function Page() { return <Card heading="Formlar" lead="Alanlar ve doğrulama." variant="Formlar" /> }`);
+  assert.ok(r.texts.includes("Alanlar ve doğrulama.") && r.texts.includes("Formlar"), "listed for translation");
+  march.messages("en", { "Formlar": "Forms", "Alanlar ve doğrulama.": "Fields and validation." });
+  march.locale.set("en");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Page, {}), host);
+  assert.equal(host.querySelector("h3").textContent, "Forms");
+  assert.equal(host.querySelector("p").textContent, "Fields and validation.");
+  assert.equal(host.querySelector("section").getAttribute("data-v"), "Formlar", "a prop that is not text is passed as written");
+  march.locale.set("tr"); await tick();
+  assert.equal(host.querySelector("h3").textContent, "Formlar");
+  dispose(); done();
+});
+
+test("i18n templates (march build): fixed texts and text attributes stay in the template, one _trt per clone keeps them in the locale", async () => {
+  const src = `
+export function Panel() {
+  let $n = 0
+  return <section class="p" title="Ayarlar"><h2>Başlık bir</h2><p> Uzun açıklama. </p><input placeholder="Ara…" /><button on:click={() => $n++}>Gönder ({$n})</button></section>
+}`;
+  const plain = compile(src, { filename: "a.tsx", i18n: true }).code;
+  const { mod, r, done } = await load(src, { i18nTemplates: true });
+  assert.ok(r.code.length < plain.length * 0.8, `smaller than a _tr per text: ${r.code.length} vs ${plain.length}`);
+  assert.match(r.code, /"Başlık bir"/);
+  assert.doesNotMatch(r.code, /_\$tr\("Başlık bir"\)/, "a fixed text is template data, not code");
+  assert.match(r.code, /import \{ _trt as _\$trt \} from "march\/i18n"/);
+  for (const k of ["Başlık bir", "Uzun açıklama.", "Ayarlar", "Ara…"]) assert.ok(r.texts.includes(k), `listed: ${k}`);
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Panel, {}), host);
+  const [h2, p, input, btn, sec] = ["h2", "p", "input", "button", "section"].map((s) => host.querySelector(s));
+  assert.equal(h2.textContent, "Başlık bir");
+  btn.click(); await tick();
+  march.messages("en", { "Başlık bir": "Heading one", "Uzun açıklama.": "A long description.", "Ayarlar": "Settings", "Ara…": "Search…", "Gönder ({0})": "Send ({0})" });
+  march.locale.set("en"); await tick();
+  assert.equal(host.querySelector("h2"), h2, "nothing drawn again");
+  assert.equal(h2.textContent, "Heading one");
+  assert.equal(p.textContent, " A long description. ", "the spaces at the ends stay");
+  assert.equal(sec.getAttribute("title"), "Settings");
+  assert.equal(input.getAttribute("placeholder"), "Search…");
+  assert.equal(btn.textContent, "Send (1)", "a text with a value keeps its own path");
+  assert.equal(sec.getAttribute("class"), "p", "other attributes untouched");
+  march.locale.set("tr"); await tick();
+  assert.equal(h2.textContent, "Başlık bir");
+  assert.equal(sec.getAttribute("title"), "Ayarlar");
   dispose(); done();
 });
 

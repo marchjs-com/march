@@ -1019,7 +1019,8 @@
   "LOCALE_KEY": "Seçilen dilin hatırlandığı localStorage anahtarı (\"march-locale\"); startLocale ve LanguagePicker kullanır.",
   "savedLocale": "Hatırlanan dil kodu; yoksa ya da depolama kapalıysa (gizli pencere) null.",
   "saveLocale": "Seçilen dili sonraki ziyaret için localStorage'a yazar; depolama kapalıysa sessizce hiçbir şey yapmaz.",
-  "startLocale": "Bu ziyaretin dilini seçip uygular: hatırlanan dil, yoksa tarayıcının dili, yoksa varsayılan; setLocale ile (tembel paket yüklenir, <html lang dir> güncellenir)."
+  "startLocale": "Bu ziyaretin dilini seçip uygular: hatırlanan dil, yoksa tarayıcının dili, yoksa varsayılan; setLocale ile (tembel paket yüklenir, <html lang dir> güncellenir).",
+  "_trt": "Derleyici çıktısı: march build'in i18n seçeneğinde bir şablon kopyasının sabit metinlerini ve metin özniteliklerini (title, placeholder, aria-label…) etkin dilde tutar; metinler kodda değil şablonda kalır, kopya başına tek etki."
  },
  "march/icons": {
   "defineIcon": "Kendi ikonunu oluşturur: 24x24 ızgarada bir ad ve şekiller (yol, daire, dikdörtgen). Logo ya da sette olmayan simgeler için; her icon prop'u ve Icon çizer.",
