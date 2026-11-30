@@ -118,7 +118,9 @@ export function OverflowToolbar(props: OverflowToolbarProps): Element {
     if (x.it.separator) return ["-"];
     const b = x.b!;
     const sc = b.shortcut();
-    return [{ label: () => b.label(), icon: b.icon(), onSelect: () => b.run(), disabled: () => b.disabled(), ...(sc ? { shortcut: sc } : {}), ...(x.it.danger ? { danger: true } : {}) }];
+    return [{ label: () => b.label(), icon: b.icon(), onSelect: () => b.run(), disabled: () => b.disabled(), ...(sc ? { shortcut: sc } : {}), ...(x.it.danger ? { danger: true } : {}),
+      // a toggle keeps its state in the menu (menuitemcheckbox)
+      ...(x.it.pressed !== undefined ? { checked: () => !!val(x.it.pressed) } : {}) }];
   }).filter((m, i, a) => m !== "-" || (i > 0 && i < a.length - 1 && a[i - 1] !== "-")));
 
   const buttons = (): HTMLElement[] => {

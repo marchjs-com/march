@@ -51,6 +51,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
     onKeyDown: (e: KeyboardEvent) => {
       if (!(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
       const tg = e.target as HTMLElement;
+      if (props.when && !props.when(tg)) return;
       const r = tg.getBoundingClientRect?.();
       e.preventDefault();
       show(r ? r.left + Math.min(24, r.width / 2) : 0, r ? r.top + Math.min(24, r.height / 2) : 0, tg);

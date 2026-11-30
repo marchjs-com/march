@@ -242,6 +242,7 @@
   "Picture": "Resim nesnesini (`{ src, alt, width, height, srcset, sizes }`) tembel yüklenen bir `<img>` olarak çizer, hazır düğümü olduğu gibi döndürür: `<Picture source={project.cover} />`",
   "RowTools": "Düzenlenebilir listede satır araçları (yukarı, aşağı, sil); uçlarda kapanır: `<RowTools index={i} count={n} onUp={…} onDown={…} onRemove={…} />`",
   "UndoRedo": "Düzenleyicinin geri al / yinele düğme çifti; ipucunda adımın adı ve kısayol yazar: `<UndoRedo history={stack} />`",
+  "undoKeys": "Bir tuş olayında geri al (mod+z) ve yinele (mod+shift+z, mod+y) tuşlarını yığına uygular; tuş onlardan biriyse olayı durdurup true döndürür: `if (undoKeys(e, stack)) return;`",
   "accent": "Geçerli uygulama vurgusu (\"primary\" = temanın kendisi).",
   "ACCENT_CHOICES": "Seçicinin gösterdiği vurgu seçenekleri (varsayılan: temanın birincil rengi, HADİ renkleri ve anlamsal renkler).",
   "AccentPicker": "Üst çubuk için vurgu menüsü: `<ThemePicker />` yanında `<AccentPicker />`.",

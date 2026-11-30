@@ -118,6 +118,26 @@ test("Link: a plain getter href (Button href=…) is called, not turned into tex
   a.done();
 });
 
+test("Link: the caller's onClick / onFocus run; its preventDefault() keeps the router out", async () => {
+  const a = await boot("http://h.test/");
+  const { h } = await import("../src/dom/h.ts");
+  const seen = [];
+  let stop = false;
+  const el = h(a.R.Link, { href: "/motion", onClick: (e) => { seen.push("click"); if (stop) e.preventDefault(); }, onFocus: () => seen.push("focus"), children: "go" });
+  document.body.appendChild(el);
+  el.dispatchEvent(new FocusEvent("focus"));
+  stop = true;
+  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  await tick();
+  assert.equal(a.R.path(), "/", "the caller prevented it");
+  stop = false;
+  el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  await tick();
+  assert.equal(a.R.path(), "/motion");
+  assert.deepEqual(seen, ["focus", "click", "click"]);
+  a.done();
+});
+
 test("route keep: the page stays while only its params change (pageKey without params)", async () => {
   const R = await import("../src/router/index.ts");
   const { _router } = await import("../src/router/router.ts");

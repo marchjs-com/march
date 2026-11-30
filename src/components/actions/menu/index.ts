@@ -72,7 +72,8 @@ export function renderItem(it: MenuItem, args: unknown[], close: (refocus: boole
     ...(x.sub !== undefined ? { sub: () => val(x.sub) } : {}), ...(x.current !== undefined ? { active: () => !!val(x.current) } : {}) };
   // a link closes the menu once its click is done: closing at once takes the link out of the page before the router's
   // click (delegated to the document) reaches it, and the browser then loads the address instead
-  if (x.href) return h(PlainListRow, { ...row, href: x.href, role: "menuitem", "on:click": () => { setTimeout(() => close(false)); } });
+  // disabled: ListRow drops the address and marks it aria-disabled
+  if (x.href) return h(PlainListRow, { ...row, href: x.href, role: "menuitem", disabled: () => !!val(x.disabled), "on:click": () => { if (!val(x.disabled)) setTimeout(() => close(false)); } });
   return h(PlainListRow, {
     ...row, role: choice ? (x.radio ? "menuitemradio" : "menuitemcheckbox") : "menuitem", "aria-checked": choice ? () => String(!!val(x.checked)) : null,
     disabled: () => !!val(x.disabled), onClick: () => { close(true); x.onSelect?.(...args); },
@@ -186,7 +187,7 @@ export function Dropdown(props: DropdownProps): unknown[] {
   return popButton(props, "dialog", (p) => h(PopoverPanel, {
     anchor: p.anchor, open: p.open, onOpenChange: (on: boolean, why: string) => { if (!on) p.close(why === "escape"); },
     // a dialog, as the trigger's aria-haspopup says, named by the trigger's label
-    role: "dialog", label: () => val(props.label) ?? undefined, id: p.id, placement: props.placement, autoFocus: false, panelClass: cx("m-dropdown", props.panelClass), panelProps: { ref: p.ref },
+    role: "dialog", label: () => val(props.label) ?? undefined, id: p.id, placement: props.placement, panelClass: cx("m-dropdown", props.panelClass), panelProps: { ref: p.ref },
     children: () => (typeof props.children === "function" && props.children.length ? (props.children as (close: (refocus?: boolean) => void) => unknown)(p.close) : props.children),
   }));
 }

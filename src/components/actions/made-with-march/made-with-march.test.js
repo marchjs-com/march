@@ -5,11 +5,11 @@ const { document } = installDom({ url: "http://localhost/" });
 const { render } = await import("../../../index.ts");
 const { h } = await import("../../../index.ts");
 const { MadeWithMarch, MARCH_URL } = await import("./index.ts");
-const { messages, setLocale } = await import("../../../core/i18n.ts");
-const { default: tr } = await import("../../../i18n/tr.ts");
+const { setLocale } = await import("../../../core/i18n.ts");
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 
-test("MadeWithMarch: sentence, link from the constant, accessible heart, variants", () => {
+test("MadeWithMarch: sentence, link from the constant, accessible heart, variants", async () => {
+  await setLocale("en");
   const m = mount(() => [h(MadeWithMarch, {}), h(MadeWithMarch, { variant: "badge" }), h(MadeWithMarch, { variant: "small" })]);
   const [a, b, c] = m.el.querySelectorAll(".m-madewith");
   assert.equal(a.textContent, "Developed with MarchJS and 💗");
@@ -43,8 +43,7 @@ test("MadeWithMarch: the heart, the link and the sentence are yours", async () =
   m.dispose();
 });
 
-test("MadeWithMarch: Turkish word order", async () => {
-  messages("tr", tr);
+test("MadeWithMarch: Turkish word order (from its own messages, without the tr pack)", async () => {
   await setLocale("tr");
   const m = mount(() => h(MadeWithMarch, {}));
   assert.equal(m.el.querySelector(".m-madewith").textContent, "MarchJS ve 💗 ile geliştirildi");
