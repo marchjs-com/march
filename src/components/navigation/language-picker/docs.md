@@ -21,7 +21,7 @@ starts in the browser's language (`tr-TR` finds `tr`, `en` finds `en-GB`) or the
 | `languages` | `(code \| { code, label?, sub?, flag? })[]` / accessor | the languages the app has (`knownLocales()`) | |
 | `variant` | `menu` `select` `list` | `menu` | `list`: a row of links for a footer |
 | `trigger` | `code` `name` `icon` | `code` | what the menu button shows next to the globe |
-| `icon` | icon / `false` | globe | the button's icon |
+| `icon` | icon / `true` / `false` | globe | the button's icon (`true` or unset: the globe; `false`: none) |
 | `flags` | `boolean` | `false` | show each language's `flag` (flags stand for countries, so they are off by default) |
 | `names` | `both` `native` `local` | `both` | own name with the current language's name under it / own name / current language's name |
 | `order` | `given` `name` | `given` | `name`: alphabetical by the shown name |
