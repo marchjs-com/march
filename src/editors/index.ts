@@ -65,6 +65,8 @@ export interface EditorMountContext {
   service<T = unknown>(name: string): T | undefined;
   /** Draws another file of the project with the types of the kit (a preview of a referenced file). */
   mountFile(file: AppFile): unknown;
+  /** Draws this file's text view (the code editor), e.g. beside the visual editor ("side by side"). */
+  textView(): unknown;
 }
 
 /** A file type with a visual editor. */
@@ -121,12 +123,13 @@ function EditorFrame(o: { spec: FileTypeSpec<unknown>; file: AppFile; ctx: Plugi
   const mod = signal<{ ok: true; m: unknown } | { ok: false; e: string } | null>(spec.load ? null : { ok: true, m: undefined });
   if (spec.load) spec.load().then((m) => mod.set({ ok: true, m }), (e: unknown) => mod.set({ ok: false, e: String((e as Error)?.message ?? e) }));
   const refused = signal(false);
+  const textView = (): unknown => ctx.mountFile(file, { skip: [spec.id] }) ?? h("pre", { class: "m-app-plain" }, () => file.text());
   const mctx: EditorMountContext = {
     id: spec.id, showText: () => view.set("text"), service: (n) => ctx.service(n),
     mountFile: (f) => ctx.mountFile(f),
+    textView: () => textView(),
   };
   const raw = spec.raw !== false;
-  const textView = (): unknown => ctx.mountFile(file, { skip: [spec.id] }) ?? h("pre", { class: "m-app-plain" }, () => file.text());
   const toggle = raw ? h(IconButton, {
     icon: codeIcon, size: "sm", variant: "ghost", class: "m-ed-raw", pressed: () => view() === "text",
     label: () => (view() === "text" ? (L.visual ?? t`Visual editor`) : (L.text ?? t`Text view`)),

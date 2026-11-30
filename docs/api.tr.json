@@ -1582,7 +1582,8 @@
   "PROJECT_SCHEMA": "march.project.json'un tamamı tek JSON Şeması olarak (march.editor/1).",
   "PROJECT_ORDER": "march.project.json anahtarlarının yazılma sırası.",
   "checkProject": "Bir proje bildirimini denetler: zorunlu anahtarlar, türler, biçimler, tam paket sürümleri, tanınmayan anahtarlar (Türkçe iletiler).",
-  "projectKey": "Bilinen bir anahtarın açıklaması (yoksa undefined)."
+  "projectKey": "Bilinen bir anahtarın açıklaması (yoksa undefined).",
+  "cssType": ".css: görsel stil düzenleyicisi (kurallar, özellik türüne göre denetimler, önce tema belirteçleri, canlı önizleme, yan yana CSS)."
  },
  "march/vault": {
   "createVault": "Kullanıcının parolasıyla şifreli kasa: anahtarlar yalnız bellekte, diskte (IndexedDB) yalnız şifreli veri.",

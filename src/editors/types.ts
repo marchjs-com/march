@@ -91,6 +91,12 @@ export const mockType = custom({
   newFile: [{ title: "Örnek veri", name: "seed.mock.json", group: "Veri", text: json({ users: [{ id: 1, name: "Ada" }, { id: 2, name: "Can" }] }) }],
 }, () => import("./views/mock.ts"), "MockFile");
 
+/** .css: the visual stylesheet editor (rules, an inspector by property kind, tokens first, live preview, side by side). */
+export const cssType = custom({
+  id: "css", title: "Stil · CSS", match: { suffix: [".css"] }, description: "Rules and their declarations with visual controls; the CSS text beside it",
+  newFile: [{ title: "Stil dosyası (CSS)", name: "styles.css", group: "Tasarım", text: () => ".card {\n  padding: var(--m-space-4);\n  border-radius: var(--m-radius-3);\n  background: var(--m-surface);\n  box-shadow: var(--m-shadow-2);\n}\n" }],
+}, () => import("./views/css.ts"), "CssFile");
+
 /** march.project.json: the project manifest, grouped, every key explained, what can be added or removed. */
 export const projectType = custom({
   id: "march-project", title: "March projesi · Project", match: { names: ["march.project.json"] }, priority: 12, description: "Name, entry, features, packages, backend, languages, theme, build and deploy of a project",
@@ -147,5 +153,5 @@ export const formTypes: FileTypeSpec<undefined>[] = Object.values(FORM_DEFS).map
 
 /** Every built-in file type. */
 export const builtinTypes: readonly FileTypeSpec<never>[] = [
-  themeType, animType, flowType, i18nType, openApiType, envType, captionsType, ledType, chartType, mockType, projectType, editorDefType, ...formTypes,
+  themeType, animType, flowType, i18nType, openApiType, envType, captionsType, ledType, chartType, mockType, cssType, projectType, editorDefType, ...formTypes,
 ] as unknown as readonly FileTypeSpec<never>[];
