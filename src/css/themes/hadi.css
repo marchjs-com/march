@@ -16,6 +16,7 @@
   --m-special-text: #A3338C;
   --m-on-primary-fill: #FFFFFF;
   --m-on-info-fill: #FFFFFF; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #FFFFFF;
+  --m-danger-solid: #D24444; --m-success-solid: #4E7C26; --m-info-solid: #177BAB; --m-warn-solid: #D9A93A;
   --m-on-special-fill: #FFFFFF;
   --m-cat-1-text: #A95A16; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #177BAB; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #4E7C26; --m-on-cat-3: #14181F; --m-cat-4-text: #A3338C; --m-on-cat-4: #FFFFFF; --m-cat-5-text: #D33C73; --m-on-cat-5: #FFFFFF; --m-cat-6-text: #8D6E26; --m-on-cat-6: #14181F; --m-cat-7-text: #17344F; --m-on-cat-7: #FFFFFF; --m-cat-8-text: #0B7F72; --m-on-cat-8: #FFFFFF;
   --m-brand-orange: #F2801F; --m-brand-orange-soft: #FEF0E3; --m-on-brand-orange: #FFFFFF; --m-brand-orange-text: #A95A16;
@@ -44,6 +45,7 @@
   --m-special-text: #D174C0;
   --m-on-primary-fill: #FFFFFF;
   --m-on-info-fill: #FFFFFF; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #FFFFFF;
+  --m-danger-solid: #D24444; --m-success-solid: #4E7C26; --m-info-solid: #177BAB; --m-warn-solid: #D9A93A;
   --m-on-special-fill: #FFFFFF;
   --m-cat-1-text: #F2801F; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #1D9AD6; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #78BE3A; --m-on-cat-3: #14181F; --m-cat-4-text: #CC63B9; --m-on-cat-4: #FFFFFF; --m-cat-5-text: #E9658F; --m-on-cat-5: #FFFFFF; --m-cat-6-text: #D9A93A; --m-on-cat-6: #14181F; --m-cat-7-text: #9DB0C2; --m-on-cat-7: #14181F; --m-cat-8-text: #2EC4B2; --m-on-cat-8: #14181F;
   --m-brand-orange: #F2801F; --m-brand-orange-soft: color-mix(in srgb, #F2801F 16%, #0D2033); --m-on-brand-orange: #FFFFFF; --m-brand-orange-text: #F2801F;
@@ -75,6 +77,7 @@
   --m-special-text: #D174C0;
   --m-on-primary-fill: #FFFFFF;
   --m-on-info-fill: #FFFFFF; --m-on-success-fill: #14181F; --m-on-warn-fill: #14181F; --m-on-danger-fill: #FFFFFF;
+  --m-danger-solid: #D24444; --m-success-solid: #4E7C26; --m-info-solid: #177BAB; --m-warn-solid: #D9A93A;
   --m-on-special-fill: #FFFFFF;
   --m-cat-1-text: #F2801F; --m-on-cat-1: #FFFFFF; --m-cat-2-text: #1D9AD6; --m-on-cat-2: #FFFFFF; --m-cat-3-text: #78BE3A; --m-on-cat-3: #14181F; --m-cat-4-text: #CC63B9; --m-on-cat-4: #FFFFFF; --m-cat-5-text: #E9658F; --m-on-cat-5: #FFFFFF; --m-cat-6-text: #D9A93A; --m-on-cat-6: #14181F; --m-cat-7-text: #9DB0C2; --m-on-cat-7: #14181F; --m-cat-8-text: #2EC4B2; --m-on-cat-8: #14181F;
   --m-brand-orange: #F2801F; --m-brand-orange-soft: color-mix(in srgb, #F2801F 16%, #0D2033); --m-on-brand-orange: #FFFFFF; --m-brand-orange-text: #F2801F;
