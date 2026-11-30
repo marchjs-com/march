@@ -70,7 +70,9 @@ export function renderItem(it: MenuItem, args: unknown[], close: (refocus: boole
   const trail = choice || x.shortcut ? [choice && h(CheckMark, { variant: "bare", label: false, class: "m-menu-check" }), x.shortcut && h(Kbd, { keys: x.shortcut, class: "m-menu-kbd" })] : undefined;
   const row = { size: "sm" as const, overflow: "wrap" as const, tabindex: "-1", class: cx("m-menu-item", x.danger && "is-danger", x.sub !== undefined && "is-two-line"), lead: x.icon, title: () => val(x.label), trail,
     ...(x.sub !== undefined ? { sub: () => val(x.sub) } : {}), ...(x.current !== undefined ? { active: () => !!val(x.current) } : {}) };
-  if (x.href) return h(PlainListRow, { ...row, href: x.href, role: "menuitem", "on:click": () => close(false) });
+  // a link closes the menu once its click is done: closing at once takes the link out of the page before the router's
+  // click (delegated to the document) reaches it, and the browser then loads the address instead
+  if (x.href) return h(PlainListRow, { ...row, href: x.href, role: "menuitem", "on:click": () => { setTimeout(() => close(false)); } });
   return h(PlainListRow, {
     ...row, role: choice ? (x.radio ? "menuitemradio" : "menuitemcheckbox") : "menuitem", "aria-checked": choice ? () => String(!!val(x.checked)) : null,
     disabled: () => !!val(x.disabled), onClick: () => { close(true); x.onSelect?.(...args); },

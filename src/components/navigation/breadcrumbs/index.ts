@@ -8,6 +8,7 @@ import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, icon, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { ownIcon } from "../../../ui/parts.ts";
 import { Button } from "../../actions/button/index.ts";
+import { Chevron } from "../../actions/chevron/index.ts";
 import { OverflowText } from "../../typography/overflow-text/index.ts";
 import { Menu, type MenuItemSpec } from "../../../ui/menu.ts";
 import type { Href } from "../../../router/router.ts";
@@ -50,6 +51,8 @@ export interface BreadcrumbsProps {
   collapse?: boolean | undefined;
   /** Content of the collapsed-crumbs trigger (default "…"). @tr Katlanmış kırıntılar düğmesinin içeriği (varsayılan "…"). */
   ellipsis?: unknown;
+  /** The mark after a crumb that opens a menu: a down chevron (default), your own icon, or false for none. @tr Menü açan bir kırıntının sonundaki işaret: aşağı ok (varsayılan), kendi ikonun ya da hiçbiri için false. */
+  caret?: IconProp | boolean | undefined;
   /** Accessible names: the "…" menu, and `goTo(name)` for the menu of a crumb with siblings. @tr Erişilebilir adlar: "…" menüsü ve kardeşleri olan bir kırıntının menüsü için `goTo(name)`. */
   labels?: { more?: MaybeFn<string | undefined>; goTo?: ((name: string) => string) | undefined } | undefined;
   /** Extra class on the nav. @tr nav öğesine eklenen sınıf. */
@@ -83,7 +86,9 @@ export function Breadcrumbs(props: BreadcrumbsProps): Element {
       label: s.label, icon: s.icon, ...(s.sub ? { sub: s.sub } : {}), ...(s.current !== undefined ? { current: s.current } : {}),
       ...(s.href ? { href: s.href } : { onSelect: () => void s.onSelect?.() }),
     }));
-    if (c.siblings) return h(Menu, { trigger: body, label: () => (goTo ? goTo(val(c.label)) : t`${val(c.label)}: go to`), items: sib, variant: "ghost", size: "sm", class: cx("m-bc-item", last && "is-current"), placement: "bottom-start" });
+    // a crumb that opens a menu says so: a small down chevron after its label (props.caret: your own icon, or false)
+    const caret = props.caret === false ? null : h(Chevron, { direction: "down", size: "xs", class: "m-bc-caret", ...(props.caret && props.caret !== true ? { icon: props.caret } : {}) });
+    if (c.siblings) return h(Menu, { trigger: [...body, caret], label: () => (goTo ? goTo(val(c.label)) : t`${val(c.label)}: go to`), items: sib, variant: "ghost", size: "sm", class: cx("m-bc-item", last && "is-current"), placement: "bottom-start" });
     // a link or a button crumb: a ghost Button in the crumb's look (the content goes in unwrapped, like a Menu trigger's)
     if ((c.href || c.onSelect) && !last) return h(Button, { variant: "ghost", size: "sm", class: "m-bc-item", icon: body, ...(c.href ? { href: c.href } : { onClick: () => void c.onSelect?.() }) });
     return h("span", { class: cx("m-bc-item", last && "is-current"), "aria-current": last ? "page" : null }, body);

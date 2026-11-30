@@ -351,6 +351,9 @@ export function NavSidebar(props: NavSidebarProps): Element {
   const flat = props.groupHeads === false;
   const parents = (): NavSidebarItem[] => groups().flatMap((g) => g.items).filter((x) => kidsOf().has(x.id));
   const allOpen = (): boolean => (flat ? parents().length > 0 && parents().every((x) => kidsOpen(x.id)) : groups().length > 0 && groups().every((g) => open().has(g.name)));
+  // "Expand all" only where it opens something in the list: categories, or (no category rows) items with pages under them,
+  // and not while those pages fly out beside their item instead of opening in the list
+  const canExpand = (): boolean => (flat ? parents().length > 0 && !flyMode() : groups().length > 0);
   const setAll = (on: boolean): void => {
     if (flat) {
       const ids = untrack(parents).map((x) => x.id);
@@ -432,7 +435,7 @@ export function NavSidebar(props: NavSidebarProps): Element {
       () => { const ls = loose(); return untrack(() => ls.length > 0 && h("ul", { class: "m-sb-list m-sb-loose" }, ls.map((x) => row(x, "main")))); },
       maxRecent > 0 && recentBlock,
       () => { const gs = groups(); return untrack(() => gs.length > 0 && h("div", { class: "m-sb-block m-sb-cats" },
-        sectionHead(() => L("categories", t`Categories`), null, props.expandAll === false ? null : h(Button, { variant: "link", class: "m-sb-all", onClick: () => setAll(!allOpen()) }, () => (allOpen() ? L("collapseAll", t`Collapse all`) : L("expandAll", t`Expand all`)))),
+        sectionHead(() => L("categories", t`Categories`), null, props.expandAll === false ? null : () => (canExpand() ? untrack(() => h(Button, { variant: "link", class: "m-sb-all", onClick: () => setAll(!allOpen()) }, () => (allOpen() ? L("collapseAll", t`Collapse all`) : L("expandAll", t`Expand all`)))) : null)),
         flat ? h("ul", { class: "m-sb-list m-sb-gitems m-sb-flat" }, gs.flatMap((g) => g.items.map((x) => row(x, "group")))) : h("ul", { class: "m-sb-list m-sb-groups" }, gs.map((g) => {
           const gid = uid("m-sbg");
           const isOpen = (): boolean => rail() || open().has(g.name);

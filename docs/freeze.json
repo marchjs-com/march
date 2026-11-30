@@ -89,7 +89,7 @@
    "paths": [
     "src/components/navigation/breadcrumbs"
    ],
-   "hash": "aa2fa9929cfe81909030a4d2577bacb4"
+   "hash": "a974c269e4afe2974fd38fe184b1725a"
   },
   "Button": {
    "frozen": "2026-11-20",
@@ -579,7 +579,7 @@
    "paths": [
     "src/components/layout/layout"
    ],
-   "hash": "5442bbe6b731e127c32e9acd064946c5"
+   "hash": "8f082d5edc7fda7f9bec50cfd299902e"
   },
   "LikeButton": {
    "frozen": "2026-11-20",
@@ -677,7 +677,7 @@
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "d28dcc2f2d108aff40f9369414a5c291"
+   "hash": "a34aabff575a4913d1c2b078035f10cd"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
@@ -698,7 +698,7 @@
    "paths": [
     "src/components/composite/nav-sidebar"
    ],
-   "hash": "63de05859667512ae9bb0ca976cc8ef5"
+   "hash": "7d4c16fd6b3266df096435c246629c23"
   },
   "NetworkThrottle": {
    "frozen": "2026-11-20",
@@ -4306,6 +4306,30 @@
    "name": "ChatThread",
    "what": "refresh",
    "reason": "test-only: the test's messages sit at noon today, so a run just after midnight does not read them as yesterday"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Breadcrumbs",
+   "what": "refresh",
+   "reason": "a crumb that opens a menu shows a down chevron (caret prop: own icon or false)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "a link entry closes the menu after its click, so the router's delegated click still finds it (no full page load)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Layout",
+   "what": "refresh",
+   "reason": "main (focused from code after a route change) draws no focus ring: it drew an orange line beside the menu on every page"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NavSidebar",
+   "what": "refresh",
+   "reason": "Expand all shows only where it opens something in the list (not without sub-pages, not while sub-pages fly out)"
   }
  ]
 }

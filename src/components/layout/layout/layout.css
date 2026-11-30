@@ -3,6 +3,9 @@
 .m-layout-no-nav { grid-template-columns: minmax(0, 1fr); }
 .m-layout-row { flex: 1 1 auto; display: flex; min-width: 0; }
 .m-layout-main { flex: 1 1 auto; }
+/* main takes the focus from code only (a route change, the skip link) for screen readers: it is no control, so no ring
+   (a focus ring around the whole page drew one orange line beside the menu on every page) */
+.m-layout-main:focus, .m-layout-main:focus-visible { outline: none; }
 .m-layout-aside { flex: none; inline-size: clamp(14rem, 22vw, 18rem); position: sticky; top: var(--m-topbar-h, 3.5rem); align-self: flex-start;
   max-block-size: calc(100dvh - var(--m-topbar-h, 3.5rem)); overflow: auto; padding: var(--m-space-5) var(--m-space-4); border-inline-start: var(--m-border-w, 1px) solid var(--m-border); }
 .m-layout-footer { border-top: var(--m-border-w, 1px) solid var(--m-border); padding: var(--m-space-5); color: var(--m-muted); }
