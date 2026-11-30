@@ -80,19 +80,25 @@ export function markdownNodes(source: unknown, opts: MarkdownOptions = {}): Elem
     }
     if ((m = /^\s*([-*+]|\d+[.)])\s+/.exec(line))) {
       const ordered = /\d/.test(m[1]!);
-      const items: string[] = [];
+      const items: string[] = [], subs: string[][] = [];
       const re = ordered ? /^\s*\d+[.)]\s+(.*)$/ : /^\s*[-*+]\s+(.*)$/;
+      const indent = (l: string): number => /^\s*/.exec(l)![0].length;
+      const base = indent(line);
       while (i < lines.length) {
-        const im = re.exec(lines[i]!);
-        if (im) { items.push(im[1]!); i++; }
-        else if (lines[i]!.trim() && /^\s{2,}\S/.test(lines[i]!) && items.length) { items[items.length - 1] += ` ${lines[i]!.trim()}`; i++; }
+        const l = lines[i]!, sub = subs[subs.length - 1];
+        // a list indented under an item is that item's own list (parsed as Markdown, so it nests further)
+        if (sub && l.trim() && indent(l) >= base + 2 && (sub.length || /^\s*([-*+]|\d+[.)])\s+/.test(l))) { sub.push(l.slice(base + 2)); i++; continue; }
+        const im = re.exec(l);
+        if (im) { items.push(im[1]!); subs.push([]); i++; }
+        else if (l.trim() && /^\s{2,}\S/.test(l) && items.length) { items[items.length - 1] += ` ${l.trim()}`; i++; }
         else break;
       }
       const start = ordered ? parseInt(m[1]!, 10) : null;
-      out.push(h(ordered ? "ol" : "ul", { start: start && start !== 1 ? start : null }, items.map((it) => {
+      out.push(h(ordered ? "ol" : "ul", { start: start && start !== 1 ? start : null }, items.map((it, k) => {
         const task = /^\[([ xX])\]\s+(.*)$/.exec(it);
+        const nested = subs[k]!.length ? markdownNodes(subs[k]!.join("\n"), opts) : [];
         // a task item: its text is the checkbox's label (a screen reader says "Salon, checkbox, checked")
-        return task ? h("li", { class: "m-task" }, h("label", null, h("input", { type: "checkbox", disabled: true, checked: task[1] !== " " }), " ", inline(task[2]!, opts))) : h("li", null, inline(it, opts));
+        return task ? h("li", { class: "m-task" }, h("label", null, h("input", { type: "checkbox", disabled: true, checked: task[1] !== " " }), " ", inline(task[2]!, opts)), nested) : h("li", null, inline(it, opts), nested);
       })));
       continue;
     }

@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "cfd33f50856880a3c96598fe5b27c399"
+   "hash": "9b2840f88d0b8ee640f7cc39fc3bb5b6"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "4bb8823de175ebf63043a15290130816"
+   "hash": "9cfc793e75dac2fe5f02e74e65fca495"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -4354,6 +4354,24 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "TS worker: import help for project files and packages"
   }
  ]
 }
