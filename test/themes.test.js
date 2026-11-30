@@ -148,3 +148,18 @@ test("LocaleSelect calls onChange after the lazy locale pack is in", async () =>
   await I.setLocale("en");
   m.dispose();
 });
+
+test("UpdateBanner: the default build id URL is under the app's root (an app in a sub-folder)", async () => {
+  const { UpdateBanner } = await import("../src/ui/theme-pickers.ts");
+  const { setAppBase } = await import("../src/base/index.ts");
+  const loc = globalThis.location;
+  if (!loc?.href) globalThis.location = { href: "http://localhost/", protocol: "http:" };
+  setAppBase("/app/");
+  const seen = [], keep = globalThis.fetch;
+  globalThis.fetch = (u) => { seen.push(String(u)); return Promise.resolve({ ok: true, text: async () => "1" }); };
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(UpdateBanner, {}), host);
+  await new Promise((r) => setTimeout(r, 0));
+  globalThis.fetch = keep; setAppBase(null); globalThis.location = loc; dispose();
+  assert.equal(seen[0], "http://localhost/app/build.txt");
+});

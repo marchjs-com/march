@@ -17,6 +17,7 @@ import { OptionList } from "../components/forms/option-list/index.ts";
 import { OverflowText } from "../components/typography/overflow-text/index.ts";
 import { Alert } from "../components/feedback/alert/index.ts";
 import { trackLoad } from "../dom/loads.ts";
+import { appUrl } from "../base/index.ts";
 import type { Handler } from "../core/util.ts";
 import { theme, colorTheme, colorThemes, setColorTheme, ThemeSwatch, ThemePreview, type ThemeMode } from "./theme.ts";
 
@@ -94,7 +95,7 @@ export function LocaleSelect(props: LocaleSelectProps): Element {
 }
 
 export interface UpdateBannerProps {
-  /** Build id URL (default "/build.txt"). @tr Derleme kimliğinin URL'si (varsayılan "/build.txt"). */
+  /** Build id URL (default "build.txt" at the app's root). @tr Derleme kimliğinin URL'si (varsayılan uygulamanın kökündeki "build.txt"). */
   url?: string;
   /** Poll interval in minutes (default 5). @tr Dakika cinsinden yoklama aralığı (varsayılan 5). */
   every?: number;
@@ -108,11 +109,12 @@ export interface UpdateBannerProps {
   class?: ClassProp;
 }
 /**
- * Shows "A new version is available · Reload" when the text at `url` changes (deploys write a build id there).
+ * Shows "A new version is available · Reload" when the text at `url` changes: your deploy writes a build id there (any
+ * text that changes with each deploy, e.g. the commit hash).
  * Polls every `every` minutes and when the tab becomes visible. `<UpdateBanner url="/build.txt" every={5} />`
  */
 export function UpdateBanner(props: UpdateBannerProps = {}): () => unknown {
-  const url = props.url ?? "/build.txt";
+  const url = props.url ?? appUrl("build.txt");
   const stale = signal(false), hidden = signal(false);
   let first: string | null = null, alive = true;
   const check = async (): Promise<void> => {
