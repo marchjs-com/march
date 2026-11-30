@@ -37,8 +37,8 @@ export interface LanguagePickerProps {
   variant?: "menu" | "select" | "list" | undefined;
   /** What the menu button shows: "code" (default: globe + "TR"), "name" (globe + "Türkçe") or "icon" (the globe alone). @tr Menü düğmesinin gösterdiği: "code" (varsayılan: küre + "TR"), "name" (küre + "Türkçe") ya da "icon" (yalnız küre). */
   trigger?: "code" | "name" | "icon" | undefined;
-  /** The button's icon: your own, or false for none (default: a globe). @tr Düğmenin ikonu: kendi ikonun ya da hiçbiri için false (varsayılan: küre). */
-  icon?: IconProp | false;
+  /** The button's icon: your own, true or unset for the globe, false for none. @tr Düğmenin ikonu: kendi ikonun, küre için true ya da boş, hiçbiri için false. */
+  icon?: IconProp | boolean;
   /** Show each language's `flag` (default false: flags stand for countries, not languages). @tr Her dilin `flag`'ini gösterir (varsayılan false: bayraklar dilleri değil ülkeleri temsil eder). */
   flags?: boolean | undefined;
   /** How languages are named: "both" (default: own name, and the current language's name under it), "native" (own name only) or "local" (in the current language). @tr Dillerin adlandırılışı: "both" (varsayılan: kendi adı ve altında geçerli dildeki adı), "native" (yalnız kendi adı) ya da "local" (geçerli dilde). */
@@ -124,7 +124,7 @@ export function LanguagePicker(props: LanguagePickerProps = {}): unknown {
   }
   // the menu: one radio entry per language; the button shows the globe and the code (or the name)
   const shown = props.trigger ?? "code";
-  const icon = props.icon === false ? null : props.icon ?? globe;
+  const icon = props.icon === false ? null : props.icon == null || props.icon === true ? globe : props.icon;
   const current = (): LanguageSpec | undefined => specs().find((l) => l.code === locale());
   const items = (): MenuItem[] => ordered().map((l) => ({
     label: () => labelOf(l), lang: l.code, radio: true, checked: () => locale() === l.code, onSelect: () => pick(l.code),

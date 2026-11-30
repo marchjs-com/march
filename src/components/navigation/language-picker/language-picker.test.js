@@ -112,6 +112,17 @@ test("LanguagePicker: names, order, flags, trigger name, auto off", async () => 
   dispose();
 });
 
+test("LanguagePicker icon: true or unset draws the globe, false none (with the code alone)", async () => {
+  _resetLanguagePicker();
+  const [el, dispose] = mount(() => [h(LanguagePicker, { auto: false, icon: true, languages: ["en"] }), h(LanguagePicker, { auto: false, icon: false, languages: ["en"] })]);
+  const [withIcon, without] = el.querySelectorAll("button.m-langpick-btn");
+  assert.ok(withIcon.querySelector("svg"));
+  assert.equal(without.querySelector("svg"), null);
+  assert.equal(without.querySelector(".m-langpick-code").textContent, "EN");
+  assert.doesNotMatch(withIcon.textContent + without.textContent, /true|false|object/);
+  dispose();
+});
+
 test("LanguagePicker select: a native select of the languages, a choice applies and remembers", async () => {
   clearStore(); _resetLanguagePicker();
   locale.set("en");
