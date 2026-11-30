@@ -178,13 +178,13 @@ test("service worker on the CDN: a site's sw.js sets its settings and imports th
   const { swRuntime } = await import("../cli/perf.js");
   const cdn = "https://cdn.test/1.0.0";
   const src = swSource({ version: "v3", precache: ["./"], cdn, cdnPrecache: [`${cdn}/march.js`] });
-  assert.match(src, /let url = "https:\/\/cdn\.test\/1\.0\.0\/sw\.js";[\s\S]*importScripts\(url\);/, "the runtime comes from the CDN's version folder");
+  assert.match(src, /let url = "https:\/\/cdn\.test\/1\.0\.0\/sw-worker\.js";[\s\S]*importScripts\(url\);/, "the runtime comes from the CDN's version folder");
   assert.doesNotMatch(src, /addEventListener/, "none of the runtime is inlined");
   // a strict CSP's Trusted Types: the URL goes through a policy that lets only it through
   const imported = [];
   const policy = (name) => ({ createScriptURL: (x) => `trusted:${name}:${x}` });
   vm.runInNewContext(src, { self: { trustedTypes: { createPolicy: (name, o) => { if (name !== "march-worker") throw new Error("not allowed"); assert.equal(o.createScriptURL("https://evil.test/x.js"), ""); return policy(name); } } }, importScripts: (u) => imported.push(u) });
-  assert.deepEqual(imported, [`trusted:march-worker:${cdn}/sw.js`], "the policy the CSP allows, for that URL only");
+  assert.deepEqual(imported, [`trusted:march-worker:${cdn}/sw-worker.js`], "the policy the CSP allows, for that URL only");
   const stores = new Map();
   const caches = {
     open: async (k) => { if (!stores.has(k)) stores.set(k, new Map()); const s = stores.get(k); return { addAll: async (urls) => urls.forEach((u) => s.set(u, "pre")), match: async (r) => s.get(typeof r === "string" ? r : r.url), put: async (r, v) => s.set(typeof r === "string" ? r : r.url, v) }; },
@@ -193,7 +193,7 @@ test("service worker on the CDN: a site's sw.js sets its settings and imports th
   const handlers = {};
   let fetched = 0;
   const self = { location: new URL("https://site.test/sw.js"), registration: { scope: "https://site.test/" }, addEventListener: (t, f) => { handlers[t] = f; }, clients: { claim: async () => {} } };
-  // what importScripts would run: the settings line, then the CDN's sw.js
+  // what importScripts would run: the settings line, then the CDN's sw-worker.js
   vm.runInNewContext(src.replace(/importScripts\(url\);/, "") + swRuntime(), { self, caches, fetch: async () => { fetched++; return { ok: true, clone() { return this; } }; }, URL, Response, Promise });
   let wait;
   handlers.install({ waitUntil: (p) => { wait = p; } }); await wait;

@@ -9,7 +9,8 @@
 //   importmap.json   { imports: { "march": ".../march.js", "march/ui": ".../ui.js", … } } with absolute URLs
 //   sizes.json       per entry: gzip bytes a page downloads, on top of the core, and its closure (tools/cdn-size.mjs)
 //   names.json       per entry its exported names; per barrel the smallest entry for each name (compiler/cdn.js)
-//   sw.js            the service worker's code; a site's sw.js (march build, sw + cdn) imports it
+//   sw-worker.js     the service worker's code; a site's sw.js (march build, sw + cdn) imports it (sw.js is the
+//                    march/sw module: registerServiceWorker, swState…)
 //   components/<category>/<name>.js   one entry per component: a page loads what it uses (a barrel loads all)
 //   mod/<path>.js    every module a barrel re-exports from (march/mod/<path>, for apps built with march.config.js › cdn)
 //   files.json       every file of the version (a deploy uses it to keep the older versions)
@@ -158,8 +159,10 @@ entries.push(...keep);
   for (const f of ["tokens.css", "sx.css"]) own.push((await esbuild.transform(readFileSync(join(root, "src/css", f), "utf8"), { loader: "css", minify: true, legalComments: "none" })).code.trim());
   writeFileSync(join(out, "march.css"), joined([]) + [...own, ...sheets.map((k) => body.get(k)).filter(Boolean)].join("\n") + "\n");
 }
-// sw.js: the service worker's code every March site runs (a site's own sw.js sets its settings and imports this one)
-writeFileSync(join(out, "sw.js"), `/*! MarchJS v${version} | MIT | marchjs.com */
+// sw-worker.js: the service worker's code every March site runs (a site's own sw.js sets its settings and imports this one)
+// (an entry of the same name would be overwritten: march/sw once was, and its imports failed on the CDN)
+if (entries.some((e) => e.out === "sw-worker")) throw new Error("an entry is named sw-worker: it would clash with the CDN's service worker file");
+writeFileSync(join(out, "sw-worker.js"), `/*! MarchJS v${version} | MIT | marchjs.com */
 ${swRuntime()}`);
 // the stylesheets the package exports as files
 cpSync(join(root, "src/css"), join(out, "css"), { recursive: true });
