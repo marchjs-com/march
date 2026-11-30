@@ -46,7 +46,7 @@ import { Testimonials, SiteSection } from "march/landing";
 const quotes = [
   { quote: "We replaced three tools with one.", name: "Ada Lovelace", role: "CTO, Analytical Co.", rating: 5 },
   { quote: "Setup took an afternoon.", name: "Grace Hopper", role: "Engineer", rating: 5, avatar: "/people/grace.jpg" },
-  { quote: "Support answered in minutes.", name: "Alan Turing", role: "Founder" },
+  { quote: "Support answered in minutes.", name: "Alan Turing", role: "CTO" },
 ];
 
 function Reviews() {

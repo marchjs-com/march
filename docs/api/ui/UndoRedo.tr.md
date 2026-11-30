@@ -6,7 +6,7 @@ ve kısayol metni değiştirilebilir.
 
 ## Ne zaman kullanılır
 
-- Geri alma geçmişi tutan bir düzenleyici, form kurucu ya da tuval: araç çubuğunda **UndoRedo**.
+- Geri alma geçmişi tutan bir düzenleyici, form oluşturucu ya da tuval: araç çubuğunda **UndoRedo**.
 - Tek bir yıkıcı işten (silinen bir satır) sonra tek bir "Geri al": kalıcı bir çift yerine başarı bildiriminin geri
   al düğmesi (`undo`'lu bir `action()`) daha uygundur.
 - Her genişliğe sığması gereken daha büyük bir araç çubuğu: geri al / yinele **komutlarını** (`march/managers/undo`'nun

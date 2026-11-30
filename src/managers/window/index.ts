@@ -154,5 +154,5 @@ export const appWindow = (): AppWindow => manager.get();
 export const configureWindow = (config: Partial<WindowConfig>): void => manager.configure(config);
 /** Stop the window manager and remove its listeners; the next call starts it again. */
 export const disposeWindow = (): void => manager.dispose();
-/** The window manager (get, configure, dispose). */
+/** The window manager itself: get() the instance, configure() the options, alive(), config(), dispose(). */
 export const windowManager = manager;

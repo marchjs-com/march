@@ -14,7 +14,7 @@ ikisini bir `Playback` içine koyar. Geri aldığınız ve yönettiğiniz (`paus
 
 ## Nasıl çalışır
 
-`new Effect(target, frames, timing, forceJs)` kurucusu kararları bir kez verir:
+`new Effect(target, frames, timing, forceJs)` yapıcısı kararları bir kez verir:
 
 - `driverFor(target)` sürücüyü seçer (DOM, CSS değişkenleri, nesne, canvas, WebGL ya da sizin sürücünüz).
 - `frames` izlere (`raw`) normalleştirilir, özellik adları `props` içinde toplanır.

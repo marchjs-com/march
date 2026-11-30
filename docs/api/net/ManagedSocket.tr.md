@@ -48,6 +48,7 @@ Beklenmedik kapanma `march/errors`'a `warning` düzeyinde bir `AppError` olarak 
 ## Örnek
 
 ```tsx
+import { onCleanup } from "march";
 import { socket } from "march/net";
 
 interface ServerMsg { topic?: string; type?: string; data?: unknown }
@@ -61,7 +62,7 @@ export function LiveBadge() {
   onCleanup(off);
   return (
     <span>
-      <If when={() => live.state() !== "open"}>offline ({live.attempts()} tries) </If>
+      <If when={live.state() !== "open"}>offline ({live.attempts()} tries) </If>
       Unread: {$unread}
     </span>
   );

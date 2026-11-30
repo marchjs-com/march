@@ -1,6 +1,6 @@
 `isAbort(e)` tek bir soruyu yanıtlar: "bu başarısızlık yalnızca bir iptal miydi?" `name === "AbortError"` olan hata için
 (`fetch` ve `AbortController`'ın fırlattığı) ya da `type === "abort"` olan hata için (March'ın `AppError`'ının iptal
-edilen, daha yeni bir `latest` isteğiyle değiştirilen ya da `net.cancel()` / `net.abortAll()` ile durdurulan istek için
+edilen, daha yeni bir `latest` isteği ile değiştirilen ya da `net.cancel()` / `net.abortAll()` ile durdurulan istek için
 kullandığı) `true` döndürür. Her değeri kabul eder (`null` ve hata olmayanlar dahil) ve asla fırlatmaz.
 
 ## Ne zaman kullanılır

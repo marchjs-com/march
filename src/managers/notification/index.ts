@@ -127,5 +127,5 @@ export const notifications = (): Notifications => manager.get();
 export const configureNotifications = (config: Partial<NotificationConfig>): void => manager.configure(config);
 /** Stop the notification manager and remove its listeners; the next call starts it again. */
 export const disposeNotifications = (): void => manager.dispose();
-/** The notification manager (get, configure, dispose). */
+/** The lifecycle handle behind `notifications()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Configuring or disposing drops the instance and its inbox. */
 export const notificationManager = manager;

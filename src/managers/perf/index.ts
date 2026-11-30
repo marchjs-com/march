@@ -16,7 +16,7 @@ export type Rating = "good" | "needs-improvement" | "poor";
 export interface Vital { name: VitalName; value: number; rating: Rating }
 export interface Measure { name: string; duration: number; start: number; ok?: boolean }
 
-/** Good / poor limits (web.dev). */
+/** For each Web Vital, [good, poor] limits (web.dev): up to the first is good, above the second is poor, between is needs-improvement. LCP, INP, FCP, TTFB in ms; CLS is a unitless score. */
 export const THRESHOLDS: Record<VitalName, [number, number]> = {
   lcp: [2500, 4000], cls: [0.1, 0.25], inp: [200, 500], fcp: [1800, 3000], ttfb: [800, 1800],
 };
@@ -154,5 +154,7 @@ const manager = defineManager<Perf, PerfConfig>("perf", create, { keep: 50, pref
 /** The performance manager (created on first call; observers start then). */
 export const perf = (): Perf => manager.get();
 export const configurePerf = (config: Partial<PerfConfig>): void => manager.configure(config);
+/** Stop the performance manager: observers disconnect and collected vitals, measures and reporters are dropped. */
 export const disposePerf = (): void => manager.dispose();
+/** The lifecycle handle behind `perf()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Configuring or disposing drops the instance and the values it collected. */
 export const perfManager = manager;

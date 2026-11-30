@@ -194,5 +194,5 @@ export const scroll = (): Scroll => manager.get();
 export const configureScroll = (config: Partial<ScrollConfig>): void => manager.configure(config);
 /** Stop the scroll manager and remove its listeners; the next call starts it again. */
 export const disposeScroll = (): void => manager.dispose();
-/** The scroll manager (get, configure, dispose). */
+/** The lifecycle handle behind `scroll()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Disposing removes the listeners and releases an active scroll lock. */
 export const scrollManager = manager;

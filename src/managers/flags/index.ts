@@ -59,7 +59,7 @@ export interface Flags {
 
 const pub = publisher("flags");
 
-/** FNV-1a → 0..99: the same id and flag always land in the same bucket. */
+/** A stable number 0..99 from a user id and a salt (FNV-1a): the same pair always gives the same bucket, so gradual rollouts and A/B splits never flip a person between sides. `flags()` uses it for `percent` and `variants` rules. */
 export function bucket(id: string, salt: string): number {
   let h = 0x811c9dc5;
   for (const ch of `${salt}:${id}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193); }

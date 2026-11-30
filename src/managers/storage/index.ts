@@ -216,13 +216,16 @@ function create(cfg: StorageConfig): StorageHub {
 
 const manager = defineManager<StorageHub, StorageConfig>("storage", create, { prefix: "m.", version: 1, migrations: {}, dbName: null });
 
-/** The storage manager (created on first call). */
+/**
+ * The app's storage hub (created on first call): one API over localStorage, sessionStorage, memory and IndexedDB, with a key
+ * prefix, expiry and data versions. `storage().local.setSync("k", v)`, `await storage().idb.get("k")`.
+ */
 export const storage = (): StorageHub => manager.get();
 /** Set the storage manager's options (merged into the current config). */
 export const configureStorage = (config: Partial<StorageConfig>): void => manager.configure(config);
 /** Stop the storage manager and remove its listeners; the next call starts it again. */
 export const disposeStorage = (): void => manager.dispose();
-/** The storage manager (get, configure, dispose). */
+/** The storage manager itself: get() the hub, configure() the options, alive(), config(), dispose(). */
 export const storageManager = manager;
 
 /**

@@ -26,28 +26,10 @@ export const PENDING = new Set([
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
 ]);
-/** Subpaths whose long-form docs (docs/api/<slug>/<name>.md) are still being written, in groups; the test fails for a
- *  missing doc of any other subpath, and when a listed subpath is already complete. */
-export const MD_PENDING = new Set([
-  "march", "march/app-ui", "march/base", "march/icons/packs", "march/landing", "march/seo/hydrate", "march/router", "march/data", "march/schema", "march/ui", "march/led",
-  "march/table", "march/charts", "march/crud",
-  "march/lazy", "march/sw", "march/motion", "march/motion/text", "march/motion/text/meta",
-  "march/fx", "march/store", "march/props", "march/channel", "march/behaviors/drag",
-  "march/behaviors/roving-focus", "march/behaviors/resize-handle", "march/behaviors/list-nav",
-  "march/behaviors/dropzone", "march/behaviors/swipe", "march/behaviors/dismiss", "march/i18n",
-  "march/behaviors/mask", "march/mask", "march/mask/presets", "march/mask/validators",
-  "march/icons", "march/icons/catalog", "march/theme", "march/net", "march/net/mock",
-  "march/errors", "march/managers", "march/managers/consent/ui", "march/managers/command/ui",
-  "march/managers/undo", "march/flow", "march/context-menu", "march/managers/undo/history",
-  "march/seo", "march/seo/hydrate", "march/managers/accessibility/ui",
-  "march/managers/shortcut-hint", "march/managers/shortcut-hint/ui", "march/dom/safe",
-  "march/dom/sanitize", "march/dom/to-markdown",
-  // the data layer (IndexedDB), the vault and the AI client: their pages come next
-  "march/db", "march/fs", "march/vault", "march/ai", "march/git",
-  // large components outside their category barrel (march/components/<category>/<name>)
-  "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
-  "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
-]);
+/** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
+ *  missing doc of any other subpath, and when a listed subpath is already complete. Every subpath is complete now: a
+ *  new subpath gets its docs with its code (list it here only while they are being written). */
+export const MD_PENDING = new Set([]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;
 

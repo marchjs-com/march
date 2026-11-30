@@ -230,13 +230,16 @@ const FLAGS: Record<string, (v: Viewport) => boolean> = {
 
 const manager = defineManager<Viewport, ViewportConfig>("viewport", create, DEFAULTS);
 
-/** The viewport manager (created on first call). Reading its methods inside bindings is reactive. */
+/**
+ * The environment as signals (created on first call): breakpoints, color scheme, reduced motion, pointer, online, tab
+ * visibility, orientation, safe areas. Reading its methods inside a binding or effect is reactive: `viewport().mobile()`.
+ */
 export const viewport = (): Viewport => manager.get();
 /** Set global options (breakpoints, mobile/desktop split, dark source). Bindings move to the new instance. */
 export const configureViewport = (config: Partial<ViewportConfig>): void => manager.configure(config);
 /** Remove every listener; the next viewport() starts again. */
 export const disposeViewport = (): void => manager.dispose();
-/** The viewport manager (get, configure, dispose). */
+/** The viewport manager itself: get() the instance, configure() the options, alive(), config(), dispose(). */
 export const viewportManager = manager;
 
 // when:flag — show the element only while the flag is on; `when:flag={false}` shows it only while the flag is off.

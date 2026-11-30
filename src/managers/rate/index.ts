@@ -170,5 +170,5 @@ const manager = defineManager<RateLimiter, RateConfig>("rate", create, {});
 export const rateLimit = (): RateLimiter => manager.get();
 /** Stop the rate limit manager and remove its listeners; the next call starts it again. */
 export const disposeRateLimit = (): void => manager.dispose();
-/** The rate limit manager (get, configure, dispose). */
+/** The lifecycle handle behind `rateLimit()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Disposing clears every quota and pending timer. */
 export const rateManager = manager;

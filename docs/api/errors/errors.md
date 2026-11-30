@@ -92,3 +92,5 @@ function ProfileForm() {
 - Matching with a nested object: `match` compares the five listed fields only; use a function for anything else.
 - Using `error.context.target` without a rule: only validation errors with a target go inline by default; add a rule
   for other types.
+- Capturing an error `march/net` already reported, with a target: the first report has no target and becomes a toast.
+  Pass `report: false` to the request and capture the error yourself.

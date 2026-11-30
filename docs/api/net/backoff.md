@@ -18,7 +18,7 @@ With the defaults the base waits are 500, 1000, 2000, 4000, 8000, 16000, 30000, 
 ## Example
 
 ```ts
-import { backoff } from "march/net";
+import { backoff, net } from "march/net";
 
 backoff(0, { jitter: 0 });   // 500
 backoff(3, { jitter: 0 });   // 4000

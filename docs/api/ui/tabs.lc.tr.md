@@ -1,5 +1,5 @@
 `tabs`, `DockLayout` için hazır düzen ağacında bir **sekme grubu** (tek yaprak) yazar: aynı alanı paylaşan ve sekmelerle
-değiştirilen bir ya da daha çok panel id'si. Panel adı veren tek kurucudur; `row` ve `col` yalnızca grupları düzenler.
+değiştirilen bir ya da daha çok panel id'si. Panel adı veren tek oluşturucudur; `row` ve `col` yalnızca grupları düzenler.
 Düz veri (`TreeSpec`) döndürür ve `Tabs` bileşeniyle ilgisi yoktur.
 
 ## Ne zaman kullanılır

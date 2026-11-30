@@ -22,7 +22,7 @@ parçası sayılmaz.
 
 ## Parametreler
 
-Kurucu: `new WsTransport(seçenekler?)`, `socket()` ile aynı `SocketOptions`'ı alır (`reconnect`, `heartbeat`, `queue`,
+Yapıcı: `new WsTransport(seçenekler?)`, `socket()` ile aynı `SocketOptions`'ı alır (`reconnect`, `heartbeat`, `queue`,
 `protocol`, `shared`, `lazy`, `factory`…). Bu taşıyıcının oluşturduğu her sokete uygulanır.
 
 ## Dönüş değeri

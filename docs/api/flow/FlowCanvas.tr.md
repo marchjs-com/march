@@ -1,6 +1,6 @@
 `FlowCanvas` bir düğüm düzenleyicisidir: kullanıcıların **düğümler** (giriş, çıkış ve form alanı olan küçük kartlar)
 yerleştirdiği, portlarını **kenarlarla** bağladığı, grupladığı ve taşıdığı sonsuz, kaydırılıp yakınlaştırılabilen bir
-tahta. İş akışı kurucuları, otomasyon araçları, veri hatları ve her türlü "kutular ve oklar" belgesi için doğru
+tahta. İş akışı oluşturucuları, otomasyon araçları, veri hatları ve her türlü "kutular ve oklar" belgesi için doğru
 araçtır. Bir akış deposunu çizer; veriyi kendisi tutmaz.
 
 ## Ne zaman kullanılır

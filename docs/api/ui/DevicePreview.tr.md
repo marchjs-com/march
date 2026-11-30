@@ -8,7 +8,7 @@ gerçek bir telefonun göndereceği tarayıcı olaylarının aynısını alır.
 
 ## Ne zaman kullanılır
 
-- Kullanıcıların telefon olmadan mobil düzeni görmesi gereken bir site kurucu, bileşen galerisi ya da IDE önizlemesi.
+- Kullanıcıların telefon olmadan mobil düzeni görmesi gereken bir site oluşturucu, bileşen galerisi ya da IDE önizlemesi.
 - Dokunma kodunu (kaydırmalı listeler, çekip yenileme, kıstırıp yakınlaştırma) ya da cihaz olaylarını
   (`online`/`offline`, `visibilitychange`, `devicemotion`) fareyle denemek.
 - Cihazı kullanıcıya seçtirmek: yanına bir **DevicePicker** koy ve kimliği paylaştır.

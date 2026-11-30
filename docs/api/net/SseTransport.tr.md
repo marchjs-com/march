@@ -22,15 +22,15 @@ Taşıyıcı arayüzünü iki yöntemle uygular.
   kapatır. Tek seferlik sunucu itmesi için kullan; hata reddeder.
 
 `EventSource` yoksa (bazı sunucular ya da testler) `stream()`, `runtime` türünde bir `AppError` fırlatır; testlerde
-kurucu seçeneklerine kendi `EventSource` sınıfını ver.
+yapıcı seçeneklerine kendi `EventSource` sınıfını ver.
 
 ## Parametreler
 
-Kurucu seçenek nesnesi, hepsi isteğe bağlı:
+Yapıcının seçenek nesnesi, hepsi isteğe bağlı:
 
 - `withCredentials` — çapraz kaynaklı akışlarda çerezleri gönder (varsayılan `false`).
 - `event` — yalnızca bu adlı olayları ilet.
-- `EventSource` — yerine geçen kurucu (test).
+- `EventSource` — yerine geçen yapıcı (test).
 
 ## Dönüş değeri
 

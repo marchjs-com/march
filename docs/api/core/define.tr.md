@@ -38,7 +38,7 @@ köprüdür.
 
 ## Dönüş değeri
 
-Özel öğe kurucusu (etiket zaten tanımlıysa var olan).
+Özel öğenin yapıcısı (etiket zaten tanımlıysa var olan).
 
 ## Örnek
 

@@ -1,4 +1,4 @@
-`ThemeEditor` bir tema kurucusudur. Kullanıcı yerleşik bir temadan ya da tek bir vurgu renginden başlar; açık ve koyu
+`ThemeEditor` bir tema oluşturucusudur. Kullanıcı yerleşik bir temadan ya da tek bir vurgu renginden başlar; açık ve koyu
 modun renklerini, yazıyı, biçimi, görünümü ve hareketi düzenler; sonucu gerçek bileşenlerden oluşan canlı bir
 önizlemede izler ve temayı kod, CSS, JSON ya da paylaşım bağlantısı olarak çıkarır. Büyük bir bileşendir: gövdesi,
 Colors sekmesi, önizleme, kaydetme ve diğer sekmeler ayrı parçalar olarak yüklenir ve `march/ui`'dan değil kendi yolundan
