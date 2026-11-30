@@ -42,7 +42,7 @@
 .m-scm-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-current .m-scm-name { font-weight: var(--m-weight-semibold); }
 .m-scm-dir { flex: 1; min-inline-size: 0; color: var(--m-muted); font-size: var(--m-text-xs, .8rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: start; }
-.m-scm-actions { display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity var(--m-dur-fast, .12s); }
+.m-scm-actions { display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity var(--m-dur-fast); }
 .m-scm-file-row:hover .m-scm-actions, .m-scm-file-row:focus-within .m-scm-actions, .m-scm-branch-row:hover .m-scm-actions,
 .m-scm-branch-row:focus-within .m-scm-actions, .m-scm-actions-on { opacity: 1; }
 @media (hover: none) { .m-scm-actions { opacity: 1; } }
@@ -89,7 +89,7 @@
 .m-scm-when { color: var(--m-muted); white-space: nowrap; font-size: var(--m-text-xs, .8rem); font-variant-numeric: tabular-nums; }
 .m-scm-ref { display: inline-block; margin-inline-end: var(--m-space-1); padding: 0 6px; border-radius: 999px; font-size: .72rem; line-height: 1.5;
   background: color-mix(in srgb, var(--m-info) 16%, transparent); color: var(--m-info-text, var(--m-info)); vertical-align: 1px; }
-.m-scm-headref { background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill, #fff); }
+.m-scm-headref { background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill); }
 .m-scm-tag { background: color-mix(in srgb, var(--m-warn) 20%, transparent); color: var(--m-warn-text, var(--m-warn)); }
 .m-scm-tag::before { content: "#"; opacity: .6; margin-inline-end: 1px; }
 .m-scm-commit-files { padding: var(--m-space-2) var(--m-space-3) var(--m-space-3) calc(var(--m-space-3) + 14px); border-block-end: 1px solid var(--m-border); background: var(--m-surface-1, var(--m-bg)); }
@@ -97,12 +97,11 @@
 .m-scm-commit-actions { display: flex; flex-wrap: wrap; gap: 2px; margin-block: var(--m-space-2); }
 .m-scm-more-row { display: flex; justify-content: center; padding: var(--m-space-2); }
 
-.m-scm-form { display: grid; gap: var(--m-space-3); min-inline-size: min(26rem, 80vw); }
-.m-scm-form p { margin: 0; }
-.m-scm-field { display: grid; gap: var(--m-space-1); }
-.m-scm-field > span { font-weight: var(--m-weight-semibold); font-size: var(--m-text-sm); }
-.m-scm-form-actions { display: flex; justify-content: flex-end; gap: var(--m-space-2); flex-wrap: wrap; }
-.m-scm-device { padding: var(--m-space-2); border-radius: var(--m-radius); background: var(--m-surface-2); }
+/* dialogs: Dialog's body gives the padding; the form only stacks its fields, full width, never wider than the body */
+.m-scm-form { display: grid; gap: var(--m-space-3); min-inline-size: 0; max-inline-size: 100%; }
+.m-scm-form > * { min-inline-size: 0; }
+.m-scm-form p { margin: 0; overflow-wrap: anywhere; }
+.m-scm-device { overflow-wrap: anywhere; padding: var(--m-space-2); border-radius: var(--m-radius); background: var(--m-surface-2); }
 .m-scm-code-big { font: var(--m-weight-bold) 1.3rem / 1 var(--m-font-mono); letter-spacing: .12em; }
 
 .m-scm-blame { max-block-size: 70vh; overflow: auto; border: 1px solid var(--m-border); border-radius: var(--m-radius); }

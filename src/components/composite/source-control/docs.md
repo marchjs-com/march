@@ -38,8 +38,11 @@ const repo = signal(await openRepo(fs).catch(() => null));   // fs: any march/fs
 - **GitHub**: sign in with a pasted token (or the device flow with `githubClientId`), create a repository and push,
   open a pull request. Tokens go to `vault` and are never shown again.
 
-Accessibility: every row is a button with `aria-expanded`, actions are labelled icon buttons that also appear on
-focus, the busy line is a polite live region, the operation banner an alert. Motion: rows and diffs fade in on the
+## Accessibility
+
+Every row is a button with `aria-expanded` (Enter / Space opens it); row actions are labelled icon buttons that also
+appear on keyboard focus; the busy line is a polite live region and the operation banner an alert; dialogs are
+Dialog's own (focus trap, Escape, labelled fields through Field, Enter submits). Motion: rows and diffs fade in on the
 motion engine; `motion={false}` turns it off and reduced motion is always honoured.
 
 ## Props

@@ -17,7 +17,7 @@ import "./source-control.css";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { signal, effect, computed, untrack, onCleanup, getOwner, runWithOwner, type Accessor } from "../../../core/reactive.ts";
-import { cx, type ClassProp } from "../../../ui/util.ts";
+import { cx, uid, type ClassProp } from "../../../ui/util.ts";
 import { For } from "../../../dom/for.ts";
 import { play } from "../../../motion/play.ts";
 import { still } from "../../../motion/engine/parts.ts";
@@ -34,6 +34,7 @@ import { Textarea } from "../../forms/textarea/index.ts";
 import { TextInput } from "../../forms/text-input/index.ts";
 import { PasswordInput } from "../../forms/password-input/index.ts";
 import { Checkbox } from "../../forms/checkbox/index.ts";
+import { Field } from "../../../forms/field.ts";
 import { Badge } from "../../data/badge/index.ts";
 import { Empty } from "../../feedback/empty/index.ts";
 import { Spinner } from "../../feedback/spinner/index.ts";
@@ -242,16 +243,22 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   }
 
   // ---------- dialogs ----------
-  function field(label: string, value: ReturnType<typeof signal<string>>, o: Record<string, unknown> = {}) {
-    return h("label", { class: "m-scm-field" }, h("span", null, label), TextInput({ value, ...o } as never));
+  // Every dialog is Dialog's own layout: the fields (each a Field with its label) in the body, Cancel / the action in
+  // the footer slot. The footer's submit button belongs to the body's form (`form` attribute), so Enter submits too.
+  const field = (label: string, value: ReturnType<typeof signal<string>>, o: Record<string, unknown> = {}) =>
+    h(Field, { label, children: TextInput({ value, ...o } as never) } as never);
+  function ask(o: { title: string; size?: "sm" | "md"; body: unknown[]; ok: string; valid?: () => boolean; extra?: (close: (v: boolean) => void) => unknown }): Promise<boolean> {
+    const id = uid("m-scm-form");
+    return openDialog<boolean>((close) => h("form", { id, class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (o.valid?.() ?? true) close(true); } }, ...o.body), {
+      title: o.title, size: o.size ?? "sm", dismissValue: false,
+      footer: (close) => [o.extra?.(close) ?? null, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", form: id, children: o.ok } as never)],
+    });
   }
   async function askAuthor(r: Repo): Promise<boolean> {
     const name = signal(""), email = signal("");
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); close(true); } },
-      h("p", null, t`Commits carry an author. It is saved in this repository's settings.`),
-      field(t`Name`, name, { required: true, autocomplete: "name" }), field(t`E-mail`, email, { type: "email", required: true, autocomplete: "email" }),
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Save` }))),
-      { title: t`Who is committing?`, size: "sm", dismissValue: false });
+    const ok = await ask({ title: t`Who is committing?`, ok: t`Save`, valid: () => !!name().trim(), body: [
+      h("p", { class: "m-scm-muted" }, t`Commits carry an author. It is saved in this repository's settings.`),
+      field(t`Name`, name, { required: true, autocomplete: "name", "data-autofocus": "" }), field(t`E-mail`, email, { type: "email", required: true, autocomplete: "email" })] });
     if (!ok || !name().trim()) return false;
     await r.setConfig("user.name", name().trim()); await r.setConfig("user.email", email().trim());
     return true;
@@ -262,34 +269,35 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     const gh = host === "github.com";
     const device = signal<{ code: string; uri: string } | null>(null);
     const abort = new AbortController();
-    const res = await openDialog<SavedToken | undefined>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (token().trim()) close({ token: token().trim(), ...(user().trim() ? { username: user().trim() } : {}) }); } },
-      h("p", null, gh ? t`Paste a personal access token with the "repo" scope. It is kept encrypted in your vault and sent only to ${host}.` : t`${host} asks for a sign-in. Use a token or an app password.`),
+    let fromDevice: string | undefined;
+    const ok = await ask({ title: t`Sign in to ${host}`, ok: t`Sign in`, valid: () => !!token().trim(), body: [
+      h("p", { class: "m-scm-muted" }, gh ? t`Paste a personal access token with the "repo" scope. It is kept encrypted in your vault and sent only to ${host}.` : t`${host} asks for a sign-in. Use a token or an app password.`),
       gh ? h("p", { class: "m-scm-muted" }, h("a", { href: "https://github.com/settings/tokens/new?scopes=repo&description=MarchIDE", target: "_blank", rel: "noopener noreferrer" }, t`Create a token on GitHub`, " ", h("span", { "aria-hidden": "true" }, "↗"))) : null,
       gh ? null : field(t`User name`, user, { autocomplete: "username" }),
-      h("label", { class: "m-scm-field" }, h("span", null, t`Token`), PasswordInput({ value: token, autocomplete: "off", required: true } as never)),
-      gh && props.githubClientId ? h("div", { class: "m-scm-device" },
-        () => device() ? h("p", null, t`Enter this code at`, " ", h("a", { href: device()!.uri, target: "_blank", rel: "noopener noreferrer" }, device()!.uri), ": ", h("strong", { class: "m-scm-code-big" }, device()!.code))
-          : Button({ variant: "secondary", icon: externalLink, onClick: async () => {
-            try {
-              const { githubDeviceFlow } = await import("../../../git/github.ts");
-              const f = await githubDeviceFlow({ clientId: props.githubClientId!, corsProxy: props.corsProxy, signal: abort.signal });
-              device.set({ code: f.userCode, uri: f.verificationUri });
-              close({ token: await f.poll() });
-            } catch (e) { if (!abort.signal.aborted) toast(String((e as Error).message), { kind: "danger" }); }
-          }, children: t`Sign in with GitHub instead` })) : null,
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(undefined), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Sign in` }))),
-      { title: t`Sign in to ${host}`, size: "sm", dismissValue: undefined });
+      h(Field, { label: t`Token`, children: PasswordInput({ value: token, autocomplete: "off", required: true, "data-autofocus": "" } as never) } as never),
+      gh && props.githubClientId ? h("div", { class: "m-scm-device" }, () => device()
+        ? h("p", null, t`Enter this code at`, " ", h("a", { href: device()!.uri, target: "_blank", rel: "noopener noreferrer" }, device()!.uri), " ", h("strong", { class: "m-scm-code-big" }, device()!.code))
+        : Button({ variant: "secondary", icon: externalLink, onClick: async () => {
+          try {
+            const { githubDeviceFlow } = await import("../../../git/github.ts");
+            const f = await githubDeviceFlow({ clientId: props.githubClientId!, corsProxy: props.corsProxy, signal: abort.signal });
+            device.set({ code: f.userCode, uri: f.verificationUri });
+            fromDevice = await f.poll();
+            // the token arrived: submit the form as if the user pressed Sign in
+            token.set(fromDevice);
+            (globalThis.document?.querySelector(".m-scm-form") as HTMLFormElement | null)?.requestSubmit?.();
+          } catch (e) { if (!abort.signal.aborted) toast(String((e as Error).message), { kind: "danger" }); }
+        }, children: t`Sign in with GitHub instead` })) : null] });
     abort.abort();
-    return res;
+    if (!ok || !token().trim()) return undefined;
+    return { token: token().trim(), ...(user().trim() ? { username: user().trim() } : {}) };
   }
   async function cloneDialog() {
     const url = signal(""), branch = signal(""), shallow = signal(false);
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (url().trim()) close(true); } },
-      field(t`Repository URL`, url, { type: "url", placeholder: "https://github.com/owner/repo.git", required: true, autofocus: true }),
+    const ok = await ask({ title: t`Clone a repository`, ok: t`Clone`, valid: () => !!url().trim(), body: [
+      field(t`Repository URL`, url, { type: "url", placeholder: "https://github.com/owner/repo.git", required: true, "data-autofocus": "" }),
       field(t`Branch (optional)`, branch, { placeholder: t`default branch` }),
-      Checkbox({ value: shallow, label: t`Only the latest commit (faster for big repositories)` } as never),
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Clone` }))),
-      { title: t`Clone a repository`, size: "sm", dismissValue: false });
+      Checkbox({ value: shallow, label: t`Only the latest commit (faster for big repositories)` } as never)] });
     if (!ok || !props.onClone) return;
     busy.set(t`Cloning`);
     try { await props.onClone(url().trim(), { ...remoteOpts(), ...(branch().trim() ? { branch: branch().trim() } : {}), ...(shallow() ? { depth: 1 } : {}) }); props.onFilesChanged?.(); toast(t`Cloned`, { kind: "success" }); }
@@ -298,13 +306,11 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   }
   async function addRemoteDialog() {
     const name = signal(remotes().length ? "upstream" : "origin"), url = signal("");
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (url().trim() && name().trim()) close(true); } },
-      field(t`Name`, name, { required: true }), field(t`URL`, url, { type: "url", placeholder: "https://github.com/owner/repo.git", required: true, autofocus: true }),
-      h("div", { class: "m-scm-form-actions" },
-        Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }),
-        Button({ variant: "secondary", onClick: () => { close(false); void createGithubDialog(); }, children: t`Create on GitHub…` }),
-        Button({ variant: "primary", type: "submit", children: t`Add remote` }))),
-      { title: t`Add a remote`, size: "sm", dismissValue: false });
+    let github = false;
+    const ok = await ask({ title: t`Add a remote`, ok: t`Add remote`, valid: () => !!url().trim() && !!name().trim(), body: [
+      field(t`Name`, name, { required: true }), field(t`URL`, url, { type: "url", placeholder: "https://github.com/owner/repo.git", required: true, "data-autofocus": "" })],
+      extra: (close) => Button({ variant: "secondary", onClick: () => { github = true; close(false); }, children: t`Create on GitHub…` }) });
+    if (github) { await createGithubDialog(); return; }
     if (ok) await run(t`Adding remote`, (r) => r.addRemote(name().trim(), url().trim()));
   }
   async function githubToken(): Promise<string | undefined> {
@@ -316,12 +322,10 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   async function createGithubDialog() {
     const r = repoOf(); if (!r) return;
     const name = signal(r.dir.split("/").filter(Boolean).pop() ?? "my-project"), desc = signal(""), priv = signal(true);
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (name().trim()) close(true); } },
-      field(t`Repository name`, name, { required: true, pattern: "[A-Za-z0-9_.-]+", autofocus: true }), field(t`Description`, desc),
+    const ok = await ask({ title: t`Create a GitHub repository`, ok: t`Create and push`, valid: () => !!name().trim(), body: [
+      field(t`Repository name`, name, { required: true, pattern: "[A-Za-z0-9_.\\-]+", "data-autofocus": "" }), field(t`Description`, desc),
       Checkbox({ value: priv, label: t`Private` } as never),
-      h("p", { class: "m-scm-muted" }, t`The repository is created under your GitHub account, added as "origin" and this branch is pushed.`),
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Create and push` }))),
-      { title: t`Create a GitHub repository`, size: "sm", dismissValue: false });
+      h("p", { class: "m-scm-muted" }, t`The repository is created under your GitHub account, added as "origin" and this branch is pushed.`)] });
     if (!ok) return;
     const token = await githubToken(); if (!token) return;
     const made = await run(t`Creating repository`, async (rr) => {
@@ -340,13 +344,11 @@ export function SourceControl(props: SourceControlProps = {}): Element {
     const gh = parseGithubUrl(origin.url)!, head = current()?.name ?? "";
     const log1 = await r.log({ limit: 1 }).catch(() => []);
     const title = signal(log1[0]?.commit.message.split("\n")[0] ?? head), body = signal(""), base = signal("main"), draft = signal(false);
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (title().trim()) close(true); } },
+    const ok = await ask({ title: t`Open a pull request`, size: "md", ok: t`Open pull request`, valid: () => !!title().trim(), body: [
       h("p", { class: "m-scm-muted" }, `${gh.owner}/${gh.repo}: `, h("strong", null, head), " → ", h("strong", null, () => base())),
-      field(t`Into branch`, base, { required: true }), field(t`Title`, title, { required: true, autofocus: true }),
-      h("label", { class: "m-scm-field" }, h("span", null, t`Description`), Textarea({ value: body, rows: 5 } as never)),
-      Checkbox({ value: draft, label: t`Draft` } as never),
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Open pull request` }))),
-      { title: t`Open a pull request`, size: "md", dismissValue: false });
+      field(t`Into branch`, base, { required: true }), field(t`Title`, title, { required: true, "data-autofocus": "" }),
+      h(Field, { label: t`Description`, children: Textarea({ value: body, rows: 5 } as never) } as never),
+      Checkbox({ value: draft, label: t`Draft` } as never)] });
     if (!ok) return;
     const b = current();
     if (!b?.upstream || b.ahead) await doPush();
@@ -356,19 +358,15 @@ export function SourceControl(props: SourceControlProps = {}): Element {
   }
   async function newBranchDialog(start?: string) {
     const name = signal("");
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (name().trim()) close(true); } },
-      field(t`Branch name`, name, { required: true, autofocus: true, placeholder: "feature/my-change" }),
-      start ? h("p", { class: "m-scm-muted" }, t`Starts at ${start.slice(0, 7)}`) : null,
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Create and switch` }))),
-      { title: t`New branch`, size: "sm", dismissValue: false });
+    const ok = await ask({ title: t`New branch`, ok: t`Create and switch`, valid: () => !!name().trim(), body: [
+      field(t`Branch name`, name, { required: true, "data-autofocus": "", placeholder: "feature/my-change" }),
+      start ? h("p", { class: "m-scm-muted" }, t`Starts at ${start.slice(0, 7)}`) : null] });
     if (ok) await run(t`Creating branch`, (r) => r.createBranch(name().trim().replace(/\s+/g, "-"), { checkout: true, ...(start ? { start } : {}) }), { filesChanged: true });
   }
   async function tagDialog(at = "HEAD") {
     const name = signal(""), msg = signal("");
-    const ok = await openDialog<boolean>((close) => h("form", { class: "m-scm-form", onSubmit: (e: Event) => { e.preventDefault(); if (name().trim()) close(true); } },
-      field(t`Tag`, name, { required: true, autofocus: true, placeholder: "v1.0.0" }), field(t`Message (makes an annotated tag)`, msg),
-      h("div", { class: "m-scm-form-actions" }, Button({ variant: "ghost", onClick: () => close(false), children: t`Cancel` }), Button({ variant: "primary", type: "submit", children: t`Create tag` }))),
-      { title: t`New tag`, size: "sm", dismissValue: false });
+    const ok = await ask({ title: t`New tag`, ok: t`Create tag`, valid: () => !!name().trim(), body: [
+      field(t`Tag`, name, { required: true, "data-autofocus": "", placeholder: "v1.0.0" }), field(t`Message (makes an annotated tag)`, msg)] });
     if (ok) await run(t`Tagging`, (r) => r.createTag(name().trim(), { ref: at, ...(msg().trim() ? { message: msg().trim() } : {}) }));
   }
 

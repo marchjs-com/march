@@ -268,6 +268,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | ProfileHeader | experimental | Profile top: cover (photo or four-color art) with a dim, StoryRing avatar, name / verified / handle / bio, stats with rolling counts, FollowButton, Message and ⋯ Menu. | [Card](#card), [StoryRing](#storyring), [FollowButton](#followbutton), [CountRoll](#countroll), [Button](#button), [Menu](#menu), [Picture](#picture), [StatTile](#stattile), [VerifiedMark](#verifiedmark) |
 | PropertyGrid | experimental | Inspector: grouped, searchable property rows edited with the form controls of their type; changes are undo steps (Undo) and unsaved ones are tracked (DirtyState); per-row reset, revert, save. | [Disclosure](#disclosure), [SearchBox](#searchbox), [PanelHeader](#panelheader), [UndoRedo](#undoredo), [IconButton](#iconbutton), [Button](#button), [Badge](#badge), [Chip](#chip), [StatusDot](#statusdot), [Tooltip](#tooltip), [SectionLabel](#sectionlabel), [Empty](#empty), [TextInput](#textinput), [NumberInput](#numberinput), [Slider](#slider), [Toggle](#toggle), [Select](#select), [Segmented](#segmented), [ColorInput](#colorinput), [Textarea](#textarea) |
 | RichTextEditor | experimental | Contenteditable rich text with Markdown in / out: toolbar, links, lists, headings, quotes, @mentions, :emoji, clean paste, own undo history. | [EditorFrame](#editorframe), [FormatToolbar](#formattoolbar), [IconButton](#iconbutton), [Avatar](#avatar), [Popover](#popover), [OptionList](#optionlist), Field, [TextInput](#textinput) |
+| SourceControl | experimental | The git panel of an IDE on march/git: changes with hunk staging, commit / amend, conflict resolver, history graph, branches, tags, stashes, sync and GitHub (repo creation, pull requests). | [Button](#button), [IconButton](#iconbutton), [Menu](#menu), [Textarea](#textarea), [TextInput](#textinput), [PasswordInput](#passwordinput), [Checkbox](#checkbox), [Badge](#badge), [Empty](#empty), [Spinner](#spinner), [Tabs](#tabs) |
 | StoryViewer | experimental | Full-screen stories: StoryProgress bars, tap back / forward (RTL mirrored), hold to pause, swipe for the next person, drag down to close, reply field and LikeButton. | [Dialog](#dialog), [Avatar](#avatar), [StoryProgress](#storyprogress), [LikeButton](#likebutton), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [TextInput](#textinput) |
 | Terminal | experimental | Extensible command line: typed commands, sub-commands and async handlers (Ctrl+C), ANSI colors, tables, JSON, progress; history, completion, themable colors. | [JsonView](#jsonview), [Window](#window), [Progress](#progress), [Spinner](#spinner) |
 | ThemeEditor | experimental | Theme builder: color tokens for light and dark with a WCAG audit, type, shape and motion, a live scoped preview, code / CSS / JSON out. | [ColorPicker](#colorpicker), [EasingCurveEditor](#easingcurveeditor), [Tabs](#tabs), [Segmented](#segmented), [Slider](#slider), [Select](#select), [FontPicker](#fontpicker), [TextInput](#textinput), [Textarea](#textarea), [Toggle](#toggle), Field, [Button](#button), [UndoRedo](#undoredo), [CopyButton](#copybutton), [Badge](#badge), [PanelHeader](#panelheader), [SectionLabel](#sectionlabel), [ListRow](#listrow), [Swatch](#swatch), [Stack](#stack), ThemeSwatch, [CodeView](#codeview), [Alert](#alert), [Card](#card), [Checkbox](#checkbox), [Chip](#chip), [Progress](#progress), [Avatar](#avatar) |
@@ -3034,6 +3035,30 @@ A range slider with the value shown next to it (an `<output>`). `format` turns t
 ```
 
 Full page: src/components/forms/slider/docs.md
+
+## SourceControl
+
+The git panel of an IDE, on `march/git`: everything a developer does with git day to day, in one calm side panel — MarchIDE's `layout: project` shows it as its Source Control activity.
+
+Composed of: [Button](#button), [IconButton](#iconbutton), [Menu](#menu), [Textarea](#textarea), [TextInput](#textinput), [PasswordInput](#passwordinput), [Checkbox](#checkbox), [Badge](#badge), [Empty](#empty), [Spinner](#spinner), [Tabs](#tabs)
+
+```tsx
+import { SourceControl } from "march/components/composite/source-control";
+import { openRepo, initRepo, clone, GITHUB_PROXY } from "march/git";
+import { createVault } from "march/vault";
+
+const repo = signal(await openRepo(fs).catch(() => null));   // fs: any march/fs FileSystem (IndexedDB, a local folder…)
+<SourceControl
+  repo={repo}
+  vault={createVault()}                       // GitHub tokens are kept encrypted here
+  corsProxy={GITHUB_PROXY}                    // github.com's git endpoints from a page
+  onInit={async () => repo.set(await initRepo(fs))}
+  onClone={async (url, o) => repo.set(await clone(fs, url, o))}
+  onOpenFile={(path) => editor.open(path)}
+  onFilesChanged={() => explorer.reload()} />
+```
+
+Full page: src/components/composite/source-control/docs.md
 
 ## Spacer
 

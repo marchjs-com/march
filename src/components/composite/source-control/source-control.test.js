@@ -193,3 +193,35 @@ test("SourceControl: the commit box placeholder is text and follows amend; Turki
     t2.dispose();
   } finally { await setLocale("en"); }
 });
+
+test("SourceControl dialogs: Dialog's own body and footer, labelled fields, nothing wider than the body", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { closeAll } = await import("../../overlays/dialog/index.ts");
+  closeAll(); await tick();
+  const fs = memFs();
+  const repo = await initRepo(fs, { author });
+  await fs.writeFile("/x.txt", "x\n"); await repo.add("."); await repo.commit({ message: "x" });
+  const m = mount(() => h(SourceControl, { repo, motion: false, onClone: async () => {} }));
+  await until(() => m.el.querySelector(".m-scm-branches") || m.el.querySelector('[role="tab"]'));
+  // the branches tab's "Add" opens the add-remote dialog
+  [...m.el.querySelectorAll('[role="tab"]')].find((x) => /Branches/.test(x.textContent)).click();
+  await until(() => [...m.el.querySelectorAll(".m-scm-branches button")].some((b) => b.textContent === "Add"));
+  [...m.el.querySelectorAll(".m-scm-branches button")].find((b) => b.textContent === "Add").click();
+  const dlg = await until(() => document.querySelector(".m-dialog"));
+  const body = dlg.querySelector(".m-dialog-body"), foot = dlg.querySelector(".m-dialog-foot");
+  assert.ok(body.querySelector("form.m-scm-form"), "the fields are in Dialog's body");
+  assert.equal(body.querySelectorAll(".m-field label, label").length >= 2, true, "each field has its label");
+  const form = body.querySelector("form");
+  const submit = [...foot.querySelectorAll("button")].find((b) => b.textContent === "Add remote");
+  assert.equal(submit.getAttribute("type"), "submit");
+  assert.equal(submit.getAttribute("form"), form.id, "the footer's button submits the body's form");
+  assert.ok([...foot.querySelectorAll("button")].some((b) => b.textContent === "Cancel"));
+  [...foot.querySelectorAll("button")].find((b) => b.textContent === "Cancel").click();
+  await until(() => !document.querySelector(".m-dialog"));
+  // the stylesheet never gives the form a width of its own (that pushed it past a small dialog's body)
+  const css = readFileSync(new URL("./source-control.css", import.meta.url), "utf8");
+  const formRules = css.split("}").filter((r) => /\.m-scm-form\b[^{]*\{/.test(r)).join("}");
+  const widths = [...formRules.matchAll(/(?:^|[;{\s])((?:min-)?(?:inline-size|width))\s*:\s*([^;}]+)/g)].map((x) => x[2].trim());
+  assert.ok(widths.every((w) => w === "0" || w === "100%"), `form widths: ${widths}`);
+  m.dispose();
+});
