@@ -2,6 +2,7 @@
 // Navigation: Tabs, breadcrumbs, pagination, menus, bottom bars. Import: march/navigation
 export * from "./activity-bar/index.ts";
 export * from "./breadcrumbs/index.ts";
+export * from "./language-picker/index.ts";
 export * from "./link-card/index.ts";
 export * from "./nav-menu/index.ts";
 export * from "./page-dots/index.ts";

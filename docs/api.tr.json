@@ -630,7 +630,9 @@
   "throttledLoad": "setLoadRunner için yükleyici: march/lazy parçaları ve rotalar bir istek gibi bekler.",
   "throttleBypass": "Bir aracın kendi yüklemeleri: fonksiyon yavaşlatılmadan çalışır.",
   "throttleLabel": "Şu anki ağın kısa adı (\"Hızlı 3G\", \"1.2 Mb/s · 300 ms\", \"Çevrimdışı\").",
-  "formatSpeed": "Hızı yazar: \"1.4 Mb/s\", \"400 kb/s\" ya da \"∞\"."
+  "formatSpeed": "Hızı yazar: \"1.4 Mb/s\", \"400 kb/s\" ya da \"∞\".",
+  "LanguagePicker": "Site ya da uygulamanın dil seçicisi: uygulamanın sahip olduğu dilleri (ya da verdiğin listeyi) kendi adlarıyla gösterir, seçimi uygular ve hatırlar, ilk ziyarette tarayıcının dilini seçer; üst çubuk menüsü, seçim kutusu ya da altbilgi satırı.",
+  "_resetLanguagePicker": "Testler için: bir LanguagePicker'ın başlangıç dilini zaten uyguladığını unutturur; sonraki seçici yeniden algılar."
  },
  "march/table": {
   "CellEditor": "Tablonun geçerli düzenlemesi (`table.editing()`) için satır içi hücre düzenleyici: sütun türüne göre input / select / checkbox; Enter kaydeder, Escape iptal eder, doğrulama iletisi altında görünür. <Table> ve DataGrid tarafından ortak kullanılır.",
@@ -1009,7 +1011,14 @@
   "loadLocale": "Tembel bir paket kaydeder: `setLocale(loc)` ilk çağrıldığında yüklenir.",
   "tKey": "Etiketli bir şablonun ürettiği anahtar (derleyici ve testler için).",
   "typed": "Bir katalog için türlü çevirici: anahtarlar var olmalı ve her değişken verilmelidir.",
-  "unused": "`loc` içinde olup bu oturumda hiçbir kodun aramadığı anahtarlar (eskimiş çeviriler)."
+  "unused": "`loc` içinde olup bu oturumda hiçbir kodun aramadığı anahtarlar (eskimiş çeviriler).",
+  "knownLocales": "Uygulamanın sahip olduğu diller: metinlerin yazıldığı yedek dil ve messages() ya da loadLocale() ile kaydedilen her dil; reaktiftir.",
+  "matchLocale": "İstenen diller (navigator.languages) için eldeki dillerden en uygununu bulur: aynı kod, ana dil (tr-TR → tr), aynı dilin başka bölgesi; yoksa null.",
+  "languageName": "Bir dilin adı: varsayılan olarak kendi dilinde (\"Türkçe\", \"日本語\") ya da başka bir dilde (\"Turkish\"); tarayıcının Intl.DisplayNames'inden.",
+  "LOCALE_KEY": "Seçilen dilin hatırlandığı localStorage anahtarı (\"march-locale\"); startLocale ve LanguagePicker kullanır.",
+  "savedLocale": "Hatırlanan dil kodu; yoksa ya da depolama kapalıysa (gizli pencere) null.",
+  "saveLocale": "Seçilen dili sonraki ziyaret için localStorage'a yazar; depolama kapalıysa sessizce hiçbir şey yapmaz.",
+  "startLocale": "Bu ziyaretin dilini seçip uygular: hatırlanan dil, yoksa tarayıcının dili, yoksa varsayılan; setLocale ile (tembel paket yüklenir, <html lang dir> güncellenir)."
  },
  "march/icons": {
   "defineIcon": "Saf işlev: kullanılmayan simgeler paketlerden çıkarılır (esbuild @__NO_SIDE_EFFECTS__ işaretini dikkate alır).",

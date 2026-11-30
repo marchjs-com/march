@@ -43,7 +43,7 @@ export function matchLocale(wanted: readonly string[], available: readonly strin
  */
 export function languageName(code: string, inLocale: string = code): string {
   try {
-    const name = new Intl.DisplayNames([inLocale], { type: "language" }).of(code);
+    const name = new Intl.DisplayNames([inLocale], { type: "language", fallback: "none" }).of(code);
     if (name && name.toLowerCase() !== code.toLowerCase()) return name.charAt(0).toLocaleUpperCase(inLocale) + name.slice(1);
   } catch { /* an unknown code or an old browser */ }
   return code;

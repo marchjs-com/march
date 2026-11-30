@@ -677,7 +677,7 @@
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "ca290e8a27d9844403d7f4cfe2666c8f"
+   "hash": "40ea62e9f4cefad8a0410dfac76494b5"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
@@ -4888,6 +4888,12 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "march/editors: file-type editors in AppUI"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "MenuItemSpec.lang: an entry's label can carry its language (LanguagePicker)"
   }
  ]
 }
