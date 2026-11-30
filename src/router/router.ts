@@ -700,5 +700,7 @@ export function _resetRouter(): void {
   S.router = null;
   leaveGuards.clear();
   moduleCache.clear();
-  batch(() => { S.path.set("/"); S.search.set(""); S.match.set(null); S.slow.set(false); });
+  S.ctl?.abort();
+  S.ctl = null;
+  batch(() => { S.path.set("/"); S.search.set(""); S.hash.set(""); S.match.set(null); S.slow.set(false); S.pending.set(false); S.pendingDepth.set(-1); S.modalTo.set(null); for (const x of S.slots.values()) x.set(null); });
 }

@@ -628,6 +628,25 @@ class Transformer {
     return cut ?? end;
   }
 
+  /** The end of TypeScript type arguments at `i` (`<` … matching `>`) when a call or a template follows them (else -1):
+   * `<A, B<C>>(` is a generic call, `a < b` or `<div>` is not. Strings, brackets and nested angles are balanced. */
+  typeArgsEnd(i) {
+    const src = this.src;
+    let depth = 0, j = i;
+    for (; j < src.length; j++) {
+      const c = src[j];
+      if (c === '"' || c === "'") { j = skipString(src, j) - 1; continue; }
+      if (c === "`") { j = this.skipTemplate(j) - 1; continue; }
+      if (c === "(" || c === "[" || c === "{") { j = this.walk(j + 1, () => false); continue; }
+      if (c === "<") depth++;
+      else if (c === ">" && src[j - 1] !== "=") { if (--depth === 0) break; }
+      else if (c === ";" || c === ")" || c === "]" || c === "}") return -1;
+    }
+    if (depth !== 0) return -1;
+    let k = j + 1;
+    while (/\s/.test(src[k] ?? "")) k++;
+    return src[k] === "(" || src[k] === "`" ? k : -1;
+  }
   /** End of a unary operand (for `await x`): prefix ops, primary, then member/call/template chain. */
   operandEnd(start) {
     const src = this.src;
@@ -657,6 +676,9 @@ class Transformer {
       // TypeScript's non-null mark (`x!`, `x!()`, `x!.y`) belongs to the operand; `!=` / `!==` does not, nor a `!`
       // on the next line (TypeScript reads that as a new statement too)
       else if (src[i] === "!" && src[i + 1] !== "=" && !src.slice(save, i).includes("\n")) { i++; continue; }
+      // type arguments of a call (`await open<"a" | "b">(…)`, `f<T>\`…\``) belong to the operand too: without them the
+      // await wrapped only the callee and the call's promise was never awaited
+      else if (src[i] === "<" && this.typeArgsEnd(i) > 0) { i = this.typeArgsEnd(i); continue; }
       else { i = save; break; }
       if (src[i] === "(" || src[i] === "[") { i = this.walk(i + 1, () => false) + 1; continue; }
       while (isIdPart(src[i] ?? "")) i++;
@@ -1050,6 +1072,7 @@ class Transformer {
     let elseKids = null;
     if (isComp && tag === "If") {
       const i = kids.findIndex((k) => this.elseCodes?.has(k.code));
+      if (kids.some((k, j) => j > i && i >= 0 && this.elseCodes.has(k.code))) throw fail(this.src, this.pos, "an <If> takes one <Else>");
       if (i >= 0) { elseKids = this.elseCodes.get(kids[i].code); kids = kids.filter((_, j) => j !== i); }
     }
     // m: common props: a constant on a native element is a plain attribute; the rest is applied by mProps() to the

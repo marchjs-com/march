@@ -368,6 +368,11 @@ test("Markdown renders a safe subset: HTML is text, javascript: links are not li
   assert.equal(F.isSafeLink("data:text/html,x"), false);
 });
 
+test("Markdown nests a list indented under an item (any list type), continuation lines join the item", () => {
+  const { html } = mount(() => h(F.Markdown, { source: "- one\n  - a\n  - b\n    1. deep\n- two\n  more\n- three" }));
+  assert.match(html(), /<div class="m-markdown"><ul><li>one<ul><li>a<\/li><li>b<ol><li>deep<\/li><\/ol><\/li><\/ul><\/li><li>two more<\/li><li>three<\/li><\/ul><\/div>/);
+});
+
 test("MarkdownEditor switches between write and preview", () => {
   const v = signal("**hi**");
   const { el } = mount(() => h(F.MarkdownEditor, { "bind:value": v }));

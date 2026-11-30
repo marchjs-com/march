@@ -45,6 +45,11 @@ function isRetryable(e: unknown): boolean {
   const s = Number(x?.status);
   return s === 408 || s === 429 || s >= 500;
 }
+/** Drop cached data older than `cacheTime` that no mounted query uses (runs before each request). */
+function sweep(): void {
+  const now = Date.now(), used = new Set([...active].map((q) => q.key()));
+  for (const [k, e] of cache) if (!e.promise && e.at != null && now - e.at > defaults.cacheTime && !used.has(k)) cache.delete(k);
+}
 const sleep = (ms: number, signal?: AbortSignal): Promise<void> => new Promise((res, rej) => {
   const t = setTimeout(res, ms);
   signal?.addEventListener("abort", () => { clearTimeout(t); rej(abortError()); }, { once: true });
@@ -113,6 +118,8 @@ export function query<T>(input: string | QueryFn<T>, options: QueryOptions<T> = 
   async function run(force = false, first: Promise<T> | null = null, c: AbortController | null = null): Promise<void> {
     const k = hasKey ? untrack(keyOf) : null;
     const ks = k == null ? null : keyStr(k);
+    sweep(); // before currentKey: a query starting on a key does not count as using it yet
+    const moved = currentKey !== ks;
     currentKey = ks;
     const v = ++version;
     const entry = ks ? cache.get(ks) : null;
@@ -124,6 +131,8 @@ export function query<T>(input: string | QueryFn<T>, options: QueryOptions<T> = 
     if (!c) { ctl?.abort(); ctl = c = new AbortController(); }
     const ctlNow: AbortController = c;
     batch(() => {
+      // a new key: the old key's data is not this one's (keep: it stays, refreshing)
+      if (moved && !opts.keep && entry?.data === undefined) data.set(opts.initial);
       if (untrack(data) === undefined || (!opts.keep && !entry)) loading.set(true);
       else refreshing.set(true);
     });
@@ -217,21 +226,24 @@ export interface Mutation<V, R> {
  */
 export function mutation<V = void, R = unknown>(fn: (vars: V) => R | PromiseLike<R>, opts: MutationOptions<V, R> = {}): Mutation<V, R> {
   const pending = signal(false), error = signal<unknown>(null), last = signal<R | undefined>(undefined);
+  let running = 0; // pending() stays true until every concurrent call has settled
   const run = (async (vars: V): Promise<R> => {
     const undo = opts.optimistic?.(vars);
-    batch(() => { pending.set(true); error.set(null); });
+    let saved = false;
+    batch(() => { pending.set(++running > 0); error.set(null); });
     try {
       const r = await fn(vars);
+      saved = true; // an error after this (invalidate, onSuccess) does not undo the change the server took
       last.set(r);
       for (const k of opts.invalidates ?? []) invalidate(k);
       await opts.onSuccess?.(r, vars);
       return r;
     } catch (e) {
-      if (typeof undo === "function") undo();
+      if (!saved && typeof undo === "function") undo();
       error.set(e);
       (opts.onError ?? defaults.onError)?.(e, vars);
       throw e;
-    } finally { pending.set(false); }
+    } finally { pending.set(--running > 0); }
   }) as Mutation<V, R>;
   run.pending = () => pending();
   run.error = () => error();

@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "b37cfb3542bd0e4fd199f4e41224e4c3"
+   "hash": "258f0145f4089bfc802ea8ac243bc851"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "fbc3407e3035af45e33d3fb09e38dd66"
+   "hash": "5fb91ca6d423df5458640f18d760d8f4"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -299,7 +299,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "ca0a50021875fc3a90888afa3931dd53"
+   "hash": "a16207c7abf7b69908654a1c6e427f3e"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -4357,6 +4357,30 @@
   },
   {
    "at": "2026-11-30",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "groupRows ignored a level's label: headers now carry label (the level's label(value), or the value)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "TS worker: import help for project files and packages"
+  },
+  {
+   "at": "2026-11-30",
    "name": "Accordion",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4399,6 +4423,12 @@
   },
   {
    "at": "2026-11-30",
+   "name": "BeforeAfter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "BottomNav",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4406,6 +4436,12 @@
   {
    "at": "2026-11-30",
    "name": "BottomRightControls",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BranchingStory",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   },
@@ -4567,7 +4603,19 @@
   },
   {
    "at": "2026-11-30",
+   "name": "Counter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "CountRoll",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CtaBand",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   },
@@ -4663,6 +4711,18 @@
   },
   {
    "at": "2026-11-30",
+   "name": "Faq",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FeatureGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "Feed",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4694,6 +4754,24 @@
   {
    "at": "2026-11-30",
    "name": "GradientEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Hero",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HonestCompare",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HorizontalScroll",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   },
@@ -4789,6 +4867,18 @@
   },
   {
    "at": "2026-11-30",
+   "name": "LiveCounter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveFeed",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "LiveStatus",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4796,6 +4886,12 @@
   {
    "at": "2026-11-30",
    "name": "Loader",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LogoCloud",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   },
@@ -4855,6 +4951,18 @@
   },
   {
    "at": "2026-11-30",
+   "name": "Newsletter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NotForYou",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "NumberInput",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4903,6 +5011,12 @@
   },
   {
    "at": "2026-11-30",
+   "name": "Parallax",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "PeriodNav",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
@@ -4928,6 +5042,12 @@
   {
    "at": "2026-11-30",
    "name": "PostCard",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Presentation",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   },
@@ -5312,102 +5432,6 @@
   {
    "at": "2026-11-30",
    "name": "Wizard",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "BeforeAfter",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "BranchingStory",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Counter",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "CtaBand",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Faq",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "FeatureGrid",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Hero",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "HonestCompare",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "HorizontalScroll",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "LiveCounter",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "LiveFeed",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "LogoCloud",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Newsletter",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "NotForYou",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Parallax",
-   "what": "refresh",
-   "reason": "docs: teaching API summaries (JSDoc only)"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Presentation",
    "what": "refresh",
    "reason": "docs: teaching API summaries (JSDoc only)"
   }

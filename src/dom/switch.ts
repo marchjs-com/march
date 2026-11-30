@@ -38,6 +38,6 @@ export interface MatchProps<T = unknown> {
 export function Match<T>(props: MatchProps<T>): MatchDescriptor {
   const d = { __match: true };
   Object.defineProperty(d, "when", { get: () => props.when });
-  Object.defineProperty(d, "children", { get: () => () => props.children });
+  Object.defineProperty(d, "children", { get: () => (v: unknown) => call(props.children, v) });
   return d as MatchDescriptor;
 }

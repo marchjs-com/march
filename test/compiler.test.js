@@ -87,6 +87,8 @@ test("components get lazy children; If/Else split", () => {
   const out = body("const e = <Card title='x'><p>a</p>{b}</Card>; const f = <If when={ok}>yes<Else>no</Else></If>", NOTPL);
   assert.match(out, /_\$cp\(Card, \{title: "x", get children\(\) \{ return \[_\$h\("p", null, "a"\), b\]; \}\}\)/, "children are a getter of the props object");
   assert.match(out, /_\$cp\(If, \{when: ok, else: \(\) => \["no"\], get children\(\) \{ return "yes"; \}\}\)/);
+
+  assert.throws(() => c("const g = <If when={ok}>yes<Else>no</Else><Else>never</Else></If>"), /one <Else>/, "a second <Else> is an error, not content of the true branch");
 });
 
 test("async functions keep their owner across await", () => {
@@ -101,6 +103,15 @@ test("await takes TypeScript's non-null mark as part of its operand", () => {
   assert.match(out, /_\$enter\(_\$o, await _\$leave\(a!\.b!\)\)/);
   assert.match(out, /_\$enter\(_\$o, await _\$leave\(c\)\) !== d/);
   assert.match(body("async function Q() { await e\n!f && g() }"), /_\$enter\(_\$o, await _\$leave\(e\)\)\n!f/);
+});
+
+test("await takes a call's TypeScript type arguments as part of its operand (the call is awaited, not the callee)", () => {
+  const out = body("async function P() { const a = await open<\"save\" | \"cancel\">(() => 1, { d: \"cancel\" }); const b = await f<Map<string, number[]>>(x); const c = await o.m<T>(1).then(g); return a < b && await x < y }");
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(open<"save" \| "cancel">\(\(\) => 1, \{ d: "cancel" \}\)\)\)/);
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(f<Map<string, number\[\]>>\(x\)\)\)/);
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(o\.m<T>\(1\)\.then\(g\)\)\)/);
+  // a comparison after an await is no type argument
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(x\)\) < y/);
 });
 
 test("css extraction, t keys, line numbers preserved", () => {

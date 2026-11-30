@@ -42,6 +42,8 @@ export interface GroupHeader<R> {
   level: string;
   depth: number;
   value: unknown;
+  /** The header's text: the level's `label(value)`, or the value. */
+  label: unknown;
   /** Rows in this group (all depths below). */
   rows: readonly R[];
   count: number;
@@ -84,7 +86,8 @@ export function groupRows<R>(rows: readonly R[], levels: readonly GroupLevel<R>[
     for (const [k, b] of buckets) {
       const id = `${path}${path ? "/" : ""}${String(k ?? "")}`;
       const open = !o.collapsed?.(id);
-      out.push({ kind: "group", id, level: level.key, depth, value: level.value(b[0] as R), rows: b, count: b.length, aggregates: aggregates(b, o.aggregates), open });
+      const value = level.value(b[0] as R);
+      out.push({ kind: "group", id, level: level.key, depth, value, label: level.label ? level.label(value) : value, rows: b, count: b.length, aggregates: aggregates(b, o.aggregates), open });
       if (open) walk(b, depth + 1, id);
     }
   };

@@ -73,7 +73,8 @@ export function applyUpdate(): void {
 
 /** Remove the worker and the caches March made (names starting "march-"), e.g. for a "clear offline data" setting. */
 export async function unregisterServiceWorker(): Promise<void> {
-  await current?.unregister();
+  // the page's worker, also when this visit did not register it (a settings page after a reload)
+  await (current ?? (await globalThis.navigator?.serviceWorker?.getRegistration()))?.unregister();
   current = null;
   const c = globalThis.caches;
   if (c) for (const k of await c.keys()) if (k.startsWith("march-")) await c.delete(k);
