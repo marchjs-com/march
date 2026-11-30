@@ -348,7 +348,7 @@
    "paths": [
     "src/components/overlays/dialog"
    ],
-   "hash": "80cc5a093e6d4f8854c7ddac75402cc9"
+   "hash": "60d36d49c9f9ca8f5e3ce2288f991254"
   },
   "Disclosure": {
    "frozen": "2026-11-20",
@@ -502,7 +502,7 @@
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "f075d1e20540794d88f29b548892f8fb"
+   "hash": "7d83377c8ab41d42a06b6dd56bee8abb"
   },
   "IconTile": {
    "frozen": "2026-11-20",
@@ -775,7 +775,7 @@
    "paths": [
     "src/components/navigation/pagination"
    ],
-   "hash": "b38fd4e810647f9a9380a5119125ccca"
+   "hash": "3be6c63e9ca235784a66a68f64af12b7"
   },
   "PanelHeader": {
    "frozen": "2026-11-20",
@@ -4426,6 +4426,24 @@
    "name": "IconPicker",
    "what": "refresh",
    "reason": "Turkish text of the pack load error"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "tests drive Select by the option's value (Select submits real values now)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pagination",
+   "what": "refresh",
+   "reason": "tests drive Select by the option's value (Select submits real values now)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "@tr text of setValue; locale-proof test"
   }
  ]
 }

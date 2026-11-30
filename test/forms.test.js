@@ -87,9 +87,11 @@ test("Form auto-renders active schema fields and honours when / hidden / require
   assert.match(nameInput.getAttribute("aria-describedby"), /help/);
   assert.equal(el.querySelector("input[type=checkbox]").closest("label").textContent, "I agree");
   const sel = el.querySelector("select[name=kind]");
-  sel.value = "1"; fire(sel, "change");
+  // a <Select> option's value is the value's text (the empty first option is the placeholder)
+  const kinds = sel.querySelectorAll("option").map((o) => o.value).filter(Boolean);
+  sel.value = kinds[1]; fire(sel, "change");
   assert.ok(el.querySelector("[name=company]"), "conditional field appears");
-  sel.value = "0"; fire(sel, "change");
+  sel.value = kinds[0]; fire(sel, "change");
   assert.equal(el.querySelector("[name=company]"), null);
   assert.equal(el.querySelector("button[type=submit]").textContent, "Create");
 });
@@ -425,7 +427,7 @@ test("Wizard validates each step before moving on and submits at the end", async
   assert.match(el.querySelector(".m-wizard-title").textContent, /Account/);
   assert.equal(el.querySelector("[aria-current=step]").textContent, "2Account");
   type(el.querySelector("[name=email]"), "ada@lab.org");
-  const sel = el.querySelector("select[name=plan]"); sel.value = "1"; fire(sel, "change");
+  const sel = el.querySelector("select[name=plan]"); sel.value = "pro"; fire(sel, "change");
   formEl.requestSubmit();
   assert.match(el.textContent, /Pro needs a \.com address/);
   type(el.querySelector("[name=email]"), "ada@lab.com");

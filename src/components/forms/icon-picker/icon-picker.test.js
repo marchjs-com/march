@@ -90,7 +90,7 @@ test("IconPicker: a pack that fails to load shows an error, not loading forever;
   chip("March").click();
   await tick(); await tick(); await tick();
   assert.equal(el.querySelector(".m-ipk-loading"), null);
-  assert.match(el.textContent, /could not be loaded/);
+  assert.match(el.textContent, /could not be loaded|yüklenemedi/);
   dispose();
   const v = signal("plus");
   const b = mount(() => h(IconPicker, { inline: true, groups: false, icons: { plus: { name: "plus", d: [] }, minus: { name: "minus", d: [] } }, get value() { return v(); }, setValue: (n) => v.set(n) }));

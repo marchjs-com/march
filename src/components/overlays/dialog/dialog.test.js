@@ -82,7 +82,7 @@ test("prompt and askReason: every text is replaceable; the counter and the × ca
   const errors = () => [...rd.querySelectorAll(".m-field-error")].map((e) => e.textContent);
   assert.deepEqual(errors(), ["Pick a kind first.", ""]);
   const sel = rd.querySelector("select");
-  sel.value = "0"; sel.dispatchEvent(new globalThis.Event("change", { bubbles: true })); // <Select>: the option's index
+  sel.value = sel.querySelectorAll("option").map((o) => o.value).find(Boolean); sel.dispatchEvent(new globalThis.Event("change", { bubbles: true })); // <Select>: the first purpose's value
   rd.querySelector("[data-ok]").click();
   assert.deepEqual(errors(), ["", "Min 5."]);
   closeAll();

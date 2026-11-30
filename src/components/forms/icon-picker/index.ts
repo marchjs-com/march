@@ -42,7 +42,7 @@ export interface IconPickerPack { id: string; label: MaybeFn<string>; count?: nu
 export interface IconPickerProps {
   /** The chosen icon's name (a signal, a value or an accessor); null: none. @tr Seçilen ikonun adı (sinyal, değer ya da erişimci); null: yok. */
   value?: Signal<string | null> | MaybeFn<string | null | undefined>;
-  /** Sets the bound value (`bind:value` passes it). */
+  /** Sets the bound value (`bind:value` passes it). @tr Bağlı değeri yazar (`bind:value` verir). */
   setValue?: Handler<[name: string | null]> | undefined;
   /** Called with the chosen icon's name (null for none). @tr Seçilen ikonun adıyla çağrılır (yoksa null). */
   onChange?: Handler<[name: string | null]> | undefined;
