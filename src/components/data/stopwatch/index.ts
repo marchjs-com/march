@@ -96,8 +96,9 @@ export function Stopwatch(props: StopwatchProps): Element {
   const subDial = (): unknown => (sub() ? h("div", { class: "m-stopwatch-sub" }, h(Gauge, {
     min: 0, max: 30, sweep: 360, start: 0, wrap: true, size: 64, get motion() { return val(props.motion); }, class: "m-stopwatch-minutes",
     needles: () => [{ value: minutes, length: 0.86, width: 1.6, tip: 0.8, tail: 0.18, color: props.color ?? "danger", move: move() }],
-    ticks: { step: 5, minor: 4, labels: (v: number) => (v % 10 ? "" : String(v || 30)) },
-    parts: { face: false, track: false, arc: false, needle: false, peak: false, readout: false, glass: false, hub: true, caption: false },
+    // numbers off (parts.numbers === false) holds for the sub-dial too: its minute marks stay, their numbers go
+    ticks: { step: 5, minor: 4, labels: P().numbers === false ? false : (v: number) => (v % 10 ? "" : String(v || 30)) },
+    parts: { face: false, track: false, arc: false, needle: false, peak: false, readout: false, glass: false, hub: true, caption: false, labels: P().numbers ?? true },
   })) : null);
 
   const readoutEl = h("span", { class: "m-stopwatch-readout" }, () => text(elapsed()));
