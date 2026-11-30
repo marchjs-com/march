@@ -8,7 +8,7 @@
 
 ## Nasıl çalışır
 
-`id` `/^[a-z][a-z0-9-]*$/` ile eşleşmezse `March: theme id "…" must be kebab-case.` hatası fırlatır; `light` ya da `dark` tam 8 `cat` ve 4 `glow` rengine sahip değilse de fırlatır. Sonra `Object.freeze({ ...def, swatches })` döndürür: sığ dondurulmuş bir kopya; üst düzey alana atama başarısız olur, iç içe renk nesneleri dondurulmaz. `swatches` (tema seçicide görünen noktalar) verilmediyse `light.solid`, `light.primary` ve ilk üç `cat` rengi kullanılır.
+`id` `/^[a-z][a-z0-9-]*$/` ile eşleşmezse `March: theme id "…" must be kebab-case.` hatası fırlatır; `light` ya da `dark` tam 8 `cat` ve 4 `glow` rengine sahip değilse de fırlatır. Sonra `Object.freeze({ ...def, swatches })` döndürür: sığ dondurulmuş bir kopya; üst düzey alana atama başarısız olur, iç içe renk nesneleri dondurulmaz. `swatches` (tema seçicide görünen noktalar) verilmediyse temanın görüldüğü renk takımının `solid`, `primary` ve ilk üç `cat` rengi kullanılır: `light`, ya da `alwaysDark` bir temada `dark` (açık renkleri sayfaya hiç ulaşmaz).
 
 Tanım alanları: `id` ve `name`; `font` ve `display` (font yığınları; yedek olarak sistem yığını eklenir); `displayWeight` (varsayılan 700); `radius` (px; kartlar yaklaşık 1,4 katı, pencereler yaklaşık 1,9 katı); `light` / `dark` (`ThemeColors`: `bg`, `surface`, `text`, `muted`, `border`, `primary`, `solid`, `onSolid`, durum renkleri, `cat`, `glow`, `mark`, `stage`, isteğe bağlı `raised`, `special`, `brand`); `alwaysDark`; `multicolor`; `tokens` (ek `--m-<ad>` değişkenleri); `style` (yüzey türü, parıltı, gölge, gradyan vurgu, harf aralığı, ikon kalınlığı, yoğunluk, çizgi kalınlığı).
 

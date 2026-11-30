@@ -30,10 +30,13 @@ that call overrides the defaults. Prefer `transform`, `opacity` and `filter`: th
 - `name` (`string`): the name to register; also the class suffix for `keyframesCss()` (`.m-anim-<name>`).
 - `frames` (`Frames`): what to animate, as above.
 - `defaults` (`Timing`, default `{}`): the timing used when the caller gives none.
+- `mirror` (`string`, optional): the name of the keyframes a right-to-left element plays instead (a slide from the inline
+  start names the one from the inline end). `animate()` uses it for RTL elements, and `keyframesCss()` writes it as
+  `.m-anim-<name>:dir(rtl)`. `slideInStart` and `slideInEnd` are each other's mirror.
 
 ## Returns
 
-The `KeyframesDef` `{ name, frames, defaults }`.
+The `KeyframesDef` `{ name, frames, defaults, mirror }`.
 
 ## Example
 

@@ -16,10 +16,11 @@ to `replay()` to run a test or demo without a server. It is the "capture" half o
 
 ## How it works
 
-After `next()` finishes without throwing, it stores `into[ctx.req.key] = { status, headers, data }`. The key is
+Once the request has finished, if a response arrived it stores `into[ctx.req.key] = { status, headers, data }`. The key is
 `METHOD url?query` unless the request set its own `key`; the same key overwrites the earlier entry, so the recording keeps the
-latest response per key. A request that fails (a network error, or an HTTP 4xx/5xx, which `Net` turns into a thrown
-`AppError`) is not recorded. Install `record` before `cache()` if you want cache hits recorded too; installed after it, it
+latest response per key. Error responses (HTTP 404, 422, 500...) are recorded too, even though `Net` throws them as an
+`AppError`: `replay` answers them with the same status and the same error. Only a request that got no response at all (a
+network error, a timeout) leaves nothing in the recording. Install `record` before `cache()` if you want cache hits recorded too; installed after it, it
 only sees requests that reached it.
 
 ## Example
@@ -42,6 +43,6 @@ const users = await offline.get("/users", { query: { page: 1 } });  // served fr
 ## Common mistakes
 
 - Recording and then changing the URL, query or key order in the test: `replay` looks up the exact key.
-- Expecting error responses in the recording: only successful responses are stored.
+- Expecting a failed network call in the recording: error responses (4xx/5xx) are stored, but a request that got no response is not.
 - Saving a binary (`blob`) response: Blobs are not JSON-safe.
 - Committing a recording that contains tokens or personal data: scrub it first.

@@ -19,7 +19,7 @@ field is then formatted again with the right groups, so a typed number is never 
 
 A country that is not in the table keeps the generic grouping.
 
-If the import fails (offline), the rejected promise is kept; later calls return the same failure.
+If the import fails (offline), the rejection is not cached: the call rejects, and the next call tries again.
 
 ## Example
 

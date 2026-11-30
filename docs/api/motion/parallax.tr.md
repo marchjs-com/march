@@ -54,7 +54,7 @@ export const Hero = () => <section class="hero" style="overflow:hidden">
 ## Sık yapılan hatalar
 
 - Kabı kırpmamak: oynayan resim kenarında boşluk açar. Kaba `overflow: hidden` ver ve resmi kaptan daha uzun yap.
-- Büyük hız (iki yönde de 1'in üstü): eleman yerinden kaçar ve sıçrayabilir.
+- Büyük hız (iki yönde de 1'in üstü): eleman merkeze olan uzaklığından daha fazla yol alır. Ofset tam olarak hız çarpı o uzaklıktır; küçük tut.
 - Aynı elemana kendi `transform`'unu koymak (ortalayan bir `translate`): eylem onun üzerine yazar. Elemanı sar ve paralaksı
   sarmalayıcıya ver.
 - Kaydırılan bir iç kutuda çalışmasını beklemek: yalnızca pencere kaydırması izlenir.

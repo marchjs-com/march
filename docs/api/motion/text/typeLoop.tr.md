@@ -15,9 +15,9 @@ parçalar atılır): `<span>hızlı|küçük|erişilebilir</span>`. Efekt görü
 (`span.m-tx-caret`) değiştirir; hareket motorundaki tek bir saat değeri hangi ifadenin hangi karakterlerinin
 görüneceğini belirler.
 
-- Yazma ve silme **karakter başına 70 ms** sürer. İfade yazıldıktan sonra `hold` ms (varsayılan **1200**) bekler; her
-  ifadenin silindikten sonra yaklaşık 300 ms'lik bir dinlenmesi de vardır. Bu hızlar sabittir; `duration`, `stagger` ve
-  `by` onları değiştirmez.
+- Yazma ve silme karakter başına `duration` ms sürer (varsayılan **70**). İfade yazıldıktan sonra `hold` ms (varsayılan
+  **1200**) bekler; her ifadenin silindikten sonra yaklaşık 300 ms'lik bir dinlenmesi de vardır. `by`, `stagger` ve
+  `from` yoktur: tüm ifade tek bir akıştır.
 - `iterations` varsayılanı `Infinity`'dir; sayı verirseniz o kadar tam turdan sonra durur. `stop()` çağırana kadar
   bitiş durumunu korur (`keep: true`).
 - Öğenin ekran okuyucu metni tüm ifadelerin `", "` ile birleşimi olur; okuyucu her tuş vuruşunu duymaz, listeyi bir kez
@@ -28,7 +28,8 @@ görüneceğini belirler.
 
 ## Parametreler ve dönüş değeri
 
-`options` bir `CycleOptions`'tır (`TextOptions`, `words?: string[]` ve `hold?: number`). Bir `TextAnimation` döndürür;
+`options` bir `CycleOptions`'tır (`by`, `stagger` ve `from` olmayan `TextOptions`, artı `words?: string[]`, `hold?: number`
+ve burada tek bir yazılan ya da silinen karakterin süresi olan `duration`). Bir `TextAnimation` döndürür;
 özgün öğe metnini geri koymak için `stop()` çağırın.
 
 ## Örnek
@@ -51,5 +52,6 @@ function Headline() {
 ## Sık yapılan hatalar
 
 - Bir ifadenin içinde `|` kullanmak: ayırıcıdır; bunun yerine `words` verin.
-- `duration`'ın yazma hızını belirleyeceğini beklemek: karakter başına 70 ms yerleşiktir.
+- `duration`'ı tüm döngünün uzunluğu sanmak: tek bir karakterin süresidir (varsayılan 70 ms). İfadeler `hold` kadar
+  ekranda kalır.
 - Bileşen kaldırılırken `stop()` çağırmayı unutmak: döngü durdurulana kadar çalışır.

@@ -14,8 +14,9 @@ dönüşen daire avatar ya da seçiliyken altıgene dönüşen düğme. Öğenin
 Şekiller `circle`, `square`, `triangle`, `diamond`, `hexagon`, `star`, `blob` ve `flower`'dır; hepsi aynı sayıda
 noktaya (60 ya da `options.points`) sahiptir, bu yüzden her çift ara değerlenebilir.
 
-- Öğe mevcut şeklini `data-m-shape`'te hatırlar; ilk çağrı `"circle"`'dan başlar. Daire olmayan bir öğe, ilk
-  dönüşümün başında daire çizgisine sıçrar.
+- Öğe mevcut şeklini `data-m-shape`'te hatırlar; ilk çağrı öğenin tüm kutusundan başlar (kırpılmamış
+  öğenin henüz bir çizgisi yoktur); kare bir öğe kare olarak başlar ve sıçrama olmaz. Sonraki çağrılar, dönüşümün ortasında
+  bile, ekrandaki çizgiden başlar.
 - Bitiş çizgisi hemen satır içi `clip-path`'e yazılır ve animasyon önceki çizgiden ona gider; öğe yeni şekilde biter ve
   orada kalır.
 - Dönüşüm sürerken yeniden çağırırsanız son hedefe atlamak yerine ekrandaki mevcut çizgiden devam eder.
@@ -54,7 +55,7 @@ function ShapeBadge(props: { src: string }) {
 
 ## Sık yapılan hatalar
 
-- Kare bir öğeden başlayıp ilk dönüşümün kareden başlamasını beklemek: daireden başlar; ilk dönüşümden önce öğeye
-  daire görünümü verin (`border-radius: 50%` aynı görünür).
+- Öğeye `border-radius` verip ilk dönüşümün o yuvarlak çizgiden başlamasını beklemek: tüm kutudan başlar (yarıçap bir
+  `clip-path` değildir). İlk çizgi farklı olacaksa aynı nokta sayılı bir `clip-path` poligonunu kendin ver.
 - Çağrılar arasında `points` değiştirmek: nokta sayıları uyuşmaz ve tarayıcı dönüşmek yerine sıçrar.
 - `clip-path` üzerine ayrıca CSS `transition` koymak: iki sistem aynı özelliği animasyonlar.

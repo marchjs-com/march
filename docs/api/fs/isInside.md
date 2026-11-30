@@ -5,7 +5,7 @@
 
 - Guarding an operation to a folder: refuse to delete or write anything outside the project root.
 - Deciding whether a change reported by a watcher concerns the folder a panel shows.
-- Before `relative(dir, path)`, which only makes sense when `path` is inside `dir`.
+- Before `relative(dir, path)`, when the result must not start with `../` (a path outside `dir` gives `../` steps).
 
 ## How it works
 

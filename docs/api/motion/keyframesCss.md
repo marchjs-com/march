@@ -20,6 +20,8 @@ For every name (all registered ones, or the `names` you give) it writes:
 - `.m-anim-<name>`: the `animation` shorthand with the default timing (duration, easing, delay, iterations, direction,
   fill `both`). Without a duration the easing's natural duration is used (springs), else 300 ms. Springs and bounces get
   a `linear()` timing function, with a close cubic-bezier written first for browsers that lack `linear()`.
+- `.m-anim-<name>:dir(rtl)`: for keyframes registered with a `mirror` (such as `slideInStart`), a rule that plays the
+  mirror's `@keyframes` on right-to-left elements.
 - Reduced motion: at the end, rules shorten every generated class to a 1 ms single pass, both for the system preference
   (`prefers-reduced-motion`) and the in-app setting (`<html data-m-reduced>`).
 

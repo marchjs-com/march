@@ -12,7 +12,9 @@ yazılmıştır: bir öğeye koyarsın, temizliği kendisi halleder.
 
 ## Nasıl çalışır
 
-Eylem, öğe üzerinde `pointerdown` ve `pointerup` olaylarını dinler. Bırakıldığında işaretçinin basıldığı andan beri ne
+Eylem, öğe üzerinde `pointerdown`, `pointerup` ve `pointercancel` olaylarını dinler. Basılınca işaretçiyi yakalar; böylece
+parmak ya da fare öğenin dışında bırakılsa bile bırakma öğeye ulaşır. Tarayıcı işaretçiyi iptal ederse (hareketi kaydırma
+sandıysa) hareket düşer ve hiçbir şey bildirilmez. Bırakıldığında işaretçinin basıldığı andan beri ne
 kadar yol (`dx`, `dy`) ve ne kadar hızlı gittiğini ölçer. Daha uzun eksen en az `threshold` piksel (varsayılan 40)
 gittiyse **ya da** işaretçi milisaniyede 0,5 pikselden hızlı hareket ettiyse (hızlı kısa savurma) savurma kabul edilir.
 Daha yavaş ve daha kısa her şey dokunma ya da küçük titreme sayılır ve yok sayılır.
@@ -21,7 +23,10 @@ Kabul edilen hareket, daha çok gidilen eksene göre bildirilir: `|dx| > |dy|` i
 `"right"`, değilse `"left"`); aksi halde dikey (`dy` pozitifse `"down"`, değilse `"up"`). Yani çaprazlar baskın yöne
 çözülür. Seçenekler eylem başlarken bir kez okunur; reaktif değildir.
 
-Eylem temizleme işlevini döndürür; o da iki dinleyiciyi kaldırır. JSX'te yalnızca `use:swipe={...}` yazarsın.
+Öğenin kendi satır içi `touch-action` değeri yoksa eylem `touch-action: pan-y` ayarlar: yana savurmalar senindir, sayfa
+yine dikey kayar.
+
+Eylem temizleme işlevini döndürür; o da dinleyicileri kaldırır. JSX'te yalnızca `use:swipe={...}` yazarsın.
 
 ## Seçenekler
 
@@ -55,10 +60,8 @@ function Gallery(props: { photos: string[] }) {
 
 ## Sık yapılan hatalar
 
-- `touch-action` vermemek. Dokunmatik ekranda tarayıcı hareketi kaydırma için devralıp işaretçi olaylarını iptal edebilir;
-  o zaman `swipe` hiç tetiklenmez. Yatay savurma için `touch-action: pan-y`, dikey için `pan-x` kullan. (`swipe` bunu senin
-  yerine ayarlamaz.)
-- Parmağı öğenin dışında bırakmak: `pointerup` başka bir öğeye gider, savurma bildirilmez.
+- Dikey savurmada `touch-action`'ı değiştirmemek: varsayılan `pan-y` dikey hareketleri tarayıcının kaydırmasına bırakır.
+  Dikey savurma için öğeye `touch-action: pan-x`'i kendin ver; kendi satır içi değerin korunur.
 - Bir işe yalnızca savurmayla ulaştırmak: dokunmatik ekranı olmayanlar ve yardımcı teknoloji kullananlar da aynı işi
   yapabilsin diye düğme ya da tuş da sun.
 - Savururken canlı geri bildirim beklemek; bu eylem yalnızca bırakıldıktan sonra bir kez bildirir.

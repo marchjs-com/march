@@ -11,18 +11,22 @@ from the API's contract, without writing a handler per endpoint.
 
 ## How it works
 
-For every path and HTTP method in `doc.paths`:
+For every operation under `doc.paths`, that is every entry of a path whose name is an HTTP method (`get`, `post`, `put`,
+`patch`, `delete`, `head`, `options`, `trace`); the other keys of a path item (`parameters`, `summary`, `servers`...) are
+not operations and make no handler:
 
 1. The route key is `"METHOD /path"`, with `{id}` written as `:id`. A prefix is taken from the **path part** of
    `servers[0].url` (the host is dropped): a server `https://api.x.com/v1` makes `/users` into `/v1/users`.
 2. The first response whose status starts with `2` is the success response (200 when there is none).
 3. The body is, in this order: the `example` of the `application/json` content, otherwise data generated from its
-   `schema` by `sample()` (it follows `$ref`, `enum`, `default`, `format`, array and object shapes, using seeded fake
-   data). Only `application/json` content is read.
+   `schema` by `sample()` (it follows `$ref`, `oneOf` / `anyOf` / `allOf`, `enum`, `default`, `format`, array and object
+   shapes, using seeded fake data). Only `application/json` content is read.
 4. The handler replies with that status and body.
 
 Responses do not depend on the request body or on earlier requests: a POST does not change what a later GET returns.
-Error responses in the document (4xx, 5xx) are not produced; use `errorRate` or your own handlers for those.
+By default only the success response is produced. A request with the header `Prefer: code=404` (any status code) gets that
+documented response instead, body included, so a screen's error path can be tried against the contract; a code the
+operation does not document falls back to the success response. For random failures use `errorRate`.
 
 ## Parameters
 
@@ -51,4 +55,5 @@ net.mock({
 - Expecting stateful behaviour: generated answers are independent of each other; use `crud()` for writable resources.
 - A server url with a path (`/v1`) while the app calls `/users`: the prefix is added, so call `/v1/users` or remove the
   path from `servers`.
-- Schemas that use `oneOf` / `allOf`: they are not interpreted and fall back to placeholder words; add an `example`.
+- Expecting every `oneOf` branch to appear: `oneOf` / `anyOf` give the first branch and `allOf` merges its parts; add an `example` for a specific shape.
+- Asking for `Prefer: code=NNN` with a code the document does not list: you get the success response.

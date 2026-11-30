@@ -19,7 +19,8 @@ call `create`), `"locked"` (exists: call `unlock`) and `"unlocked"` (read and wr
 
 - `create(passphrase, { hint })` makes the vault and opens it. It throws `VaultError` with code `"exists"`, `"short"`
   (shorter than `minLength`) or `"hint"` (the hint gives the passphrase away).
-- `unlock(passphrase)` resolves `true`, or `false` for a wrong passphrase. After three wrong tries each next try must
+- `unlock(passphrase)` resolves `true`, or `false` for a wrong passphrase. The passphrase is checked even when the keys
+  are already in memory (the vault is open), so a wrong one returns `false` then too. After three wrong tries each next try must
   wait longer (1 s, 2 s, 4 s … up to 5 minutes, see `unlockDelay`); during the wait it throws `VaultError` `"wait"`.
   The count is kept on disk, so reloading does not reset it. `vault.waitMs()` is a live countdown for the form.
 - `set(name, value)`, `get(name)`, `has(name)`, `remove(name)`, `names(prefix?)` store any JSON-serializable value
@@ -40,7 +41,8 @@ Calls with the same `name` return the **same** vault object; options of later ca
 - `autoLock` — ms without use before locking, default `900000` (15 minutes); `0` never. Clicks and key presses on the
   page count as use.
 - `iterations` — PBKDF2 rounds for a **new** vault, default 600 000 (an existing vault keeps its own).
-- `minLength` — shortest passphrase, default 10.
+- `minLength` — shortest passphrase, default 10, counted in characters the way `passLength` counts them (NFC code points:
+  an emoji or an accented letter is 1).
 - `shareTabs` — default `true`: a new tab gets the keys from an unlocked tab of the same browser, so the person types
   the passphrase once. `false` for every tab to ask on its own.
 - `memory` — keep data in memory only (tests). `rememberLength` — default `true`.

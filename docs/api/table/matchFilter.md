@@ -8,7 +8,8 @@ filter would keep, a test. It understands the five filter kinds, a custom `filte
 - Filtering a whole table: let `createTable` / `<Table>` do it (rows you give are filtered, sorted and paged for you).
 - Checking many rows against the same filter in your own loop: this recomputes the filter's bounds on every call; if
   performance matters, filter through a table state.
-- Deciding whether a filter is on at all: `isEmptyFilter()` (this function does not check it).
+- Deciding whether a filter is on at all (a chip, a "clear" button): `isEmptyFilter()`. `matchFilter` itself lets every row
+  through for an empty value.
 
 ## Parameters
 
@@ -16,7 +17,8 @@ filter would keep, a test. It understands the five filter kinds, a custom `filte
 - `col` - the column definition: its `filter` kind (`true` means text; no filter is treated as text), `options`, and the
   optional `filterValue(row)` (what to test instead of the cell's raw value) and `filterFn(row, value)` (your own test:
   when present it decides everything).
-- `value` - the filter value, in the shape the control produces.
+- `value` - the filter value, in the shape the control produces. An empty value (`isEmptyFilter`: `""`, `null`, `[]`, a range
+  with blank ends) is no filter: every row passes. A column's own `filterFn` is the exception, it gets the value as is.
 
 ## Returns
 
@@ -50,7 +52,7 @@ const shown = orders.filter((o) => matchFilter(o, { key: "status", filter: "text
 
 ## Common mistakes
 
-- Passing an empty value: a range with no bounds fails rows with missing numbers, a text filter matches everything. Check
-  `isEmptyFilter` first.
+- Expecting an empty value to filter something out: it is no filter and every row passes. Use `isEmptyFilter` to know
+  whether a filter is on.
 - A column with no `filter` kind: it is treated as text, not as "no filter".
 - A `filterFn` that ignores the row's missing fields: it replaces the built-in rule completely.

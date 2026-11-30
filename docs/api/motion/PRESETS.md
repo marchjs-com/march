@@ -17,8 +17,8 @@ run on the compositor without layout work.
 `keyframesCss()` (as `.m-anim-fadeUp` classes). Apps that never call `installPresets()` do not ship the registrations.
 The type `PresetName` is the union of the keys.
 
-The built-ins: `fadeIn`, `fadeOut`, `fadeUp`, `fadeDown`, `slideInStart`, `slideInEnd` (physical `translateX`, so not
-mirrored in RTL), `zoomIn`, `zoomOut`, `pop` (spring), `blurIn`, `flipIn`, `bounceIn`, `shake`, and the looping
+The built-ins: `fadeIn`, `fadeOut`, `fadeUp`, `fadeDown`, `slideInStart`, `slideInEnd` (a `translateX` from the inline
+start and end; on a right-to-left element they play each other's frames, see `mirror` in `keyframes`), `zoomIn`, `zoomOut`, `pop` (spring), `blurIn`, `flipIn`, `bounceIn`, `shake`, and the looping
 `pulse`, `heartbeat`, `spin`, `float` (`iterations: Infinity`).
 
 ## Example

@@ -14,8 +14,8 @@ is the e-mail keyboard (`inputmode="email"`) and the autofill hint is `email`. T
 comes from the validator: one `@`, something before it, a domain with a dot and a top-level part of at least two
 characters, no spaces, quotes or brackets, no `..`. The field is complete when it passes.
 
-The mask does not change case, so what the user types is what is stored; lower-case it yourself before comparing or
-saving. It checks the format only, never whether the address exists.
+The domain (the part after the last `@`) is turned to lower case as the user types, because domains are case-insensitive;
+the part before the `@` is kept as typed. It checks the format only, never whether the address exists.
 
 ## Example
 
@@ -35,5 +35,5 @@ export function Signup() {
 
 ## Common mistakes
 
-- Expecting the domain to be lower-cased: the mask leaves the case as typed.
+- Expecting the part before the `@` to be lower-cased: only the domain is; compare the local part as typed.
 - Treating a valid format as a deliverable address; confirm with a message to it.

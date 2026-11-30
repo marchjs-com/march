@@ -15,9 +15,11 @@ Toplayıcı her hedef için bir yuva tutar: `errors.inline(target)`, `AppError |
 o yuvayı okur ve boşken hiçbir şey çizmez. Bir hata yuvaya, onu eşleyen kural `"inline"` diyorsa **ve** hatanın
 `error.context.target` değeri varsa gelir:
 
-- Hedefi olan `validation` hataları (HTTP 400 / 422) için yerleşik bir kural bunu yapar.
+- Hedefi olan `validation` hataları (HTTP 422, ya da gövdesi alanları adlandıran HTTP 400; alan içermeyen düz 400 sade bir `http` hatasıdır ve toast olur) için yerleşik bir kural bunu yapar.
 - Diğer hataları `errors.rule({ … }, "inline")` ile yönlendirebilirsin.
 - Bağlamında `target` olmayan bir "inline" hata toast'a düşer.
+- Daha önce yakalanmış (örneğin `march/net`'in toast olarak bildirdiği) bir hata `target` ile yeniden yakalanırsa o hedefin
+  yuvasında da gösterilir.
 
 Hata varsa `role="alert"` taşıyan bir `div.m-error.m-error-inline` çizer: kullanıcıya dönük metin (`errors.message(error)`;
 doğrulamada sunucunun kendi iletisi varsa o), yuvayı temizleyen, "Close" etiketli **×** hayalet düğmesi ve
@@ -27,8 +29,7 @@ alır; `errors.clear({ target })` boşaltır.
 
 ## Prop'lar
 
-- `target` — metin. Gösterilecek yuva. Bileşen oluşturulurken bir kez okunur, bu yüzden değişen bir değeri izlemez; hedef
-  değişecekse bileşeni yeniden oluştur (örneğin anahtarlı bir `<For>` ya da `<If>` içinde).
+- `target` — metin. Gösterilecek yuva. Canlı okunur: değer değişince bileşen yeni hedefin yuvasını gösterir.
 
 ## Örnek
 

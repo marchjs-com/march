@@ -13,11 +13,10 @@ Bir `PageVariant` değeridir, `{ name: "morph", frames }`. Kaydet, sonra bir rot
 
 ## Nasıl çalışır
 
-Varyantı (`usePageTransitions(morphPage)` ile) kaydetmek onu kullanılabilir yapar. Kareleri ilk istendiğinde ayrıca genel
-bir yakalayıcı `pointerdown` dinleyicisi başlatır. Dinleyici son işaretçi basışını hatırlar: koordinatlarını ve altındaki
+Varyantı (`usePageTransitions(morphPage)` ile) kaydetmek onu kullanılabilir yapar. Kayıt ayrıca genel
+bir yakalayıcı `pointerdown` dinleyicisi başlatır (bir kez, `circle` ile ortak). Dinleyici son işaretçi basışını hatırlar: koordinatlarını ve altındaki
 en yakın `a`, `button` ya da `[data-m-morph]` elemanının kutusunu. Tıklanan şey bağlantı ya da düğme değilse kartı
-`data-m-morph` ile işaretle. İlk gezinmeye yol açan basış dinleyici oluşmadan önce olduğundan, o gezinme varsayılan kutudan
-açılır.
+`data-m-morph` ile işaretle. Dinleyici kayıttan itibaren çalıştığı için ilk gezinme bile basılan kutudan açılır.
 
 Yeni sayfa için kareler, o hatırlanan kutuyla başlayan (canlanan sayfa alanına göre, köşeler 16 px yuvarlak) ve yuvarlaksız
 tüm sayfaya açılan bir `clip-path: inset(...)`'tır; opaklık sürenin ilk %35'inde 0.6'dan 1'e çıkar. Büyürken yeni sayfa

@@ -37,7 +37,8 @@ Bir hatayı göstermenin yolları:
 
 `errors.message(e)` kullanıcıya gösterilecek metni verir: hata türüne göre çevrilmiş, dostça cümleler ("You are
 offline.", "Please sign in again."). Sunucunun kendi iletisi yalnızca `validation`, `conflict` ve düz `http` hatalarında
-kullanılır (çıplak "HTTP 500" asla).
+kullanılır (çıplak "HTTP 500" asla). Gövdesinde alan hatası olmayan düz bir HTTP 400 sade `http` hatasıdır; 400 yalnız
+gövdesi alanları adlandırınca (`errors` / `fields`) `validation` olur, 422 her zaman `validation`'dır.
 
 ## Üyeler
 
@@ -52,9 +53,11 @@ kullanılır (çıplak "HTTP 500" asla).
 - `report(fn)` — tekrarları birleştirilmiş her hata için bir kez, JSON ile uyumlu bir kopya (yanıt gövdesi ve DOM yok)
   ve kayıtla çağrılır; iptaller atlanır; `fn` içindeki hata yok sayılır. `report(null)` kaldırır. Varsayılan olarak hiçbir
   yere raporlanmaz.
-- `on(name, fn)` — `error:captured`, `error:shown`, `error:reported` olayları; aboneliği bırakan bir fonksiyon döndürür.
+- `on(name, fn)` — `error:captured`, `error:shown`, `error:reported`, `error:cleared` (hata `clear()` ile temizlendi)
+  olayları; aboneliği bırakan bir fonksiyon döndürür.
 - `list`, `page`, `inline(target)` — yukarıda anlatılan sinyaller.
 - `clear(what?)` — `"page"`, `{ target }` ya da hepsi için hiçbir şey (sayfa, satır içi yuvalar, liste, tekrar hafızası).
+  Kaldırdığı her hata için `error:cleared` yayar.
 - `dev(on)` — geliştirici katmanını gösterir ya da gizler.
 - `message(e)` — kullanıcıya dönük metin.
 
@@ -94,7 +97,8 @@ function ProfileForm() {
 - Her hatanın gösterileceğini beklemek: 3 saniye içindeki tekrarlar sayılır, yeniden gösterilmez; iptaller sessizdir.
 - Kuralı, kendisinden önceki bir hata için işe yarar sanmak: kurallar hata yakalandığı anda uygulanır, geriye dönük değil.
 - İç içe bir nesneyle eşleştirmek: `match` yalnızca sayılan beş alanı karşılaştırır; başka her şey için fonksiyon kullan.
-- `net` zaten bildirmiş bir hatayı hedefle yeniden yakalamak: ilk bildirim hedefsiz yapılır ve toast olur. İsteğe
+- `net` zaten bildirmiş bir hatayı hedefle yeniden yakalamak: hata iki kez sayılmaz ya da bildirilmez ve şimdi verdiğin
+  hedef onu satır içi gösterir; ama ilk bildirim hedefsizdi ve zaten toast oldu. Yalnız satır içi ileti için isteğe
   `report: false` ver ve hatayı kendin hedefle yakala.
 - `error.context.target`'ı kuralsız beklemek: varsayılan olarak yalnızca hedefli doğrulama hataları satır içi gider;
   diğer türler için kural ekle.

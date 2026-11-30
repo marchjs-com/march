@@ -13,7 +13,7 @@ istek sınırı, boş 204 yanıtları için kullan: durumun test etmek istediği
 
 `reply(status, body, headers)`, `new MockReply(status, body, headers)` için kısayoldur. İşleyici bunu döndürünce mock
 taşıyıcısı durumunu kullanır (400 ve üzerinde istek `net`'te gerçek sunucudaki gibi başarısız olur: 401 `auth`, 404
-`notFound`, 422 / 400 `validation`, 429 `rateLimit`, 5xx `server` hatası olur), gövdesini (kopyalanır) ve başlıklarını,
+`notFound`, 422 `validation` (gövdesi alan adlandıran 400 de, değilse `http`), 429 `rateLimit`, 5xx `server` hatası olur), gövdesini (kopyalanır) ve başlıklarını,
 varsayılan `content-type: application/json`'ın üzerine uygular. Hata yanıtının gövdesi `error.context.body` içine
 düştüğünden, alan hatalarını gerçek sunucunun kullandığı biçimle test edebilirsin.
 

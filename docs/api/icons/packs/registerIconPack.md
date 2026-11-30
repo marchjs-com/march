@@ -17,7 +17,8 @@ The pack is stored by `id`, replacing any pack that had the same id. For the sam
 an unregistered pack, such as a `<Icon name="lucide:user">` rendered before the registration, notices and fills in by
 itself, so registration order does not matter. Icons that already resolved stay cached. The returned function removes the
 pack, only if that same object is still the registered one for the id (so a replacement made later is not removed by a
-stale cleanup). Names the pack was asked for before removal keep their cached icons.
+stale cleanup). Removing a pack also drops its cached icons: icons already drawn from it go blank, and `icon()` asks
+again if a pack with that id is registered later.
 
 The `IconPack` shape: `id`, `name`, `license` (SPDX id), optional `viewBox`, `mode` (`"stroke"` or `"fill"`), `count`,
 `version`, `source`, `home` (informational), and `resolve(name)`.
@@ -61,5 +62,6 @@ remote();
 
 - Registering inside a component that renders many times: register once at start-up.
 - A `resolve` that throws for unknown names: return `undefined` instead.
-- Expecting the removal function to clear icons already drawn: they stay on screen.
+- Expecting icons drawn from a removed pack to stay on screen: they go blank, because the pack's cached icons are dropped
+  with it. Remove a pack only when you want them gone.
 - Using an id that clashes with an existing one (`"march"`): it replaces that set's lookup.

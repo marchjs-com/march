@@ -38,8 +38,11 @@ böylece kendi CSS'in ek JavaScript olmadan tepki verebilir (ilerleme çizgisi, 
 - `options.steps` - bölümün içindeki adım öğeleri için seçici. Varsayılan `"[data-step]"`. Eşleşme yoksa bölüm tek
   adımlı sayılır.
 - `options.source` - sayfa değil de kaydırılan başka bir öğe varsa (örneğin `overflow: auto` olan bir panel) o öğe.
-  Varsayılan: sayfa. `ScrollSource` seçeneklerinden burada yalnızca bu önemlidir; `track`, `range` ve `axis` yok sayılır,
-  çünkü yapışkan bölümün geçişi kendi yöntemiyle ölçülür.
+  Varsayılan: sayfa.
+- `options.track` - adımları süren geçişi ölçülen eleman, bölümün kendisi değilse (varsayılan: bölüm).
+- `options.range` - `[start, end]`: geçişin kullanılan kısmı; `start` 0, `end` 1 olacak şekilde yeniden eşlenir.
+  Varsayılan `[0, 1]`.
+- `options.axis` - `"y"` (varsayılan) ya da yatay bir anlatı için `"x"` (yana kayan bir kaptaki geniş bölüm).
 - `options.onStep` - etkin adım değiştiğinde adımın sırasıyla (0'dan başlar) çağrılır; örneğin yan menüde ilgili öğeyi
   vurgulamak için.
 

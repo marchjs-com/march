@@ -16,7 +16,7 @@ anlamı CSS'tekiyle aynıdır:
 - `"end"` (varsayılan, `"jump-end"` ile aynı): değer her parçanın başındaki değeri tutar, sonunda sıçrar. 1 değerine
   yalnızca en sonda ulaşır.
 - `"start"` (`"jump-start"` ile aynı): değer her parçanın başında sıçrar; yani ilk basamak daha baştan 0'ın üstündedir.
-- `"jump-none"`: 0'da da 1'de de sıçrama yoktur, iki uç da tutulur; `n - 1` sıçrama olur. `n >= 2` ile kullan.
+- `"jump-none"`: 0'da da 1'de de sıçrama yoktur, iki uç da tutulur; `n - 1` sıçrama olur. En az 2 basamak ister (CSS alt sınırı); daha küçük `n` 2'ye yükseltilir.
 - `"jump-both"`: iki uçta da sıçrar; `n + 1` sıçrama olur.
 
 Sonuç, 0..1 ilerlemeyi basamaklı değere çeviren bir `ease(t)` işlevidir; `css` özelliği karşılığı olan metni taşır
@@ -25,7 +25,7 @@ Animations API ile compositor üzerinde çalışır).
 
 ## Parametreler
 
-- `n` - basamak sayısı (eşit parça sayısı). Tam sayı, en az 1.
+- `n` - basamak sayısı (eşit parça sayısı). Tam sayı, en az 1 (`"jump-none"` ile en az 2). Daha küçük değer alt sınıra yükseltilir; `0` ya da `NaN` 1 gibi davranır: sıfıra bölme olmaz.
 - `position` - `"start"`, `"end"`, `"jump-start"`, `"jump-end"`, `"jump-none"` ya da `"jump-both"`. Varsayılan `"end"`.
   `"start"` ve `"end"`, `jump-` biçimlerinin kısaltmasıdır.
 
@@ -52,7 +52,7 @@ animate(sprite, { opacity: [0, 1] }, { duration: 600, easing: "steps(4, jump-bot
 
 ## Sık yapılan hatalar
 
-- `n = 1` ile `"jump-none"` kullanmak: sıfır sıçrama gerekir ve sıfıra bölme olur. `n >= 2` kullan.
+- `n = 1` ile `"jump-none"` kullanmak: 2 basamak ister, yani `steps(1, "jump-none")` ile `steps(2, "jump-none")` aynıdır.
 - `steps(8)` ile son karenin animasyon biter bitmez görüneceğini sanmak: varsayılan `"end"` ile son basamak yalnızca
   ilerleme 1 olduğunda görünür. `iterations: Infinity` ile dönen sprite döngülerinde istenen de budur.
 - Tam sayı olmayan `n` vermek; CSS yalnızca tam sayıda basamak kabul eder.

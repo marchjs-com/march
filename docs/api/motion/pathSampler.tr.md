@@ -22,7 +22,7 @@ Konum, yolun koordinat birimindedir. `angle` parçanın derece cinsinden yönüd
 canvas'ta bu aşağıdır. Şeyleri ileri bakacak biçimde döndürmek için kullan. `p` uzunluğun kesridir; zamanın ya da parametrenin
 değil: `p`'deki eşit adımlar eğri üzerinde eşit mesafedir; eğri sıkı olan yerde bile nesneler eşit aralıklı kalır.
 
-Yolun birden çok alt yolu varsa uç uca eklenip tek bir akış yapılır ve aralarındaki boşluk düz çizgi olarak yürünür.
+Yolun birden çok alt yolu varsa tek bir akışta birbirini izler, aralarında çizgi yoktur: bir alt yoldan ötekine sıçramanın uzunluğu yoktur, bu yüzden toplam `pathLength` ile aynıdır.
 
 ## Parametreler
 
@@ -57,4 +57,4 @@ function drawMarkers(ctx: CanvasRenderingContext2D) {
 - Örnekleyiciyi döngüde ya da her karede kurmak: bir kez ayrıştır, `at`'i çok kez çağır.
 - `p`'yi yumuşatmalı zaman saymak: `at` mesafede doğrusaldır. Yumuşatmayı `p`'ye çağırmadan önce uygula.
 - Açıyı radyan beklemek: derecedir.
-- Alt yolları birbirinden uzak bir yolda kullanmak: aralarındaki düz sıçrama akışın parçasıdır.
+- Alt yollar arasındaki boşluğun yürünmesini beklemek: örnekleyici bir alt yolun sonundan ötekinin başına bedelsiz sıçrar; `p` boyunca giden nokta sonraki alt yolda yeniden belirir.

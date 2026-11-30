@@ -7,7 +7,8 @@ normalizasyonundan sonra, kod noktası başına bir. Yani `e` artı birleşik ak
 - Kullanıcı kayıtlı parolanın uzunluğu kadar karakter yazdığı anda kendiliğinden gönderen bir kilit açma formu:
   `passLength(input)` ile `vault.info().length`'i karşılaştırın. Kasa `rememberLength` açıkken (varsayılan)
   oluşturulduysa bu değer vardır.
-- Parola seçilirken `minLength`'i gözeterek "7 / 10" göstermek.
+- Parola seçilirken `minLength`'i gözeterek "7 / 10" göstermek (`minLength` de aynı şekilde sayar; gösterdiğin sayı
+  denetimle uyuşur).
 
 Sıradan kodda nadiren gerekir: `create` ve `unlock` metni zaten kendileri normalize eder.
 

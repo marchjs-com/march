@@ -20,7 +20,8 @@ bookkeeping.
 - It sets `data-m-state="loading" | "success" | "error"` (removed for idle); `motion.css` uses it to hide the label,
   centre the icon and colour the button with the theme's success and danger tokens.
 - `loading`: width and radius animate to a circle (its width becomes its height) and a spinner arc rotates endlessly; the button gets
-  `aria-busy` and `aria-disabled`, so a second press is announced as unavailable (the click handler should also guard).
+  `aria-busy` and `aria-disabled`, so a second press is announced as unavailable. Clicks do nothing while it is loading
+  (`aria-disabled` alone does not stop them, so the button swallows them itself): no second submit.
 - `success` / `error`: the circle is kept, a check or cross is drawn stroke by stroke, and on error the button shakes.
 - `idle`: it springs back to its natural width and the label returns.
 - Screen readers hear the live region: translated "Loading", "Done" and "Failed" by default, or your own `labels`.
@@ -67,6 +68,5 @@ function SaveButton(props: { save: () => Promise<void> }) {
 
 ## Common mistakes
 
-- Not guarding the click while loading: `aria-disabled` does not stop the handler; check the state yourself.
 - Changing the button's text while it is in a state: the label is hidden by the state; restore it from `idle`.
 - Never returning to `idle`: after an error the person cannot try again; schedule it or reset on the next press.

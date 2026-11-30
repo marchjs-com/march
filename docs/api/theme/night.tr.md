@@ -11,6 +11,7 @@ Her zaman karanlık görünmesi gereken ürün. Açık kipi de olan lacivert bir
 Görünümü:
 
 - `alwaysDark: true`: üretilen CSS açık kipte de koyu renkleri boyar. Tanımda `light` bloğu vardır (`ThemeDef` ikisini de ister) ama renkleri sayfaya hiç ulaşmaz.
+- Seçici noktaları (swatches) kullanılmayan `light` bloğundan değil, gerçekten görülen koyu renklerden gelir.
 - Sayfa `#0B1A2A`, kartlar `#13283D`, birincil gök mavisi `#5CB8EC`, düğme dolgusu `#1D6AAE`.
 - Font Figtree, başlıklar Bricolage Grotesque (700), yarıçap 14 px.
 

@@ -15,11 +15,12 @@ offer a "download as JSON" button.
 
 - `rows` - the rows to export.
 - `columns` - column definitions. A column is included unless it has `export: false`, and it needs a `key` or an
-  `exportValue`. The property name in each object is `key`.
+  `exportValue`. The property name in each object is `key`; a computed column with an `exportValue` and no `key` is keyed
+  by its `label`, as in the CSV header.
 - `options`:
   - `space` - indentation passed to `JSON.stringify` (default `2`; use `0` for a compact one-liner).
   - `formatted` - use `format(row, col)` for the values instead of the raw ones (default `false`).
-  - `format` - the formatter for `formatted` (default: the raw conversion; pass `formatValue` for display text).
+  - `format` - the formatter for `formatted` (default: `formatValue`, the display text the table shows).
 
 A column's `exportValue(row)` always wins. A value of `undefined` is written as `null`.
 
@@ -31,7 +32,7 @@ objects stay structures, and a `Date` is written by `JSON.stringify` as an ISO s
 ## Example
 
 ```ts
-import { toJSON, formatValue } from "march/table";
+import { toJSON } from "march/table";
 
 const orders = [{ id: 1, customer: "Ada", total: 12.5, paid: true, note: undefined }];
 const columns = [{ key: "id" }, { key: "customer" }, { key: "total" }, { key: "paid" }, { key: "note" }];
@@ -39,13 +40,13 @@ const columns = [{ key: "id" }, { key: "customer" }, { key: "total" }, { key: "p
 toJSON(orders, columns, { space: 0 });
 // [{"id":1,"customer":"Ada","total":12.5,"paid":true,"note":null}]
 
-toJSON(orders, columns, { space: 0, formatted: true, format: formatValue });
+toJSON(orders, columns, { space: 0, formatted: true });
 // "paid" becomes "Yes" (display text), numbers become strings
 ```
 
 ## Common mistakes
 
-- Giving a column only an `exportValue` and no `key`: every such column is written under the same property name
-  ("undefined"), so they overwrite each other. Give each one a `key`.
+- Giving two computed columns (`exportValue`, no `key`) the same `label`, or no label: they share one property name and
+  overwrite each other. Give each a distinct `label` or a `key`.
 - Expecting JSON to include columns you hid in the UI: it uses the columns you pass; hide with `export: false`.
-- `formatted: true` without `format`: you get the raw values again.
+- Expecting raw values from `formatted: true`: it gives display text ("Yes", labels, formatted dates), numbers as strings.

@@ -11,6 +11,7 @@ A product that should always look dark. If you want a navy theme that also has a
 What it looks like:
 
 - `alwaysDark: true`: the generated CSS paints the dark colours in light mode too. The `light` block exists in the definition (a `ThemeDef` needs both) but its colours never reach the page.
+- Its picker swatches come from the dark colours (the ones you actually see), not from the unused `light` block.
 - Page `#0B1A2A`, cards `#13283D`, primary sky blue `#5CB8EC`, button fill `#1D6AAE`.
 - Font Figtree, headings Bricolage Grotesque (700), radius 14 px.
 

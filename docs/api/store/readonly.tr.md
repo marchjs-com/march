@@ -19,9 +19,8 @@ koda verin.
   de hata fırlatır.
 - **Yazmalar** (`view.x = 1`) ve **silmeler** (`delete view.x`) `TypeError: March: store is read-only here (tried to set
   "x")` fırlatır.
-- Dizi değiştiricileri (`push`, `splice`…) aynı `get` ile alınır ve gerçek, yazılabilir store'un metodu döner; bu
-  yüzden onları görünümde değil orijinal store üzerinde çağırın; `view.items.push(...)`'ı engellemek için `readonly`'ye
-  güvenmeyin.
+- Dizi değiştiricileri (`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`) görünümdeki
+  bir dizide çağrılırsa onlar da `TypeError` fırlatır, çünkü store'a doğrudan yazarlardı; onları orijinal store üzerinde çağırın.
 - Aynı düğüm her zaman aynı görünüm nesnesini verir (alttaki nesneye göre bir önbellek), yani
   `readonly(a) === readonly(a)`.
 
@@ -56,6 +55,6 @@ function Counter() {
 ## Sık yapılan hatalar
 
 - Onu kopya sanmak: canlıdır. Dondurulmuş kopya için `snapshot` kullanın.
-- `view.list.push(x)`'in hata fırlatmasını beklemek: dizi metotları alttaki dizide çalışır; böyle kodu gözden geçirmede
-  yakalayın ya da `snapshot` açın.
+- Görünümdeki bir dizide değiştirici çağırmak (`view.list.sort()` yerinde sıralar): hata fırlatır; önce kopyalayın
+  (`[...view.list].sort()`) ya da orijinal store üzerinde çağırın.
 - Store'a ait olmayan düz bir nesnede `readonly` çağırmak: sarılır ama okunacak reaktivite yoktur.

@@ -31,10 +31,13 @@ compositor'da çalışırlar.
 - `name` (`string`): kaydedilecek ad; aynı zamanda `keyframesCss()` için sınıf sonekidir (`.m-anim-<ad>`).
 - `frames` (`Frames`): yukarıdaki gibi, neyin canlandırılacağı.
 - `defaults` (`Timing`, varsayılan `{}`): çağıran hiçbir şey vermezse kullanılan zamanlama.
+- `mirror` (`string`, isteğe bağlı): sağdan sola bir öğenin yerine oynattığı karelerin adı (satır başından kayan bir
+  animasyon, satır sonundan kayanı adlandırır). `animate()` bunu RTL öğelerde kullanır, `keyframesCss()` ise
+  `.m-anim-<ad>:dir(rtl)` olarak yazar. `slideInStart` ile `slideInEnd` birbirinin aynasıdır.
 
 ## Dönüş değeri
 
-`{ name, frames, defaults }` biçimindeki `KeyframesDef`.
+`{ name, frames, defaults, mirror }` biçimindeki `KeyframesDef`.
 
 ## Örnek
 

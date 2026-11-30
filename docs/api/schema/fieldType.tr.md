@@ -26,8 +26,8 @@ olsa bile, sonradan oluşturulan tüm şemalar için onun yerine geçer. Bir şe
   boşluğu ve `required`'ı şema ondan önce halleder. İkinci argüman alandır (tüm seçenekleriyle), yani tür kendi
   seçeneklerini okuyabilir.
 - `format(field)` — `<Table>` sütununun değeri nasıl göstereceği: bir pipe adı ya da `[pipe, ...args]`.
-- `hidden` — tanım üzerinde bir bayrak (yerleşik `password` ayarlar). `schema()` bugün onu okumaz; form ve tablolar bir
-  alanı alanın kendi `hidden` seçeneğiyle ya da `hidden` türüyle gizler.
+- `hidden` — tanım üzerinde bir bayrak (yerleşik `password` ve `hidden` türleri ayarlar). `schema()` onu okur: böyle bir
+  türdeki alan tablo sütunu almaz; alanın kendi `hidden` seçeneği ya da `column: false` ile aynıdır.
 
 Özel tür, `registerInput("iban", IbanInput)` (`march/forms`'tan) ile bir bileşen kaydetmediğiniz ya da alana `control`
 vermediğiniz sürece metin girdisiyle çizilir.

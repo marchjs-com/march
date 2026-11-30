@@ -20,7 +20,7 @@ the deviation is `"r 0"`, with `"y"` it is `"0 r"`.
 When the playback completes and `to` is `0` (and `keep` is not set) the filter is removed: the hidden `<svg>` is
 deleted and the element's previous inline `filter` is restored. If `to` is not 0, or you pass `keep: true`, the filter
 stays on the element (use it for "blurred while a dialog is open") and the hidden `<svg>` stays in the DOM until the
-element is removed.
+element is removed. A cancelled playback always removes the filter and the `<svg>`, whatever `to` and `keep` say.
 
 The element needs a parent, because the filter is inserted next to it.
 

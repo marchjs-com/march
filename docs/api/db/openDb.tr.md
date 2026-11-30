@@ -51,8 +51,11 @@ Bir **sorgu** bir nesnedir: `index` (indeks adı; varsayılan deponun anahtarı)
 edemeyeceği şeyler için `filter(record)` (anahtar aralığından sonra, `offset` ve `limit`'ten önce uygulanır).
 
 `db.tx(["a", "b"], async (t) => { … })` yazmaları depolar arasında gruplar: bunlar toplanır ve fonksiyonunuz bitince
-birlikte yazılır; ya hepsi iner ya hiçbiri (fonksiyon hata fırlatırsa hiçbiri yazılmaz). İçeride `t.a.get / put / delete
-/ find` kullanılabilir; okumalar depodaki veriyi görür, işlemin kendi bekleyen yazmalarını görmez.
+birlikte yazılır; ya hepsi iner ya hiçbiri (fonksiyon hata fırlatırsa hiçbiri yazılmaz; bellekteki veritabanı da yarıda
+başarısız olan çoklu yazmayı aynı şekilde geri alır). İçeride `t.a.get / put / delete / find` kullanılabilir ve bir okuma
+işlemin kendi önceki yazmalarını görür. `t.a.put(value)` anahtarı döndürür, `autoIncrement` depoda da: sıradaki sayı hemen
+alınır ve `add` ile yazılır; yani başka bir sekmenin bu arada o sayıyla sakladığı kayıt ezilmez, işlem başarısız olur.
+İşlemden sonraki `on` olayları, yapılan yazmaların anahtarlarını doğru adlandırır.
 
 `db.close()` bağlantıyı kapatır; `db.destroy()` veritabanını ve verisini siler. Diğer sekmeler her değişiklikten
 `march-db:<name>` adlı bir `BroadcastChannel` ile haberdar edilir; canlı sorgular sekmeler arasında güncel kalır.
@@ -90,7 +93,8 @@ function Notes() {
 
 - `stores`'u `version`'ı artırmadan değiştirmek: tarayıcı yükseltmeyi çalıştırmaz, yeni depo ya da indeks eksik kalır.
 - `db.store("typo")` çağırmak: ad `stores` içinde olmadığı için hata fırlatır.
-- `tx` yazmalarının aynı `tx` içindeki okumalarda görüneceğini sanmak: fonksiyon bitince uygulanırlar.
+- `tx` yazmalarının fonksiyon bitmeden veritabanına ulaşmasını beklemek: fonksiyon bitince birlikte saklanırlar (fonksiyonun
+  içindeki okumalar onları görür, ama diğer kod ve diğer sekmeler o zamana kadar görmez).
 - Yeni bir sekme yükseltirken eski sürümlü eski bir sekmede aynı veritabanını açık tutmak: eski sekme bağlantısını
   kapatır ve yenilemeden sonra yeniden çalışır.
 - Kayıtlara fonksiyon ya da DOM düğümü koymak: IndexedDB yalnızca yapısal olarak klonlanabilir veri saklar.

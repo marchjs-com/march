@@ -17,7 +17,7 @@ Her çağrı kendi SVG filtresini kurar (bir `feTurbulence` gürültüsü ve bir
 `from`'dan `to`'ya `animateValue` ile animasyonlar ve filtre özniteliğini her karede yeniden yazar.
 
 - Animasyon tamamlandığında ve `to` 0 ise (varsayılan) filtre kaldırılır, SVG düğümü silinir ve öğenin önceki satır içi `filter`'ı
-  geri konur. Başka bir değere animasyonlarsanız ya da `keep: true` verirseniz filtre kalır.
+  geri konur. Başka bir değere animasyonlarsanız ya da `keep: true` verirseniz filtre kalır. Playback iptal edilirse filtre ve `<svg>` her zaman kaldırılır, öğe kendi görünümüne döner.
 - Gürültü sabittir (`seed` değerinizle `fractalNoise`); bu yüzden görüntü tekrarlanabilir. `frequency` dalgaların inceliğini belirler
   (düşük geniş dalgalar, yüksek tanecik).
 - Yalnızca CSSOM ve eklenen bir SVG düğümü kullandığı için (satır içi stil metni yok) katı bir İçerik Güvenliği Politikası ile uyumludur.
@@ -55,7 +55,5 @@ function Hero(props: { src: string }) {
 
 ## Sık yapılan hatalar
 
-- Playback'i iptal edip temiz bir öğe beklemek: filtre yalnızca tamamlanınca temizlenir; bitmesine izin verin ya da filtreyi kendiniz
-  kaldırın.
 - Çok sayıda öğede aynı anda kullanmak: her çağrı bir filtre ve bir SVG düğümü ekler.
 - Büyük bir öğede çok yüksek `from`: efekt dramatik değil bozuk görünür.

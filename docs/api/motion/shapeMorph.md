@@ -14,8 +14,9 @@ between two `polygon()` outlines from `shapePolygon`, with a spring easing by de
 The shapes are `circle`, `square`, `triangle`, `diamond`, `hexagon`, `star`, `blob` and `flower`, all with the same
 number of points (60, or `options.points`), so any pair can be interpolated.
 
-- The element remembers its current shape in `data-m-shape`; the first call starts from `"circle"`, so an element that is
-  not a circle jumps into a circle outline at the start of its first morph.
+- The element remembers its current shape in `data-m-shape`; the first call starts from the element's whole box (an
+  unclipped element has no outline yet), so a square element starts as a square and no jump happens. Later calls start from the
+  outline on screen, even in the middle of a morph.
 - The end outline is written to the inline `clip-path` at once and the animation goes from the previous outline to it,
   so the element ends in the new shape and stays there.
 - If you call it again while a morph is running, it continues from the outline currently on screen rather than jumping
@@ -55,7 +56,8 @@ function ShapeBadge(props: { src: string }) {
 
 ## Common mistakes
 
-- Starting from a square element and expecting the first morph to start from a square: it starts from a circle, so give
-  the element a circle outline (`border-radius: 50%` looks the same) before the first morph.
+- Giving the element a `border-radius` and expecting the first morph to start from that rounded outline: it starts from
+  the whole box (the radius is not a `clip-path`). Give the element a `clip-path` polygon of the same point count
+  yourself if the first outline must differ.
 - Changing `points` between calls: the point counts no longer match and the browser snaps instead of morphing.
 - Putting a CSS `transition` on `clip-path` as well: two systems animate the same property.

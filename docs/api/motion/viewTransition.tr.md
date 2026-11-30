@@ -22,8 +22,7 @@ değişiklik doğrudan olur.
    işlevini çalıştırır (asenkron olabilir; tarayıcı bekler), yeni sayfanın anlık görüntüsünü alır ve ikisi arasında
    canlandırır (varsayılan çapraz solma).
 3. `update` bitip geçiş sona erene kadar bekler. Tarayıcının kendi söz'lerinin başarısızlıkları (atlanan ya da kesilen
-   geçiş) döndürülen sözü asla reddettirmez. Bu yolda `update` içinde atılan hata da yutulur; desteği olmayan yolda ise sana
-   fırlatılır.
+   geçiş) döndürülen sözü asla reddettirmez. `update` içinde atılan hata farklıdır: hem bu yolda hem desteği olmayan yolda döndürülen sözü reddettirir.
 
 Varsayılan solma CSS'te `::view-transition-old(root)` ve `::view-transition-new(root)` ile ayarlanır. Tek bir öğenin eski
 ve yeni yeri arasında süzülmesi için iki tarafta da ona bir `view-transition-name` ver (örneğin

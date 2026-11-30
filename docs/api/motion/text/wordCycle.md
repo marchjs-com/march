@@ -15,11 +15,13 @@ The words come from `options.words`, or from the element's own text split at `|`
 `overflow: hidden`), so the element is as wide as its widest word and the text around it does not move when a shorter
 word is shown. Only the active word is visible.
 
-Each word spends `hold + 500` ms in the cycle (`hold` defaults to **1600** ms). In the last 500 ms the active word slides
+Each word spends `hold + duration` ms in the cycle (`hold` defaults to **1600** ms, `duration` to **500** ms: the change
+time). In the last `duration` ms the active word slides
 up out of its cell (`translateY` to 100% above, opacity to 0) and, at the start of its turn, the word enters from below
 the same way. The effect is a loop (`iterations: Infinity` by default); it keeps its state until `stop()`.
 
-- `duration`, `stagger`, `by` and `easing` do not apply: the timing is `hold` plus the fixed 500 ms transition.
+- `duration` is the change time, the roll from one word to the next. There is no `by`, `stagger` or `from`, and `easing`
+  has no effect: the roll has its own soft curve.
 - The screen-reader text is the words joined with `", "`; the visible stack is `aria-hidden`, so readers do not hear the
   words flip by.
 - Pauses with "pause all" and off screen. With reduced motion it stays at the first word.
@@ -27,7 +29,8 @@ the same way. The effect is a loop (`iterations: Infinity` by default); it keeps
 
 ## Parameters and returns
 
-`options`: `CycleOptions` = `TextOptions` plus `words?: string[]` and `hold?: number`. Returns a `TextAnimation`;
+`options`: `CycleOptions` = `TextOptions` without `by`, `stagger` and `from`, plus `words?: string[]`, `hold?: number`
+and `duration` (the change time, default 500). Returns a `TextAnimation`;
 `stop()` puts the original element content back.
 
 ## Example

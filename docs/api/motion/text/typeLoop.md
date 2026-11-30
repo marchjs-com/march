@@ -13,9 +13,9 @@ The phrases come from `options.words`, or, if you give none, from the element's 
 pieces dropped): `<span>fast|small|accessible</span>`. The effect replaces the visible content with a text node and a
 caret (`span.m-tx-caret`), and one clock value on the motion engine drives which characters of which phrase are shown.
 
-- Typing and deleting each take **70 ms per character**. After a phrase is typed it stays for `hold` ms (default
-  **1200**), and every phrase has about 300 ms of rest after deleting. These speeds are fixed; `duration`, `stagger`
-  and `by` do not change them.
+- Typing and deleting each take `duration` ms per character (default **70**). After a phrase is typed it stays for
+  `hold` ms (default **1200**), and every phrase has about 300 ms of rest after deleting. There is no `by`, `stagger` or
+  `from`: the whole phrase is one run.
 - `iterations` defaults to `Infinity`; give a number to stop after that many full rounds. It keeps its end state
   (`keep: true`) until you call `stop()`.
 - The element's screen-reader text becomes all phrases joined with `", "`, so readers get the list once instead of
@@ -26,7 +26,8 @@ caret (`span.m-tx-caret`), and one clock value on the motion engine drives which
 
 ## Parameters and returns
 
-`options` is `CycleOptions` (`TextOptions` plus `words?: string[]` and `hold?: number`). It returns a `TextAnimation`;
+`options` is `CycleOptions` (`TextOptions` without `by`, `stagger` and `from`, plus `words?: string[]`, `hold?: number`
+and `duration`, which here is the time of one typed or deleted character). It returns a `TextAnimation`;
 call `stop()` to put the original element text back.
 
 ## Example
@@ -49,5 +50,6 @@ function Headline() {
 ## Common mistakes
 
 - Using `|` inside a phrase: it is the separator; pass `words` instead.
-- Expecting `duration` to set the typing speed: the 70 ms per character is built in.
+- Thinking `duration` is the length of the whole loop: it is the time of one character (default 70 ms). Phrases stay on
+  screen for `hold`.
 - Forgetting `stop()` when the component is removed: the loop keeps running until stopped.

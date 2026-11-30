@@ -40,7 +40,7 @@ which saves memory on long lists.
 - `key` — a property name (`"id"`) or a function `(item) => key`. Default: the item itself. Keys must be unique in the list.
 - `children` — the row function `(item, index) => content`. Required; a missing function throws in development.
 - `fallback` — shown while the list is empty.
-- `animate` — with `march/motion` loaded, moves, enters and leaves are animated (FLIP). Turns off some fast paths.
+- `animate` — with `march/motion` loaded, moves and enters are animated (FLIP); removed rows leave at once (use `transition:` for a leave animation). Turns off some fast paths.
 
 ## Example
 

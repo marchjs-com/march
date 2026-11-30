@@ -15,9 +15,11 @@ The collector keeps one slot per target: `errors.inline(target)` is a signal of 
 that slot and renders nothing while it is empty. An error arrives in the slot when the rule that matched it says
 `"inline"` **and** it has `error.context.target`:
 
-- A built-in rule does this for `validation` errors that have a target (HTTP 400 / 422).
+- A built-in rule does this for `validation` errors that have a target (HTTP 422, or HTTP 400 whose body names fields; a bare 400 is a plain `http` error and goes to a toast).
 - You can route other errors with `errors.rule({ … }, "inline")`.
 - Without a `target` in its context an "inline" error falls back to a toast.
+- An error that was already captured (for example reported by `march/net` as a toast) and is captured again with a
+  `target` is shown in that target's slot too.
 
 When it has an error it renders a `div.m-error.m-error-inline` with `role="alert"`: the user-facing text
 (`errors.message(error)`; for validation the server's own message when there is one), a **×** ghost button labelled
@@ -27,8 +29,7 @@ When it has an error it renders a `div.m-error.m-error-inline` with `role="alert
 
 ## Props
 
-- `target` — string. The slot to display. Read once when the component is created, so it does not follow a changing
-  value; create the component again (for example inside a keyed `<For>` or `<If>`) when the target must change.
+- `target` — string. The slot to display. Read live: when the value changes, the component shows the new target's slot.
 
 ## Example
 

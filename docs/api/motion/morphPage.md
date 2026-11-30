@@ -13,11 +13,11 @@ It is a `PageVariant` value, `{ name: "morph", frames }`. Register it, then name
 
 ## How it works
 
-Registering the variant (through `usePageTransitions(morphPage)`) is what makes it available. The first time its frames
-are requested, it also starts a global capturing `pointerdown` listener. That listener remembers the last pointer press:
+Registering the variant (through `usePageTransitions(morphPage)`) is what makes it available. The registration also starts
+a global capturing `pointerdown` listener (once, shared with `circle`). That listener remembers the last pointer press:
 its coordinates and the box of the nearest `a`, `button` or `[data-m-morph]` element under it. Mark a card with
-`data-m-morph` when the clickable thing is not a link or button. The press that caused the very first navigation
-happened before the listener existed, so that one opens from the default box.
+`data-m-morph` when the clickable thing is not a link or button. The listener runs from the registration, so even the very first navigation
+opens from the pressed box.
 
 For the new page, the frames are a `clip-path: inset(...)` that starts as that remembered box (relative to the animated
 page area, corners rounded to 16 px) and opens to the whole page with no rounding, while the opacity rises from 0.6 to 1

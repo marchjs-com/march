@@ -251,7 +251,7 @@ function deepFreeze<T>(v: T): T {
 
 /**
  * A live read-only view of a store node: reads stay reactive and see later changes, assignments and `delete` throw a
- * `TypeError`. Array methods such as `push` are not blocked.
+ * `TypeError`, and so do array methods that write (`push`, `sort`, `splice`...).
  */
 export function readonly<T extends object>(node: T): Readonly<T> {
   const r = raw(node);

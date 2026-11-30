@@ -22,8 +22,8 @@ smooth transition without animating each element. Where View Transitions are not
    (which may be asynchronous: the browser waits for it), snapshots the new page and animates between them (a cross-fade
    by default).
 3. It waits until your update has finished and the transition has ended. Failures of the browser's own promises (a
-   transition that was skipped or interrupted) never make the returned promise reject. Note that in this path an error
-   thrown inside `update` is swallowed as well, while in the no-support path it is thrown to you.
+   transition that was skipped or interrupted) never make the returned promise reject. An error thrown inside `update` is different: it rejects the returned
+   promise, in this path and in the no-support path alike.
 
 The default fade can be tuned in CSS with `::view-transition-old(root)` and `::view-transition-new(root)`. To make a
 single element glide between its old and new place, give it a `view-transition-name` (for example

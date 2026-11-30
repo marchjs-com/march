@@ -17,8 +17,8 @@ döndürülen temizliği çalıştırır.
 - **İşaretçi**: `pointerdown`'da işaretçi yakalanır, öğe `is-dragging` sınıfını alır ve `onStart({ x, y })` çağrılır. Her
   `pointermove` ofseti günceller (`bounds` ile sınırlanır) ve `onMove({ x, y, dx, dy })` çağırır. Bırakınca `onEnd({ x, y, vx, vy })`
   ofset ve piksel/milisaniye cinsinden hızla çağrılır.
-- **Klavye**: öğe odaktayken ok tuşları onu 10 px (Shift ile 50 px) taşır ve `onMove` çağırır. Öğe sizin için odaklanabilir yapılmaz:
-  `tabindex="0"` (ve ne olduğunu söyleyen rol ile etiket) ekleyin.
+- **Klavye**: öğe odaktayken ok tuşları onu 10 px (Shift ile 50 px) taşır ve `onMove` çağırır. Sıradan bir öğe sizin için sekme sırasına girer
+  (`tabindex="0"` eklenir, eylem bitince geri alınır); ona ne olduğunu söyleyen bir rol ile etiket verin.
 - **Yükseltme**: sürüklerken ve yaylanma bitene kadar öğe `m-dragging` sınıfını, yığınlama bağlamı (stacking context) oluşturan
   ataları `m-drag-lift` sınıfını alır; bunlar `--m-z-drag` değerine çıkar. Böylece sürüklenen öğe kardeş kartların, yapışkan
   çubukların ve diyalogların üstündedir. `overflow: hidden` olan bir ata yine de keser; alana yer bırakın.
@@ -41,7 +41,6 @@ import { drag } from "march/motion";
 function Dismissable(props: { onDismiss: () => void }) {
   return (
     <div
-      tabindex="0"
       role="group"
       aria-label="Notification, drag sideways or use arrow keys to dismiss"
       use:drag={{
@@ -59,7 +58,7 @@ function Dismissable(props: { onDismiss: () => void }) {
 
 ## Sık yapılan hatalar
 
-- `tabindex` vermemek: klavye kullanıcıları öğeyi taşıyamaz.
+- Rol ve etiket vermemek: klavye kullanıcıları öğeye odaklanıp onu taşıyabilir, ama ne olduğunu söyleyen bir şey yoktur.
 - Bir ataya `overflow: hidden` koyup sürüklenirken öğenin neden kesildiğine şaşırmak.
 - Aynı öğeye kendi `transform`'unuzu yazmak: satır içi `transform` jestin elindedir; içeriği bir alt öğeye sarın.
 - `bounds`'un sayfa koordinatları olmasını beklemek; başlangıç konumundan ofseti sınırlarlar.

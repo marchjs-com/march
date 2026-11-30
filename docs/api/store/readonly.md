@@ -18,8 +18,9 @@ or `delete` through it throws a `TypeError`. Hand it to code that should only di
   throws as well.
 - **Writes** (`view.x = 1`) and **deletes** (`delete view.x`) throw `TypeError: March: store is read-only here (tried to
   set "x")`.
-- Array mutators (`push`, `splice`…) are fetched through the same `get`, which returns the real, writable store's method,
-  so call them on the original store, not on the view; do not rely on `readonly` to block `view.items.push(...)`.
+- Array mutators (`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`) throw a
+  `TypeError` too when called on an array of the view, since they would write through to the store; call them on the
+  original store.
 - The same node always gives the same view object (a cache keyed by the underlying object), so `readonly(a) === readonly(a)`.
 
 It is a guard against mistakes inside your own code, not a security boundary: whoever holds the original store can still
@@ -52,6 +53,6 @@ function Counter() {
 ## Common mistakes
 
 - Treating it as a copy: it is live. Use `snapshot` for a frozen copy.
-- Expecting `view.list.push(x)` to throw: array methods run on the underlying array; guard such code in review or expose a
-  `snapshot`.
+- Calling an array mutator on the view (`view.list.sort()` sorts in place): it throws; copy first (`[...view.list].sort()`)
+  or call it on the original store.
 - Calling `readonly` on a plain object that is not part of a store: it is wrapped, but there is no reactivity to read.

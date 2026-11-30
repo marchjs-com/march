@@ -54,5 +54,5 @@ project.close();
 ## Common mistakes
 
 - Opening the same `name` twice in one page and expecting them to share memory: each call loads its own copy.
-- Calling `deleteIdbFs(name)` before `close()`; the delete waits for open connections.
+- Using an `idbFs` object after `deleteIdbFs(name)`: it let go of its database and works in memory only; open a new one.
 - Storing very large files here: everything is held in memory.

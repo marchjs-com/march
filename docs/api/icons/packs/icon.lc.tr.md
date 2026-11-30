@@ -25,6 +25,7 @@ Diğer davranışlar:
 - Kayıtlı olmayan paket boş ikon verir ve daha sonra herhangi bir paket kaydedilince yeniden sorulur; kayıt sırası fark
   etmez.
 - Paketin tanımadığı ad kalıcı olarak boş ikona oturur: hata fırlatılmaz.
+- Başarısız tembel yükleme (ağ hatası) önbelleğe alınmaz: ikon boş kalır ve sonraki çağrı pakete yeniden sorar.
 - March seti hem `"arrow-left"` hem `"arrowLeft"` kabul eder.
 
 ## Parametreler

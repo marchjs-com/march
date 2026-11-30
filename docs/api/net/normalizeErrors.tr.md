@@ -27,8 +27,8 @@ adlandırsın alan mesajlarını hep tek yerden okur. Ayrıca herhangi bir hatay
    tipi yalın `"http"` ise `"validation"` olur. Diziler de nesne sayılır.
 3. `map` çalışır ve sonuç fırlatılır.
 
-Başarılı yanıtlara ve gövdesiz hatalara (ağ hataları, zaman aşımı) dokunmaz. 400 ve 422 zaten `validation` tipindedir;
-middleware `fields`'i ekler.
+Başarılı yanıtlara ve gövdesiz hatalara (ağ hataları, zaman aşımı) dokunmaz. 422 ve gövdesi alanları adlandıran 400 zaten
+`validation` tipindedir; middleware `fields`'i ekler. Alansız düz 400 sade bir `http` hatası olarak kalır.
 
 ## Örnek
 

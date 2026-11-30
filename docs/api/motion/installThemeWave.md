@@ -60,7 +60,8 @@ const off = installThemeWave({ shape: "circle", duration: 600 });
 
 ## Common mistakes
 
-- Calling it more than once: the latest call replaces the earlier wave, but the earlier call's press listeners stay
-  until you run its returned function. Keep it and call it before installing again.
+- Expecting two waves from two calls: installing again replaces the previous wave and removes its document
+  listeners, so only the latest options apply. The earlier call's returned function becomes a no-op and cannot remove
+  the new wave.
 - Expecting a custom `origin` here: only `themeWave()` takes `origin`; the install uses the last press.
 - Using `"spray"` with a `worklet` URL from another origin: it must be served from your own origin.

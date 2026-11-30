@@ -19,8 +19,8 @@ Durum değiştikçe `stateMorph(el, state, options)` çağırırsınız; fonksiy
 - `data-m-state="loading" | "success" | "error"` yazar (boşta kaldırılır); `motion.css` bunu etiketi gizlemek, simgeyi
   ortalamak ve düğmeyi temanın başarı ve tehlike renkleriyle boyamak için kullanır.
 - `loading`: genişlik ve yarıçap bir daireye (genişliği yüksekliğine eşitlenir) animasyonlanır ve bir yay sonsuza dek döner;
-  düğme `aria-busy` ve `aria-disabled` alır; ikinci basış kullanılamaz diye duyurulur (tıklama işleyicisi de
-  korumalı olmalıdır).
+  düğme `aria-busy` ve `aria-disabled` alır; ikinci basış kullanılamaz diye duyurulur. Yüklenirken tıklamalar bir şey yapmaz
+  (`aria-disabled` tek başına onları durdurmaz, bu yüzden düğme kendisi yutar): ikinci gönderim olmaz.
 - `success` / `error`: daire korunur, onay ya da çarpı çizgi çizgi çizilir; hatada düğme sallanır.
 - `idle`: doğal genişliğine yaylanarak döner ve etiket geri gelir.
 - Ekran okuyucular canlı bölgeyi duyar: varsayılan olarak çevrilmiş "Loading", "Done" ve "Failed", ya da kendi
@@ -68,6 +68,5 @@ function SaveButton(props: { save: () => Promise<void> }) {
 
 ## Sık yapılan hatalar
 
-- Yüklenirken tıklamayı korumamak: `aria-disabled` işleyiciyi durdurmaz; durumu kendiniz denetleyin.
 - Düğme bir durumdayken metnini değiştirmek: etiket durum tarafından gizlenir; `idle`'dan geri yükleyin.
 - Hiç `idle`'a dönmemek: hatadan sonra kişi yeniden deneyemez; zamanlayın ya da sonraki basışta sıfırlayın.

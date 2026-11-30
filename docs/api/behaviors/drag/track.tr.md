@@ -19,7 +19,8 @@ Geri çağrılarınıza verilen `TrackPoint` şunları taşır: `x` ve `y` (alan
 
 - `onMove(p)` — zorunlu; basışta ve her harekette çağrılır.
 - `onStart(p)` — basışta, ilk `onMove`'dan önce; bu basışı yok saymak için `false` döndürün.
-- `onEnd(p)` — işaretçi bırakılınca, sürükleme iptal edilince ya da basış düz tıklama olduysa.
+- `onEnd(p, cancelled)` — işaretçi bırakılınca, sürükleme iptal edilince ya da basış düz tıklama olduysa.
+  `cancelled`, Escape ya da `pointercancel` sonrası `true`'dur (değeri geri koy), aksi hâlde `false`.
 - `area()` — oranları veren kutunun öğesi (varsayılan `el`). Küçük bir tutamağı dinleyip daha büyük bir çubuk
   üzerinde ölçerken işe yarar.
 - `clamp` — `x` ve `y`'yi 0–1 içinde tutar (varsayılan true); kenarın ötesine sürüklemek değeri kenara sabitler.

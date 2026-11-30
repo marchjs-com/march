@@ -17,7 +17,7 @@ inserts right after the element, and sets the element's inline `filter` to `url(
 displacement `scale` from `from` to `to` with `animateValue`, rewriting the filter attribute each frame.
 
 - When the animation completes and `to` is 0 (the default), the filter is removed, the SVG node is removed and the element's previous
-  inline `filter` is restored. If you animate to another value, or pass `keep: true`, the filter stays.
+  inline `filter` is restored. If you animate to another value, or pass `keep: true`, the filter stays. If the playback is cancelled, the filter and the `<svg>` are always removed and the element returns to its own look.
 - The noise is fixed (`fractalNoise` with your `seed`), so the picture is repeatable. `frequency` sets how fine the ripples are
   (low is broad waves, high is grain).
 - Because it only uses CSSOM and an inserted SVG node (no inline style strings), it is compatible with a strict Content Security Policy.
@@ -55,7 +55,5 @@ function Hero(props: { src: string }) {
 
 ## Common mistakes
 
-- Cancelling the Playback and expecting a clean element: the filter is cleaned up only on completion; call it with `keep: false`
-  and let it finish, or remove the filter yourself.
 - Using it on many elements at once: each call adds a filter and an SVG node.
 - A very high `from` on a large element: the effect reads as broken rather than dramatic.

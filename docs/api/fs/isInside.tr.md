@@ -6,7 +6,7 @@ sayılmaz.
 
 - Bir işlemi bir klasörle sınırlamak için: proje kökünün dışında silme ya da yazmayı reddetmek.
 - İzleyicinin bildirdiği bir değişikliğin bir panelin gösterdiği klasörü ilgilendirip ilgilendirmediğine karar vermek.
-- `relative(dir, path)` çağırmadan önce; o yalnızca `path` yolu `dir` içindeyse anlamlıdır.
+- `relative(dir, path)` çağırmadan önce, sonucun `../` ile başlamaması gerekiyorsa (`dir` dışındaki yol `../` adımları verir).
 
 ## Nasıl çalışır
 

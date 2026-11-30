@@ -10,9 +10,9 @@
 ## How it works
 
 It calls `indexedDB.deleteDatabase("march-fs:" + name)` and waits for it. If the browser has no IndexedDB it does nothing.
-A database can only be deleted once every connection to it is closed, so call `close()` on every `idbFs(name)` object
-(in this tab) first; otherwise the promise stays pending until they close. Other tabs that still have the project open
-also hold the delete back. A name that never existed is not an error. The deletion cannot be undone and does not move
+A database can only be deleted once every connection to it is closed. An open `idbFs(name)` lets go of its connection by
+itself when the database is deleted (here or in another tab), so the call does not wait for it; from then on that object
+works in memory only. Calling `close()` first is still tidy, and you should not use the old object afterwards. A name that never existed is not an error. The deletion cannot be undone and does not move
 anything to a trash.
 
 ## Parameters
@@ -30,7 +30,7 @@ const project = idbFs("scratch");
 await project.ready;
 await project.writeFile("/a.txt", "temp");
 
-// remove the whole project: close first, then delete
+// remove the whole project (an open idbFs lets go of the database itself; close() is tidy)
 project.close();
 await deleteIdbFs("scratch");
 
@@ -42,6 +42,6 @@ console.log(await again.readdir("/")); // []
 
 ## Common mistakes
 
-- Deleting while the project is open: the call hangs until it is closed.
+- Using the old `idbFs` object after deleting: it no longer has its database and works in memory only; open a new one.
 - Forgetting the confirmation step in your UI; the data is gone for good.
 - Passing the database name (`"march-fs:scratch"`): pass only `"scratch"`.

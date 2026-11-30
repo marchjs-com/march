@@ -41,8 +41,12 @@ every frame, so your own CSS can react (a progress line, a background colour cha
 - `options.steps` - a selector for the step elements inside the section. Default `"[data-step]"`. With no matches the
   section is treated as having one step.
 - `options.source` - the scrolling element when it is not the page, for example a panel with `overflow: auto`. Default:
-  the page. This is the only `ScrollSource` option that matters here; `track`, `range` and `axis` are ignored because the
-  passage of a sticky section is measured in its own way.
+  the page.
+- `options.track` - the element whose passage drives the steps, when it is not the section itself (default: the
+  section).
+- `options.range` - `[start, end]`: the part of the passage that is used, remapped so `start` is 0 and `end` is 1.
+  Default `[0, 1]`.
+- `options.axis` - `"y"` (default), or `"x"` for a horizontal story (a wide section in a sideways scroller).
 - `options.onStep` - called with the index of the active step (0-based) whenever it changes, for example to highlight a
   matching item in a side menu.
 

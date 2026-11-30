@@ -12,7 +12,9 @@ an element and the cleanup is handled for you.
 
 ## How it works
 
-The action listens for `pointerdown` and `pointerup` on the element. On release it measures how far (`dx`, `dy`) and how
+The action listens for `pointerdown`, `pointerup` and `pointercancel` on the element. On press it captures the pointer, so
+the release is delivered to the element even when the finger or mouse ends outside it; if the browser cancels the
+pointer (it took the gesture for scrolling), the gesture is dropped and nothing is reported. On release it measures how far (`dx`, `dy`) and how
 fast the pointer travelled since it went down. A swipe is accepted when the longer axis travelled at least `threshold`
 pixels (default 40) **or** the pointer moved faster than 0.5 pixels per millisecond (a quick short flick). Everything
 slower and shorter is a tap or a small wobble and is ignored.
@@ -21,7 +23,10 @@ Accepted gestures are reported along the axis that moved more: horizontal wins w
 positive `dx`, `"left"` otherwise); vertical otherwise (`"down"` for positive `dy`, `"up"` otherwise). Diagonals therefore
 resolve to the dominant direction. The options are read once when the action starts; they are not reactive.
 
-The action returns its cleanup function, which removes the two listeners. In JSX you just write `use:swipe={...}`.
+Unless the element already has its own inline `touch-action`, the action sets `touch-action: pan-y`: sideways swipes are
+yours and the page still scrolls vertically.
+
+The action returns its cleanup function, which removes the listeners. In JSX you just write `use:swipe={...}`.
 
 ## Options
 
@@ -55,10 +60,9 @@ function Gallery(props: { photos: string[] }) {
 
 ## Common mistakes
 
-- Not setting `touch-action`. On a touchscreen the browser may take over a gesture for scrolling and cancel the pointer
-  events, so `swipe` never fires. Use `touch-action: pan-y` for horizontal swipes and `pan-x` for vertical ones. (`swipe`
-  does not set it for you.)
-- Releasing outside the element: the `pointerup` goes to another element, so no swipe is reported.
+- Watching for vertical swipes without changing `touch-action`: the default is `pan-y`, which leaves vertical gestures
+  to the browser's scrolling. Set `touch-action: pan-x` on the element yourself for vertical swipes; your own inline
+  value is kept.
 - Using it as the only way to reach an action: provide a button or key as well, so people without a touchscreen and
   assistive technology users can do the same thing.
 - Expecting live feedback while swiping; this action reports once, after release.

@@ -8,7 +8,7 @@
 
 ## How it works
 
-It throws `March: theme id "…" must be kebab-case.` unless `id` matches `/^[a-z][a-z0-9-]*$/`, and throws if `light` or `dark` does not have exactly 8 `cat` colours and 4 `glow` colours. It then returns `Object.freeze({ ...def, swatches })`: a shallow-frozen copy, so assigning to a top-level field fails; the nested colour objects are not frozen. If you did not give `swatches` (the dots a theme picker shows), it uses `light.solid`, `light.primary` and the first three `cat` colours.
+It throws `March: theme id "…" must be kebab-case.` unless `id` matches `/^[a-z][a-z0-9-]*$/`, and throws if `light` or `dark` does not have exactly 8 `cat` colours and 4 `glow` colours. It then returns `Object.freeze({ ...def, swatches })`: a shallow-frozen copy, so assigning to a top-level field fails; the nested colour objects are not frozen. If you did not give `swatches` (the dots a theme picker shows), it uses `solid`, `primary` and the first three `cat` colours of the set the theme is seen in: `light`, or `dark` for an `alwaysDark` theme (whose light colours never reach the page).
 
 The definition fields: `id` and `name`; `font` and `display` (font stacks; the system stack is appended as a fallback); `displayWeight` (default 700); `radius` (px; cards are about 1.4x, dialogs about 1.9x); `light` / `dark` (`ThemeColors`: `bg`, `surface`, `text`, `muted`, `border`, `primary`, `solid`, `onSolid`, status colours, `cat`, `glow`, `mark`, `stage`, optional `raised`, `special`, `brand`); `alwaysDark`; `multicolor`; `tokens` (extra `--m-<name>` variables); `style` (surface kind, glow, shadow, gradient accent, tracking, icon stroke, density, border width).
 

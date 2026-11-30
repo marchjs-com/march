@@ -17,8 +17,8 @@ bunları yerleşim hesabı yapmadan compositor'da çalıştırabilir.
 içinde (`.m-anim-fadeUp` sınıfları olarak) görünür. `installPresets()` çağırmayan uygulamalar bu kayıtları pakete
 katmaz. `PresetName` türü anahtarların birleşimidir.
 
-Yerleşikler: `fadeIn`, `fadeOut`, `fadeUp`, `fadeDown`, `slideInStart`, `slideInEnd` (fiziksel `translateX`; RTL'de
-ayna çevrilmez), `zoomIn`, `zoomOut`, `pop` (yay), `blurIn`, `flipIn`, `bounceIn`, `shake` ve döngüye giren `pulse`,
+Yerleşikler: `fadeIn`, `fadeOut`, `fadeUp`, `fadeDown`, `slideInStart`, `slideInEnd` (satır başından ve sonundan
+`translateX`; sağdan sola bir öğede birbirlerinin karelerini oynatır, bkz. `keyframes` içindeki `mirror`), `zoomIn`, `zoomOut`, `pop` (yay), `blurIn`, `flipIn`, `bounceIn`, `shake` ve döngüye giren `pulse`,
 `heartbeat`, `spin`, `float` (`iterations: Infinity`).
 
 ## Örnek

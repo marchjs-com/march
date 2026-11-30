@@ -16,7 +16,8 @@ gönderdiğini görmenin en hızlı yoludur.
 - `out` — `(line: string, ctx: Ctx) => void`. Her satırın gideceği yer. Varsayılan `console.debug(line)`. `ctx`, metinden
   fazlasını istersen tam istek ve yanıtı verir.
 - `filter` — `(ctx: Ctx) => boolean`. false dönerse isteği atlar. İstek bittikten sonra çalışır; sunucu yanıt verdiyse `ctx.res` kullanılabilir
-  (örneğin `ctx.res?.status`); fırlatılan hata henüz `ctx` üzerinde değildir.
+  (örneğin `ctx.res?.status`); istek başarısız olduysa hata `ctx.error` üzerindedir; yani
+  `filter: (ctx) => !ctx.error` yalnız çalışan istekleri gösterir.
 
 Satır biçimi: başarıda `GET /api/users → 200 network 123ms`; üçüncü parça `ctx.res.from`'dur (`network`, `cache`, `mock`,
 `replay`, `run`). Hatada `GET /api/users ✖ HTTP 500 456ms`; ardından hata değişmeden yeniden fırlatılır.

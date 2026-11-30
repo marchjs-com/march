@@ -19,7 +19,8 @@ left and top), `dx` and `dy` (pixels moved since the press), the area's `rect` a
 
 - `onMove(p)` — required; called on the press and on every move.
 - `onStart(p)` — on press, before the first `onMove`; return `false` to ignore this press.
-- `onEnd(p)` — when the pointer is released, the drag is cancelled, or the press was a plain click.
+- `onEnd(p, cancelled)` — when the pointer is released, the drag is cancelled, or the press was a plain click.
+  `cancelled` is `true` after Escape or a `pointercancel` (put the value back), `false` otherwise.
 - `area()` — the element whose box gives the fractions (default `el`). Useful when you listen on a small handle but
   measure on a larger track.
 - `clamp` — keep `x` and `y` inside 0–1 (default true) so dragging beyond the edge pins the value to it. Set `false`

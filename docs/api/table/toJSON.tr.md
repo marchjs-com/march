@@ -15,11 +15,12 @@ bir araca ya da API'ye vermek ya da "JSON olarak indir" düğmesi sunmak için k
 
 - `rows` - dışa aktarılacak satırlar.
 - `columns` - sütun tanımları. `export: false` olmayan her sütun dahil edilir ve bir `key` ya da `exportValue` gerekir.
-  Her nesnedeki özellik adı `key`'dir.
+  Her nesnedeki özellik adı `key`'dir; `key`'i olmayıp yalnız `exportValue`'su olan hesaplanmış sütun, CSV başlığındaki
+  gibi `label` ile anahtarlanır.
 - `options`:
   - `space` - `JSON.stringify`'a geçirilen girinti (varsayılan `2`; sıkışık tek satır için `0`).
   - `formatted` - değerler için ham değer yerine `format(row, col)` kullan (varsayılan `false`).
-  - `format` - `formatted` için biçimleyici (varsayılan: ham dönüştürme; görüntü metni için `formatValue` verin).
+  - `format` - `formatted` için biçimleyici (varsayılan: `formatValue`, tablonun gösterdiği görüntü metni).
 
 Sütunun `exportValue(row)`'u her zaman kazanır. `undefined` değer `null` yazılır.
 
@@ -31,7 +32,7 @@ kalır; `Date`'i `JSON.stringify` ISO metni olarak yazar.
 ## Örnek
 
 ```ts
-import { toJSON, formatValue } from "march/table";
+import { toJSON } from "march/table";
 
 const orders = [{ id: 1, customer: "Ada", total: 12.5, paid: true, note: undefined }];
 const columns = [{ key: "id" }, { key: "customer" }, { key: "total" }, { key: "paid" }, { key: "note" }];
@@ -39,13 +40,13 @@ const columns = [{ key: "id" }, { key: "customer" }, { key: "total" }, { key: "p
 toJSON(orders, columns, { space: 0 });
 // [{"id":1,"customer":"Ada","total":12.5,"paid":true,"note":null}]
 
-toJSON(orders, columns, { space: 0, formatted: true, format: formatValue });
+toJSON(orders, columns, { space: 0, formatted: true });
 // "paid" becomes "Yes" (display text), numbers become strings
 ```
 
 ## Sık yapılan hatalar
 
-- Bir sütuna `key` vermeyip yalnız `exportValue` vermek: bu tür sütunların hepsi aynı özellik adıyla ("undefined")
-  yazılır ve birbirinin üstüne yazar. Her birine bir `key` verin.
+- İki hesaplanmış sütuna (`exportValue`, `key` yok) aynı `label`'ı vermek ya da hiç vermemek: aynı özellik adını paylaşıp
+  birbirinin üstüne yazarlar. Her birine ayrı bir `label` ya da `key` verin.
 - JSON'un arayüzde gizlediğiniz sütunları da içereceğini sanmak: verdiğiniz sütunları kullanır; gizlemek için `export: false`.
-- `format` olmadan `formatted: true`: yine ham değerleri alırsınız.
+- `formatted: true`'dan ham değer beklemek: görüntü metni verir ("Yes", etiketler, biçimli tarihler), sayılar metin olur.

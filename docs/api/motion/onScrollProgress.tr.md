@@ -37,7 +37,7 @@ pasiftir.
 
 ## Dönüş değeri
 
-Dinleyicileri kaldıran bir durdurma fonksiyonu.
+Dinleyicileri kaldıran ve sonraki kare için sıraya girmiş bir ölçümü de iptal eden bir durdurma fonksiyonu; durdurduktan sonra `fn` çağrılmaz.
 
 ## Örnek
 

@@ -19,7 +19,7 @@ doğru gruplarla yeniden biçimlenir, yazılan numara kaybolmaz.
 
 Tabloda olmayan ülke genel gruplamada kalır.
 
-İçe aktarma başarısız olursa (çevrimdışı) reddedilen promise saklanır; sonraki çağrılar aynı hatayı verir.
+İçe aktarma başarısız olursa (çevrimdışı) ret önbelleğe alınmaz: çağrı reddedilir, bir sonraki çağrı yeniden dener.
 
 ## Örnek
 

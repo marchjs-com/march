@@ -33,7 +33,9 @@ animasyon sinyal okumaz ve yeniden çalışmaz. Öğe kaldırılırsa animasyon 
 
 ## Parametreler
 
-- `el` (`Element`): hedef. Motor başka hedefleri de kabul eder (nesne, canvas, CSS değişkeni); bkz. `defineDriver`.
+- `el` (`Target`): hedef. Genellikle bir öğedir, ama motorun sürücüsü olan her hedef tip olarak kabul edilir ve olduğu gibi
+  verilir, tür dönüştürmeye gerek yoktur: düz bir nesne, canvas 2D bağlamı (`canvas2d`), CSS değişken tutucusu (`cssVars`),
+  hedef listesi; bkz. `defineDriver`.
 - `frames` (`Keyframe[] | PropertyIndexedKeyframes | string`): neyin animasyonlanacağı, yukarıdaki gibi.
 - `options`:
   - `duration` (ms): varsayılan küresel süredir (240 ms; hareket karakterine göre ölçeklenir).

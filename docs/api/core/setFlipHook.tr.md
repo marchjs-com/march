@@ -1,4 +1,4 @@
-`setFlipHook(fn)`, `<For animate>`'in bir liste yeniden sıralandığında, eklendiğinde ya da öğe çıkarıldığında satırları
+`setFlipHook(fn)`, `<For animate>`'in bir liste yeniden sıralandığında ya da satır eklendiğinde (taşıma ve giriş; çıkarılan satırlar hemen gider) satırları
 canlandırmak için kullandığı fonksiyonu takar. `<For>`'un kendisinde animasyon kodu yoktur; böylece listeleri hiç
 canlandırmayan uygulamalar bunu indirmez. `setFlipHook`'u neredeyse hiç kendin çağırmazsın: `installFlip()` (ya da
 `import "march/motion/install"`) onu hazır FLIP animasyonuyla çağırır. Farklı bir animasyon motoru isteyenler için

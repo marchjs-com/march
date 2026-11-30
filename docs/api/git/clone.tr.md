@@ -15,12 +15,13 @@ fırlatır), `repo.addRemote(remote, url)`, `fetchRemote` (tüm geçmiş ya da s
 dalı uzak dala yöneltir, o dalın upstream'ini ayarlar (`pull` ve `push` nereye gideceğini bilsin) ve dosyalar klasöre
 yazılsın diye sert sıfırlama (hard reset) yapar. `branch` hangi dalın çıkarılacağını seçer; yoksa sunucunun varsayılanı
 kullanılır. Boş uzak depo, o dal adıyla boş bir depo bırakır. Yarıda başarısız olursa (ağ, yanlış kimlik bilgisi) yarım
-kalan `.git` yerinde durur: tekrar denemeden önce klasörü temizle.
+kalan `.git` yeniden silinir; doğrudan tekrar deneyebilirsin.
 
 Bir sayfada GitHub için `corsProxy: GITHUB_PROXY` gerekir. Kimlik bilgileri `auth(url, attempt)` ile gelir; önce
 attempt 0 ile (kayıtlı bilgiler sessizce), sunucu 401 ya da 403 verdikten sonra 1, 2 ile çağrılır; böylece bir giriş
 penceresi sorabilir. Bunu `march/vault` ile yapmak için `vaultAuth(vault, ask)` ver. URL'nin içindeki kimlik bilgileri
-önce kullanılır, ama `addRemote` URL'yi verdiğin gibi `.git/config` içine yazar; URL'ye belirteç koyma.
+önce kullanılır, yalnız bu klon için: `.git/config` içine yazılan uzak URL'den bunlar çıkarılır, sonraki `fetchRemote`,
+`pull` ve `push` `auth` ile giriş yapar. Yine de URL'ye belirteç koymak yerine `auth`'u tercih et.
 
 ## Parametreler
 

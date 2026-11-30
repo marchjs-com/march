@@ -15,12 +15,12 @@ there), `repo.addRemote(remote, url)`, `fetchRemote` (the whole history, or the 
 and a local branch at the remote branch, sets that branch's upstream (so `pull` and `push` know where to go), and
 hard-resets so the files are written to the folder. `branch` picks which branch to check out; otherwise the server's
 default is used. An empty remote repository leaves you with an empty repository on that branch name. If it fails midway
-(network, wrong credentials), the partly made `.git` stays: clear the folder before trying again.
+(network, wrong credentials), the `.git` it made is removed again, so you can simply try again.
 
 In a page, GitHub needs `corsProxy: GITHUB_PROXY`. Credentials come from `auth(url, attempt)`, called with attempt 0
 first (use saved credentials silently), then 1, 2 after the server answers 401 or 403 so a sign-in dialog can ask. Pass
-`vaultAuth(vault, ask)` to do this with `march/vault`. Credentials inside the URL are used first, but `addRemote` stores the URL as you gave it in `.git/config`, so
-do not put a token in the URL.
+`vaultAuth(vault, ask)` to do this with `march/vault`. Credentials inside the URL are used first, for this clone only: the remote URL written to `.git/config` has them
+removed, and later `fetchRemote`, `pull` and `push` sign in through `auth`. Still, prefer `auth` over a token in the URL.
 
 ## Parameters
 

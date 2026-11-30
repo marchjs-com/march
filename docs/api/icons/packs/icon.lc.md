@@ -25,6 +25,7 @@ Other behaviours:
 - A pack that is not registered gives the empty icon and is asked again when any pack is registered later, so order of
   registration does not matter.
 - A name the pack does not know settles to the empty icon for good: no error is thrown.
+- A lazy load that fails (a network error) is not cached: the icon stays empty, and the next call asks the pack again.
 - The March set accepts both `"arrow-left"` and `"arrowLeft"`.
 
 ## Parameters

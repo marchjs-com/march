@@ -14,7 +14,8 @@ produce or to fill your own handlers from a contract.
 It walks the schema and returns the first rule that applies, in this order:
 
 1. `$ref` — follows `#/components/schemas/Name` in `doc` and continues with that schema.
-2. `example`, then `enum` (one value picked), then `default`.
+2. `example`; then `oneOf` / `anyOf` (the first branch is used); then `allOf` (every part is generated and the objects are
+   merged into one); then `enum` (one value picked); then `default`.
 3. By `type`: `array` gives 3 to 6 items built from `items`; `object` builds each of its `properties`; `integer` uses
    `minimum` / `maximum` (default 1 to 1000); `number` the same with two decimals (0 to 1000); `boolean` is random.
 4. Anything else is treated as a string, chosen by `format` or by the property name `key`: `email` format or a key
@@ -27,7 +28,7 @@ The values come from the `Fake` you pass, so a seeded `fake()` gives the same da
 ## Parameters
 
 - `schema` — the JSON schema object (or `undefined`).
-- `doc` — the OpenAPI document, needed to resolve `$ref`.
+- `doc` — the OpenAPI document, needed to resolve `$ref` (it may be `undefined` for a schema without references).
 - `fake` — a `Fake` (from `fake(seed)` or `req.fake` in a handler).
 - `key` — the property name, used for the string heuristics; leave empty at the top level. Internal `depth` is not
   yours to set.
@@ -55,6 +56,6 @@ const user = sample({ $ref: "#/components/schemas/User" }, doc, f);
 
 ## Common mistakes
 
-- Passing a `doc` that lacks the referenced schema: the `$ref` resolves to nothing and gives `null`. Pass the whole document.
-- Expecting `required`, `pattern`, `minLength` or `oneOf` to be honoured: they are ignored.
+- Passing no `doc`, or one that lacks the referenced schema: the `$ref` resolves to nothing and gives `null`. Pass the whole document.
+- Expecting `required`, `pattern` or `minLength` to be honoured: they are ignored. `oneOf` / `anyOf` give only the first branch.
 - Reusing one `Fake` and expecting the same result twice: the stream advances; make a new `fake(seed)` per call.

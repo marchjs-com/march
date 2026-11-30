@@ -40,7 +40,7 @@ bellek kazandırır.
 - `key` — özellik adı (`"id"`) ya da `(item) => key` fonksiyonu. Varsayılan: öğenin kendisi. Anahtarlar listede benzersiz olmalı.
 - `children` — satır fonksiyonu `(item, index) => content`. Zorunlu; fonksiyon yoksa geliştirmede hata fırlatır.
 - `fallback` — liste boşken gösterilir.
-- `animate` — `march/motion` yüklüyse taşıma, giriş ve çıkış canlandırılır (FLIP). Bazı hızlı yolları kapatır.
+- `animate` — `march/motion` yüklüyse taşıma ve giriş canlandırılır (FLIP); kaldırılan satırlar hemen çıkar (çıkış animasyonu için `transition:` kullan). Bazı hızlı yolları kapatır.
 
 ## Örnek
 

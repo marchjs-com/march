@@ -7,7 +7,7 @@ to send only real filters to the server. You use it when you read `table.filters
 
 - Deciding whether to apply a filter value, or to show a "clear" button for it: **isEmptyFilter**.
 - Listing the filters currently in use: `table.activeFilters()` already skips empty ones.
-- Testing a row against a filter: `matchFilter()`; call this first and skip empty values.
+- Testing a row against a filter: `matchFilter()` (it already passes every row for an empty value).
 
 ## Parameters
 
@@ -45,5 +45,5 @@ const active = Object.fromEntries(Object.entries(table.filters()).filter(([, v])
 ## Common mistakes
 
 - Using `!value` to test for emptiness: it treats `false` and `0` as empty and drops legitimate filters.
-- Calling `matchFilter` with an empty value: a range with no bounds still rejects rows whose value is missing, and a text
-  filter matches everything. Check emptiness first.
+- Expecting `matchFilter` to reject rows for an empty value: it treats it as no filter, as `isEmptyFilter` does, and every row
+  passes.

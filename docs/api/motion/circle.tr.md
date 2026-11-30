@@ -17,7 +17,7 @@ bağlantıdan büyür); tarafsız bir açılış için `curtain` ya da `wipe` ku
 - İleri: yeni sayfa eskisinin üstüne (`z-index`) konur ve `clip-path`'i 0 yarıçaptan tam boyuta büyür. Geri: eski sayfa, yeni
   sayfanın üstünde sıfıra kadar kırpılır.
 - Klavyeyle gezinmede ya da basış olmadan açılmış sayfada daire son basışın olduğu yerden açılır; hiç basış yoksa merkezden
-  (50% 50%). Dinleyici ilk geçişin kendisi tarafından kurulduğu için, başlangıçtan sonraki ilk gezinme merkezden açılır.
+  (50% 50%). Dinleyici kayıttan itibaren çalıştığı için ilk gezinme de işaretçinin olduğu yerden açılır.
 - Her kare bir motor animasyonudur: küresel hız, "hepsini durdur" ve azaltılmış hareket uygulanır.
 
 ## Örnek

@@ -9,7 +9,8 @@ tutacağının sayımı, bir test. Beş süzgeç türünü, özel `filterFn`'i v
   sayfalanır).
 - Aynı süzgeci kendi döngünüzde birçok satıra uygulamak: bu her çağrıda süzgecin sınırlarını yeniden hesaplar; başarım
   önemliyse bir tablo durumu üzerinden süzün.
-- Süzgecin açık olup olmadığına karar vermek: `isEmptyFilter()` (bu fonksiyon denetlemez).
+- Süzgecin açık olup olmadığına karar vermek (çip, "temizle" düğmesi): `isEmptyFilter()`. `matchFilter` boş değerde her
+  satırı geçirir.
 
 ## Parametreler
 
@@ -17,7 +18,8 @@ tutacağının sayımı, bir test. Beş süzgeç türünü, özel `filterFn`'i v
 - `col` - sütun tanımı: `filter` türü (`true` metin demektir; süzgeci olmayan metin sayılır), `options` ve isteğe bağlı
   `filterValue(row)` (hücrenin ham değeri yerine sınanacak şey) ile `filterFn(row, value)` (kendi sınamanız: varsa her şeye o
   karar verir).
-- `value` - süzgeç değeri, denetimin ürettiği biçimde.
+- `value` - süzgeç değeri, denetimin ürettiği biçimde. Boş değer (`isEmptyFilter`: `""`, `null`, `[]`, uçları boş aralık)
+  süzgeç sayılmaz: her satır geçer. Sütunun kendi `filterFn`'i istisnadır, değeri olduğu gibi alır.
 
 ## Dönüş değeri
 
@@ -51,7 +53,7 @@ const shown = orders.filter((o) => matchFilter(o, { key: "status", filter: "text
 
 ## Sık yapılan hatalar
 
-- Boş değer vermek: sınırsız aralık sayısı eksik satırları eler, metin süzgeci her şeyi eşleştirir. Önce `isEmptyFilter`'ı
-  denetleyin.
+- Boş değerin bir şeyi eleyeceğini sanmak: süzgeç sayılmaz, her satır geçer. Süzgecin açık olup olmadığını bilmek için
+  `isEmptyFilter` kullanın.
 - `filter` türü olmayan sütun: "süzgeç yok" değil, metin sayılır.
 - Satırın eksik alanlarını yok sayan `filterFn`: yerleşik kuralın tamamen yerini alır.

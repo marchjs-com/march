@@ -19,7 +19,8 @@ Kasanın bir **durumu** vardır; `vault.state()` bir sinyal erişicisidir: `"loa
 
 - `create(passphrase, { hint })` kasayı oluşturur ve açar. `VaultError` kodları: `"exists"`, `"short"` (`minLength`'ten
   kısa), `"hint"` (ipucu parolayı ele veriyor).
-- `unlock(passphrase)` `true` döner; yanlış parolada `false`. Üç yanlıştan sonra her deneme daha uzun beklemelidir
+- `unlock(passphrase)` `true` döner; yanlış parolada `false`. Parola, anahtarlar zaten bellekteyken (kasa açıkken) de
+  denetlenir; yanlış parola o zaman da `false` döner. Üç yanlıştan sonra her deneme daha uzun beklemelidir
   (1 sn, 2 sn, 4 sn … en çok 5 dakika, bkz. `unlockDelay`); beklerken `VaultError` `"wait"` fırlatır. Sayaç diskte
   tutulur, sayfayı yenilemek sıfırlamaz. `vault.waitMs()` form için canlı geri sayımdır.
 - `set(name, value)`, `get(name)`, `has(name)`, `remove(name)`, `names(prefix?)` JSON'a çevrilebilen değerleri bir adla
@@ -40,7 +41,8 @@ Aynı `name` ile yapılan çağrılar **aynı** kasa nesnesini döndürür; sonr
 - `autoLock` — kilitlenmeden önceki hareketsizlik (ms), varsayılan `900000` (15 dk); `0` hiç. Sayfada tıklama ve tuş
   basışı kullanım sayılır.
 - `iterations` — **yeni** kasa için PBKDF2 turu, varsayılan 600 000 (var olan kasa kendi değerini korur).
-- `minLength` — en kısa parola, varsayılan 10.
+- `minLength` — en kısa parola, varsayılan 10; `passLength`'in saydığı gibi karakterle sayılır (NFC kod noktaları: emoji
+  ya da aksanlı harf 1'dir).
 - `shareTabs` — varsayılan `true`: yeni sekme, aynı tarayıcıdaki açık sekmeden anahtarları alır; kullanıcı parolayı
   bir kez yazar. Her sekme kendisi sorsun diye `false`.
 - `memory` — veriyi yalnızca bellekte tut (test). `rememberLength` — varsayılan `true`.

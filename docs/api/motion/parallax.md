@@ -56,7 +56,7 @@ Outside markup you can call it directly: `parallax(el, 0.3)` returns the cleanup
 
 - Not clipping the container: a moved image reveals a gap at its edge. Give the container `overflow: hidden` and make
   the image taller than it.
-- A large speed (above 1 in either direction): the element runs away from its place and can jump.
+- A large speed (above 1 in either direction): the element travels further than the distance it is from the centre. The offset is exactly speed times that distance, so keep it small.
 - Putting `transform` of your own on the same element (a centring `translate`): the action overwrites it. Wrap the
   element and put the parallax on the wrapper.
 - Expecting it to work with a scrolling inner box: only window scroll is observed.

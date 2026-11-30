@@ -9,7 +9,7 @@ de kullanırsınız.
 - Bir süzgeç değerini uygulayıp uygulamamaya ya da onun için "temizle" düğmesi gösterip göstermemeye karar vermek:
   **isEmptyFilter**.
 - Kullanımdaki süzgeçleri listelemek: `table.activeFilters()` boş olanları zaten atlar.
-- Bir satırı süzgeçle sınamak: `matchFilter()`; önce bunu çağırıp boş değerleri atlayın.
+- Bir satırı süzgeçle sınamak: `matchFilter()` (boş değerde zaten her satırı geçirir).
 
 ## Parametreler
 
@@ -47,5 +47,4 @@ const active = Object.fromEntries(Object.entries(table.filters()).filter(([, v])
 ## Sık yapılan hatalar
 
 - Boşluğu `!value` ile sınamak: `false` ve `0`'ı boş sayar ve geçerli süzgeçleri düşürür.
-- Boş değerle `matchFilter` çağırmak: sınırsız aralık yine de değeri olmayan satırları reddeder, metin süzgeci ise her şeyi
-  eşleştirir. Önce boşluğu denetleyin.
+- `matchFilter`'ın boş değerde satır reddedeceğini sanmak: `isEmptyFilter` gibi onu da süzgeç saymaz, her satır geçer.

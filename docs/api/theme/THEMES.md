@@ -1,4 +1,4 @@
-`THEMES` is the list of every built-in theme as `ThemeDef` objects, default first: `hadi`, `cream`, `night`, `neon`, `indigo`, `minimal`, `contrastTheme`, `aurora`, `noirGold`, `ember`, `voyage`, `graphite`, `paper`, `mint`, `candy` and `studio` (a compact navy theme for IDE-like apps, which is in this list but not exported by name from `march/theme`).
+`THEMES` is the list of every built-in theme as `ThemeDef` objects, default first: `hadi`, `cream`, `night`, `neon`, `indigo`, `minimal`, `contrastTheme`, `aurora`, `noirGold`, `ember`, `voyage`, `graphite`, `paper`, `mint`, `candy` and `studio` (a compact navy theme for IDE-like apps). Each one is also exported by name from `march/theme`.
 
 ## When to use
 

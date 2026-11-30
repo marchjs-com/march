@@ -21,7 +21,7 @@ olmaz). `axis: "x"` ile sapma `"r 0"`, `"y"` ile `"0 r"` olur.
 
 Playback tamamlandığında ve `to` değeri `0` ise (ve `keep` verilmemişse) filtre kaldırılır: görünmez `<svg>` silinir ve
 öğenin önceki satır içi `filter` değeri geri konur. `to` 0 değilse ya da `keep: true` verdiyseniz filtre öğenin
-üzerinde kalır ("diyalog açıkken bulanık" gibi kullanım için) ve görünmez `<svg>` öğe kaldırılana kadar DOM'da durur.
+üzerinde kalır ("diyalog açıkken bulanık" gibi kullanım için) ve görünmez `<svg>` öğe kaldırılana kadar DOM'da durur. İptal edilen playback, `to` ve `keep` ne olursa olsun filtreyi ve `<svg>`'yi her zaman kaldırır.
 
 Filtre öğenin yanına eklendiği için öğenin bir ebeveyni olmalıdır.
 

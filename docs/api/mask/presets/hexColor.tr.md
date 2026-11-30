@@ -9,12 +9,11 @@
 ## Nasıl çalışır
 
 Desen `#HHH[HHH][HH]`'dir: `#` hemen görünür, sonrasında yalnızca onaltılı rakamlar gelir, gerisi reddedilir. Geçerli
-renk 3 (`#F80`), 6 (`#FF8800`) ya da 8 (`#FF880080`, alfa kısmıyla) haneli olur. Desen 4, 5 ve 7 hane yazmaya da izin
-verir ama `check` o zaman "Use a #RRGGBB color" der ve alan geçerli olmaz.
+renk 3 (`#F80`), 4 (`#F80C`, alfalı kısa biçim), 6 (`#FF8800`) ya da 8 (`#FF880080`, alfa kısmıyla) haneli olur. Desen
+5 ve 7 hane yazmaya da izin verir ama `check` o zaman "Use a #RRGGBB color" der ve alan geçerli olmaz.
 
-Ham değer `#` olmadan rakamlardır (`"FF8800"`). `maskValue="parsed"` ile değer `"#FF8800"`'dür; uzunluk 3, 6 ya da 8
-değilse boş metindir. Yapıştırılan `#ff8800` ya da `ff8800` okunur. Alfalı 4 haneli kısa biçim (`#F80C`) kabul
-edilmez.
+Ham değer `#` olmadan rakamlardır (`"FF8800"`). `maskValue="parsed"` ile değer `"#FF8800"`'dür; uzunluk 3, 4, 6 ya da 8
+değilse boş metindir. Yapıştırılan `#ff8800` ya da `ff8800` okunur.
 
 ## Örnek
 
@@ -36,4 +35,4 @@ export function Brand() {
 ## Sık yapılan hatalar
 
 - Ham değeri CSS rengi olarak kullanmak: `#` yoktur. `maskValue="parsed"` kullan.
-- `#RGBA`'nın çalışmasını beklemek: yalnızca 3, 6 ve 8 hane geçerlidir.
+- 5 ya da 7 hanenin geçerli olmasını beklemek: yalnızca 3, 4 (`#RGBA`), 6 ve 8 hane geçerlidir.

@@ -1,5 +1,4 @@
-`setFlipHook(fn)` plugs in the function that `<For animate>` uses to animate rows when a list is reordered, added to or
-removed from. `<For>` itself contains no animation code, so apps that never animate lists do not download any. You almost
+`setFlipHook(fn)` plugs in the function that `<For animate>` uses to animate rows when a list is reordered or rows are added (moves and enters; removed rows leave at once). `<For>` itself contains no animation code, so apps that never animate lists do not download any. You almost
 never call `setFlipHook` yourself: `installFlip()` (or `import "march/motion/install"`) calls it with the ready-made FLIP
 animation. It is public for people who want a different animation engine.
 

@@ -17,7 +17,8 @@ sayfada başka yerde çizilen panel (portal). Hedefi `el`'in ya da bunların iç
 Belgeyi capture aşamasında dinler. Dışarıdaki basış (varsayılan `pointerdown`, yani odak taşınmadan önce çalışır;
 `on: "click"` ile tıklamayı bekler, bu da yalnızca kaydıran bir dokunmayı geçirir) `onDismiss("outside", event)`'i çağırır.
 Escape `onDismiss("escape", event)`'i çağırır ve tuşu durdurur, varsayılanını engeller; bu önce çalıştığı için en içteki açık şey,
-altındaki pencere tuşu görmeden kapanır. Escape'i yok saymak için `escape: false` ver. Neden `"escape"` ise odağı tetikleyiciye
+altındaki pencere tuşu görmeden kapanır. Birkaç `dismiss` yüzeyi açıkken tek Escape yalnızca en yenisine ulaşır; sıradaki
+Escape bir alttakini kapatır. Escape'i yok saymak için `escape: false` ver (o yüzey sıraya katılmaz). Neden `"escape"` ise odağı tetikleyiciye
 kendin geri ver.
 
 Dinlemeyi durduran bir işlev döndürür. Bileşen içinde sahiple birlikte de durur; işlevi yalnızca erken durdurmak için çağırırsın,
@@ -60,4 +61,4 @@ export function Menu() {
 
 - Tetikleyiciyi `inside`'a koymamak: basış paneli `pointerdown`'da kapatır ve tıklama onu yeniden açar.
 - Panel kapalıyken `dismiss`'i başlatmak: sayfadaki her basış `onDismiss`'i çağırır; panel açılınca başlat.
-- Aynı anda dinleyen iki panel: ikisi de belgede olduğundan aynı Escape'i ikisi de alır; yalnızca en üsttekini kendin kapat.
+- Tek Escape'in açık her paneli kapatmasını beklemek: yalnızca en yenisini kapatır; sıradaki için yeniden bas. `dismiss`'i panel açılınca başlat, kapanınca durdur; böylece sıra ekrandakiyle aynı olur.

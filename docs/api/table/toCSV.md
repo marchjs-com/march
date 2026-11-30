@@ -23,8 +23,8 @@ a running table.
   - `bom` - start the file with a byte order mark, so Excel reads UTF-8 correctly (default `false`; `table.exportCSV()` turns it on).
   - `safe` - protect text beginning with `=`, `+`, `-`, `@` from being run as a formula (default `true`).
   - `formatted` - use `format(row, col)` for each cell instead of the raw value (default `false`).
-  - `format` - the formatter used when `formatted` is true. The default is the same raw conversion, so pass the table's
-    `formatValue` to get labels, "Yes" / "No" and formatted dates.
+  - `format` - the formatter used when `formatted` is true. The default is the table's `formatValue`, so you get labels,
+    "Yes" / "No" and formatted dates, using the columns' own `format`.
 
 A column's `exportValue(row)` always wins over both modes.
 
@@ -36,7 +36,7 @@ becomes an ISO string, an array is joined with `"; "`, an object becomes JSON.
 ## Example
 
 ```ts
-import { toCSV, formatValue } from "march/table";
+import { toCSV } from "march/table";
 
 const people = [
   { name: "Ada", city: "London", joined: new Date("2020-03-01"), tags: ["admin", "dev"] },
@@ -52,11 +52,11 @@ const columns = [
 toCSV(people, columns);
 // Name,Joined,Tags\r\nAda,2020-03-01T00:00:00.000Z,admin; dev\r\n"Smith, John",,
 
-toCSV(people, columns, { separator: ";", bom: true, formatted: true, format: formatValue });
+toCSV(people, columns, { separator: ";", bom: true, formatted: true });
 ```
 
 ## Common mistakes
 
-- Expecting `formatted: true` to format on its own: without `format` it is the raw conversion. Pass `formatValue`.
+- Expecting raw values from `formatted: true`: it writes display text through the columns' formats. Leave `formatted` off for raw values.
 - Opening the file in Excel without `bom`: accented letters may look broken.
 - Using `eol: "\n"` and then reading in tools that expect `\r\n`: keep the default unless you know otherwise.

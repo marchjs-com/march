@@ -16,11 +16,13 @@ Kelimeler `options.words`'ten gelir; yoksa öğenin kendi metni `|` karakterinde
 `overflow: hidden`); bu yüzden öğe en geniş kelime kadar genişler ve daha kısa bir kelime görününce çevresindeki metin
 kaymaz. Yalnız etkin kelime görünür.
 
-Her kelime döngüde `hold + 500` ms geçirir (`hold` varsayılanı **1600** ms). Son 500 ms'de etkin kelime hücresinden
+Her kelime döngüde `hold + duration` ms geçirir (`hold` varsayılanı **1600** ms, `duration` varsayılanı **500** ms:
+değişim süresi). Son `duration` ms'de etkin kelime hücresinden
 yukarı kayar (`translateY` yukarıda %100, opaklık 0) ve sırası geldiğinde kelime aynı biçimde alttan girer. Efekt bir
 döngüdür (`iterations: Infinity` varsayılan); `stop()`'a kadar durumunu korur.
 
-- `duration`, `stagger`, `by` ve `easing` geçerli değildir: zamanlama `hold` ile sabit 500 ms'lik geçiştir.
+- `duration` değişim süresidir, yani bir kelimeden ötekine kaymanın süresi. `by`, `stagger` ve `from` yoktur, `easing`
+  etkisizdir: kaymanın kendi yumuşak eğrisi vardır.
 - Ekran okuyucu metni kelimelerin `", "` ile birleşimidir; görünen yığın `aria-hidden`'dır, okuyucular kelimelerin
   döndüğünü duymaz.
 - "Hepsini duraklat" ve ekran dışında duraklar. Azaltılmış harekette ilk kelimede kalır.
@@ -28,7 +30,8 @@ döngüdür (`iterations: Infinity` varsayılan); `stop()`'a kadar durumunu koru
 
 ## Parametreler ve dönüş değeri
 
-`options`: `CycleOptions` = `TextOptions`, `words?: string[]` ve `hold?: number`. Bir `TextAnimation` döndürür; `stop()`
+`options`: `CycleOptions` = `by`, `stagger` ve `from` olmayan `TextOptions`, artı `words?: string[]`, `hold?: number`
+ve `duration` (değişim süresi, varsayılan 500). Bir `TextAnimation` döndürür; `stop()`
 öğenin özgün içeriğini geri koyar.
 
 ## Örnek

@@ -20,6 +20,8 @@ Her ad için (kayıtlı hepsi ya da verdiğiniz `names`) şunları yazar:
 - `.m-anim-<ad>`: varsayılan zamanlamalı (süre, easing, gecikme, tekrar, yön, fill `both`) `animation` kısaltması.
   Süre yoksa easing'in doğal süresi (yaylar), o da yoksa 300 ms kullanılır. Yay ve sekmeler `linear()` zamanlama
   fonksiyonu alır; `linear()` olmayan tarayıcılar için öncesine yakın bir cubic-bezier yazılır.
+- `.m-anim-<ad>:dir(rtl)`: `mirror` ile kaydedilmiş kareler (örneğin `slideInStart`) için sağdan sola öğelerde aynanın
+  `@keyframes`'ini oynatan bir kural.
 - Azaltılmış hareket: sonda, üretilen her sınıfı 1 ms'lik tek geçişe kısaltan kurallar gelir; hem sistem tercihi
   (`prefers-reduced-motion`) hem uygulama ayarı (`<html data-m-reduced>`) için.
 

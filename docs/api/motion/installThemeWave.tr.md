@@ -61,7 +61,7 @@ const off = installThemeWave({ shape: "circle", duration: 600 });
 
 ## Sık yapılan hatalar
 
-- Birden çok kez çağırmak: son çağrı önceki dalganın yerini alır, ama önceki çağrının basış dinleyicileri, dönen
-  fonksiyonunu çalıştırana kadar kalır. Onu saklayın ve yeniden kurmadan önce çağırın.
+- İki çağrıdan iki dalga beklemek: yeniden kurmak önceki dalganın yerini alır ve belge dinleyicilerini kaldırır; yalnızca
+  son seçenekler geçerli olur. Önceki çağrının döndürdüğü fonksiyon etkisiz kalır, yeni dalgayı kaldıramaz.
 - Burada özel `origin` beklemek: `origin`'i yalnızca `themeWave()` alır; kurulum son basışı kullanır.
 - `"spray"` için başka bir origin'den `worklet` adresi vermek: kendi origin'inizden sunulmalıdır.

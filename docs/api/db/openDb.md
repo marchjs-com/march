@@ -48,8 +48,11 @@ keys that start with it), `order` (`"asc"` or `"desc"`), `limit`, `offset`, and 
 cannot express (applied after the key range, before `offset` and `limit`).
 
 `db.tx(["a", "b"], async (t) => { … })` groups writes across stores: they are collected and written together after your
-function returns, so either all land or none (if your function throws, none are written). Inside, `t.a.get / put / delete /
-find` are available; reads see the stored data, not the transaction's own pending writes.
+function returns, so either all land or none (if your function throws, none are written; the in-memory database undoes a
+multi-write that fails halfway the same way). Inside, `t.a.get / put / delete / find` are available, and a read sees the
+transaction's own earlier writes. `t.a.put(value)` returns the key, also for an `autoIncrement` store: the next number is
+taken at once and written with `add`, so a record another tab stored under that number meanwhile makes the transaction
+fail instead of being overwritten. The `on` events after the commit name the keys of the writes that were made.
 
 `db.close()` closes the connection; `db.destroy()` deletes the database and its data. Other tabs are told about every
 change through a `BroadcastChannel` named `march-db:<name>`, so live queries stay current across tabs.
@@ -87,7 +90,8 @@ function Notes() {
 
 - Changing `stores` without raising `version`: the browser does not run the upgrade, and the new store or index is missing.
 - Calling `db.store("typo")`: it throws, because the name is not in `stores`.
-- Assuming `tx` writes are visible to reads inside the same `tx`: they are applied when the function finishes.
+- Expecting `tx` writes to reach the database before the function ends: they are stored together when it finishes (reads inside
+  the function already see them, but other code and other tabs do not until then).
 - Opening the same database in an old tab at a lower version while a newer tab upgrades: the older tab closes its
   connection and works again after a reload.
 - Putting functions or DOM nodes in records: IndexedDB stores structured-cloneable data only.

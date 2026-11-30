@@ -18,7 +18,9 @@ of those does nothing.
 It listens on the document, in the capture phase. A press (`pointerdown` by default, so it runs before focus moves; with
 `on: "click"` it waits for the click, which lets a tap that was only scrolling pass) outside calls
 `onDismiss("outside", event)`. Escape calls `onDismiss("escape", event)` and also stops the key and prevents its default; because
-this runs first, the innermost open thing closes before a dialog underneath sees the key. Set `escape: false` to ignore Escape.
+this runs first, the innermost open thing closes before a dialog underneath sees the key. When several `dismiss` surfaces are
+open, one Escape reaches only the newest of them; the next Escape closes the one below. Set `escape: false` to ignore Escape
+(that surface then does not take part in the order).
 Move focus back to the trigger yourself when the reason is `"escape"`.
 
 It returns a function that stops listening. Inside a component it also stops with the owner, so you only call it to stop early,
@@ -61,4 +63,4 @@ export function Menu() {
 
 - Leaving the trigger out of `inside`: the press closes the panel on `pointerdown` and the click then opens it again.
 - Starting `dismiss` while the panel is closed: every page press then calls `onDismiss`; start it when the panel opens.
-- Two panels listening at once: both are on the document, so both receive the same Escape; close only the topmost one yourself.
+- Expecting one Escape to close every open panel: it closes only the newest one; press again for the next. Start `dismiss` when a panel opens and stop it when it closes, so the order matches what is on screen.

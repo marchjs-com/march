@@ -14,8 +14,8 @@ klavyesidir (`inputmode="email"`), otomatik doldurma ipucu `email`'dir. "Enter a
 gelir: tek `@`, öncesinde bir şey, noktalı bir alan adı ve en az iki karakterlik üst düzey parça; boşluk, tırnak, köşeli
 ya da yuvarlak parantez ve `..` olmaz. Denetimi geçince alan tamamlanmış sayılır.
 
-Maske büyük-küçük harfi değiştirmez; kullanıcı ne yazdıysa o saklanır. Karşılaştırmadan ya da kaydetmeden önce küçük
-harfe kendin çevir. Yalnızca biçimi denetler, adresin var olduğunu asla.
+Alan adı (son `@`'ten sonrası) alan adları büyük-küçük harfe duyarsız olduğu için yazılırken küçük harfe çevrilir;
+`@`'ten öncesi yazıldığı gibi kalır. Yalnızca biçimi denetler, adresin var olduğunu asla.
 
 ## Örnek
 
@@ -35,5 +35,5 @@ export function Signup() {
 
 ## Sık yapılan hatalar
 
-- Alan adının küçük harfe çevrilmesini beklemek: maske harfi yazıldığı gibi bırakır.
+- `@`'ten öncesinin de küçük harfe çevrilmesini beklemek: yalnızca alan adı çevrilir; yerel kısmı yazıldığı gibi karşılaştır.
 - Geçerli biçimi ulaşılabilir adres saymak; adrese bir ileti göndererek doğrula.

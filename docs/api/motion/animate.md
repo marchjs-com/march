@@ -31,8 +31,9 @@ the animation does not read signals and does not re-run. If the element is remov
 
 ## Parameters
 
-- `el` (`Element`): the target. The engine accepts other targets too (objects, canvas, CSS variables); see
-  `defineDriver`.
+- `el` (`Target`): the target. Usually an element, but any target the engine has a driver for is typed and accepted as it
+  is, with no cast: a plain object, a canvas 2D context (`canvas2d`), a CSS variable holder (`cssVars`), a list of
+  targets; see `defineDriver`.
 - `frames` (`Keyframe[] | PropertyIndexedKeyframes | string`): what to animate, as above.
 - `options`:
   - `duration` (ms): defaults to the global default (240 ms, scaled by the motion character).

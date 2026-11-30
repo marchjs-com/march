@@ -17,8 +17,8 @@ kaydeder.
 
 Yerleşikler, varsayılan süre ve easing ile:
 
-- Girişler: `fadeIn` (220 ms), `fadeUp` / `fadeDown` (320 ms, `expo`), `slideInStart` / `slideInEnd` (360 ms; sabit ±32
-  px sol ve sağdır, yazı yönüne duyarlı değildir), `zoomIn` (260 ms, `back`), `blurIn` (420 ms), `flipIn` (520 ms,
+- Girişler: `fadeIn` (220 ms), `fadeUp` / `fadeDown` (320 ms, `expo`), `slideInStart` / `slideInEnd` (360 ms; satır başından ve
+  sonundan ±32 px: sağdan sola bir öğe aynasını oynatır), `zoomIn` (260 ms, `back`), `blurIn` (420 ms), `flipIn` (520 ms,
   `spring`), `bounceIn` (900 ms, `bounce`), `pop` (`spring-wobbly`, yayın kendi süresini kullanır).
 - Çıkışlar: `fadeOut` (180 ms), `zoomOut` (200 ms).
 - Dikkat çekenler: `shake` (480 ms), `wobble` (700 ms).
@@ -51,4 +51,5 @@ export function Card() {
 
 - `installPresets()`'ten önce `animate(el, "fadeUp")` çağırmak: `motion: unknown keyframes "fadeUp"` hatası fırlatır.
 - Döngülerin (`pulse`, `spin`) kendiliğinden durmasını beklemek: sonsuzdurlar; dönen playback'i iptal edin.
-- RTL düzenlerde `slideInStart`'ın aynalanmasını beklemek: `listFrames("slide")` ya da kendi karelerinizi kullanın.
+- `slideInStart`'ın sabit bir soldan kayma olmasını beklemek: satır başından girer, yani RTL'de sağdan gelir. Fiziksel bir
+  yön için `listFrames("slide")` ya da kendi karelerinizi kullanın.

@@ -958,7 +958,7 @@
   "history": "Bir store düğümüne geri al ve yinele verir: her değişiklikten sonraki durumu saklar (bir batch tek adımdır). `canUndo()` ve `canRedo()` reaktiftir.",
   "on": "Store'un belirli bir yolundaki ya da `*` ve `**` jokerli bir desendeki değişiklikleri dinler; yol store türüne göre denetlenir. Abonelik iptal fonksiyonu döndürür.",
   "persist": "Bir store düğümünü localStorage'a kaydeder: çağrıldığında kayıtlı veriyi düğümün varsayılanlarına derin birleştirir, her değişiklikten kısa süre sonra yeniden yazar.",
-  "readonly": "Store düğümünün canlı, salt okunur görünümü: okumalar reaktif kalır, atama ve silme TypeError fırlatır. Dizi metotları engellenmez.",
+  "readonly": "Store düğümünün canlı, salt okunur görünümü: okumalar reaktif kalır, atama, silme ve dizi değiştiricileri (push, sort…) TypeError fırlatır.",
   "snapshot": "Bir store düğümünün o andaki düz ve derinlemesine dondurulmuş kopyası. Store'dan bağımsızdır; saklamak, karşılaştırmak ya da göndermek için kullanılır.",
   "storeLog": "Store'un yakın zamandaki değişiklik günlüğünü (yol, işlem, yeni ve eski değer) döndürür. Yalnız geliştirme kipinde dolar; üretimde boştur.",
   "subscribe": "Bir store düğümünde ya da altında olan her değişiklikte fonksiyonu çağırır; yol süzgeci yoktur. Bir batch tek olay olarak gelir. Aboneliği iptal eden fonksiyonu döndürür."
@@ -1075,7 +1075,7 @@
   "normalizeErrors": "Hata gövdesindeki fields ya da errors alanını error.context.fields'e taşıyan ve map ile her hatayı yeniden yazmaya izin veren middleware; formlar sunucu alan hatalarını tek yerden okur.",
   "onInvalidate": "net.invalidate(prefix) çağrıldığında haberdar olmak için işleyici kaydeder; Api, ilgili march/data sorgularını bununla yeniler. Önbellek katmanları yazan kütüphaneler içindir.",
   "parseBody": "Yanıt metnini responseType'a göre veriye çevirir: boş gövde null, ayrıştırılamayan JSON metin olarak kalır, \"none\" gövdeyi atar. Özel taşıyıcı yazarken kullanılır.",
-  "record": "Gördüğü her başarılı yanıtı verdiğin nesneye (anahtar: METHOD url?query) kaydeden middleware; JSON'a yazılıp replay() ile sunucusuz testte oynatılabilir.",
+  "record": "Gördüğü her yanıtı (hata yanıtları dâhil) verdiğin nesneye (anahtar: METHOD url?query) kaydeden middleware; JSON'a yazılıp replay() ile sunucusuz testte oynatılabilir.",
   "replay": "Kayıtlı yanıtlarla istekleri ağa çıkmadan yanıtlayan ara katman; testler ve çevrimdışı demolar için, kayıtları record() ile toplarsın.",
   "resolveUrl": "ws:/yol, sse:/yol ya da göreli bir adresi sayfaya göre tam bir ws(s):// ya da http(s):// adresine çevirir; taşıyıcıların iç yardımcısıdır.",
   "retry": "İçinden geçen isteklerin yeniden deneme ilkesini (sayı, bekleme, çarpan, üst sınır) değiştiren ara katman; isteğe göre filtrelemek için when verilir.",
@@ -1090,7 +1090,7 @@
  "march/net/mock": {
   "crud": "Mock sağlayıcı için bellekte durumlu bir REST kaynağı kurar: liste (q, limit, offset), tek kayıt, oluştur, değiştir, yamala ve sil.",
   "fake": "Tohumlu sahte veri üreteci: ad, e-posta, kelime, tarih, kimlik, sayı ve liste. Aynı tohum her seferinde aynı veriyi verir.",
-  "fromOpenApi": "Bir OpenAPI 3 belgesinin her işlemi için mock işleyicisi üretir; yanıtlar belgedeki örneklerden ya da şemalardan oluşturulan veriden gelir.",
+  "fromOpenApi": "Bir OpenAPI 3 belgesinin her işlemi için mock işleyicisi üretir; yanıtlar örneklerden ya da şemalardan gelir, `Prefer: code=NNN` belgelenmiş o yanıtı verir.",
   "mock": "Bir Net'in isteklerini sunucu olmadan yanıtlar: rotaları, gecikmeyi ve hata oranını sen belirlersin. Önce arka uç olmadan geliştirme ve test içindir.",
   "MockReply": "Mock işleyicisinin yanıtını (durum, gövde, başlıklar) tanımlayan nesne; genelde reply() ile oluşturulur.",
   "mockRequested": "Uygulama march dev --mock ile ya da adreste ?mock ile başlatıldıysa true döner; mock'u yalnızca istenince açmak için kullanılır.",
@@ -1098,7 +1098,7 @@
   "MockTransport": "net.mock()'un arkasındaki taşıyıcı: eşleşen işleyiciyi bulur, gecikme ve sahte hata uygular, durumlu yanıt verir; her şeyi sunucusuz çalıştırır.",
   "reply": "Mock işleyicisinde 200'den farklı bir yanıt vermenin yolu: reply(404, gövde, başlıklar) durum, gövde ve başlıkları taşıyan bir MockReply döndürür.",
   "rng": "Tohumdan tekrarlanabilir sahte rastgele sayılar (0 ile 1 arası) üreten fonksiyon döndürür; fake()'in ve mock gecikmelerinin temelidir, güvenli rastgelelik değildir.",
-  "sample": "Bir JSON şeması için örnek veri üretir ($ref, enum, format, dizi ve nesne şekillerini izler); fromOpenApi bunu şemalı yanıtlar için kullanır."
+  "sample": "Bir JSON şeması için örnek veri üretir ($ref, oneOf / anyOf / allOf, enum, format, dizi ve nesne şekillerini izler); fromOpenApi bunu şemalı yanıtlar için kullanır."
  },
  "march/errors": {
   "emitError": "Bir AppError'ı kurulu hata toplayıcısına iletir; kurulu değilse hiçbir şey yapmaz. Alt düzey kodun march/errors'ı içe aktarmadan hata bildirmesi içindir.",
@@ -1646,8 +1646,8 @@
   "cardNumber": "Kart numarasını markasına göre gruplayan ve Luhn ile denetleyen maske; marka maskenin adı olarak okunur (`visa`, `amex`…). Yalnızca biçimlendirir.",
   "dateField": "Genel tarih maskesi: gün, ay ve yıl dilin sırasıyla yazılır ve yazarken denetlenir; değer ISO `YYYY-MM-DD` olur. `date()` ile aynıdır.",
   "duration": "Mutfak zamanlayıcısı gibi sağdan rakam girilen süre maskesi (`130` → `1 sa 30 dk`); değer dakika (ya da `seconds: true` ile saniye) sayısıdır.",
-  "email": "E-posta alanı için maske: boşluk almaz, en çok 254 karakter, biten metnin adres biçiminde olup olmadığını denetler. Harf büyüklüğünü değiştirmez.",
-  "hexColor": "`#` ve onaltılı rakamlardan oluşan renk kodu için maske; 3, 6 ya da 8 hane geçerlidir, harfler büyütülür. Değer `#FF8800` olarak alınır.",
+  "email": "E-posta alanı için maske: boşluk almaz, en çok 254 karakter, biten metnin adres biçiminde olup olmadığını denetler. Alan adını küçük harfe çevirir.",
+  "hexColor": "`#` ve onaltılı rakamlardan oluşan renk kodu için maske; 3, 4, 6 ya da 8 hane geçerlidir, harfler büyütülür. Değer `#FF8800` olarak alınır.",
   "iban": "IBAN'ı dörtlü gruplarla yazan ve ülke uzunluğu ile mod-97 ile denetleyen maske; `country: \"TR\"` ile Türkiye biçimine kilitlenir.",
   "ipv4": "IPv4 adresi için maske: yalnız rakam ve nokta, parça başına en çok 255, üçüncü rakamdan sonra nokta otomatik gelir.",
   "ipv6": "IPv6 adresi için maske: onaltılı rakamlar, iki nokta ve nokta; harfler küçültülür, `::` bir kez kullanılabilir, metin bitince denetlenir.",

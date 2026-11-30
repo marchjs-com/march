@@ -54,5 +54,5 @@ project.close();
 ## Sık yapılan hatalar
 
 - Aynı `name` adını bir sayfada iki kez açıp belleği paylaşacaklarını sanmak: her çağrı kendi kopyasını yükler.
-- `deleteIdbFs(name)` fonksiyonunu `close()` öncesinde çağırmak; silme açık bağlantıları bekler.
+- `deleteIdbFs(name)` sonrasında `idbFs` nesnesini kullanmak: veritabanını bıraktı ve yalnız bellekte çalışır; yenisini açın.
 - Çok büyük dosyaları burada tutmak: her şey bellekte durur.

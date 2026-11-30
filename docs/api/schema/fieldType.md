@@ -27,8 +27,8 @@ exists replaces it, built-ins included, for every schema made afterwards. Nothin
   emptiness and `required` are handled by the schema before it. The field (with all its options) is the second
   argument, so a type can read its own options.
 - `format(field)` — how a `<Table>` column displays the value: a pipe name or `[pipe, ...args]`.
-- `hidden` — a flag on the definition (the built-in `password` sets it). `schema()` itself does not read it today;
-  forms and tables hide a field through the field's own `hidden` option or the `hidden` type.
+- `hidden` — a flag on the definition (the built-in `password` and `hidden` types set it). `schema()` reads it: a field of
+  such a type gets no table column, the same as a field with its own `hidden` option or `column: false`.
 
 A custom type is drawn with a text input unless you register a component for it with `registerInput("iban", IbanInput)`
 (from `march/forms`) or set `control` on the field.

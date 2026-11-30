@@ -18,7 +18,8 @@ A path string is a run of letters (commands) each followed by numbers. The funct
 expression: letters `M L H V C S Q T A Z` in upper case (absolute) or lower case (relative), and the numbers after them
 (`-5`, `.5`, `1e3`; separated by spaces or commas). Each command takes a fixed amount of numbers (M, L, T: 2; H, V: 1; C: 6;
 S, Q: 4; A: 7; Z: none). When a command has more numbers than it needs, it repeats, as the SVG format allows: `L 1 2 3 4`
-becomes two `L` segments. The extra pairs after an `M` become `L` (and after `m` become `l`), as SVG defines.
+becomes two `L` segments. The extra pairs after an `M` become `L` (and after `m` become `l`), as SVG defines. Arc flags are one digit each and may touch the next number, as some tools write them: `a10 10 0 1150 50`
+is read as the flags 1 and 1, then 50 and 50.
 
 Nothing else is converted: relative commands stay relative (`c: "l"`) and you do the maths, and curves stay curves
 (`flatten` turns them into points). Unknown text is ignored, and no validation is done.
@@ -54,6 +55,4 @@ const same = a.length === b.length && a.every((s, i) => s.c === b[i]!.c && s.v.l
 
 - Expecting absolute coordinates: relative commands are returned as written. Track the current point yourself or use
   `flatten` / `pathSampler`, which resolve them.
-- Arc flags written without separators (`a1 1 0 011 1`, a compact style some tools produce): the flags are read as part
-  of the next number. Put a space or comma between the numbers.
 - Treating the result as validated: malformed text produces fewer or odd segments, not an error.

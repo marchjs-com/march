@@ -17,8 +17,8 @@ re-registers the same definitions.
 
 Built-ins, with their default duration and easing:
 
-- Entrances: `fadeIn` (220 ms), `fadeUp` / `fadeDown` (320 ms, `expo`), `slideInStart` / `slideInEnd` (360 ms; the
-  fixed ±32 px are left and right, not text-direction aware), `zoomIn` (260 ms, `back`), `blurIn` (420 ms),
+- Entrances: `fadeIn` (220 ms), `fadeUp` / `fadeDown` (320 ms, `expo`), `slideInStart` / `slideInEnd` (360 ms; ±32 px from the
+  inline start and end: a right-to-left element plays the mirror), `zoomIn` (260 ms, `back`), `blurIn` (420 ms),
   `flipIn` (520 ms, `spring`), `bounceIn` (900 ms, `bounce`), `pop` (`spring-wobbly`, uses the spring's own duration).
 - Exits: `fadeOut` (180 ms), `zoomOut` (200 ms).
 - Attention: `shake` (480 ms), `wobble` (700 ms).
@@ -51,4 +51,5 @@ export function Card() {
 
 - Calling `animate(el, "fadeUp")` before `installPresets()`: it throws `motion: unknown keyframes "fadeUp"`.
 - Expecting loops (`pulse`, `spin`) to stop on their own: they are endless; cancel the returned playback.
-- Using `slideInStart` for RTL layouts and expecting mirroring: use `listFrames("slide")` or your own frames.
+- Expecting `slideInStart` to be a fixed left slide: it enters from the inline start, so in RTL it comes from the right.
+  For a physical direction use `listFrames("slide")` or your own frames.

@@ -16,7 +16,7 @@ work as usual.
 - `message` — human-readable text (from the server body's `message`, `error` or `title`, else `HTTP 500`).
 - `type` — `"network" | "offline" | "timeout" | "abort" | "http" | "auth" | "forbidden" | "notFound" | "validation" |
   "conflict" | "rateLimit" | "server" | "runtime" | "unknown"`. Without an explicit type it is derived from `status`:
-  401 auth, 403 forbidden, 404 notFound, 409 conflict, 400/422 validation, 429 rateLimit, 408 timeout, 5xx server, any
+  401 auth, 403 forbidden, 404 notFound, 409 conflict, 422 validation (400 too when its body names fields, otherwise a plain http), 429 rateLimit, 408 timeout, 5xx server, any
   other status http; no status gives `unknown`.
 - `status` — the HTTP status, or `0` when there was no response.
 - `code` — a stable machine code: your `code`, else `HTTP_<status>`, else the upper-cased type (`NETWORK`).
@@ -61,5 +61,5 @@ export const outOfStock = () => new AppError("Out of stock", { type: "conflict",
 ## Common mistakes
 
 - Comparing `e.message` to decide what happened: use `type`, `status` or `code`.
-- Treating `type: "validation"` as only HTTP 422: 400 maps to it too, so check `context.fields` when you need fields.
+- Treating `type: "validation"` as only HTTP 422: a 400 whose body names fields maps to it too (a bare 400 is `http`), so check `context.fields` when you need fields.
 - Forgetting that an `AppError` thrown for an abort has `name: "AbortError"`; `isAbort(e)` covers both name and type.

@@ -16,8 +16,8 @@ Paket `id` ile saklanır ve aynı kimlikli paketin yerini alır. Aynı kimlik i�
 bulunamadı) ikonlar unutulur ve yeniden sorulur, bir sinyal artırılır: kayıtsız paketi bekleyen her `icon()`, örneğin
 kayıttan önce çizilmiş bir `<Icon name="lucide:user">`, bunu fark eder ve kendiliğinden dolar; yani kayıt sırası fark
 etmez. Zaten çözülmüş ikonlar önbellekte kalır. Dönen fonksiyon paketi yalnızca aynı nesne hâlâ o kimliğin kayıtlısıysa
-kaldırır (böylece sonradan yapılan bir değişiklik eski bir temizlikle silinmez). Kaldırmadan önce istenen adların
-önbellekteki ikonları kalır.
+kaldırır (böylece sonradan yapılan bir değişiklik eski bir temizlikle silinmez). Paketi kaldırmak önbellekteki
+ikonlarını da düşürür: ondan çizilmiş ikonlar boşalır ve aynı kimlikli bir paket sonra kaydedilirse `icon()` yeniden sorar.
 
 `IconPack` şekli: `id`, `name`, `license` (SPDX kimliği), isteğe bağlı `viewBox`, `mode` (`"stroke"` ya da `"fill"`),
 `count`, `version`, `source`, `home` (bilgi amaçlı) ve `resolve(name)`.
@@ -61,5 +61,6 @@ remote();
 
 - Çok kez çizilen bir bileşenin içinde kaydetmek: başlangıçta bir kez kaydet.
 - Bilinmeyen adlarda hata fırlatan `resolve`: bunun yerine `undefined` döndür.
-- Kaldırma fonksiyonunun çizilmiş ikonları temizlemesini beklemek: ekranda kalırlar.
+- Kaldırılmış paketin çizilmiş ikonlarının ekranda kalmasını beklemek: paketin önbellekteki ikonları onunla düşer, ikonlar
+  boşalır. Paketi yalnız ikonların gitmesini istiyorsan kaldırın.
 - Var olan bir kimlikle (`"march"`) çakışmak: o setin aramasının yerini alır.

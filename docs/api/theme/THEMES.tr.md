@@ -1,4 +1,4 @@
-`THEMES`, `ThemeDef` nesneleri olarak tüm yerleşik temaların listesidir, varsayılan başta: `hadi`, `cream`, `night`, `neon`, `indigo`, `minimal`, `contrastTheme`, `aurora`, `noirGold`, `ember`, `voyage`, `graphite`, `paper`, `mint`, `candy` ve `studio` (IDE benzeri uygulamalar için sıkı lacivert tema; bu listededir ama `march/theme`'den adıyla dışa aktarılmaz).
+`THEMES`, `ThemeDef` nesneleri olarak tüm yerleşik temaların listesidir, varsayılan başta: `hadi`, `cream`, `night`, `neon`, `indigo`, `minimal`, `contrastTheme`, `aurora`, `noirGold`, `ember`, `voyage`, `graphite`, `paper`, `mint`, `candy` ve `studio` (IDE benzeri uygulamalar için sıkı lacivert tema). Her biri `march/theme`'den adıyla da dışa aktarılır.
 
 ## Ne zaman kullanılır
 

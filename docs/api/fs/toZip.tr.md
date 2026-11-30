@@ -10,8 +10,8 @@ onu geri okuyabilir.
 
 ## Nasıl çalışır
 
-`toZip`, `dir`'i `walk` ile gezer ve her **dosya** için bir zip girdisi yazar. Klasörler girdi olarak yazılmaz; yani
-boş klasör arşivde olmaz (içinde dosya olan klasör, dosyaların yollarından yeniden oluşur). Her dosya baştan sona
+`toZip`, `dir`'i `walk` ile gezer ve her **dosya** için ve her **klasör** için bir zip girdisi yazar (klasör adı sonunda
+`/` taşır, `src/` gibi); yani boş klasör de arşivdedir ve `zipFs` onu klasör olarak geri okur. Her dosya baştan sona
 okunur; tarayıcıda `CompressionStream` varsa, dosya 64 bayttan büyükse ve sıkıştırılmış hali özgününden küçükse
 deflate ile sıkıştırılır, değilse olduğu gibi saklanır. Adlar UTF-8'dir. Her şey bellekte kurulur ve tek bir
 `Uint8Array` olarak döner; çok büyük projelerde hem dosyalar hem arşiv için bellek gerekir.
@@ -50,6 +50,7 @@ export async function download() {
 
 ## Sık yapılan hatalar
 
-- Arşivde boş klasör beklemek.
+- İstemediğiniz bir klasör için `ignore` vermeyi unutmak: yok sayılan klasör içeriğiyle atlanır, ama yok sayılmayan klasör
+  boş olsa bile yazılır.
 - `ignore` vermeyi unutup `node_modules` ve `.git`'i paketlemek.
 - İndirme başladıktan sonra nesne URL'sini serbest bırakmamak; tüm arşiv bellekte kalır.

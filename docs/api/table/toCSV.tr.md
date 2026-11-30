@@ -24,8 +24,8 @@ ve sütunlarınız var ama çalışan tablonuz yoksa bu fonksiyonu kullanın.
     açar).
   - `safe` - `=`, `+`, `-`, `@` ile başlayan metnin formül olarak çalışmasını engelle (varsayılan `true`).
   - `formatted` - her hücre için ham değer yerine `format(row, col)` kullan (varsayılan `false`).
-  - `format` - `formatted` true iken kullanılan biçimleyici. Varsayılanı aynı ham dönüştürmedir; etiket, "Yes" / "No" ve
-    biçimli tarih için tablonun `formatValue`'sunu verin.
+  - `format` - `formatted` true iken kullanılan biçimleyici. Varsayılanı tablonun `formatValue`'sudur; yani sütunların kendi
+    `format`'ıyla etiket, "Yes" / "No" ve biçimli tarih alırsınız.
 
 Sütunun `exportValue(row)`'u iki kipte de her zaman kazanır.
 
@@ -37,7 +37,7 @@ metni olur, dizi `"; "` ile birleşir, nesne JSON olur.
 ## Örnek
 
 ```ts
-import { toCSV, formatValue } from "march/table";
+import { toCSV } from "march/table";
 
 const people = [
   { name: "Ada", city: "London", joined: new Date("2020-03-01"), tags: ["admin", "dev"] },
@@ -53,11 +53,11 @@ const columns = [
 toCSV(people, columns);
 // Name,Joined,Tags\r\nAda,2020-03-01T00:00:00.000Z,admin; dev\r\n"Smith, John",,
 
-toCSV(people, columns, { separator: ";", bom: true, formatted: true, format: formatValue });
+toCSV(people, columns, { separator: ";", bom: true, formatted: true });
 ```
 
 ## Sık yapılan hatalar
 
-- `formatted: true`'nun kendiliğinden biçimleyeceğini sanmak: `format` olmadan ham dönüştürmedir. `formatValue` verin.
+- `formatted: true`'dan ham değer beklemek: sütunların biçimleriyle görüntü metni yazar. Ham değer için `formatted`'ı kapalı bırakın.
 - Dosyayı `bom` olmadan Excel'de açmak: aksanlı harfler bozuk görünebilir.
 - `eol: "\n"` yapıp `\r\n` bekleyen araçlarda okumak: bilmiyorsanız varsayılanı koruyun.

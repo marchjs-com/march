@@ -7,13 +7,14 @@ ağaçtan ötekine bu şekilde eşler.
 - Bir yolu proje köküne ya da bir panelin klasörüne göre göstermek için.
 - Kökü değiştirmek için: bir klasörün içindeki yolun göreli kısmını başka bir klasörün altına koymak
   (`join(yeniKok, relative(eskiKok, path))`).
-- Yol `dir` dışında olabilirse önce `isInside` ile kontrol edin.
+- `dir` dışındaki yol sorun değildir: `../` adımları gelir (`relative("/src", "/lib/b.ts")` sonucu `"../lib/b.ts"`). Yolun `dir`
+  içinde kalması gerekiyorsa önce `isInside` ile kontrol edin.
 
 ## Nasıl çalışır
 
-İki argüman da normalize edilir. Eşitlerse sonuç `""` olur. `dir` `"/"` ise sonuç yolun başındaki `/` atılmış hâlidir.
-Aksi hâlde `path` metninin ilk `dir.length + 1` karakterini keser. Hepsi bu: `path` yolunun `dir` içinde olduğunu
-varsayar, bunu **kontrol etmez** ve hiçbir zaman `..` parçası üretmez. Dosya sistemi okunmaz.
+İki argüman da normalize edilir ve parçalara ayrılır. İkisinin baştaki ortak parçaları atılır; `dir`'den kalan her parça bir
+`..` olur, ardından `path`'ten kalanlar gelir. Eşitlerse sonuç `""` olur. `dir` `"/"` ise sonuç yolun başındaki `/` atılmış
+hâlidir. Yani `dir` dışındaki yol `../` adımları verir. Dosya sistemi okunmaz.
 
 ## Parametreler
 
@@ -34,12 +35,15 @@ const moved = ["/old/src/a.ts", "/old/src/ui/b.ts"].map((p) => join("/new", rela
 relative("/old", "/old");       // ""
 relative("/", "/old/src/a.ts"); // "old/src/a.ts"
 
-// guard the unchecked case
+relative("/old/src", "/old/lib/b.ts"); // "../lib/b.ts" (outside: steps up)
+
+// when the path must stay inside the folder, guard it
 const safe = (dir: string, p: string) => (isInside(p, dir) ? relative(dir, p) : null);
 safe("/old", "/elsewhere/x");   // null
 ```
 
 ## Sık yapılan hatalar
 
-- `dir` dışındaki bir yolla çağırmak: sonuç `../` içeren bir yol değil, metinden anlamsız bir kesittir.
+- `dir` dışındaki bir yolun sonucunu bakmadan başka bir köke `join` etmek: sonuç `../` ile başlar, yani `join` o kökün dışına çıkar.
+  Bunun olmaması gerekiyorsa `isInside` ile kontrol edin.
 - Argüman sırasını karıştırmak: burada klasör önce gelir (`isInside` içinde ise önce yol gelir).

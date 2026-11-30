@@ -26,8 +26,8 @@ It wraps `next()` and acts only on a thrown error:
    `context.fields`. If the error's type was plain `"http"` it becomes `"validation"`. Arrays count as objects.
 3. `map` runs, and the result is thrown.
 
-It does not touch successful responses or errors without a body (network failures, timeouts). Errors with status 400
-and 422 already have type `validation`; the middleware adds the `fields`.
+It does not touch successful responses or errors without a body (network failures, timeouts). A 422, and a 400 whose body
+names fields, already have type `validation`; the middleware adds the `fields`. A bare 400 stays a plain `http` error.
 
 ## Example
 

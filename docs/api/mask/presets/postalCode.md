@@ -10,7 +10,8 @@ between countries, from five digits to a mix of letters and digits with a space,
 
 `country` is an ISO code (default `"TR"`, upper-cased for you). The formats built in are: TR, DE, FR, IT, ES `99999`;
 US `99999[-9999]` (the ZIP+4 part is optional); NL `9999 AA`; BE, AT, CH `9999`; PL `99-999`; PT `9999-999`; SE `999 99`;
-JP `999-9999`; CA `A9A 9A9`; BR `99999-999`; IN `999999`; AZ `AZ 9999`. `9` is a digit and `A` a capital letter.
+JP `999-9999`; CA `A9A 9A9`; BR `99999-999`; IN `999999`; AZ `AZ 9999`, where `AZ` is a fixed prefix the mask writes for the user (not two letters to type).
+`9` is a digit and `A` a capital letter.
 Any other country gets `*{3,10}`: three to ten letters or digits. The autofill hint is `postal-code`, the hint text is
 the pattern, and `state.name` is the country code.
 

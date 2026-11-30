@@ -16,9 +16,10 @@ bir testi ya da demoyu sunucusuz çalıştırabilirsin. Kaydet-ve-tekrar oynat i
 
 ## Nasıl çalışır
 
-`next()` hata fırlatmadan bitince `into[ctx.req.key] = { status, headers, data }` yazar. Anahtar, istek kendi `key`'ini
+İstek bitince, bir yanıt geldiyse `into[ctx.req.key] = { status, headers, data }` yazar. Anahtar, istek kendi `key`'ini
 vermedikçe `METHOD url?query`'dir; aynı anahtar eski kaydın üzerine yazar, yani kayıt anahtar başına en son yanıtı tutar.
-Başarısız bir istek (ağ hatası ya da `Net`'in fırlatılan `AppError`'a çevirdiği HTTP 4xx/5xx) kaydedilmez. Önbellekten
+Hata yanıtları (HTTP 404, 422, 500...) `Net` onları `AppError` olarak fırlatsa da kaydedilir: `replay` onları aynı durum ve
+aynı hatayla yanıtlar. Yalnız hiç yanıt almayan istek (ağ hatası, zaman aşımı) kayda bir şey bırakmaz. Önbellekten
 karşılananları da kaydetmek istiyorsan `record`'u `cache()`'ten önce kur; sonra kurarsan yalnız ona ulaşan istekleri görür.
 
 ## Örnek
@@ -41,6 +42,6 @@ const users = await offline.get("/users", { query: { page: 1 } });  // served fr
 ## Sık yapılan hatalar
 
 - Kaydedip sonra testte URL'yi, sorguyu ya da anahtar sırasını değiştirmek: `replay` tam anahtarı arar.
-- Kayıtta hata yanıtları görmeyi beklemek: yalnız başarılı yanıtlar saklanır.
+- Başarısız bir ağ çağrısının kayıtta olmasını beklemek: hata yanıtları (4xx/5xx) saklanır, ama hiç yanıt almayan istek saklanmaz.
 - İkili (`blob`) yanıtı kaydetmek: Blob'lar JSON'a uygun değildir.
 - Belirteç ya da kişisel veri içeren bir kaydı depoya koymak: önce temizle.

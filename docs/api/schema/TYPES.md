@@ -29,7 +29,7 @@ a typo in `type` throws and why a type you add is available everywhere.
   module is loaded.
 
 An entry has `coerce(value, field)`, `empty`, optional `check(value, field)` returning a message or `null` (called for
-non-empty values only), optional `format(field)` and optional `hidden`.
+non-empty values only), optional `format(field)` and optional `hidden` (`true`: the field gets no table column).
 
 ## Example
 

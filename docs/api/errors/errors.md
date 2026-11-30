@@ -34,7 +34,8 @@ The ways to show an error:
 
 `errors.message(e)` gives the text for users: translated, friendly sentences per error type ("You are offline.", "Please
 sign in again."). A server's own message is used only for `validation`, `conflict` and plain `http` errors (never the
-bare "HTTP 500").
+bare "HTTP 500"). A bare HTTP 400 (no field errors in the body) is a plain `http` error; a 400 is `validation` only when
+its body names fields (`errors` / `fields`), and 422 is always `validation`.
 
 ## Members
 
@@ -48,9 +49,11 @@ bare "HTTP 500").
 - `capture(e, init?)` — report any thrown value yourself; returns the `AppError`.
 - `report(fn)` — called once per de-duplicated error with a JSON-safe copy (no response bodies or DOM) and the record;
   aborts are skipped; a throw in `fn` is ignored. `report(null)` removes it. Nothing is reported by default.
-- `on(name, fn)` — events `error:captured`, `error:shown`, `error:reported`; returns an unsubscribe function.
+- `on(name, fn)` — events `error:captured`, `error:shown`, `error:reported`, `error:cleared` (an error was cleared by
+  `clear()`); returns an unsubscribe function.
 - `list`, `page`, `inline(target)` — the signals described above.
-- `clear(what?)` — `"page"`, `{ target }` or nothing for everything (page, inline slots, list, dedupe memory).
+- `clear(what?)` — `"page"`, `{ target }` or nothing for everything (page, inline slots, list, dedupe memory). It emits
+  `error:cleared` for each error it removes.
 - `dev(on)` — show or hide the developer layer.
 - `message(e)` — the user-facing text.
 
@@ -92,5 +95,6 @@ function ProfileForm() {
 - Matching with a nested object: `match` compares the five listed fields only; use a function for anything else.
 - Using `error.context.target` without a rule: only validation errors with a target go inline by default; add a rule
   for other types.
-- Capturing an error `march/net` already reported, with a target: the first report has no target and becomes a toast.
-  Pass `report: false` to the request and capture the error yourself.
+- Capturing an error `march/net` already reported, with a target: the error is not counted or reported twice, and the
+  target you give now shows it inline; but the first report had no target and already became a toast. Pass
+  `report: false` to the request and capture the error yourself to get only the inline message.

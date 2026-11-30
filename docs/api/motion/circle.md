@@ -10,16 +10,16 @@ box grows out of the link); for a neutral reveal use `curtain` or `wipe`.
 
 ## How it works
 
-- On its first use the variant installs one capture-phase `pointerdown` listener on `window` and remembers the pointer
-  position of the last press anywhere on the page.
+- When you register it with `usePageTransitions(circle)`, one capture-phase `pointerdown` listener is installed on
+  `window` (once, shared with `morphPage`); it remembers the pointer position of the last press anywhere on the page.
 - When a navigation swaps pages, that position is converted to a percentage of the animated part of the page (the
   element marked `data-m-transition` if there is one, else the page) and used as the circle's centre. The circle
   radius reaches the farthest corner, so the page is fully uncovered at the end.
 - Forward: the new page is placed above the old one (`z-index`) and its `clip-path` grows from radius 0 to the full
   size. Back: the old page is clipped down to nothing over the new one.
 - With keyboard navigation, or when the page was opened without a press, the circle opens from where the last press
-  was; if there was none yet, from the centre (50% 50%). Note that the listener is installed by the first
-  transition itself, so the very first navigation after startup opens from the centre.
+  was; if there was none yet, from the centre (50% 50%). The listener is already running from the registration, so the
+  very first navigation opens at the pointer too.
 - Every frame is an engine animation: global speed, "pause all" and reduced motion apply.
 
 ## Example

@@ -10,9 +10,9 @@ kalıcı olarak siler. "Projeyi sil" düğmesi, sıfırlama ya da test sonrası 
 ## Nasıl çalışır
 
 `indexedDB.deleteDatabase("march-fs:" + name)` çağırır ve bekler. Tarayıcıda IndexedDB yoksa hiçbir şey yapmaz. Bir
-veritabanı ancak ona açık her bağlantı kapandıktan sonra silinebilir; bu yüzden önce (bu sekmedeki) her `idbFs(name)`
-nesnesinde `close()` çağırın, yoksa söz onlar kapanana kadar bekler. Projeyi hâlâ açık tutan diğer sekmeler de silmeyi
-geciktirir. Hiç var olmamış bir ad hata değildir. Silme geri alınamaz ve bir çöp kutusuna taşıma yapmaz.
+veritabanı ancak ona açık her bağlantı kapandıktan sonra silinebilir. Açık bir `idbFs(name)`, veritabanı silinirken (bu
+sekmede ya da başka sekmede) bağlantısını kendiliğinden bırakır; yani çağrı onu beklemez, o nesne o andan sonra yalnız bellekte
+çalışır. Önce `close()` çağırmak yine düzgündür; sonrasında eski nesneyi kullanmayın. Hiç var olmamış bir ad hata değildir. Silme geri alınamaz ve bir çöp kutusuna taşıma yapmaz.
 
 ## Parametreler
 
@@ -29,7 +29,7 @@ const project = idbFs("scratch");
 await project.ready;
 await project.writeFile("/a.txt", "temp");
 
-// remove the whole project: close first, then delete
+// remove the whole project (an open idbFs lets go of the database itself; close() is tidy)
 project.close();
 await deleteIdbFs("scratch");
 
@@ -41,6 +41,6 @@ console.log(await again.readdir("/")); // []
 
 ## Sık yapılan hatalar
 
-- Proje açıkken silmek: çağrı kapanana kadar takılı kalır.
+- Sildikten sonra eski `idbFs` nesnesini kullanmak: artık veritabanı yoktur ve yalnız bellekte çalışır; yenisini açın.
 - Arayüzünüzde onay adımını unutmak; veri sonsuza dek gider.
 - Veritabanı adını (`"march-fs:scratch"`) vermek: yalnızca `"scratch"` verin.

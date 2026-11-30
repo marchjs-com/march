@@ -38,7 +38,7 @@ Listeners are passive.
 
 ## Returns
 
-A stop function that removes the listeners.
+A stop function that removes the listeners and also cancels a measurement that is already queued for the next frame, so `fn` is not called after you stop.
 
 ## Example
 

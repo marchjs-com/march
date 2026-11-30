@@ -16,7 +16,8 @@ see what your app is actually sending without opening the browser's network tab.
 - `out` — `(line: string, ctx: Ctx) => void`. Where each line goes. Default `console.debug(line)`. The `ctx` gives you the
   full request and response if you want more than the text.
 - `filter` — `(ctx: Ctx) => boolean`. Return false to skip a request. It runs after the request finished, so
-  `ctx.res` is available when the server answered (for example `ctx.res?.status`); the thrown error is not on `ctx` yet.
+  `ctx.res` is available when the server answered (for example `ctx.res?.status`), and when the request failed the error is on
+  `ctx.error`, so `filter: (ctx) => !ctx.error` shows only the requests that worked.
 
 Line format: success `GET /api/users → 200 network 123ms`, where the third part is `ctx.res.from` (`network`, `cache`, `mock`,
 `replay`, `run`); failure `GET /api/users ✖ HTTP 500 456ms`, after which the error is rethrown unchanged.

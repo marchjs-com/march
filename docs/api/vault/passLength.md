@@ -7,7 +7,8 @@ not 2 as `string.length` would say.
 - An unlock form that submits by itself the moment the person has typed as many characters as the stored passphrase:
   compare `passLength(input)` with `vault.info().length`. That value is there when the vault was made with
   `rememberLength` on (the default).
-- Showing "7 / 10" while someone chooses a passphrase, with `minLength` in mind.
+- Showing "7 / 10" while someone chooses a passphrase, with `minLength` in mind (`minLength` counts the same way, so the
+  number you show matches the check).
 
 In ordinary code you rarely need it: `create` and `unlock` already normalize the text themselves.
 

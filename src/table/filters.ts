@@ -99,7 +99,7 @@ const num = (v: unknown): number | null => (v == null || v === "" ? null : Numbe
 const list = (f: unknown): unknown[] => ([] as unknown[]).concat(f);
 interface RangeValue { min?: unknown; max?: unknown; from?: unknown; to?: unknown }
 
-/** Does `row` pass the filter value `f` of column `col`? Check `isEmptyFilter(f)` first; an empty value is not "no filter" here. */
+/** Does `row` pass the filter value `f` of column `col`? An empty value (`isEmptyFilter(f)`) is no filter: every row passes. */
 export function matchFilter<R>(row: R, col: Column<R>, f: unknown): boolean { return filterFn(col, f)(row); }
 
 /** Label of each option value (first wins), or null when the column has no options. */

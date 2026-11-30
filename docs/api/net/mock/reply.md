@@ -12,7 +12,7 @@ errors, rate limits, empty 204 answers: every case where the status is part of w
 
 `reply(status, body, headers)` is a shortcut for `new MockReply(status, body, headers)`. When a handler returns it, the
 mock transport uses its status (the request fails in `net` for 400 and above, just like a real server: 401 becomes an
-`auth` error, 404 `notFound`, 422 / 400 `validation`, 429 `rateLimit`, 5xx `server`), its body (copied) and its headers
+`auth` error, 404 `notFound`, 422 `validation` (400 too when its body names fields, otherwise `http`), 429 `rateLimit`, 5xx `server`), its body (copied) and its headers
 over the default `content-type: application/json`. Because the body of an error response lands in
 `error.context.body`, you can test field errors with the same shape your real server uses.
 

@@ -28,7 +28,7 @@ arar; bu yüzden `type`'taki yazım hatası hata fırlatır ve eklediğiniz bir 
 - Başka modüllerin eklediği türler (alt şemanın satırları olan `records` gibi), o modül yüklenince aynı tabloya kaydolur.
 
 Bir kayıtta `coerce(value, field)`, `empty`, ileti ya da `null` döndüren isteğe bağlı `check(value, field)` (yalnız boş
-olmayan değerlerde çağrılır), isteğe bağlı `format(field)` ve isteğe bağlı `hidden` bulunur.
+olmayan değerlerde çağrılır), isteğe bağlı `format(field)` ve isteğe bağlı `hidden` (`true`: alan tablo sütunu almaz) bulunur.
 
 ## Örnek
 

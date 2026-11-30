@@ -10,8 +10,8 @@ back.
 
 ## How it works
 
-`toZip` walks `dir` with `walk` and writes one zip entry per **file**. Folders are not written as entries, so
-an empty folder is not in the archive (a folder with files is recreated from their paths). Each file is read in full,
+`toZip` walks `dir` with `walk` and writes one zip entry per **file** and one per **folder** (named with a trailing
+`/`, like `src/`), so an empty folder is in the archive and `zipFs` reads it back as a folder. Each file is read in full,
 then compressed with deflate when the browser has `CompressionStream` and the file is larger than 64 bytes, and the
 compressed form is smaller than the original; otherwise it is stored as is. Names are UTF-8. Everything is built in
 memory and returned as one `Uint8Array`, so very large projects need memory for both the files and the archive.
@@ -50,6 +50,7 @@ export async function download() {
 
 ## Common mistakes
 
-- Expecting empty folders in the archive.
+- Leaving out `ignore` for a folder you do not want: an ignored folder is skipped with its contents, but a folder that is
+  not ignored is written even when it is empty.
 - Packing `node_modules` and `.git` by forgetting `ignore`.
 - Not revoking the object URL after the download starts, which keeps the whole archive in memory.

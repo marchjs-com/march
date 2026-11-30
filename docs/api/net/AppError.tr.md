@@ -16,7 +16,7 @@ string mi aldığını tahmin etmek yerine her seferinde aynı alanları okur. `
 - `message` — okunabilir metin (sunucu gövdesindeki `message`, `error` ya da `title`; yoksa `HTTP 500`).
 - `type` — `"network" | "offline" | "timeout" | "abort" | "http" | "auth" | "forbidden" | "notFound" | "validation" |
   "conflict" | "rateLimit" | "server" | "runtime" | "unknown"`. Açıkça verilmezse `status`'tan türetilir: 401 auth, 403
-  forbidden, 404 notFound, 409 conflict, 400/422 validation, 429 rateLimit, 408 timeout, 5xx server, diğer statüler
+  forbidden, 404 notFound, 409 conflict, 422 validation (gövdesi alan adlandıran 400 de; aksi hâlde düz http), 429 rateLimit, 408 timeout, 5xx server, diğer statüler
   http; statü yoksa `unknown`.
 - `status` — HTTP durum kodu; yanıt yoksa `0`.
 - `code` — kararlı makine kodu: verdiğin `code`, yoksa `HTTP_<status>`, yoksa tipin büyük harfi (`NETWORK`).
@@ -62,5 +62,5 @@ export const outOfStock = () => new AppError("Out of stock", { type: "conflict",
 ## Sık yapılan hatalar
 
 - Ne olduğuna `e.message` karşılaştırarak karar vermek: `type`, `status` ya da `code` kullan.
-- `type: "validation"`'ı yalnız HTTP 422 sanmak: 400 de buna eşlenir; alan ayrıntısı gerekiyorsa `context.fields`'e bak.
+- `type: "validation"`'ı yalnız HTTP 422 sanmak: gövdesi alan adlandıran 400 de buna eşlenir (alansız düz 400 `http`'dir); alan ayrıntısı gerekiyorsa `context.fields`'e bak.
 - İptal için üretilen `AppError`'ın `name: "AbortError"` taşıdığını unutmak; `isAbort(e)` hem adı hem tipi kapsar.

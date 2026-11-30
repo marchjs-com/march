@@ -22,7 +22,9 @@ değerine göre dallanırsınız. Bu hataları kendi hatalarınızdan ayırmak i
 - `"abort"` — istek `AbortSignal` ile durduruldu (Durdur düğmesi). Gerçek bir hata değildir; göstermeyin.
 
 `message` sağlayıcının adını ve sağlayıcının kendi metnini (300 karakterle kısaltılmış) içerir. API anahtarı iletide
-asla yer almaz.
+asla yer almaz. Kütüphanenin kendi iletilerinin ("Stopped", "could not connect", "no API key"...) metni kaynakta `t`
+etiketiyle İngilizce yazılır, bu yüzden uygulamanın diline uyar: Türkçe etkinse Türkçe olur. Sağlayıcının kendi metni geldiği
+gibi aktarılır.
 
 ## Örnek
 

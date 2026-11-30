@@ -18,8 +18,8 @@ cleanup when it is removed.
 - **Pointer**: on `pointerdown` the pointer is captured, the element gets the class `is-dragging`, and `onStart({ x, y })` is called.
   Each `pointermove` updates the offset (clamped to `bounds`) and calls `onMove({ x, y, dx, dy })`. On release `onEnd({ x, y, vx, vy })` is
   called with the offset and the velocity in pixels per millisecond.
-- **Keyboard**: when the element has focus, the arrow keys move it by 10 px (50 px with Shift) and call `onMove`. The element is not made
-  focusable for you: add `tabindex="0"` (and a role and label that say what it is).
+- **Keyboard**: when the element has focus, the arrow keys move it by 10 px (50 px with Shift) and call `onMove`. A plain element joins the tab
+  order for you (`tabindex="0"` is added, and removed again when the action ends); give it a role and a label that say what it is.
 - **Lift**: while dragging, and until a spring-back ends, the element gets `m-dragging` and the ancestors that create a stacking
   context get `m-drag-lift`; they rise to `--m-z-drag`, so the dragged element is above sibling cards, sticky bars and dialogs.
   An ancestor with `overflow: hidden` still clips it, so give the area room.
@@ -41,7 +41,6 @@ import { drag } from "march/motion";
 function Dismissable(props: { onDismiss: () => void }) {
   return (
     <div
-      tabindex="0"
       role="group"
       aria-label="Notification, drag sideways or use arrow keys to dismiss"
       use:drag={{
@@ -59,7 +58,7 @@ function Dismissable(props: { onDismiss: () => void }) {
 
 ## Common mistakes
 
-- No `tabindex`: keyboard users cannot move it.
+- No role and label: keyboard users can focus and move it, but nothing says what it is.
 - Putting `overflow: hidden` on an ancestor and wondering why the element is clipped while dragging.
 - Writing your own `transform` on the same element: the gesture owns the inline `transform`; wrap the content in a child instead.
 - Expecting `bounds` to be page coordinates; they limit the offset from the starting position.

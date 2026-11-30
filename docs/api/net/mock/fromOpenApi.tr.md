@@ -11,18 +11,22 @@ API sözleşmesinden çalışan sahte bir arka uç elde edersin.
 
 ## Nasıl çalışır
 
-`doc.paths` içindeki her yol ve HTTP yöntemi için:
+`doc.paths` altındaki her işlem için, yani adı bir HTTP yöntemi olan (`get`, `post`, `put`, `patch`, `delete`, `head`,
+`options`, `trace`) her yol girdisi için; yol öğesinin öteki anahtarları (`parameters`, `summary`, `servers`...) işlem
+değildir ve işleyici üretmez:
 
 1. Rota anahtarı `"YÖNTEM /yol"` olur; `{id}`, `:id` diye yazılır. `servers[0].url`'nin **yol kısmı** önek olarak alınır
    (sunucu adı atılır): `https://api.x.com/v1` sunucusu `/users`'ı `/v1/users` yapar.
 2. Durumu `2` ile başlayan ilk yanıt başarı yanıtıdır (yoksa 200).
 3. Gövde sırayla şudur: `application/json` içeriğinin `example`'ı; yoksa `schema`'dan `sample()` ile üretilen veri
-   (`$ref`, `enum`, `default`, `format`, dizi ve nesne şekillerini izler, tohumlu sahte veri kullanır). Yalnızca
-   `application/json` içeriği okunur.
+   (`$ref`, `oneOf` / `anyOf` / `allOf`, `enum`, `default`, `format`, dizi ve nesne şekillerini izler, tohumlu sahte veri
+   kullanır). Yalnızca `application/json` içeriği okunur.
 4. İşleyici bu durum ve gövdeyle yanıt verir.
 
 Yanıtlar istek gövdesine ya da önceki isteklere bağlı değildir: bir POST, sonraki GET'in döndürdüğünü değiştirmez.
-Belgedeki hata yanıtları (4xx, 5xx) üretilmez; bunlar için `errorRate` ya da kendi işleyicilerini kullan.
+Varsayılan olarak yalnız başarı yanıtı üretilir. `Prefer: code=404` başlığı taşıyan istek (herhangi bir durum kodu) onun yerine
+belgedeki o yanıtı, gövdesiyle, alır; böylece ekranın hata yolu sözleşmeye karşı denenebilir. İşlemin belgelemediği kod
+başarı yanıtına düşer. Rastgele hatalar için `errorRate` kullan.
 
 ## Parametreler
 
@@ -51,4 +55,5 @@ net.mock({
 - Durumlu davranış beklemek: üretilen yanıtlar birbirinden bağımsızdır; yazılabilir kaynaklar için `crud()` kullan.
 - Sunucu adresinde yol (`/v1`) varken uygulamanın `/users` çağırması: önek eklenir; `/v1/users` çağır ya da `servers`'tan
   yolu kaldır.
-- `oneOf` / `allOf` kullanan şemalar: yorumlanmaz, yer tutucu kelimelere düşer; bir `example` ekle.
+- Her `oneOf` dalının görünmesini beklemek: `oneOf` / `anyOf` ilk dalı verir, `allOf` parçalarını birleştirir; belirli bir şekil için `example` ekle.
+- Belgede olmayan bir kodla `Prefer: code=NNN` istemek: başarı yanıtını alırsın.

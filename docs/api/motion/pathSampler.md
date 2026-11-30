@@ -24,8 +24,8 @@ The position is in the path's coordinate units. `angle` is the direction of the 
 `p` is the fraction of the length, not of the time or of the parameter: equal steps in `p` are equal distances along the
 curve, so objects stay evenly spaced even where the curve is tight.
 
-If the path has several subpaths, they are joined end to start into one run, and the space between them is walked as a
-straight line.
+If the path has several subpaths, they follow one another in one run, with no line between them: the jump from one subpath to the next has no
+length, so the total is the same as `pathLength`.
 
 ## Parameters
 
@@ -60,4 +60,4 @@ function drawMarkers(ctx: CanvasRenderingContext2D) {
 - Creating the sampler inside the loop or on every frame: parse once, call `at` many times.
 - Treating `p` as time with easing: `at` is linear in distance. Apply the easing to `p` before calling it.
 - Expecting the angle in radians: it is in degrees.
-- Using it on a path whose subpaths are far apart: the straight jump between them is part of the run.
+- Expecting the gap between subpaths to be walked: the sampler jumps from the end of one subpath to the start of the next at no cost, so a point moving along `p` reappears at the next subpath.
