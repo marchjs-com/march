@@ -3,6 +3,7 @@
 import "./progress-ring.css";
 import { computed, read, effect } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
+import { t } from "../../../core/i18n.ts";
 import { formatter, num, attr, type MaybeReactive, type FormatSpec, f1 } from "../../../charts/util.ts";
 import { colorAttr, colorList, paintOf, type ColorToken, type MultiColors } from "../../../theme/colors.ts";
 import { cx } from "../../../ui/util.ts";
@@ -64,7 +65,7 @@ export function ProgressRing(props: ProgressRingProps): Element {
   const list = colorList(props.colors);
   const svg = h("svg", { "data-m-color": () => colorAttr(props.color),
     class: () => `m-ring m-ring-${level()}`, role: "img", viewBox: () => `0 0 ${S()} ${S()}`, width: S, height: S,
-    "aria-label": () => `${read(props.label) ?? "Score"}: ${text()} of ${max()}`,
+    "aria-label": () => `${read(props.label) ?? t`Score`}: ${t`${text()} of ${max()}`}`,
   },
   h("circle", { class: "m-ring-track", cx: () => S() / 2, cy: () => S() / 2, r, "stroke-width": T }),
   h("circle", { class: "m-ring-value", cx: () => S() / 2, cy: () => S() / 2, r, "stroke-width": T, transform: () => `rotate(-90 ${S() / 2} ${S() / 2})`,

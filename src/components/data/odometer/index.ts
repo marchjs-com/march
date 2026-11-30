@@ -1,4 +1,4 @@
-// Odometer (march/ui): a counter drawn as a row of number drums, as in a car's mileage counter, a water meter or a
+// Odometer (march/data): a counter drawn as a row of number drums, as in a car's mileage counter, a water meter or a
 // flip clock. It is CountRoll (the one rolling number) with the drum frame around it: a fixed count of integer drums
 // (leading zeros, it rolls over past the last one), fraction drums (the classic red one), a unit and three looks.
 //   <Odometer value={$km} digits={6} decimals={1} unit="km" />

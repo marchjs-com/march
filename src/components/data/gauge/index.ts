@@ -1,4 +1,4 @@
-// Gauge (march/ui): a dial with a needle, as on a car's instrument cluster, a fine watch or a studio VU meter. An arc
+// Gauge (march/data): a dial with a needle, as on a car's instrument cluster, a fine watch or a studio VU meter. An arc
 // track with coloured zones and a redline, major and minor ticks with labels, a needle that moves on spring physics
 // (or with VU ballistics), a hub, a peak marker and a digital readout (CountRoll, or Odometer drums). The value is a
 // number, or the loudness of an audio source (march/audio). Four looks: speedometer (270°), tachometer (×1000, redline),
@@ -169,8 +169,9 @@ export function dialGeometry(variant: GaugeVariant, sweep: number): { cx: number
 export function Gauge(props: GaugeProps): Element {
   const variant: GaugeVariant = props.variant && props.variant in LOOKS ? props.variant : "speedometer";
   const look = LOOKS[variant], vu = variant === "vu", tach = variant === "tachometer";
-  const parts = props.parts ?? {};
-  const part = (k: keyof GaugeParts, d = true): boolean => parts[k] ?? d;
+  // parts are live: a new object turns parts on and off (a part is drawn anew only when its own switch flips)
+  const part = (k: keyof GaugeParts, d = true): boolean => val(props.parts)?.[k] ?? d;
+  const drawn = (k: keyof GaugeParts, make: () => unknown, d = true): (() => unknown) => { const on = computed(() => part(k, d)); return () => (on() ? untrack(make) : null); };
   const min = computed(() => num(val(props.min)) ?? look.min);
   const max = computed(() => { const m = num(val(props.max)) ?? look.max; return m > min() ? m : min() + 1; });
   const sweep = computed(() => clamp(num(val(props.sweep)) ?? look.sweep, 90, 360));
@@ -340,32 +341,32 @@ export function Gauge(props: GaugeProps): Element {
   const svg = h("svg", { class: "m-gauge-svg", viewBox: () => `0 0 200 ${geo().h}`, "aria-hidden": "true", focusable: "false" },
     // the scale: track, zones, ticks, labels and the peak mark turn together (`turn`)
     h("g", { class: "m-gauge-scale", transform: rot(() => turned()) },
-      part("track") ? h("path", { class: "m-gauge-track", d: attr(() => arc(vu ? R() : R() - 3, start(), start() + sweep())) }) : null,
-      part("zones") ? h("g", { class: "m-gauge-zones" }, () => zones().map((z) =>
-        h("path", { class: cx("m-gauge-zone", z.red && "is-red"), d: arc(vu ? R() + 2.5 : R() - 9.5, angle(z.from), angle(z.to)), style: { stroke: tokenColor(z.color) } }))) : null,
-      part("ticks") ? h("g", { class: "m-gauge-ticks" },
+      drawn("track", () => h("path", { class: "m-gauge-track", d: attr(() => arc(vu ? R() : R() - 3, start(), start() + sweep())) })),
+      drawn("zones", () => h("g", { class: "m-gauge-zones" }, () => zones().map((z) =>
+        h("path", { class: cx("m-gauge-zone", z.red && "is-red"), d: arc(vu ? R() + 2.5 : R() - 9.5, angle(z.from), angle(z.to)), style: { stroke: tokenColor(z.color) } })))),
+      drawn("ticks", () => h("g", { class: "m-gauge-ticks" },
         h("path", { class: "m-gauge-tick is-minor", d: attr(() => { const [a, , c] = tickR(); return tickPath(ticks().minor, a, c); }) }),
         h("path", { class: "m-gauge-tick is-major", d: attr(() => { const [a, b] = tickR(); const r = redline(); return tickPath(ticks().major.filter((v) => r == null || v < r), a, b); }) }),
-        h("path", { class: "m-gauge-tick is-major is-red", d: attr(() => { const [a, b] = tickR(); const r = redline(); return r == null ? "" : tickPath(ticks().major.filter((v) => v >= r), a, b); }) })) : null,
-      part("labels") ? h("g", { class: "m-gauge-labels" }, () => {
+        h("path", { class: "m-gauge-tick is-major is-red", d: attr(() => { const [a, b] = tickR(); const r = redline(); return r == null ? "" : tickPath(ticks().major.filter((v) => v >= r), a, b); }) }))),
+      drawn("labels", () => h("g", { class: "m-gauge-labels" }, () => {
         const { major, label } = ticks(), r = redline();
         if (!label) return null;
         return major.map((v) => { const [x, y] = pt(tickR()[3], angle(v)); return h("text", { class: cx("m-gauge-label", r != null && v >= r && "is-red"), x, y, "text-anchor": "middle", "dominant-baseline": "central" }, label(v)); });
-      }) : null,
-      part("peak") ? h("path", { class: () => cx("m-gauge-peak", peak() == null && "is-off"),
+      })),
+      drawn("peak", () => h("path", { class: () => cx("m-gauge-peak", peak() == null && "is-off"),
         d: attr(() => { const { cx: x, cy: y } = geo(), r = vu ? R() + 1 : R() + 1.5; return `M${x} ${f1(y - r + 8)}L${f1(x - 4)} ${f1(y - r)}L${f1(x + 4)} ${f1(y - r)}Z`; }),
-        transform: rot(() => angle(peak() ?? min())) }) : null),
-    part("arc", look.arc) ? h("path", { class: "m-gauge-arc", d: attr(() => (main() ? arc(R() - 3, start(), angle(shown(), 0)) : "")) }) : null,
-    part("caption") ? () => {
+        transform: rot(() => angle(peak() ?? min())) }))),
+    drawn("arc", () => h("path", { class: "m-gauge-arc", d: attr(() => (main() ? arc(R() - 3, start(), angle(shown(), 0)) : "")) }), look.arc),
+    drawn("caption", () => () => {
       const c = val(props.caption) ?? (tach ? t`×1000 r/min` : vu ? t`VU` : false);
       return c ? h("text", { class: "m-gauge-caption", x: geo().cx, y: geo().capY, "text-anchor": "middle", "dominant-baseline": "central" }, c) : null;
-    } : null,
+    }),
     h("g", { class: "m-gauge-needles" }, () => Array.from({ length: count() }, (_, i) => extraNeedle(i))),
-    part("needle") ? () => (main() ? h("g", { class: "m-gauge-needle", transform: rot(() => angle(shown(), 0.03)) },
-      h("path", { d: attr(() => (vu ? needlePath(R() + 6, 0, 0.9, 1.2) : needlePath(R() - 8, 18, 2.6, 1.2))) })) : null) : null,
-    part("hub", !vu) ? h("g", { class: "m-gauge-hub" },
+    drawn("needle", () => () => (main() ? h("g", { class: "m-gauge-needle", transform: rot(() => angle(shown(), 0.03)) },
+      h("path", { d: attr(() => (vu ? needlePath(R() + 6, 0, 0.9, 1.2) : needlePath(R() - 8, 18, 2.6, 1.2))) })) : null)),
+    drawn("hub", () => h("g", { class: "m-gauge-hub" },
       h("circle", { class: "m-gauge-hub-ring", cx: () => geo().cx, cy: () => geo().cy, r: 11 }),
-      h("circle", { class: "m-gauge-hub-cap", cx: () => geo().cx, cy: () => geo().cy, r: 4.5 })) : null);
+      h("circle", { class: "m-gauge-hub-cap", cx: () => geo().cx, cy: () => geo().cy, r: 4.5 })), !vu));
 
   // COMPOSE CountRoll (or Odometer drums) for the readout; a live source updates it with the spoken value (4/s)
   const shownValue: Accessor<number> = computed(() => (props.source != null ? spoken() : target()));
@@ -380,7 +381,7 @@ export function Gauge(props: GaugeProps): Element {
         : ro,
       () => { const u = val(props.unit); return u ? h("span", { class: "m-gauge-unit" }, u) : null; });
   };
-  const inlay = props.inlay != null && part("inlay") ? h("div", { class: "m-gauge-inlay", "aria-hidden": "true" }, props.inlay) : null;
+  const inlay = props.inlay != null ? drawn("inlay", () => h("div", { class: "m-gauge-inlay", "aria-hidden": "true" }, props.inlay)) : null;
 
   const root = h("div", {
     class: () => cx("m-gauge", `m-gauge-${variant}`, sweep() > 180 && !vu ? "is-round" : "is-flat", !part("face") && "m-gauge-bare", isRed() && "is-redline", val(props.class)),
@@ -391,7 +392,7 @@ export function Gauge(props: GaugeProps): Element {
     "aria-valuenow": () => f1(main() ? spoken() : spokenAll()[1] ?? spoken()),
     "aria-valuetext": spokenText,
     style: () => ({ "--m-gauge-w": `${num(val(props.size)) ?? look.size}px`, "--m-gauge-ratio": `200 / ${geo().h}` }),
-  }, inlay, svg, readout, part("glass") ? h("div", { class: "m-gauge-glass", "aria-hidden": "true" }) : null) as HTMLElement;
+  }, inlay, svg, readout, drawn("glass", () => h("div", { class: "m-gauge-glass", "aria-hidden": "true" }))) as HTMLElement;
 
   // SAMPLE audio: the needle follows the source while the gauge is on screen; march/audio loads only for a source
   // (LOAD lazily), so a gauge of a plain number never downloads it. A new `source` is followed instead

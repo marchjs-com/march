@@ -84,3 +84,14 @@ test("SplitFlap: every prop is reactive after mount", () => {
   live.set("polite"); assert.equal(el.querySelector(".m-sr-only").getAttribute("aria-live"), "polite");
   dispose();
 });
+
+test("SplitFlap: onSettle also fires when the text changes with motion off (not for the first text)", () => {
+  const v = signal("AB"), settled = [];
+  const [, dispose] = mount(() => h(SplitFlap, { value: v, motion: false, onSettle: (x) => settled.push(x) }));
+  assert.deepEqual(settled, []);
+  v.set("CD");
+  assert.deepEqual(settled, ["CD"]);
+  v.set("CD");
+  assert.deepEqual(settled, ["CD"], "once per text");
+  dispose();
+});

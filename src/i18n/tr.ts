@@ -603,6 +603,9 @@ const tr: Record<string, string> = {
   "Source": "Kaynak",
   "No data": "Veri yok",
   "Legend": "Açıklama",
+  "Chart data": "Grafik verisi",
+  "first {0} of {1} rows": "{1} satırın ilk {0} tanesi",
+  "Score": "Puan",
   "Zoom": "Yakınlaştır",
   "Region": "Bölge",
   "Of first": "İlke göre",
@@ -628,6 +631,7 @@ const tr: Record<string, string> = {
   "Running total": "Birikimli toplam",
   "{0} wins, {1} losses": "{0} kazanç, {1} kayıp",
   ", {0} ties": ", {0} beraberlik",
+  "{0} values, from {1} to {2}, min {3}, max {4}": "{0} değer, {1} ile başlıyor, {2} ile bitiyor, en düşük {3}, en yüksek {4}",
   "Less": "Az",
   // dials (AnalogClock, Stopwatch, Compass, Altimeter, AttitudeIndicator, Thermometer, BatteryGauge)
   "Clock": "Saat",

@@ -74,3 +74,14 @@ test("BatteryGauge: low and critical states (onStateChange), charging bolt, segm
   assert.ok(r2.classList.contains("m-battery-bare"));
   dispose2();
 });
+
+test("BatteryGauge: parts are live (a getter turns parts on and off)", async () => {
+  const parts = signal({ cap: false, bolt: false, readout: false });
+  const [el, dispose] = mount(() => h(BatteryGauge, { value: 50, charging: true, motion: false, get parts() { return parts(); } }));
+  for (const c of ["m-battery-cap", "m-battery-bolt", "m-battery-readout"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  parts.set({ frame: false });
+  await new Promise((r) => setTimeout(r, 0));
+  for (const c of ["m-battery-cap", "m-battery-bolt", "m-battery-readout"]) assert.ok(el.querySelector(`.${c}`), c);
+  for (const c of []) assert.equal(el.querySelector(`.${c}`), null, c);
+  dispose();
+});

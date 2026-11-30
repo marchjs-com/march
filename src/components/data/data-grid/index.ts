@@ -1,4 +1,4 @@
-// DataGrid (march/ui): a spreadsheet-like grid for large data, built on the table engine (createTable: sorting,
+// DataGrid (march/data): a spreadsheet-like grid for large data, built on the table engine (createTable: sorting,
 // filters, search, column layout, selection, inline edit, CSV) and the shared virtual window (core/virtual.ts) for
 // BOTH rows and columns, so 100 000 rows × many columns stay smooth. Adds grouping with aggregates, pinned columns,
 // drag to reorder / resize columns, a keyboard cell cursor and a totals footer. Folder: src/components/data/data-grid/.
@@ -174,12 +174,16 @@ interface Painted { el: HTMLElement; sig: string; dispose: () => void }
 export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
   const id = uid("m-dg");
   const table: TableState<R> = props.table ?? createTable<R>({
-    rows: props.rows, columns: props.columns as TableOptions<R>["columns"], rowKey: props.rowKey,
+    // rows and columns stay live (a getter prop is read where the table reads it)
+    rows: () => val(props.rows), columns: (() => val(props.columns)) as TableOptions<R>["columns"], rowKey: props.rowKey,
     paging: false, virtual: true, onEdit: props.onEdit, filename: props.filename,
   });
-  const defs = new Map<string, DataGridColumn<R>>();
-  for (const c of props.columns ?? []) if (typeof c === "object" && c.key) defs.set(String(c.key), c);
-  const aggOf = (key: string): Aggregate<R> | undefined => defs.get(key)?.aggregate;
+  const defs = computed(() => {
+    const m = new Map<string, DataGridColumn<R>>();
+    for (const c of val(props.columns) ?? []) if (typeof c === "object" && c.key) m.set(String(c.key), c);
+    return m;
+  });
+  const aggOf = (key: string): Aggregate<R> | undefined => defs().get(key)?.aggregate;
   const rowH = (): number => val(props.rowHeight) ?? 36;
   const headH = (): number => rowH() + 4;
   const filterH = 44;
@@ -282,7 +286,7 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
       { label: () => lb("sortDesc"), onSelect: () => table.setSort([{ key, dir: "desc" }]) },
       { label: () => lb("clearSort"), hidden: () => !table.sortDir(key), onSelect: () => table.setSort(table.sort().filter((s) => s.key !== key)) },
       "-",
-      { label: () => (grouped() ? lb("ungroup") : lb("group")), hidden: () => defs.get(key)?.groupable === false, onSelect: () => setGroups(grouped() ? groupKeys().filter((k) => k !== key) : [...groupKeys(), key]) },
+      { label: () => (grouped() ? lb("ungroup") : lb("group")), hidden: () => defs().get(key)?.groupable === false, onSelect: () => setGroups(grouped() ? groupKeys().filter((k) => k !== key) : [...groupKeys(), key]) },
       { label: () => lb("pinStart"), hidden: () => pin === "left", onSelect: () => table.pin(key, "left") },
       { label: () => lb("pinEnd"), hidden: () => pin === "right", onSelect: () => table.pin(key, "right") },
       { label: () => lb("unpin"), hidden: () => !pin, onSelect: () => table.pin(key, null) },

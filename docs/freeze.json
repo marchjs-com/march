@@ -299,7 +299,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "a0a6d681986ccaae0cecadb6a1ff9af9"
+   "hash": "934f6838a1f9e889d9733c27ab94cc42"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -537,7 +537,7 @@
    "paths": [
     "src/components/data/json-view"
    ],
-   "hash": "18f7f275eb7043cdafe56bc0b0849bf8"
+   "hash": "46f4fbf873829ad9253d8b1a2e0d3e1d"
   },
   "Kanban": {
    "frozen": "2026-11-20",
@@ -1314,7 +1314,7 @@
    "paths": [
     "src/components/data/virtual-list"
    ],
-   "hash": "1e3c3dad490017624ff7f80f0666e788"
+   "hash": "dcadd83c5e2cdb6785cbbf5da67ecfab"
   },
   "Window": {
    "frozen": "2026-11-20",
@@ -4654,6 +4654,24 @@
    "name": "Splitter",
    "what": "refresh",
    "reason": "unused imports removed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "header comment named march/ui (the component is in march/data)"
   },
   {
    "at": "2026-11-30",
