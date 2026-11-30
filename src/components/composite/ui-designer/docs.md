@@ -1,0 +1,65 @@
+# UiDesigner
+
+A drag-and-drop page designer for a `.tsx` file. The canvas is the real page, drawn by its own code (an iframe of the
+app built with source marks, `data-m-src="file:line:col"`), so what you design is exactly what runs. The palette lists
+every component (Turkish name with the March name under it, by category, search, favorites, page sections); drag one
+onto the page or press Enter to add it next to the selection. The layers show the file's element tree; the inspector
+edits the selected element's props from the same props tables as the API reference and the Options panels.
+
+Every action is a clean edit of the file's text (march/designer/core): an attribute replaced in place, a new element
+indented like its neighbours, the import added. Comments, formatting and hand-written code around it stay byte for
+byte, so the developer can switch to the code at any moment and keep writing by hand: the design follows the text.
+
+```tsx
+import { UiDesigner, createDesigner, propsFromTable } from "march/designer";
+
+const d = createDesigner({
+  file: { path: "src/main.tsx", text: () => $code, set: (t) => ($code = t) },
+  palette: [{ name: "Button", title: "Düğme", category: "actions", from: "march/ui", code: "<Button>Kaydet</Button>" }],
+  props: (name) => propsFromTable(tables[name] ?? []),
+});
+<UiDesigner designer={d} content={previewIframe} categories={{ layout: "Yerleşim", actions: "Eylemler" }} />
+```
+
+The parts work on their own with the same designer, for an IDE that puts them in its own panels:
+`<DesignPalette designer={d} />`, `<DesignLayers designer={d} />`, `<DesignCanvas designer={d} content={iframe} />`,
+`<DesignInspector designer={d} />`.
+
+## Props
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `designer` | `Designer` | — | from `createDesigner`; or give `file`, `palette`, `props` |
+| `file` | `{ path, text, set? }` | — | the .tsx file; without `set` it is read-only |
+| `palette` | `PaletteItem[]` | — | components and sections to drop |
+| `props` | `(name) => PropInfo[]` | — | a component's props for the inspector (may return a promise) |
+| `content` | node | — | the page built with source marks (an iframe or an element) |
+| `categories` | `{ [id]: title }` | — | palette category titles, in order |
+| `devices` | `DesignDevice[]` / `false` | desktop, tablet, phone | device widths of the canvas |
+| `side` | boolean | `true` | the palette and layers on the left |
+| `inspector` | boolean | `true` | the inspector on the right |
+| `motion` | boolean | `true` | outlines glide; the palette card tilts and flies back |
+| `labels` | `{ components, layers }` | — | own texts of the side tabs |
+| `class` | class value | — | on the root (`.m-uid`; parts: `.m-dz` canvas, `.m-dzp` palette, `.m-dzl` layers, `.m-dzi` inspector) |
+
+DesignCanvas also takes `file` (the name in the source marks), `toolbar`, `actions` (the quick actions over the
+selection), `outlines` (every element faintly outlined), `interact` (the page gets the pointer) and `labels`.
+DesignPalette takes `tabs`, `search`, `renderCard`, `motion`, `labels`; DesignLayers `all`, `draggable`, `renderRow`,
+`labels`; DesignInspector `htmlProps`, `search`, `onApi`, `labels`.
+
+## Keyboard
+
+On the canvas and in the layers: Delete removes, Ctrl+D duplicates, Ctrl+C / X / V copy, cut and paste, Ctrl+Z and
+Ctrl+Shift+Z (Ctrl+Y) undo and redo, Escape selects the parent, Enter the first child, ↑ ↓ the siblings, Alt+↑ ↓ move
+the element among its siblings; in the layers ← → fold and unfold. A palette card is a button: Enter adds it.
+
+## Accessibility
+
+The canvas is an `application` region named with its keys; the layers are a `tree` (multi-select, levels, expanded
+state); every palette card is a button named "Turkish name (MarchName). Summary" and described by a hint. The
+outlines are decorative; the selection is announced by the layers and the inspector's heading.
+
+## Motion
+
+The hover and selection outlines glide to the next element (transforms only); a dragged palette card tilts, melts into
+the page or flies back on the motion engine. `motion={false}` turns these off; reduced motion is honoured.

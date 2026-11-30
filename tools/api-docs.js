@@ -38,7 +38,7 @@ export const MD_PENDING = new Set([
   "march/behaviors/mask", "march/mask", "march/mask/presets", "march/mask/validators",
   "march/icons", "march/icons/catalog", "march/theme", "march/net", "march/net/mock",
   "march/errors", "march/managers", "march/managers/consent/ui", "march/managers/command/ui",
-  "march/managers/undo", "march/flow", "march/context-menu", "march/managers/undo/history",
+  "march/managers/undo", "march/flow", "march/designer", "march/designer/core", "march/context-menu", "march/managers/undo/history",
   "march/seo", "march/seo/hydrate", "march/managers/accessibility/ui",
   "march/managers/shortcut-hint", "march/managers/shortcut-hint/ui", "march/dom/safe",
   "march/dom/sanitize", "march/dom/to-markdown",

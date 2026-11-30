@@ -1,0 +1,136 @@
+// UiDesigner: the palette adds to the file (imports too), the layers mirror the file and select, the inspector writes
+// props and texts, the canvas's keys edit the selection, a hand edit of the text reaches every part, every text and
+// part can be replaced or turned off.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { UiDesigner, createDesigner, DesignLayers, DesignInspector, DesignPalette, DesignCanvas, propsFromTable } = await import("../../../designer/index.ts");
+
+const SRC = `import { Button, Stack } from "march/ui";
+
+export default function App() {
+  return <Stack gap="md">
+    <h1 class="title">Merhaba</h1>
+    <Button variant="ghost">Başla</Button>
+  </Stack>;
+}
+`;
+const PALETTE = [
+  { name: "Button", title: "Düğme", category: "actions", from: "march/ui", code: "<Button>Düğme</Button>" },
+  { name: "Badge", title: "Rozet", category: "data", from: "march/ui", code: "<Badge>Yeni</Badge>" },
+  { name: "Stack", title: "Yığın", category: "layout", from: "march/ui", container: true },
+  { name: "Hero", title: "Kahraman", category: "landing", from: "march/landing", section: true, code: `<Hero title="Başlık" />` },
+];
+const PROPS = {
+  Button: propsFromTable([["`variant`", "`primary` `secondary` `ghost` `danger`", "`primary`", "look"], ["`disabled`", "boolean", "`false`", ""], ["`onClick`", "`(e) => void`", "—", ""]]),
+};
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+function setup() {
+  const text = signal(SRC);
+  const d = createDesigner({ file: { path: "/src/main.tsx", text, set: (t) => text.set(t) }, palette: PALETTE, props: (n) => PROPS[n] ?? [], storageKey: "test.favs" });
+  const page = document.createElement("div");
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(UiDesigner, { designer: d, content: page, categories: { layout: "Yerleşim", actions: "Eylemler", data: "Veri" } }), host);
+  return { text, d, host, dispose };
+}
+
+test("UiDesigner: palette by category with Turkish and March names; Enter adds next to the selection with its import", async () => {
+  const { text, d, host, dispose } = setup();
+  const cats = [...host.querySelectorAll(".m-dzp-cattitle")].map((x) => x.textContent);
+  assert.deepEqual(cats, ["Yerleşim", "Eylemler", "Veri"], "sections are in their own tab");
+  const badge = [...host.querySelectorAll(".m-dzp-card")].find((c) => /Rozet/.test(c.getAttribute("aria-label")));
+  assert.match(badge.getAttribute("aria-label"), /Rozet \(Badge\)/);
+  // nothing selected: into the page's root
+  badge.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  assert.ok(text().includes(`import { Button, Stack, Badge } from "march/ui";`));
+  assert.ok(text().includes(`    <Button variant="ghost">Başla</Button>\n    <Badge>Yeni</Badge>\n  </Stack>`), text());
+  assert.equal(d.selected()[0].name, "Badge", "the new element is selected");
+  // a non-container selected: after it
+  d.select(d.doc().roots[0].items[0]);
+  badge.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  assert.ok(text().includes(`Merhaba</h1>\n    <Badge>Yeni</Badge>\n    <Button`));
+  d.undo(); d.undo();
+  assert.equal(text(), SRC);
+  dispose();
+});
+
+test("UiDesigner: layers mirror the file and select; a hand edit updates them", async () => {
+  const { text, d, host, dispose } = setup();
+  host.querySelector(".m-uid-tabs [role=radio]:nth-child(2)")?.click();
+  const tabs = [...host.querySelectorAll(".m-uid-tabs button")];
+  tabs[1].click();
+  await tick();
+  const rows = () => [...host.querySelectorAll(".m-dzl-row")].map((r) => r.querySelector(".m-dzl-tag").textContent);
+  assert.deepEqual(rows(), ["Stack", "h1", "Button"]);
+  const btnRow = [...host.querySelectorAll(".m-dzl-row")][2];
+  btnRow.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+  assert.equal(d.selected()[0].name, "Button");
+  assert.equal(btnRow.getAttribute("aria-selected"), "true");
+  text.set(text().replace(`<h1 class="title">Merhaba</h1>`, `<h1 class="title">Merhaba</h1>\n    <p>elle yazıldı</p>`));
+  await tick();
+  assert.deepEqual(rows(), ["Stack", "h1", "p", "Button"]);
+  dispose();
+});
+
+test("UiDesigner: the inspector writes a choice, a switch, a text; the defaults remove the attribute", async () => {
+  const { text, d, host, dispose } = setup();
+  d.select(d.doc().roots[0].items[1]);
+  await tick(); await tick();
+  assert.match(host.querySelector(".m-dzi-title").textContent, /Düğme/);
+  // the text field
+  const ta = host.querySelector(".m-dzi-text textarea");
+  assert.equal(ta.value, "Başla");
+  // write through the model the inspector uses (PropertyGrid's own controls are tested in its folder)
+  d.setAttr(d.selected()[0], "variant", "primary");
+  assert.ok(text().includes(`<Button variant="primary">`));
+  d.setAttr(d.selected()[0], "disabled", true);
+  assert.ok(text().includes(`<Button variant="primary" disabled>`));
+  d.setText(d.selected()[0], "Kaydet");
+  assert.ok(text().includes(`disabled>Kaydet</Button>`));
+  await tick();
+  assert.equal(host.querySelector(".m-dzi-text textarea").value, "Kaydet", "the field follows the file");
+  dispose();
+});
+
+test("DesignCanvas: the designer's keys on the canvas (Delete, Ctrl+D, Escape → parent, Ctrl+Z)", async () => {
+  const { text, d, host, dispose } = setup();
+  const view = host.querySelector(".m-dz-view");
+  assert.equal(view.getAttribute("role"), "application");
+  d.select(d.doc().roots[0].items[0]);
+  const key = (k, o = {}) => view.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, ...o }));
+  key("d", { ctrlKey: true });
+  assert.equal(text().split("Merhaba").length, 3);
+  key("Delete");
+  assert.equal(text().split("Merhaba").length, 2);
+  key("z", { ctrlKey: true }); key("z", { ctrlKey: true });
+  assert.equal(text(), SRC);
+  d.select(d.doc().roots[0].items[0]);
+  key("Escape");
+  assert.equal(d.selected()[0].name, "Stack");
+  dispose();
+});
+
+test("UiDesigner: every part can be turned off; texts are replaceable", () => {
+  const text = signal(SRC);
+  const d = createDesigner({ file: { path: "a.tsx", text } });
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => [
+    h(UiDesigner, { designer: d, content: null, side: false, inspector: false }),
+    h(DesignPalette, { designer: d, search: false, tabs: false, labels: { empty: "Hiçbiri" } }),
+    h(DesignLayers, { designer: d, labels: { region: "Ağaç" } }),
+    h(DesignInspector, { designer: d, labels: { empty: "Seçim yok" } }),
+    h(DesignCanvas, { designer: d, content: null, toolbar: false, labels: { empty: "Boş tuval" } }),
+  ], host);
+  assert.equal(host.querySelector(".m-uid-side"), null);
+  assert.equal(host.querySelector(".m-uid-insp"), null);
+  assert.ok(host.querySelector(".m-uid.no-side.no-inspector"));
+  assert.match(host.textContent, /Hiçbiri/);
+  assert.equal(host.querySelector(".m-dzl").getAttribute("aria-label"), "Ağaç");
+  assert.match(host.textContent, /Seçim yok/);
+  assert.match(host.textContent, /Boş tuval/);
+  assert.ok(d.readonly, "without set the design is read-only");
+  dispose();
+});

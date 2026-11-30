@@ -1,0 +1,373 @@
+// DesignCanvas: the page itself, drawn by its real code (an iframe of the app, or an element of this page, built with
+// source marks: `data-m-src="file:line:col"`), with the designer's layer over it: the outline of the element under the
+// pointer, the selection with its name and quick actions, and where a dragged component would land. Device widths,
+// zoom and an "interact" switch (the page gets the pointer back) are in its bar. A click selects, Shift adds, a double
+// click edits a text in place, a drag moves an element; the designer's keys work while it has focus.
+import { signal, computed, effect, untrack, onCleanup } from "../../../core/reactive.ts";
+import { h } from "../../../dom/h.ts";
+import { t } from "../../../core/i18n.ts";
+import { val, cx, setStyle, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { measure, mutate } from "../../../motion/engine/clock.ts";
+import { pointerDrag } from "../../../behaviors/drag/index.ts";
+import { readMark, nodeAt, isTextOnly, textOf, pathOf, atPath, type JsxNode, type JsxDoc } from "../../../designer/jsx.ts";
+import { within } from "../../../designer/edit.ts";
+import { IconButton } from "../../actions/icon-button/index.ts";
+import { Segmented } from "../../forms/segmented/index.ts";
+import { arrowUp } from "../../../icons/glyphs/arrowUp.ts";
+import { copy as copyIcon } from "../../../icons/glyphs/copy.ts";
+import { trash } from "../../../icons/glyphs/trash.ts";
+import { code as codeIcon } from "../../../icons/glyphs/code.ts";
+import { undo as undoIcon } from "../../../icons/glyphs/undo.ts";
+import { redo as redoIcon } from "../../../icons/glyphs/redo.ts";
+import { monitor } from "../../../icons/glyphs/monitor.ts";
+import { phone } from "../../../icons/glyphs/phone.ts";
+import { columns } from "../../../icons/glyphs/columns.ts";
+import { play } from "../../../icons/glyphs/play.ts";
+import { designKey, type Designer, type DesignDrop } from "./designer.ts";
+
+/** A device width: "fill" uses the canvas width; a number is CSS px (with its height for the frame). */
+export interface DesignDevice { id: string; label: string; width: number | "fill"; height?: number; icon?: unknown }
+export const DEVICES: readonly DesignDevice[] = [
+  { id: "desktop", label: "Masaüstü", width: "fill", icon: monitor },
+  { id: "tablet", label: "Tablet", width: 820, height: 1180, icon: columns },
+  { id: "phone", label: "Telefon", width: 390, height: 844, icon: phone },
+];
+
+export interface DesignCanvasProps {
+  /** The designer (createDesigner). @tr Tasarımcı (createDesigner). */
+  designer: Designer;
+  /** The page: a same-origin iframe running the app, or an element holding it; built with source marks. @tr Sayfa: uygulamayı çalıştıran aynı kökenli bir iframe ya da onu tutan bir öğe; kaynak işaretleriyle derlenmiş. */
+  content: Element | null;
+  /** The file's name in the source marks (default: the file's path without the leading "/"). @tr Kaynak işaretlerindeki dosya adı (varsayılan: başındaki "/" olmadan dosya yolu). */
+  file?: string | undefined;
+  /** Device widths in the bar (default desktop, tablet, phone); false hides the picker. @tr Çubuktaki cihaz genişlikleri (varsayılan masaüstü, tablet, telefon); false seçiciyi gizler. */
+  devices?: readonly DesignDevice[] | false | undefined;
+  /** The bar over the canvas (default true). @tr Tuvalin üstündeki çubuk (varsayılan true). */
+  toolbar?: MaybeFn<boolean | undefined>;
+  /** The quick actions over the selection: parent, duplicate, delete, show code (default true). @tr Seçimin üstündeki hızlı eylemler: üst öğe, çoğalt, sil, kodu göster (varsayılan true). */
+  actions?: MaybeFn<boolean | undefined>;
+  /** Outlines of every element of the file, faint (default false). @tr Dosyanın her öğesinin silik çerçevesi (varsayılan false). */
+  outlines?: MaybeFn<boolean | undefined>;
+  /** The page gets the pointer (clicks, typing) instead of the designer. @tr İşaretçiyi tasarımcı yerine sayfa alır (tıklama, yazma). */
+  interact?: MaybeFn<boolean | undefined>;
+  /** Motion of the outlines (they glide to the new element); false: they jump. Reduced motion is honoured. @tr Çerçevelerin hareketi (yeni öğeye kayarlar); false: atlarlar. Azaltılmış hareket gözetilir. */
+  motion?: boolean | undefined;
+  /** Own texts. @tr Kendi metinlerin. */
+  labels?: { region?: string; empty?: string; interact?: string; parent?: string; duplicate?: string; remove?: string; code?: string; inside?: string } | undefined;
+  /** Extra classes on the root. @tr Köke eklenen sınıflar. */
+  class?: ClassProp;
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/** `<DesignCanvas designer={d} content={iframe} />`. */
+export function DesignCanvas(props: DesignCanvasProps): Element {
+  const d = props.designer;
+  const file = (): string => (props.file ?? d.file.path).replace(/^\/+/, "");
+  const device = signal<DesignDevice>((props.devices || DEVICES)[0]!);
+  const zoom = signal<number | "fit">("fit");
+  const interactOwn = signal(false);
+  const interact = (): boolean => val(props.interact) ?? interactOwn();
+  const editing = signal(false);
+  // what the layer draws, in the view's coordinates
+  const hoverBoxes = signal<readonly Box[]>([]);
+  const selBoxes = signal<readonly { box: Box; label: string; primary: boolean }[]>([]);
+  const dropBox = signal<{ box: Box; place: DesignDrop["place"]; axis: "x" | "y" } | null>(null);
+  const outlineBoxes = signal<readonly Box[]>([]);
+  const tick = signal(0);
+  let view!: HTMLElement, stage!: HTMLElement, dev!: HTMLElement;
+
+  // ---------------------------------------------------------------------------------------------- the page's document
+  const frame = (): HTMLIFrameElement | null => (props.content?.tagName === "IFRAME" ? (props.content as HTMLIFrameElement) : null);
+  const pageDoc = (): Document | null => { const f = frame(); try { return f ? f.contentDocument : props.content?.ownerDocument ?? null; } catch { return null; } };
+  /** A client rect of an element of the page, in the view's coordinates. */
+  const toView = (r: DOMRect): Box => {
+    const v = view.getBoundingClientRect(), f = frame();
+    if (!f) return { x: r.left - v.left, y: r.top - v.top, w: r.width, h: r.height };
+    const fr = f.getBoundingClientRect(), k = fr.width / (f.clientWidth || fr.width || 1);
+    return { x: fr.left - v.left + (f.clientLeft + r.left) * k, y: fr.top - v.top + (f.clientTop + r.top) * k, w: r.width * k, h: r.height * k };
+  };
+  /** A client point over the view → the page's own point. */
+  const toPage = (x: number, y: number): [number, number] => {
+    const f = frame();
+    if (!f) return [x, y];
+    const fr = f.getBoundingClientRect(), k = (f.clientWidth || fr.width) / (fr.width || 1);
+    return [(x - fr.left) * k - f.clientLeft, (y - fr.top) * k - f.clientTop];
+  };
+  const markOf = (x: JsxNode): string => `${file()}:${x.line}:${x.col}`;
+  /** The page's elements drawn by a node (several for a node inside a .map(); a fragment: its children's). */
+  const elementsOf = (x: JsxNode): Element[] => {
+    const doc = pageDoc();
+    if (!doc) return [];
+    if (x.kind === "fragment") return x.items.flatMap(elementsOf);
+    if (x.kind !== "element") return [];
+    return [...doc.querySelectorAll(`[data-m-src="${markOf(x).replace(/["\\]/g, "\\$&")}"]`)];
+  };
+  const boxOf = (els: readonly Element[]): Box[] => els.map((e) => toView(e.getBoundingClientRect())).filter((b) => b.w || b.h);
+  const union = (bs: readonly Box[]): Box | null => {
+    if (!bs.length) return null;
+    const x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y));
+    return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x, h: Math.max(...bs.map((b) => b.y + b.h)) - y };
+  };
+  /** The node of this file drawn at a client point, with its element (outer marks of other files are skipped). */
+  const hit = (cx0: number, cy0: number, skip?: JsxNode | null): { node: JsxNode; el: Element } | null => {
+    const doc = pageDoc();
+    if (!doc) return null;
+    const [px, py] = toPage(cx0, cy0);
+    let el: Element | null = doc.elementFromPoint(px, py);
+    const jd: JsxDoc = untrack(d.doc), f = file();
+    for (; el; el = el.parentElement) {
+      const m = el.getAttribute("data-m-src");
+      if (!m) continue;
+      const r = readMark(m);
+      if (!r || r.file.replace(/^\/+/, "") !== f) continue;
+      const node = r.col ? nodeAt(jd, r.line, r.col) : jd.all.find((x) => x.line === r.line) ?? null;
+      if (!node || (skip && within(node, skip))) continue;
+      return { node, el };
+    }
+    return null;
+  };
+
+  // ---------------------------------------------------------------------------------------------- drawing the layer
+  let queued = false;
+  const redraw = (): void => {
+    if (queued) return;
+    queued = true;
+    measure(() => {
+      queued = false;
+      if (!view?.isConnected) return;
+      const hv = untrack(d.hover), jd = untrack(d.doc);
+      const hn = hv ? atPath(jd, hv) : null;
+      const hb = hn && !untrack(d.drag) ? boxOf(elementsOf(hn)) : [];
+      const sel = untrack(d.selected).map((x, i) => ({ x, i }));
+      const sb = sel.flatMap(({ x, i }) => boxOf(elementsOf(x)).map((box) => ({ box, label: x.name || "<>", primary: i === 0 })));
+      const ob = val(props.outlines) ? jd.all.flatMap((x) => boxOf(elementsOf(x))) : [];
+      mutate(() => { hoverBoxes.set(hb); selBoxes.set(sb); outlineBoxes.set(ob); });
+    });
+  };
+  effect(() => { d.hover(); d.selected(); d.doc(); tick(); val(props.outlines); device(); zoom(); untrack(redraw); });
+
+  // the page changes on its own (a rebuild, an animation, a scroll): watch it
+  let watched: Document | null = null, unwatch = (): void => {};
+  const watch = (): void => {
+    const doc = pageDoc();
+    if (doc === watched) return;
+    unwatch(); watched = doc;
+    if (!doc) return;
+    const win = doc.defaultView;
+    const bump = (): void => { redraw(); };
+    const MO = (win as (typeof globalThis) | null)?.MutationObserver ?? globalThis.MutationObserver;
+    const mo = MO ? new MO(bump) : null;
+    mo?.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-m-src"] });
+    win?.addEventListener("scroll", bump, { capture: true, passive: true });
+    win?.addEventListener("resize", bump);
+    unwatch = () => { mo?.disconnect(); win?.removeEventListener("scroll", bump, { capture: true }); win?.removeEventListener("resize", bump); };
+    redraw();
+  };
+  const f0 = frame();
+  const onLoad = (): void => { watch(); tick.set(untrack(tick) + 1); };
+  f0?.addEventListener("load", onLoad);
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { fit(); redraw(); }) : null;
+  onCleanup(() => { unwatch(); f0?.removeEventListener("load", onLoad); ro?.disconnect(); });
+
+  // ---------------------------------------------------------------------------------------------- device and zoom
+  const scale = signal(1);
+  const fit = (): void => {
+    if (!stage) return;
+    const dv = untrack(device), z = untrack(zoom);
+    if (dv.width === "fill") { scale.set(1); return; }
+    if (z !== "fit") { scale.set(z); return; }
+    const room = stage.clientWidth - 48;
+    scale.set(Math.min(1, room > 0 ? room / dv.width : 1));
+  };
+  effect(() => {
+    const dv = device(), k = scale();
+    untrack(() => {
+      if (!dev) return;
+      const fill = dv.width === "fill";
+      setStyle(dev, { width: fill ? "100%" : `${dv.width}px`, height: fill ? "100%" : `${dv.height ?? 900}px`, scale: fill ? "" : String(k) });
+      dev.classList.toggle("is-device", !fill);
+      redraw();
+    });
+  });
+  effect(() => { device(); zoom(); untrack(fit); });
+
+  // ---------------------------------------------------------------------------------------------- pointer
+  const onMove = (e: PointerEvent): void => {
+    if (untrack(editing)) return;
+    const r = hit(e.clientX, e.clientY);
+    const p = r ? pathOf(untrack(d.doc), r.node) : null;
+    const cur = untrack(d.hover);
+    if ((p?.join(".") ?? "") !== (cur?.join(".") ?? "")) d.hover.set(p);
+  };
+  const onDown = (e: PointerEvent): void => {
+    if (e.button !== 0 || untrack(editing)) return;
+    view.focus({ preventScroll: true });
+    const r = hit(e.clientX, e.clientY);
+    if (!r) { d.select(null); return; }
+    const already = untrack(d.selected).includes(r.node);
+    if (e.shiftKey || e.ctrlKey || e.metaKey) { d.select(r.node, { add: true }); return; }
+    if (!already) d.select(r.node);
+    // a drag moves the element (not a root: it is the page itself)
+    if (d.readonly || !r.node.parent) return;
+    const node = r.node;
+    pointerDrag(e, {
+      threshold: 6,
+      onStart: () => { d.drag.set({ node }); },
+      onMove: (q) => { d.over.set({ x: q.clientX, y: q.clientY }); },
+      onEnd: (_q, cancelled) => {
+        const at = untrack(d.drop);
+        d.drag.set(null); d.over.set(null); d.drop.set(null);
+        if (!cancelled && at) d.commitDrop({ node }, at);
+      },
+    });
+  };
+  // a double click on a text edits it in place
+  const onDbl = (e: MouseEvent): void => {
+    const r = hit(e.clientX, e.clientY);
+    if (!r || d.readonly || !isTextOnly(r.node) || !(r.el instanceof (r.el.ownerDocument.defaultView as typeof globalThis).HTMLElement)) return;
+    const el = r.el as HTMLElement, node = r.node, before = el.textContent ?? "";
+    // the element's text must be the node's (a component may draw more around it)
+    if (before.trim() !== textOf(node) && textOf(node)) return;
+    editing.set(true);
+    el.contentEditable = "plaintext-only";
+    if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
+    el.classList.add("m-dz-editing");
+    el.focus();
+    const sel = el.ownerDocument.getSelection(); const range = el.ownerDocument.createRange(); range.selectNodeContents(el); sel?.removeAllRanges(); sel?.addRange(range);
+    const done = (keep: boolean): void => {
+      el.removeEventListener("keydown", key); el.removeEventListener("blur", blur);
+      el.contentEditable = "inherit"; el.classList.remove("m-dz-editing");
+      editing.set(false);
+      const now = (el.textContent ?? "").trim();
+      if (!keep) { el.textContent = before; return; }
+      if (now !== textOf(node)) { const cur = atPath(untrack(d.doc), pathOf(untrack(d.doc), node)); if (cur) d.setText(cur, now); }
+      view.focus({ preventScroll: true });
+    };
+    const key = (k: KeyboardEvent): void => {
+      if (k.key === "Escape") { k.preventDefault(); done(false); }
+      else if (k.key === "Enter" && !k.shiftKey) { k.preventDefault(); done(true); }
+    };
+    const blur = (): void => done(true);
+    el.addEventListener("keydown", key); el.addEventListener("blur", blur);
+  };
+
+  // a drag in progress (from the palette, the layers or the canvas): where it lands
+  effect(() => {
+    const dr = d.drag(), p = d.over();
+    untrack(() => {
+      if (!dr || !p) { if (untrack(d.drop)) d.drop.set(null); dropBox.set(null); return; }
+      const v = view.getBoundingClientRect();
+      if (p.x < v.left || p.x > v.right || p.y < v.top || p.y > v.bottom) { d.drop.set(null); dropBox.set(null); return; }
+      const at = dropAt(p.x, p.y, dr.node ?? null);
+      d.drop.set(at?.drop ?? null);
+      dropBox.set(at ? { box: at.box, place: at.drop.place, axis: at.axis } : null);
+    });
+  });
+  const axisOf = (el: Element): "x" | "y" => {
+    const p = el.parentElement;
+    if (!p) return "y";
+    const cs = p.ownerDocument.defaultView!.getComputedStyle(p);
+    return (cs.display.includes("flex") && cs.flexDirection.startsWith("row")) || (cs.display.includes("grid") && cs.gridAutoFlow.startsWith("column")) || cs.display === "inline" ? "x" : "y";
+  };
+  /** The drop place under a point: inside a container's middle, else before / after along its parent's flow. */
+  const dropAt = (x: number, y: number, moving: JsxNode | null): { drop: DesignDrop; box: Box; axis: "x" | "y" } | null => {
+    const jd = untrack(d.doc);
+    let r = hit(x, y, moving);
+    if (!r) {
+      const root = jd.roots.find((n) => jd.owners.get(n) === jd.main) ?? jd.roots[0];
+      if (!root) return null;
+      const b = union(boxOf(elementsOf(root)));
+      return b ? { drop: { target: root, place: "inside" }, box: b, axis: "y" } : null;
+    }
+    // inside a .map() or an attribute: land next to the element that holds it
+    while (r && r.node.slot && r.node.parent) {
+      const up: JsxNode = r.node.parent;
+      const els = elementsOf(up);
+      r = els[0] ? { node: up, el: els[0] } : null;
+    }
+    if (!r) return null;
+    const node = r.node, b = toView(r.el.getBoundingClientRect()), v = view.getBoundingClientRect();
+    const px = x - v.left, py = y - v.top, axis = axisOf(r.el);
+    const t0 = axis === "x" ? (px - b.x) / (b.w || 1) : (py - b.y) / (b.h || 1);
+    const container = d.isContainer(node) && (!moving || !within(node, moving));
+    let place: DesignDrop["place"];
+    if (!node.parent) place = "inside";
+    else if (container) place = t0 < 0.22 ? "before" : t0 > 0.78 ? "after" : "inside";
+    else place = t0 < 0.5 ? "before" : "after";
+    if (moving && node === moving) return null;
+    return { drop: { target: node, place }, box: b, axis };
+  };
+
+  // ---------------------------------------------------------------------------------------------- keys
+  const onKey = (e: KeyboardEvent): void => {
+    if (untrack(editing) || (e.target as Element) !== view) return;
+    designKey(d, e);
+  };
+
+  // ---------------------------------------------------------------------------------------------- the view
+  const L = (k: keyof NonNullable<DesignCanvasProps["labels"]>, dflt: () => string): string => props.labels?.[k] ?? dflt();
+  const boxStyle = (el: HTMLElement, b: Box): void => { setStyle(el, { translate: `${Math.round(b.x)}px ${Math.round(b.y)}px`, width: `${Math.round(b.w)}px`, height: `${Math.round(b.h)}px` }); };
+  const boxEl = (cls: string, b: Box, label?: string): Element => {
+    const el = h("div", { class: cls }, label ? h("span", { class: "m-dz-tag" }, label) : null) as HTMLElement;
+    boxStyle(el, b);
+    return el;
+  };
+  const primary = computed(() => d.selected()[0] ?? null);
+  const quick = (): unknown => {
+    const x = primary(), first = selBoxes().find((s) => s.primary);
+    if (!x || !first || val(props.actions) === false || d.readonly) return null;
+    const bar = h("div", { class: "m-dz-quick", role: "toolbar", "aria-label": () => x.name || "<>" },
+      x.parent ? h(IconButton, { icon: arrowUp, size: "sm" as const, variant: "ghost", label: L("parent", () => t`Select the parent`), onClick: () => d.select(x.parent) }) : null,
+      x.parent ? h(IconButton, { icon: copyIcon, size: "sm" as const, variant: "ghost", label: L("duplicate", () => t`Duplicate (Ctrl+D)`), onClick: () => d.duplicate() }) : null,
+      h(IconButton, { icon: codeIcon, size: "sm" as const, variant: "ghost", label: L("code", () => t`Show in code`), onClick: () => d.reveal.set(x) }),
+      x.parent ? h(IconButton, { icon: trash, size: "sm" as const, variant: "ghost", label: L("remove", () => t`Delete (Del)`), onClick: () => d.remove() }) : null,
+    ) as HTMLElement;
+    const b = first.box;
+    setStyle(bar, { translate: `${Math.round(b.x + b.w)}px ${Math.round(Math.max(0, b.y - 34))}px` });
+    return bar;
+  };
+
+  const devices = props.devices === false ? [] : props.devices ?? DEVICES;
+  const toolbarEl = (): unknown => (val(props.toolbar) === false ? null : h("div", { class: "m-dz-bar" },
+    devices.length ? h(Segmented, { size: "sm" as const, label: t`Device`, value: () => device().id, onChange: (id: unknown) => { const x = devices.find((y) => y.id === id); if (x) device.set(x); }, options: devices.map((x) => ({ value: x.id, label: "", title: x.label, icon: x.icon })) }) : null,
+    () => (device().width === "fill" ? null : h(Segmented, { size: "sm" as const, label: t`Zoom`, value: zoom, onChange: (z: unknown) => zoom.set(z as number | "fit"), options: [{ value: "fit", label: t`Fit` }, { value: 0.5, label: "50%" }, { value: 0.75, label: "75%" }, { value: 1, label: "100%" }] })),
+    h("span", { class: "m-dz-fill" }),
+    h(IconButton, { icon: undoIcon, size: "sm" as const, variant: "ghost", label: t`Undo (Ctrl+Z)`, disabled: () => !d.canUndo(), onClick: () => d.undo() }),
+    h(IconButton, { icon: redoIcon, size: "sm" as const, variant: "ghost", label: t`Redo (Ctrl+Shift+Z)`, disabled: () => !d.canRedo(), onClick: () => d.redo() }),
+    props.interact === undefined ? h(IconButton, { icon: play, size: "sm" as const, variant: () => (interactOwn() ? "solid" : "ghost"), "aria-pressed": () => String(interactOwn()), label: L("interact", () => t`Use the page (the designer lets go of the pointer)`), onClick: () => interactOwn.set(!untrack(interactOwn)) }) : null,
+  ));
+
+  const root = h("div", { class: () => cx("m-dz", interact() && "is-interact", props.motion === false && "no-motion", val(props.class)) },
+    toolbarEl(),
+    h("div", { class: "m-dz-viewwrap" },
+      h("div", { class: "m-dz-stage", ref: (x: HTMLElement) => { stage = x; ro?.observe(x); x.addEventListener("scroll", () => redraw(), { passive: true }); } },
+        h("div", { class: "m-dz-device", ref: (x: HTMLElement) => { dev = x; } }, props.content ?? h("p", { class: "m-dz-empty" }, () => L("empty", () => t`The page appears here once it is built.`))),
+      ),
+      h("div", {
+        class: "m-dz-view", tabindex: "0", role: "application",
+        "aria-label": () => L("region", () => t`Design canvas: click to select, double click to edit a text, drag to move; Delete, Ctrl+D, arrows`),
+        ref: (x: HTMLElement) => { view = x; },
+        onPointermove: onMove, onPointerleave: () => d.hover.set(null), onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey,
+        onWheel: (e: WheelEvent) => {
+          // the stage scrolls under the layer; Ctrl+wheel zooms a device
+          if (e.ctrlKey && untrack(device).width !== "fill") { e.preventDefault(); const z = untrack(zoom), cur = z === "fit" ? untrack(scale) : z; zoom.set(Math.min(2, Math.max(0.25, Math.round((cur - Math.sign(e.deltaY) * 0.1) * 100) / 100))); return; }
+          const f = frame(), win = f ? f.contentWindow : null;
+          if (untrack(device).width === "fill" && win) win.scrollBy({ left: e.deltaX, top: e.deltaY }); else stage.scrollBy({ left: e.deltaX, top: e.deltaY });
+        },
+      },
+      () => outlineBoxes().map((b) => boxEl("m-dz-box is-outline", b)),
+      () => hoverBoxes().map((b) => boxEl("m-dz-box is-hover", b)),
+      () => selBoxes().map((s) => boxEl(cx("m-dz-box is-sel", s.primary && "is-primary"), s.box, s.primary ? s.label : undefined)),
+      () => { const x = dropBox(); if (!x) return null; const b = x.box; const el = h("div", { class: cx("m-dz-drop", `is-${x.place}`, `is-${x.axis}`) }, x.place === "inside" ? h("span", { class: "m-dz-tag" }, L("inside", () => t`inside`)) : null) as HTMLElement;
+        const line = x.place === "before" ? (x.axis === "y" ? { x: b.x, y: b.y - 1, w: b.w, h: 2 } : { x: b.x - 1, y: b.y, w: 2, h: b.h }) : x.place === "after" ? (x.axis === "y" ? { x: b.x, y: b.y + b.h - 1, w: b.w, h: 2 } : { x: b.x + b.w - 1, y: b.y, w: 2, h: b.h }) : b;
+        boxStyle(el, line); return el; },
+      quick,
+      ),
+    ),
+  );
+  queueMicrotask(() => { watch(); fit(); });
+  // the page may be swapped (a new iframe document after a reload): look again now and then while shown
+  effect(() => { tick(); untrack(watch); });
+  return root;
+}

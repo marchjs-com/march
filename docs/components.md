@@ -273,6 +273,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | ThemeEditor | experimental | Theme builder: color tokens for light and dark with a WCAG audit, type, shape and motion, a live scoped preview, code / CSS / JSON out. | [ColorPicker](#colorpicker), [EasingCurveEditor](#easingcurveeditor), [Tabs](#tabs), [Segmented](#segmented), [Slider](#slider), [Select](#select), [FontPicker](#fontpicker), [TextInput](#textinput), [Textarea](#textarea), [Toggle](#toggle), Field, [Button](#button), [UndoRedo](#undoredo), [CopyButton](#copybutton), [Badge](#badge), [PanelHeader](#panelheader), [SectionLabel](#sectionlabel), [ListRow](#listrow), [Swatch](#swatch), [Stack](#stack), ThemeSwatch, [CodeView](#codeview), [Alert](#alert), [Card](#card), [Checkbox](#checkbox), [Chip](#chip), [Progress](#progress), [Avatar](#avatar) |
 | ThemeMenu | stable | One top-bar menu for the whole look: light / dark / system, the color theme with live swatches and the accent color. | Dropdown, ThemeSwatch, [OverflowText](#overflowtext), [SectionLabel](#sectionlabel) |
 | TreeEditor | experimental | JSON value as an editable tree: HADİ-colored type badges (click to convert), inline key / value editing, add / duplicate / delete, search, schema checks, own undo history. | [Badge](#badge), [IconButton](#iconbutton), [Toggle](#toggle), [TextInput](#textinput), [SearchBox](#searchbox), [OptionList](#optionlist), [UndoRedo](#undoredo), [Empty](#empty), [EditorFrame](#editorframe), [Popover](#popover) |
+| UiDesigner | experimental | Drag-and-drop page designer for a .tsx file: palette of every component, the real page as the canvas (devices, zoom), layers, a props inspector; every action is a clean edit of the file, hand edits update the design. | [PropertyGrid](#propertygrid), [SearchBox](#searchbox), [Segmented](#segmented), [SectionLabel](#sectionlabel), [OverflowText](#overflowtext), [Empty](#empty), [Badge](#badge), [IconButton](#iconbutton), [Textarea](#textarea) |
 | Wizard | stable | One form split into steps: each step validates its own fields before Next, values survive Back, a later step opens once the ones before it pass. | [Steps](#steps), [Progress](#progress), [Button](#button), [Alert](#alert) |
 
 ### Landing — `march/landing`
@@ -3600,6 +3601,25 @@ Composed of: [StatusDot](#statusdot)
 ```
 
 Full page: src/components/social/typing-indicator/docs.md
+
+## UiDesigner
+
+A drag-and-drop page designer for a `.tsx` file. The canvas is the real page, drawn by its own code (an iframe of the app built with source marks, `data-m-src="file:line:col"`), so what you design is exactly what runs. The palette lists every component (Turkish name with the March name under it, by category, search, favorites, page sections); drag one onto the page or press Enter to add it next to the selection. The layers show the file's element tree; the inspector edits the selected element's props from the same props tables as the API reference and the Options panels.
+
+Composed of: [PropertyGrid](#propertygrid), [SearchBox](#searchbox), [Segmented](#segmented), [SectionLabel](#sectionlabel), [OverflowText](#overflowtext), [Empty](#empty), [Badge](#badge), [IconButton](#iconbutton), [Textarea](#textarea)
+
+```tsx
+import { UiDesigner, createDesigner, propsFromTable } from "march/designer";
+
+const d = createDesigner({
+  file: { path: "src/main.tsx", text: () => $code, set: (t) => ($code = t) },
+  palette: [{ name: "Button", title: "Düğme", category: "actions", from: "march/ui", code: "<Button>Kaydet</Button>" }],
+  props: (name) => propsFromTable(tables[name] ?? []),
+});
+<UiDesigner designer={d} content={previewIframe} categories={{ layout: "Yerleşim", actions: "Eylemler" }} />
+```
+
+Full page: src/components/composite/ui-designer/docs.md
 
 ## UndoRedo
 

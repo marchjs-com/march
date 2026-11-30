@@ -1028,14 +1028,15 @@ class Transformer {
 
   element(tag, isComp, attrs, kids, start) {
     const props = [];
-    // opts.sourceMarks (a tool's build: MarchIDE): every element says where it is written, `data-m-src="App.tsx:12"`
-    // (its file and line), so a press on it in the preview finds the line
+    // opts.sourceMarks (a tool's build: MarchIDE): every element says where it is written, `data-m-src="App.tsx:12:5"`
+    // (its file, line and the column of its `<`), so a press on it in the preview finds the line, and the UI designer
+    // finds the one element of several written on that line
     // (a component: `m:src`, the tool's common prop, puts it on the component's root elements)
     if (this.opts.sourceMarks && start != null && !FLOW_TAGS.has(tag) && !attrs.some((a) => a.name === "data-m-src" || a.name === "m:src")) {
       if (this.lineAt === undefined) { this.lineAt = []; for (let i = this.src.indexOf("\n"); i >= 0; i = this.src.indexOf("\n", i + 1)) this.lineAt.push(i); }
       let lo = 0, hi = this.lineAt.length;
       while (lo < hi) { const m = (lo + hi) >> 1; if (this.lineAt[m] < start) lo = m + 1; else hi = m; }
-      const v = `${this.opts.filename ?? ""}:${lo + 1}`;
+      const v = `${this.opts.filename ?? ""}:${lo + 1}:${start - (lo ? this.lineAt[lo - 1] + 1 : 0) + 1}`;
       attrs = [...attrs, { name: isComp ? "m:src" : "data-m-src", code: JSON.stringify(v), dynamic: false, literal: v }];
     }
     // an icon written by name in an icon prop (`icon="lucide:heart"`, `icon="chevron-down"`): an import of that icon,
