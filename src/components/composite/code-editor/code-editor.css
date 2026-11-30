@@ -60,7 +60,8 @@
 .m-ced-mark.is-warning { text-decoration: underline wavy var(--m-warn); text-underline-offset: .25em; }
 .m-ced-glow { position: absolute; inset: -1px -2px; border-radius: inherit; background: color-mix(in srgb, var(--m-editor-accent) 32%, transparent); opacity: 0; pointer-events: none; }
 /* the foot line: what the owner says, the shortcut hint, the copy button */
-.m-panel-header.m-ced-foot { align-items: center; padding-block: var(--m-space-1); }
+/* one height for every file: a status text, a button or nothing at all never changes it */
+.m-panel-header.m-ced-foot { align-items: center; box-sizing: border-box; block-size: var(--m-ced-foot-h, 2.25rem); min-block-size: var(--m-ced-foot-h, 2.25rem); padding-block: 0; overflow: hidden; }
 .m-ced-msg { display: inline-flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; color: var(--m-muted); }
 .m-ced-msg.is-error { color: var(--m-warn-text); }
 .m-ced-msg-text { min-inline-size: 0; }
