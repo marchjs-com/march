@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "d200fc8b7507eb4a4f810a0c1b84a1c4"
+   "hash": "9b2840f88d0b8ee640f7cc39fc3bb5b6"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -4366,6 +4366,12 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "TS worker: import help for project files and packages"
   }
  ]
 }
