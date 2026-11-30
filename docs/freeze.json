@@ -502,7 +502,7 @@
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "a2a9c087b533f6980bd4c8af7bd6cd1c"
+   "hash": "f075d1e20540794d88f29b548892f8fb"
   },
   "IconTile": {
    "frozen": "2026-11-20",
@@ -4420,6 +4420,12 @@
    "name": "PhoneInput",
    "what": "refresh",
    "reason": "normalizePhone with an ISO country prepended the letters"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "Turkish text of the pack load error"
   }
  ]
 }
