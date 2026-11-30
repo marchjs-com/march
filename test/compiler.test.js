@@ -105,6 +105,15 @@ test("await takes TypeScript's non-null mark as part of its operand", () => {
   assert.match(body("async function Q() { await e\n!f && g() }"), /_\$enter\(_\$o, await _\$leave\(e\)\)\n!f/);
 });
 
+test("await takes a call's TypeScript type arguments as part of its operand (the call is awaited, not the callee)", () => {
+  const out = body("async function P() { const a = await open<\"save\" | \"cancel\">(() => 1, { d: \"cancel\" }); const b = await f<Map<string, number[]>>(x); const c = await o.m<T>(1).then(g); return a < b && await x < y }");
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(open<"save" \| "cancel">\(\(\) => 1, \{ d: "cancel" \}\)\)\)/);
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(f<Map<string, number\[\]>>\(x\)\)\)/);
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(o\.m<T>\(1\)\.then\(g\)\)\)/);
+  // a comparison after an await is no type argument
+  assert.match(out, /_\$enter\(_\$o, await _\$leave\(x\)\) < y/);
+});
+
 test("css extraction, t keys, line numbers preserved", () => {
   const r = compile("const s = css`.a{color:red}`\nconst m = t`Hi ${name}!`\nconst e = <div>\n<b/>\n</div>\nconst after = 1", { runtime: RT });
   assert.equal(r.css, ".a{color:red}");
