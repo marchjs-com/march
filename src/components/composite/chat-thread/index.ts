@@ -82,8 +82,6 @@ export function dayLabel(v: Date | string | number, now = new Date()): string {
 
 /** `<ChatThread messages={$messages} typing={$typing} onReact={react} onReply={(m) => $replyTo = m} />` */
 export function ChatThread(props: ChatThreadProps): Element {
-  const run = (props.runMinutes ?? 5) * 60_000;
-  const days = props.days, jump = props.jump;
   const moves = (): boolean => val(props.motion) !== false;
   const picking = signal<string | null>(null);
   const unseen = signal(0);
@@ -92,6 +90,7 @@ export function ChatThread(props: ChatThreadProps): Element {
 
   const entries = computed((): Entry[] => {
     const list = val(props.messages), group = !!val(props.group), out: Entry[] = [];
+    const run = (props.runMinutes ?? 5) * 60_000, days = props.days;
     let lastDay = "";
     list.forEach((m, i) => {
       const d = new Date(m.time), dk = dayKey(d);
@@ -118,7 +117,7 @@ export function ChatThread(props: ChatThreadProps): Element {
 
   const row = (e: () => Entry): unknown => {
     const first = untrack(e);
-    if (first.day !== undefined) return h("div", { class: "m-chat-day", role: "separator" }, h("span", null, typeof days === "function" ? days(first.date as Date) : () => e().day ?? ""));
+    if (first.day !== undefined) return h("div", { class: "m-chat-day", role: "separator" }, h("span", null, typeof props.days === "function" ? props.days(first.date as Date) : () => e().day ?? ""));
     const m = (): ChatMessage => e().m as ChatMessage;
     const fresh = ready && !seen.has(first.key);
     seen.add(first.key);
@@ -169,8 +168,8 @@ export function ChatThread(props: ChatThreadProps): Element {
   h(For as never, { each: entries, key: "key", children: (e: () => Entry) => row(e) }),
   h("div", { class: "m-chat-typing" }, h(TypingIndicator, { names: () => val(props.typing) ?? [] })),
   // "N new": a pill Button that floats over the end of the log
-  () => (unseen() && jump !== false ? withColor(h(Button, {
-    variant: "primary", shape: "pill", class: "m-chat-jump", icon: typeof jump === "function" ? null : arrowDown, onClick: () => toBottom(true) }, typeof jump === "function" ? jump(unseen()) : t`${unseen()} new`), props.jumpColor ?? "brand-blue") : null)) as HTMLElement;
+  () => { const jump = props.jump; return unseen() && jump !== false ? withColor(h(Button, {
+    variant: "primary", shape: "pill", class: "m-chat-jump", icon: typeof jump === "function" ? null : arrowDown, onClick: () => toBottom(true) }, typeof jump === "function" ? jump(unseen()) : t`${unseen()} new`), props.jumpColor ?? "brand-blue") : null; }) as HTMLElement;
   // pinned to the end until the reader scrolls up (80px of slack); back at the end nothing is unseen
   stick = stickToBottom(root, { threshold: 80, onChange: (pinned) => { if (pinned) unseen.set(0); } });
   return root;

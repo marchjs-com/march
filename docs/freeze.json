@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "d200fc8b7507eb4a4f810a0c1b84a1c4"
+   "hash": "663aa247ab2dc22163db7e6eeafca953"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -145,7 +145,7 @@
    "paths": [
     "src/components/composite/chat-thread"
    ],
-   "hash": "18ef28f4f2114d78ac4b119ba4fe0386"
+   "hash": "f58c929e46f655e66d35b277b69e8727"
   },
   "Checkbox": {
    "frozen": "2026-11-20",
@@ -229,7 +229,7 @@
    "paths": [
     "src/components/composite/color-picker"
    ],
-   "hash": "ad46bacbc595939669c94422cedc747a"
+   "hash": "ab4c029fa160e82255d25532294c7469"
   },
   "Combobox": {
    "frozen": "2026-11-20",
@@ -460,7 +460,7 @@
    "paths": [
     "src/components/composite/gradient-editor"
    ],
-   "hash": "1e007021f0ce3bdcb5bd47e3f72b6a8e"
+   "hash": "86a5f534aba4dde5628240e2396b3352"
   },
   "Grid": {
    "frozen": "2026-11-20",
@@ -705,7 +705,7 @@
    "paths": [
     "src/components/composite/network-throttle"
    ],
-   "hash": "f1b878c5c791ba1d88ce6ae863f7aa69"
+   "hash": "678fa524867456a81381c60651fa4ce4"
   },
   "Newsletter": {
    "frozen": "2026-11-20",
@@ -1174,7 +1174,7 @@
    "paths": [
     "src/components/composite/terminal"
    ],
-   "hash": "5bf6b44e93ed138a4ad441b21e1278c6"
+   "hash": "0a0ae61c0b7870eab40b3da4f579e1e9"
   },
   "Testimonials": {
    "frozen": "2026-11-20",
@@ -1202,7 +1202,7 @@
    "paths": [
     "src/components/composite/theme-editor"
    ],
-   "hash": "c5687c6c5e7613f99bd178761da40f26"
+   "hash": "0cafd0e824a001b316fe343766d804b7"
   },
   "ThemeMenu": {
    "frozen": "2026-11-20",
@@ -1272,7 +1272,7 @@
    "paths": [
     "src/components/composite/tree-editor"
    ],
-   "hash": "ce1dacde2ed77ac0ebe1ca702937c42d"
+   "hash": "2d0e135f72b963e25d6210005cf513fc"
   },
   "TreeView": {
    "frozen": "2026-11-20",
@@ -4726,6 +4726,60 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ColorPicker",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "GradientEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NetworkThrottle",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Terminal",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TreeEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
   }
  ]
 }

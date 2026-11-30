@@ -115,18 +115,37 @@ const colorsOf = (c: ThemeColors): DraftColors => {
   };
 };
 
-/** A draft of a theme definition (a built-in preset or your own). */
+/** A draft of a theme definition (a built-in preset or your own); its extra tokens (draftTokens) are read back. */
 export function draftFromTheme(def: ThemeDef): ThemeDraft {
+  const k = def.tokens ?? {};
+  // a token in px (rem × 16, ms as is), or `d` when the theme does not set it
+  const n = (name: string, d: number): number => { const v = parseFloat(k[name] ?? ""); return Number.isFinite(v) ? (/rem$/.test(k[name]!) ? v * 16 : v) : d; };
+  const r2 = (x: number): number => Math.round(x * 100) / 100;
+  const density: Density = def.style?.density ?? ((["compact", "comfortable"] as const).find((x) => spaceTokens(4, x)["control-h"] === k["control-h"]) ?? "normal");
+  const md = n("text-md", 0), shadow = /^none$/.test(k["shadow-1"] ?? "") ? 0 : parseFloat(/\/\s*([\d.]+)\)/.exec(k["shadow-1"] ?? "")?.[1] ?? "") / SHADOW_ALPHA[0]![0]!;
   return {
     id: def.id, name: def.name, ...(def.description ? { description: def.description } : {}), base: def.id,
     light: colorsOf(def.alwaysDark ? def.dark : def.light), dark: colorsOf(def.dark),
-    type: { ...DEFAULT_TYPE, body: def.font, display: def.display, displayWeight: def.displayWeight ?? 700 },
-    shape: { ...DEFAULT_SHAPE, radius: def.radius, density: def.style?.density ?? "normal", border: def.style?.borderWidth ?? 1 },
+    type: {
+      ...DEFAULT_TYPE, body: def.font, display: def.display, displayWeight: def.displayWeight ?? 700, mono: k["font-mono"] ?? DEFAULT_TYPE.mono,
+      base: md ? r2(md) : DEFAULT_TYPE.base, ratio: md && k["text-2xl"] ? Math.round((n("text-2xl", 0) / md) ** (1 / 2.96) * 1000) / 1000 : DEFAULT_TYPE.ratio,
+      leading: n("leading", DEFAULT_TYPE.leading), leadingTight: n("leading-tight", DEFAULT_TYPE.leadingTight),
+      medium: n("weight-medium", DEFAULT_TYPE.medium), semibold: n("weight-semibold", DEFAULT_TYPE.semibold), bold: n("weight-bold", DEFAULT_TYPE.bold),
+    },
+    shape: {
+      ...DEFAULT_SHAPE, radius: def.radius, density, border: def.style?.borderWidth ?? n("border-w", 1),
+      spread: k["radius-3"] && def.radius ? r2(Math.log(n("radius-3", 0) / def.radius) / Math.log(RADIUS_STEPS[2]!)) : 1,
+      space: k["space-1"] ? r2(n("space-1", 0) / parseFloat(spaceTokens(16, density)["space-1"]!)) : DEFAULT_SHAPE.space,
+      shadow: Number.isFinite(shadow) ? r2(shadow) : 1,
+    },
     style: {
       surface: def.style?.surface ?? "soft", glow: def.style?.glow ?? 0, shadowKind: def.style?.shadow ?? "soft", accent: def.style?.accent ?? "solid",
       tracking: def.style?.tracking ?? DEFAULT_STYLE.tracking, iconStroke: def.style?.iconStroke ?? DEFAULT_STYLE.iconStroke,
     },
-    motion: { ...DEFAULT_MOTION },
+    motion: {
+      fast: n("dur-fast", DEFAULT_MOTION.fast), base: n("dur", DEFAULT_MOTION.base), slow: n("dur-slow", DEFAULT_MOTION.slow),
+      ease: k["ease"] ?? DEFAULT_MOTION.ease, easeOut: k["ease-out"] ?? DEFAULT_MOTION.easeOut, easeSpring: k["ease-spring"] ?? DEFAULT_MOTION.easeSpring,
+    },
     ...(def.multicolor ? { multicolor: true } : {}),
   };
 }
