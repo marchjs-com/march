@@ -137,3 +137,24 @@ test("LanguagePicker select: a native select of the languages, a choice applies 
   assert.equal(savedLocale(), "tr");
   dispose();
 });
+
+test("LanguagePicker menu: never breaks a name, sized to its widest name and kept inside the viewport at the end edge", async () => {
+  // a fixed panel near the viewport's end edge took only the width left to that edge: "Deutsc / h", "Almanc / a"
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./language-picker.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const panel = css.match(/\.m-langpick-panel\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(panel, /inline-size:\s*max-content/, "the panel is as wide as its widest name, not the room left to the edge");
+  const names = css.match(/\.m-langpick-panel\s+:is\(\.m-listrow-title,\s*\.m-listrow-sub\)\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(names, /white-space:\s*nowrap/, "a name stays on one line");
+  assert.match(names, /overflow-wrap:\s*normal/, "Menu's wrap (anywhere) does not split a name");
+  // a narrow anchor 4px from the end edge of a 360px viewport, a 150px panel: placed inside, 8px from the edge
+  const { place } = await import("../../../ui/popover.ts");
+  const anchor = { getBoundingClientRect: () => ({ top: 8, bottom: 40, left: 324, right: 356, width: 32, height: 32 }) };
+  const pane = { offsetWidth: 150, offsetHeight: 200, getBoundingClientRect: () => ({ width: 150, height: 200 }), closest: () => null };
+  const de = document.documentElement, had = Object.getOwnPropertyDescriptor(de, "clientWidth");
+  Object.defineProperty(de, "clientWidth", { value: 360, configurable: true });
+  try {
+    const left = parseFloat(place(anchor, pane, "bottom-end").left);
+    assert.ok(left >= 8 && left + 150 <= 360 - 8, `inside the viewport: left ${left}`);
+  } finally { if (had) Object.defineProperty(de, "clientWidth", had); else delete de.clientWidth; }
+});
