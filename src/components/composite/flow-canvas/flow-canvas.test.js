@@ -9,6 +9,26 @@ const { undoStack } = await import("../../../managers/undo/index.ts");
 
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 
+test("flowStatusText: every run state is translated, idle too", async () => {
+  const { flowStatusText } = await import("./index.ts");
+  const { locale, messages } = await import("../../../core/i18n.ts");
+  messages("tr-test", (await import("../../../i18n/tr.ts")).default); // its own locale: the other tests keep theirs
+  const was = locale.peek();
+  locale.set("tr-test");
+  try { assert.equal(flowStatusText("idle"), "beklemede"); assert.equal(flowStatusText("queued"), "sırada"); } finally { locale.set(was); }
+});
+
+test("validateFlow: a loop in a loaded document is reported (its nodes would never run); portPoint of an unknown port is null", async () => {
+  const { portPoint } = await import("./model.ts");
+  const doc = sampleDoc();
+  const loop = { ...doc, edges: [...doc.edges, { id: "back", from: "check.yes", to: "customer.in" }] };
+  assert.deepEqual(validateFlow(doc, sampleTypes), [], "the sample has no loop");
+  assert.equal(validateFlow(loop, sampleTypes).length, 1, "the back edge itself is valid: the one message is the loop");
+  const flow = createFlow({ types: sampleTypes, doc, undo: false });
+  assert.ok(portPoint(flow, "hook.out", "out"));
+  assert.equal(portPoint(flow, "hook.nope", "out"), null);
+});
+
 test("FlowCanvas model: JSON round trip, readable edges, validation", () => {
   const flow = createFlow({ types: sampleTypes, doc: sampleDoc() });
   const doc = flow.toJSON();

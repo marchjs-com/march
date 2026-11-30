@@ -5,6 +5,7 @@ const { document } = installDom({ url: "http://localhost/" });
 const { h, render } = await import("../../../index.ts");
 const E = await import("./engine.ts");
 const { NetworkThrottle, formatSpeed, throttleLabel } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
 
 const fakeFetch = async () => new Response("x".repeat(20_000), { status: 200 });
 
@@ -47,6 +48,28 @@ test("installThrottle: only the scope's calls are slowed; uninstall restores fet
   E.setThrottle(null); E.setThrottleScope(null);
 });
 
+test("throttledLoad: a load outside the scope does not wait", async () => {
+  E.setThrottle({ latency: 200 }); E.setThrottleScope(() => false);
+  const t0 = performance.now();
+  await E.throttledLoad(async () => 1);
+  assert.ok(performance.now() - t0 < 100);
+  E.setThrottle(null); E.setThrottleScope(null);
+});
+
+test("NetworkThrottle: the value signal follows setThrottle() from elsewhere, and the network follows the signal", async () => {
+  E.setThrottle(null);
+  const { signal } = await import("../../../index.ts");
+  const value = signal({});
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(NetworkThrottle, { value, gauge: false, requests: false }), host);
+  E.setThrottle({ latency: 300 });
+  await new Promise((r) => setTimeout(r, 80));
+  assert.deepEqual(value(), { latency: 300 });
+  value.set({ down: 400, up: 400, latency: 2000 });
+  assert.deepEqual(E.getThrottle(), { down: 400, up: 400, latency: 2000 });
+  dispose(); host.remove(); E.setThrottle(null);
+});
+
 test("throttledLoad: a lazy chunk waits as a request would", async () => {
   E.setThrottle({ latency: 120 });
   const t0 = performance.now();
@@ -63,12 +86,15 @@ test("NetworkThrottle: presets set the network, the label follows, the parts can
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => h(NetworkThrottle, {}), host);
   const chip = (re) => [...host.querySelectorAll(".m-nt-presets button")].find((b) => re.test(b.textContent));
-  chip(/Yavaş 3G/).click();
+  chip(/Yavaş 3G|Slow 3G/).click();
   assert.deepEqual(E.getThrottle(), { down: 400, up: 400, latency: 2000 });
-  assert.equal(throttleLabel(), "Yavaş 3G");
+  const was = locale.peek();
+  locale.set("en"); assert.equal(throttleLabel(), "Slow 3G", "English source labels");
+  locale.set("tr"); assert.equal(throttleLabel(), "Yavaş 3G", "translated");
+  locale.set(was);
   chip(/Çevrimdışı|Offline/).click();
   assert.equal(E.getThrottle().offline, true);
-  chip(/Kısıtsız/).click();
+  chip(/Limit yok|No limit/).click();
   assert.equal(E.throttled(), false);
   assert.equal(formatSpeed(1440), "1.4 Mb/s");
   assert.equal(formatSpeed(null), "∞");
