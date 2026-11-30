@@ -39,7 +39,7 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
   return make(fn, `cubic-bezier(${r(x1)},${r(y1)},${r(x2)},${r(y2)})`);
 }
 
-/** CSS steps(n, position). */
+/** A stepped easing: the value jumps through `n` equal stages instead of gliding (CSS `steps(n, position)`), e.g. for sprite sheets. `position` says where each jump happens (default "end"). */
 export function steps(n: number, pos: "start" | "end" | "jump-start" | "jump-end" | "jump-none" | "jump-both" = "end"): Ease {
   const p = pos === "start" ? "jump-start" : pos === "end" ? "jump-end" : pos;
   const jumps = p === "jump-none" ? n - 1 : p === "jump-both" ? n + 1 : n;
@@ -191,7 +191,7 @@ function parse(s: string): Ease | null {
   return null;
 }
 
-/** Resolve any easing input to an Ease (unknown names fall back to `fallback`). */
+/** Resolve any easing input (a name, a CSS easing string, a function or an Ease) to an Ease: a function of progress with a CSS form when one exists. Unknown or empty input falls back to `fallback` (default "out"). */
 export function ease(input: EaseInput | null | undefined, fallback: EaseInput = "out"): Ease {
   if (input == null || input === "") return input === fallback ? linear : ease(fallback, "linear");
   if (isEase(input)) return input;

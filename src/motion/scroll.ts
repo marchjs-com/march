@@ -6,7 +6,7 @@ import { frame, setStyle, reducedMotion } from "./env.ts";
 
 export interface InViewOptions { once?: boolean; threshold?: number; rootMargin?: string; enter?: (el: Element) => void; leave?: (el: Element) => void; className?: string }
 
-/** Action: calls `enter` (and sets `className`, default "is-visible") when the element scrolls into view. */
+/** Action: adds a class (`className`, default "is-visible") and calls `enter` when the element scrolls into view. Fires once by default; `once: false` keeps watching and calls `leave` when it goes out of view. */
 export function inView(el: Element, raw?: unknown): () => void {
   const o: InViewOptions = raw && typeof raw === "object" ? (raw as InViewOptions) : {};
   const cls = o.className ?? "is-visible";

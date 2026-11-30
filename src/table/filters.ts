@@ -80,7 +80,7 @@ export function optionsOf(col: { options?: OptionsInput | undefined }): FilterOp
   return o.map((x) => (x && typeof x === "object" ? { value: prop(x, "value"), label: (prop(x, "label") as string | undefined) ?? String(prop(x, "value")) } : { value: x, label: String(x) }));
 }
 
-/** True when a filter value means "no filter". */
+/** True when a filter value means "no filter": null, "", an empty list, or a range whose ends are all blank. `false` and `0` are real filters. */
 export function isEmptyFilter(v: unknown): boolean {
   if (v == null || v === "") return true;
   if (Array.isArray(v)) return !v.length;
@@ -99,7 +99,7 @@ const num = (v: unknown): number | null => (v == null || v === "" ? null : Numbe
 const list = (f: unknown): unknown[] => ([] as unknown[]).concat(f);
 interface RangeValue { min?: unknown; max?: unknown; from?: unknown; to?: unknown }
 
-/** Does `row` pass the filter `f` on column `col`? (One row; for many rows use filterFn(col, f) once.) */
+/** Does `row` pass the filter value `f` of column `col`? Check `isEmptyFilter(f)` first; an empty value is not "no filter" here. */
 export function matchFilter<R>(row: R, col: Column<R>, f: unknown): boolean { return filterFn(col, f)(row); }
 
 /** Label of each option value (first wins), or null when the column has no options. */
@@ -143,7 +143,7 @@ export function filterFn<R>(col: Column<R>, f: unknown): (row: R) => boolean {
   }
 }
 
-/** Human text for a filter chip. */
+/** Readable text of a filter value for a chip: `10 – 50`, `≥ 10`, option labels, Yes/No or the quoted text. */
 export function describeFilter(col: { filter?: Column["filter"] | undefined; options?: OptionsInput | undefined }, f: unknown): string {
   const r = f as RangeValue;
   switch (col.filter) {
@@ -172,7 +172,7 @@ export function sortKey(v: unknown): SortKey {
   return d ? d.getTime() : String(v);
 }
 
-/** Stable multi-column sort. Nulls always last. `sort` = [{ key, dir }]. */
+/** Stable sort by one or several columns (`sort` = [{ key, dir }]), returning a new array: numbers, dates and text in the locale's order; empty values always last. */
 export function sortRows<R>(rows: readonly R[], sort: readonly SortSpec[], columns: readonly Column<R>[], locale?: string): readonly R[] {
   const specs: { get: (r: R) => unknown; dir: number }[] = [];
   for (const s of sort) {

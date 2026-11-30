@@ -3,7 +3,7 @@
 import { untrack } from "./reactive.ts";
 import { dicts, missingKeys, fallback, t, messages } from "./i18n.ts";
 
-/** Key a tagged template produces (compiler and tests). */
+/** The message key a tagged template `t`Hi ${x}`` produces ("Hi {0}"): the text with each value replaced by {index}. Used by the compiler and tests. */
 export const tKey = (strings: readonly string[]): string => strings.reduce((acc, s, i) => acc + s + (i < strings.length - 1 ? `{${i}}` : ""), "");
 
 /** Locale whose messages are used when a key is missing in the active one (default "en"). */

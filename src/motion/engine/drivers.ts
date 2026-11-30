@@ -40,7 +40,7 @@ export function defineDriver<T>(name: string, spec: Omit<Driver<T>, "name">): Dr
 }
 
 const kebab = (p: string): string => (p.startsWith("--") ? p : p.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`));
-/** Properties the compositor animates without layout or paint. */
+/** CSS properties the browser animates on the compositor without layout or paint. Others trigger a development warning. */
 export const COMPOSITOR = new Set(["transform", "opacity", "translate", "scale", "rotate", "filter", "backdrop-filter", "backdropFilter"]);
 const warned = new Set<string>();
 
@@ -169,7 +169,7 @@ export const objectDriver: Driver<Record<string, unknown>> = {
   read: (t, p) => t[p] as Value,
 };
 
-/** The driver for a target: its own, then custom drivers, then dom, then object. */
+/** The driver that reads and writes a target: its own, then custom ones (defineDriver), then the DOM driver for elements, then the plain-object driver (so it never fails). `animate()` calls it for you. */
 export function driverFor(target: unknown): Driver {
   const own = target && typeof target === "object" ? (target as { [DRIVER]?: Driver })[DRIVER] : undefined;
   if (own) return own;

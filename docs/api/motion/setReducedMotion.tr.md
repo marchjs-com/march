@@ -30,17 +30,13 @@ Yok (`void`).
 
 ```tsx
 import { setReducedMotion, reducedMotion } from "march/motion";
-import { Switch } from "march/ui";
+import { Toggle } from "march/ui";
 
 function MotionSetting() {
   // start from what the app currently does
   let $reduce = reducedMotion();
-  const change = (on: boolean) => {
-    $reduce = on;
-    // an explicit choice wins over the system preference
-    setReducedMotion(on);
-  };
-  return <Switch checked={$reduce} onChange={change} label="Reduce motion" />;
+  // an explicit choice wins over the system preference
+  return <Toggle bind:value={$reduce} label="Reduce motion" onChange={(on) => setReducedMotion(on)} />;
 }
 ```
 

@@ -45,7 +45,7 @@ const columns: Column<Task>[] = [{ key: "title" }, { key: "due" }, { key: "prior
 
 // priority high to low, then title A-Z
 sortRows(tasks, [{ key: "priority", dir: "desc" }, { key: "title", dir: "asc" }], columns, "en");
-// Écrire, Task 10, task 2   (öncelik 2 önce; "É" "e" ile sıralanır, "T"den önce; öncelik 1 en sonda)
+// Écrire, Task 10, task 2   (priority 2 first; "É" sorts with "e", before "T"; priority 1 last)
 
 // null due dates stay last even when descending
 sortRows(tasks, [{ key: "due", dir: "desc" }], columns);

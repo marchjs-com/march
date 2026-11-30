@@ -207,7 +207,10 @@ function merge(t: Record<string, unknown>, p: Record<string, unknown>): void {
 /** The underlying plain object (no tracking, no events). */
 export function unwrap<T>(s: T): T { return raw(s); }
 
-/** Listen to every change at or below `node` (a store or any nested object/array of it). Returns unsubscribe. */
+/**
+ * Calls `fn` after every change at or below `node` (a store or a nested object or array of it), with no path filter.
+ * Batched writes arrive as one `batch` event. Returns the unsubscribe function.
+ */
 export function subscribe(node: object, fn: Listener): () => void {
   const m = metaOfProxy(node);
   const l = { prefix: m.path, pattern: null, fn };
@@ -215,7 +218,10 @@ export function subscribe(node: object, fn: Listener): () => void {
   return () => m.root.listeners.delete(l);
 }
 
-/** Listen to a path (relative to `node`): "cart.items", "users.*.name", "logs.**". Type-checked against the store. */
+/**
+ * Calls `fn` when a path (relative to `node`) changes: `"cart.items"`, `"users.*.name"` (`*` is one segment), `"logs.**"`
+ * (`**` is everything below). The path is type-checked against the store. Returns the unsubscribe function.
+ */
 export function on<T extends object, P extends Path<T>>(node: T, path: P, fn: (event: StoreEvent & { value?: PathValue<T, P> }) => void): () => void {
   const m = metaOfProxy(node);
   const pattern = [...m.path, ...String(path).split(".")];
@@ -224,10 +230,16 @@ export function on<T extends object, P extends Path<T>>(node: T, path: P, fn: (e
   return () => m.root.listeners.delete(l);
 }
 
-/** A derived value (computed): `const total = derive(() => app.cart.items.reduce(…))`. */
+/**
+ * A value calculated from store data or signals and recalculated only when what it read changes (a computed). Call the
+ * result to read it: `const total = derive(() => app.cart.items.length); total()`.
+ */
 export function derive<T>(fn: () => T): () => T { return computed(fn) as unknown as () => T; }
 
-/** Deeply frozen plain copy of a store node (safe to keep, compare or serialize). */
+/**
+ * A deeply frozen, plain copy of a store node as it is now: detached from the store, safe to keep, compare or send.
+ * Values must be cloneable (no functions).
+ */
 export function snapshot<T>(node: T): Readonly<T> {
   const copy = structuredClone(untrack(() => raw(node)));
   return deepFreeze(copy) as Readonly<T>;
@@ -237,7 +249,10 @@ function deepFreeze<T>(v: T): T {
   return v;
 }
 
-/** Read-only view: reads stay reactive; writes throw. */
+/**
+ * A live read-only view of a store node: reads stay reactive and see later changes, assignments and `delete` throw a
+ * `TypeError`. Array methods such as `push` are not blocked.
+ */
 export function readonly<T extends object>(node: T): Readonly<T> {
   const r = raw(node);
   const hit = READONLY.get(r);
@@ -251,7 +266,10 @@ export function readonly<T extends object>(node: T): Readonly<T> {
   return p as Readonly<T>;
 }
 
-/** Save a store node to localStorage (debounced) and load it back now. Errors (private mode, quota) are ignored. */
+/**
+ * Loads a store node from `localStorage` now (deep-merged over its defaults) and saves it again `delay` ms (default 200)
+ * after each change. Only JSON data survives; storage errors (private mode, quota) are ignored. Returns a stop function.
+ */
 export function persist<T extends object>(node: T, key: string, { storage = globalThis.localStorage, delay = 200 }: { storage?: Storage; delay?: number } = {}): () => void {
   try {
     const saved = storage?.getItem(key);
@@ -266,7 +284,10 @@ export function persist<T extends object>(node: T, key: string, { storage = glob
 }
 
 export interface History { undo(): void; redo(): void; canUndo(): boolean; canRedo(): boolean; clear(): void; dispose(): void }
-/** Undo/redo for a store node (snapshot per change group). */
+/**
+ * Undo and redo for a store node: it keeps a copy of the node after every change (a `batch` is one step), up to `limit`
+ * (default 100) steps. `canUndo()` and `canRedo()` are reactive; `dispose()` stops it.
+ */
 export function history<T extends object>(node: T, { limit = 100 }: { limit?: number } = {}): History {
   const past: unknown[] = [structuredClone(raw(node))];
   const future: unknown[] = [];
@@ -301,5 +322,8 @@ export function history<T extends object>(node: T, { limit = 100 }: { limit?: nu
   };
 }
 
-/** Development change log of a store (last 1000 changes; empty in production). */
+/**
+ * The recent change log of a whole store (`path`, `op`, `value`, `old` per change), kept only in development: between
+ * 1000 and 2000 entries are retained, and the array is empty in production.
+ */
 export function storeLog(node: object): readonly Change[] { return metaOfProxy(node).root.log ?? []; }

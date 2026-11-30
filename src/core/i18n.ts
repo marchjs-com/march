@@ -127,8 +127,11 @@ function options(body: string): Map<string, string> {
   return out;
 }
 
-/** Format an ICU-style message with values. Apostrophes are literal (no ICU quoting: Turkish/English text uses them). Supports {x}, {n, plural, …} (with #, =N, offset-less), {s, select, …},
- *  {n, number[, percent|integer|currency/XXX]}, {d, date[, short|medium|long]}, {d, time}. */
+/**
+ * Fill an ICU-style message with values and return the text. Understands {x}, {n, plural, =0 {..} one {# ..} other {..}},
+ * {n, selectordinal, ...}, {s, select, a {..} other {..}}, {n, number[, percent|integer|currency/XXX]} and
+ * {d, date|time[, short|medium|long|full]}. Apostrophes are literal (no ICU quoting). `loc` defaults to the active locale.
+ */
 export function format(msg: string, vals: Record<string, unknown>, loc: string = untrack(locale)): string {
   let out = "";
   for (let i = 0; i < msg.length; i++) {

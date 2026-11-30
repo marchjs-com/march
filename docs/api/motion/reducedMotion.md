@@ -30,14 +30,13 @@ the engine uses an untracked read internally.
 import { reducedMotion, animate } from "march/motion";
 
 function Welcome() {
+  // an action: skip the decorative wave for people who asked for less motion
   const wave = (el: HTMLElement) => {
-    // skip the decorative wave for people who asked for less motion
-    if (reducedMotion()) return;
-    animate(el, "wobble");
+    if (!reducedMotion()) animate(el, "wobble");
   };
   return (
     <p>
-      Welcome back <span ref={wave}>👋</span>
+      Welcome back <span use:wave>👋</span>
       {reducedMotion() ? <small> (animations are reduced)</small> : null}
     </p>
   );

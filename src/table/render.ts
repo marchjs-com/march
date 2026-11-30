@@ -131,7 +131,8 @@ function useLayout<R>(props: TableProps<R>): () => "cards" | "table" {
 }
 
 /**
- * Data table. Accepts every createTable() option (or a ready `table`), plus: selectable, bulkActions, rowActions,
+ * Accessible data table: sortable headers, search, filters, paging, optional selection, row actions, expandable rows, inline
+ * edit and CSV/JSON export; cards on small screens. Accepts every createTable() option (or a ready `table`), plus: selectable, bulkActions, rowActions,
  * rowActionsInline, onRowClick, expand, empty, caption, layout ("auto"|"table"|"cards"), cardBreakpoint, height,
  * rowHeight, overscan, pageSizes, toolbar, exportable, searchDelay, rowClass, resizable, reorderable.
  */

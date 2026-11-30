@@ -67,7 +67,7 @@ export type Build = (s: SplitText, tl: Playback, r: Resolved) => void | (() => v
 const STAGGER: Record<SplitBy, number> = { char: 30, word: 90, line: 160 };
 const running = new WeakMap<Element, TextAnimation>();
 
-/** Stagger ranks for n parts. */
+/** Stagger ranks for n parts: part i starts at `rank[i] * stagger`. `from` picks where the sequence starts. */
 export function order(n: number, from: StaggerFrom = "start"): number[] {
   const r = Array.from({ length: n }, (_, i) => i);
   if (from === "end") return r.map((i) => n - 1 - i);

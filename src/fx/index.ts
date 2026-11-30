@@ -106,7 +106,10 @@ export function Particles(props: Props): HTMLCanvasElement {
   return canvas;
 }
 
-/** Animated, blurred color blobs behind content. `<Aurora colors={["#6d5dfc", "#22d3ee", "#a3e635"]} />` */
+/**
+ * Slowly drifting, heavily blurred colour blobs that fill the positioned parent behind your content (up to four
+ * `colors`). `<Aurora colors={["#6d5dfc", "#22d3ee", "#a3e635"]} />`
+ */
 export function Aurora(props: Props): HTMLElement {
   const colors = Array.isArray(props["colors"]) ? (props["colors"] as unknown[]).map(String) : ["#6d5dfc", "#22d3ee", "#a3e635"];
   const el = h("div", { class: ["m-aurora", props["class"]], "aria-hidden": "true" },
@@ -114,7 +117,10 @@ export function Aurora(props: Props): HTMLElement {
   return el;
 }
 
-/** Pointer-following radial light on an element (sets --m-spot-x/--m-spot-y). `use:spotlight` */
+/**
+ * Action: a soft light under the mouse pointer on an element, drawn with CSS from the variables `--m-spot-x` and
+ * `--m-spot-y` that it updates on `pointermove`. `<div use:spotlight>`
+ */
 export function spotlight(el: Element): () => void {
   const h2 = el as HTMLElement;
   el.classList.add("m-spotlight");
@@ -125,7 +131,10 @@ export function spotlight(el: Element): () => void {
   return listen(h2, { pointermove: move });
 }
 
-/** Confetti burst from a point (defaults to the screen center). Removes its canvas when done. */
+/**
+ * A confetti burst from a point (`x`, `y`; default the window centre) that falls with gravity and fades. Resolves when
+ * it is over and its canvas is removed; does nothing with reduced motion. `await confetti({ count: 160, spread: 60 })`
+ */
 export function confetti({ x, y, count = 120, colors = ["#6d5dfc", "#3b82f6", "#22d3ee", "#a3e635", "#f59e0b", "#ef4444"], spread = 70 }: { x?: number; y?: number; count?: number; colors?: string[]; spread?: number } = {}): Promise<void> {
   const doc = globalThis.document;
   if (!doc || reducedMotion()) return Promise.resolve();
@@ -155,7 +164,10 @@ export function confetti({ x, y, count = 120, colors = ["#6d5dfc", "#3b82f6", "#
   });
 }
 
-/** Grain overlay wrapper: `<Noise>…</Noise>` (uses .m-noise). */
+/**
+ * A `div` with a faint film-grain texture over its background. Needs `march/motion/motion.css` (the `.m-noise`
+ * class). `<Noise class="card">…</Noise>`
+ */
 export function Noise(props: Props): HTMLElement {
   return h("div", { class: ["m-noise", props["class"]] }, () => props["children"]) as HTMLElement;
 }

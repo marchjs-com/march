@@ -25,7 +25,7 @@ export function defaultAlign(d: { type?: string; format?: unknown; filter?: unkn
   return NUMERIC.has(String(d.type ?? "")) || NUMERIC.has(fmt) || d.filter === "range" || d.filter === "dateRange" ? "end" : "start";
 }
 
-/** Normalize one column definition. */
+/** Turn a column written as a key, an object or a schema column into the full column a table uses (label, sortable, searchable, align, filter filled in). */
 export function column<R = Row>(c: ColumnInput<R>): TableColumn<R> {
   const d = (typeof c === "string" ? { key: c } : c) as Column<R>;
   const filter = d.filter === true ? "text" : d.filter ?? null;
@@ -56,7 +56,10 @@ export type ParamNames =
   | { [param: string]: string | null | false | ((value: unknown, params: Record<string, unknown>) => Record<string, unknown>) | undefined };
 
 const DEFAULT_NAMES: Record<string, string> = { page: "page", size: "size", offset: "offset", cursor: "cursor", sort: "sort", filters: "filters", search: "search" };
-/** Rename / drop / transform server params: `{ size: "limit", offset: "skip", page: null, sort: (s) => ({ order: … }) }`. */
+/**
+ * Adapt the table's server params (page, size, offset, cursor, sort, filters, search) to the names your API expects:
+ * `{ size: "limit", offset: "skip", page: null, sort: (s) => ({ order: … }) }`. `createTable` calls it for `source`.
+ */
 export function mapParams(p: Record<string, unknown>, names?: ParamNames, cursorMode?: boolean): Record<string, unknown> {
   if (typeof names === "function") return names(p);
   const out: Record<string, unknown> = {};
@@ -335,8 +338,9 @@ const EMPTY_COLS = (): ColState => ({ order: [], hidden: {}, widths: {}, pins: {
 const keyStr = (c: { key?: string | undefined }): string => String(c.key);
 
 /**
- * Headless table. Options: rows | source, columns | schema, rowKey ("id"), pageSize (25), pageSizes, paging (true | false |
- * "cursor"), paramNames, sort, filters, search, storageKey, urlKey, urlDelay, virtual (true | "auto"), virtualThreshold,
+ * Headless table state: data (client `rows` or server `source`), sorting, filters, search, paging, selection, inline edit,
+ * column layout, saved views, URL sync and export; `<Table>` renders it. Options: rows | source, columns | schema, rowKey
+ * ("id"), pageSize (25), paging (true | false | "cursor"), paramNames, sort, filters, search, storageKey, urlKey, urlDelay, virtual (true | "auto"), virtualThreshold,
  * onEdit, exportAll, filename, queryKey, loading, error.
  */
 export function createTable<R = Row>(o: TableOptions<R> = {}): TableState<R> {

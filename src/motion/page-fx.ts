@@ -80,7 +80,7 @@ export const cube: PageVariant = make("cube", (side, dir, rtl) => {
   ];
 });
 
-/** A card flips over: the old page turns away, the new one is its back side. */
+/** Page transition: a card flips over (the old page turns away, the new one is its back side). Register with `usePageTransitions(flipPage)`, then use `meta.transition: "flip"`. */
 export const flip: PageVariant = make("flip", (side, dir, rtl) => {
   const k = sgn(dir, rtl);
   if (side === "out") return [
@@ -153,7 +153,7 @@ export const morphPage: PageVariant = make("morph", (side, dir) => {
   return pair(side, dir, [{ clipPath: from, opacity: 0.6 }, { offset: 0.35, opacity: 1 }, { clipPath: "inset(0% 0% 0% 0% round 0px)", opacity: 1 }]);
 });
 
-/** Every variant above. */
+/** Every page transition variant of this module, in a fixed order: pass them to `usePageTransitions(...PAGE_VARIANTS)` or list them by `name`. */
 export const PAGE_VARIANTS: readonly PageVariant[] = [circle, wipe, stack, cube, flip, zoomThrough, curtain, blinds, pixelDissolve, morphPage];
 
 // "Stop all" during a swap would freeze its snapshot layers on screen (a View Transition ends only when its

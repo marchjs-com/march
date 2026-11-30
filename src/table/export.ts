@@ -10,7 +10,7 @@ export function rawValue(v: unknown): unknown {
   return v;
 }
 
-/** Quote one CSV field (RFC 4180). With `safe`, text starting with = + - @ is prefixed so spreadsheets do not run it. */
+/** One value as one CSV cell: quoted when needed (RFC 4180). With `safe` (default), text starting with = + - @ gets a leading ' so spreadsheets do not run it as a formula. */
 export function csvField(v: unknown, separator = ",", safe = true): string {
   let s = String(v ?? "");
   if (safe && /^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s)) s = `'${s}`;
@@ -27,7 +27,7 @@ function cell<R>(row: R, c: Column<R>, formatted: boolean, format: CellFormatter
   return formatted ? format(row, c) : rawValue(valueOf(row, c));
 }
 
-/** Rows to CSV text with the table's columns (formula-safe, optional BOM, formatted or raw values). */
+/** Rows to CSV text, using the columns' keys and labels (formula-safe, optional BOM, raw or formatted values; pass `format: formatValue` for display text). */
 export function toCSV<R>(rows: readonly R[], columns: readonly Column<R>[], opts: CSVOptions<R> = {}): string {
   const { bom = false, formatted = false, separator = ",", eol = "\r\n", header = true, safe = true, format = (r: R, c: Column<R>) => rawValue(valueOf(r, c)) } = opts;
   const cols = exportable(columns);
@@ -37,7 +37,7 @@ export function toCSV<R>(rows: readonly R[], columns: readonly Column<R>[], opts
   return (bom ? String.fromCharCode(0xfeff) : "") + lines.join(eol);
 }
 
-/** JSON array of objects keyed by column key (raw values unless `formatted`). */
+/** Rows to a JSON array of objects keyed by column key (raw values unless `formatted`; `export: false` columns are left out). */
 export function toJSON<R>(rows: readonly R[], columns: readonly Column<R>[], opts: JSONOptions<R> = {}): string {
   const { formatted = false, format = (r: R, c: Column<R>) => rawValue(valueOf(r, c)), space = 2 } = opts;
   const cols = exportable(columns);
@@ -49,7 +49,7 @@ export function toJSON<R>(rows: readonly R[], columns: readonly Column<R>[], opt
   return JSON.stringify(out, null, space);
 }
 
-/** Save text (or a Blob) as a file through a temporary object URL. */
+/** Save text or a Blob as a file on the person's device (a temporary object URL and a clicked download link). Returns the URL, already released. */
 export function download(filename: string, text: string | Blob, type = "text/plain;charset=utf-8"): string {
   const doc = globalThis.document;
   const url = URL.createObjectURL(new Blob([text], { type }));

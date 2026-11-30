@@ -13,8 +13,10 @@ export interface IconDef {
 
 const NS = "http://www.w3.org/2000/svg";
 
-/** Make an icon definition (frozen). `fill: true` draws filled shapes instead of strokes. */
-/** Pure: unused icons are dropped from bundles (esbuild honours @__NO_SIDE_EFFECTS__). */
+/**
+ * Make your own icon: a name plus shapes on a 24x24 grid, frozen. Shapes are path data, "o:cx,cy,r" (circle) or "b:x,y,w,h,rx" (rectangle);
+ * `fill: true` draws them filled instead of stroked. Pure, so unused icons are dropped from bundles.
+ */
 export const defineIcon = /* @__NO_SIDE_EFFECTS__ */ (name: string, d: readonly string[], fill = false): IconDef => Object.freeze({ name, d: Object.freeze([...d]), ...(fill ? { fill } : {}) });
 
 /** Is the value an icon definition (defineIcon)? */
