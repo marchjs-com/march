@@ -66,7 +66,11 @@ const MOVES: Record<Exclude<CheckMarkMotion, "draw">, [Move, Move]> = {
   pop: [{ opacity: [1, 0], transform: ["none", "scale(.6)"] }, { opacity: [0, 1], transform: ["scale(.3)", "none"] }],
 };
 
-/** `<CheckMark value={row.included} />`, `<CheckMark value="partial" text />`, `<CheckMark value={false} variant="soft" label={false} />`, `<CheckMark value={$done} motion="flip" />` */
+/**
+ * The read-only yes / no / partly mark of comparison tables and feature lists (✓, ✕, –), coloured by the value and
+ * carrying the word a screen reader says ("Yes", "No", "Partly"), hidden unless `text` shows it; `motion` animates
+ * a change. `<CheckMark value={row.included} />`
+ */
 export function CheckMark(props: CheckMarkProps): Element {
   const kind = (): Kind => { const v = val(props.value); return v === "partial" ? "partial" : v === false ? "no" : "yes"; };
   const label = (): string | null => {

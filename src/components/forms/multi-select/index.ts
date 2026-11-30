@@ -5,5 +5,5 @@ import { Combobox, type ComboboxProps } from "../combobox/index.ts";
 
 export interface MultiSelectProps<T = unknown> extends ComboboxProps<T> {}
 
-/** Multiple choice with chips; same props as Combobox (static options or async search). Value: array. */
+/** Picks several values shown as chips in one field: a Combobox with `multiple`, over static options or an async search. The value is an array. */
 export const MultiSelect = <T = unknown>(props: MultiSelectProps<T>): unknown => Combobox(extend(props, { multiple: () => true, class: () => cx("m-multiselect", props.class as string) }));

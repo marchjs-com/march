@@ -33,7 +33,10 @@ export interface CornerMarkProps {
   children?: unknown;
 }
 
-/** `<CornerMark icon={video} />`, `<CornerMark corner="bottom-end" icon={plus} variant="solid" color="brand-orange" ring overlap />` */
+/**
+ * A small round, non-interactive mark in a corner of a positioned picture, card or avatar (a video sign, an open arrow,
+ * an add badge); decorative unless it has a `label`. `<CornerMark icon={video} />`
+ */
 export function CornerMark(props: CornerMarkProps): Element {
   const own = props.icon != null ? icon(props.icon, "m-corner-mark-icon") : props.children;
   return h("span", {

@@ -65,7 +65,10 @@ const scrollParent = (el: HTMLElement): HTMLElement => {
 // the row without `render`: the item's title / label / name, or the item as text
 const plainRow = (it: () => unknown): unknown => () => { const x = it() as Record<string, unknown> | null; return String((x && typeof x === "object" ? x.title ?? x.label ?? x.name : x) ?? ""); };
 
-/** `<VirtualList items={$posts} key={(p) => p.id} render={(p) => <PostCard post={p} />} onEndReached={loadMore} />` */
+/**
+ * A long list that keeps only the rows near the viewport in the DOM; rows of any height are measured, the scroll
+ * position stays steady, and `onEndReached` loads more. `render` gets an accessor that follows updates of the same key.
+ */
 export function VirtualList<T>(props: VirtualListProps<T>): Element {
   const estimate = props.estimate ?? 120, overscan = props.overscan ?? 600, gap = props.gap ?? 0;
   const plain = !props.role || props.role === "list";

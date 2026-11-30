@@ -83,7 +83,10 @@ const K = 40;
 const jitterOf = (i: number, seed: number): number => { const s = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return s - Math.floor(s) - 0.5; };
 const hash = (s: string): number => { let x = 7; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 9973; return x; };
 
-/** Quartiles, whiskers (`k` × IQR, or `Infinity` for min / max), outliers and the mean of some values. */
+/**
+ * Summary of a list of numbers as a box plot draws it: count, min, quartiles, median, max, mean, whisker ends (`k` × IQR
+ * beyond the box, `Infinity` for min / max) and the outliers. Returns `null` when no value is finite.
+ */
 export function boxStats(values: readonly number[], k = 1.5): BoxStats | null {
   const s = values.filter((v) => isFinite(v)).sort((a, b) => a - b), n = s.length;
   if (!n) return null;
@@ -95,7 +98,10 @@ export function boxStats(values: readonly number[], k = 1.5): BoxStats | null {
   return { n, min: s[0] as number, q1, median, q3, max: s[n - 1] as number, mean: mean(s), low, high, outliers: s.filter((v) => v < low || v > high) };
 }
 
-/** Box plot / violin plot. */
+/**
+ * Box plot: for each category the quartiles, whiskers, outliers and mean of its raw values, or a violin (a density
+ * silhouette), drawn as an interactive SVG chart.
+ */
 export function BoxPlot<D>(props: BoxPlotProps<D>): Element {
   const size = useSize(props, 640, 280);
   const hidden = signal(new Set<string>()), active = signal(-1);

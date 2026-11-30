@@ -11,9 +11,9 @@ export interface StackProps {
   gap?: number;
   /** "column" (default: one under the other) or "row" (side by side). @tr "column" (varsayılan: alt alta) ya da "row" (yan yana). */
   direction?: "row" | "column";
-  /** Cross-axis alignment: start, center, end, stretch, baseline or between. @tr Çapraz eksende hizalama: start, center, end, stretch, baseline ya da between. */
+  /** Cross-axis alignment (align-items): start, center, end, stretch or baseline (default: stretch in a column, center in a row). @tr Çapraz eksende hizalama (align-items): start, center, end, stretch ya da baseline (varsayılan: sütunda stretch, satırda center). */
   align?: Align;
-  /** Main-axis alignment: start, center, end, stretch, baseline or between. @tr Ana eksende hizalama: start, center, end, stretch, baseline ya da between. */
+  /** Main-axis alignment (justify-content): start, center, end or between (first at the start, last at the end). @tr Ana eksende hizalama (justify-content): start, center, end ya da between (ilki başta, sonuncusu sonda). */
   justify?: Align;
   /** Items wrap onto new lines. @tr Öğeler yeni satırlara kayar. */
   wrap?: boolean;
@@ -25,7 +25,8 @@ export interface StackProps {
   children?: unknown;
   [attr: string]: unknown;
 }
-/** `<Stack gap={3} direction="row" align="center" justify="between" wrap>…</Stack>` (gap = token step 0–8) */
+/** Places its children in a column (default) or a row with an even gap from the spacing tokens (step 0–8), with
+ *  optional alignment and wrapping: `<Stack direction="row" gap={2} justify="between">…</Stack>`. */
 export function Stack(props: StackProps): Element {
   return h(props.as ?? "div", { ...rest(props, ["gap", "direction", "align", "justify", "wrap", "as"]),
     class: () => cx("m-stack", props.direction === "row" && "m-stack-row", `m-gap-${props.gap ?? 3}`, props.wrap && "m-stack-wrap",
@@ -41,7 +42,8 @@ export interface ToolbarProps {
   /** Controls at the start side. @tr Baş taraftaki denetimler. */
   children?: unknown;
 }
-/** Horizontal bar of controls: `<Toolbar label="Filters" end={<Button>…</Button>}>…</Toolbar>` */
+/** A labelled horizontal bar of related controls (role="toolbar"): the children on the start side and an optional
+ *  `end` group pushed to the far end; both wrap when narrow. */
 export function Toolbar(props: ToolbarProps): Element {
   return h("div", { class: () => cx("m-toolbar", val(props.class)), role: "toolbar", "aria-label": () => val(props.label) ?? null },
     h("div", { class: "m-toolbar-start" }, props.children),
@@ -55,7 +57,8 @@ export interface DividerProps {
   /** Extra class on the line. @tr Çizgiye eklenen sınıf. */
   class?: ClassProp;
 }
-/** `<Divider />` or `<Divider label="or" />`; `vertical` for inline separators. */
+/** A thin separating line: a horizontal rule, a rule with a label in the middle ("or"), or a vertical separator
+ *  between items in a row. */
 export function Divider(props: DividerProps = {}): Element {
   if (props.label != null) return h("div", { class: () => cx("m-divider m-divider-label", val(props.class)), role: "separator" }, h("span", {}, () => val(props.label)));
   return h(props.vertical ? "span" : "hr", { class: () => cx("m-divider", props.vertical && "m-divider-v", val(props.class)), role: props.vertical ? "separator" : null, "aria-orientation": props.vertical ? "vertical" : null });

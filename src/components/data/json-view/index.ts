@@ -61,7 +61,8 @@ export interface JsonViewProps {
   /** Extra CSS classes on the tree. @tr Ağaca eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** Collapsible read-only JSON tree: `<JsonView value={obj} open={1} />` (open = initially expanded depth). */
+/** A collapsible, read-only JSON tree for inspecting API responses, settings and logs: coloured values, counts on
+ *  closed objects and arrays, circular references marked. `<JsonView value={obj} open={2} />` */
 export function JsonView(props: JsonViewProps): Element {
   return h("div", { class: () => cx("m-json", val(props.class)) },
     h("ul", { class: "m-json-list m-json-root", "aria-label": () => val(props.label) ?? null }, () => { const v = val(props.value); return untrack(() => jsonNode(null, v, 0, { openDepth: props.open ?? 1, labels: props.labels, arrow: props.arrow, describe: props.describe }, new Set())); }));

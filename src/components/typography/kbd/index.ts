@@ -12,7 +12,10 @@ export interface KbdProps {
   /** Plain key text when `keys` is not given. @tr `keys` verilmediğinde düz tuş metni. */
   children?: unknown;
 }
-/** Keyboard key(s): `<Kbd>Esc</Kbd>`, `<Kbd keys="mod+k" />` → Ctrl+K / ⌘K. */
+/**
+ * A keyboard key or shortcut drawn as a key cap in a real `<kbd>`. With `keys` the shortcut is written for the
+ * platform: `<Kbd keys="mod+k" />` shows ⌘K on a Mac and Ctrl+K elsewhere; `<Kbd>Esc</Kbd>` shows the text as is.
+ */
 export function Kbd(props: KbdProps): Element {
   const cls = (): string => cx("m-kbd", val(props.class));
   if (props.keys) return h("kbd", { class: cls }, () => formatKey(val(props.keys ?? "")));

@@ -89,7 +89,9 @@ interface Arc { a0: number; a1: number; r0: number; r1: number }
 
 const mix = (depth: number): string => `${Math.max(38, 100 - (depth - 1) * 20)}%`;
 
-/** Sunburst chart with drill-in zoom. See docs.md for props. */
+/**
+ * Sunburst chart: a hierarchy drawn as concentric rings, each arc as wide as its value. Click an arc to zoom into that branch.
+ */
 export function SunburstChart<D>(props: SunburstChartProps<D>): Element {
   const size = useSize(props, 340, 340);
   const hidden = signal(new Set<string>()), active = signal<string | null>(null), focus = signal("");

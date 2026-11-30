@@ -56,7 +56,7 @@ export interface NetworkThrottleProps {
 /** "1.4 Mb/s", "400 kb/s", or "∞". */
 export const formatSpeed = (kbps: number | null | undefined): string => (kbps == null || kbps <= 0 ? "∞" : kbps >= 1000 ? `${(kbps / 1000).toFixed(kbps >= 10_000 ? 0 : 1)} Mb/s` : `${Math.round(kbps)} kb/s`);
 const formatBytes = (b: number): string => (b >= 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : b >= 1000 ? `${(b / 1000).toFixed(1)} kB` : `${b} B`);
-/** A short name of the network now ("Hızlı 3G", "1.2 Mb/s · 300 ms", "Çevrimdışı", "Kısıtsız"). */
+/** A short name for a network (default: the one now): the matching preset's label, or "<incoming speed> · <latency> ms" for your own settings. */
 export function throttleLabel(p: NetProfile = getThrottle()): string {
   const pre = presetOf(p);
   if (pre) return pre.id === "offline" ? t`Offline` : pre.label;
@@ -66,7 +66,10 @@ export function throttleLabel(p: NetProfile = getThrottle()): string {
 const toKbps = (v: number): number | null => (v >= 100 ? null : Math.round(20 * Math.pow(5000, v / 100)));
 const fromKbps = (k: number | null | undefined): number => (k == null || k <= 0 ? 100 : Math.max(0, Math.min(99, (Math.log(k / 20) / Math.log(5000)) * 100)));
 
-/** The network speed panel (see the module comment). */
+/**
+ * A panel that makes the page behave as if it were on a slow or offline network: preset or custom speeds and latency, a
+ * gauge and a live waterfall of the requests it slowed. `<NetworkThrottle scope={(stack) => /blob:/.test(stack)} />`
+ */
 export function NetworkThrottle(props: NetworkThrottleProps): Element {
   // the scope is shared by the window: the one before this panel comes back when it goes
   if (props.scope !== undefined) { const before = getThrottleScope(); setThrottleScope(props.scope ?? null); onCleanup(() => setThrottleScope(before)); }

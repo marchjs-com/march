@@ -14,7 +14,7 @@ export interface RadioGroupProps<T = unknown> extends ControlProps<T | null>, Ch
   inline?: boolean | undefined;
 }
 
-/** Radio buttons; value is the chosen option value. Props: options, inline, variant ("segmented" too), colors… */
+/** One choice among options that all stay visible, drawn as radios, chips, cards or joined segments; the value is the chosen option's own value. */
 export function RadioGroup<T = unknown>(props: RadioGroupProps<T>): unknown {
   const [get, set] = model<T | null>(props, null);
   const field = useField();

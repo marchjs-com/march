@@ -29,7 +29,10 @@ export interface TreeProps {
   /** Extra CSS classes on the tree. @tr Ağaca eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** Expandable tree (role=tree; ↑ ↓ move, → opens then enters, ← closes then leaves, Enter selects): `<Tree nodes={files} onSelect={…} />` */
+/**
+ * An expandable tree for small hierarchies known up front (role=tree): ↑ ↓ move, → opens then enters, ← closes then
+ * leaves, Enter or Space selects through `onSelect`. For thousands of nodes or lazy children use TreeView.
+ */
 export function Tree(props: TreeProps): Element {
   const open = signal(new Set(props.expanded ?? []));
   const toggle = (id: string, to?: boolean): void => { open.update((s) => { const n = new Set(s); if (to ?? !n.has(id)) n.add(id); else n.delete(id); return n; }); };

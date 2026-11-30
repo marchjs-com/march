@@ -71,7 +71,10 @@ const TOOLS: readonly (MarkdownTool | "|")[] = ["h2", "h3", "|", "bold", "italic
 // rich view: the RichTextEditor chunk loads the first time it is opened
 const RichView = lazy(() => import("../rich-text-editor/index.ts").then((m) => ({ default: m.RichTextEditor })), { placeholder: "form" });
 
-/** Markdown editor: `<MarkdownEditor bind:value={$md} view="split" />`. */
+/**
+ * Editor for Markdown text: write, preview, split and rich-text views over one string value, with a formatting toolbar, list-aware keys and
+ * Markdown from pasted HTML. `<MarkdownEditor bind:value={$md} view="split" />`.
+ */
 export function MarkdownEditor(props: MarkdownEditorProps): unknown {
   const [get, set] = model(props, "");
   const id = uid("m-mde");

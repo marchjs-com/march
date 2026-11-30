@@ -60,7 +60,8 @@ export function deviceSilhouette(d: DeviceSpec, landscape = false): Element {
 }
 const sizeText = (d: DeviceSpec, land: boolean): string => `${land ? d.height : d.width} × ${land ? d.width : d.height} · ${dprOf(d)}x`;
 
-/** Choose a device (see the module comment). */
+/** A panel for choosing the device to preview on: the DevicePreview catalog and the user's own devices with search,
+ *  groups, portrait / landscape and a form for new devices. Its value is a device id ("" for "fit the panel"). */
 export function DevicePicker(props: DevicePickerProps): Element {
   const [get, set] = model<string>(props, "");
   const land = props.landscape;

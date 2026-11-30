@@ -9,7 +9,7 @@ import { Chevron } from "../../actions/chevron/index.ts";
 export interface DisclosureProps {
   /** The always visible summary line. @tr Her zaman görünen özet satırı. */
   title: unknown;
-  /** Open at first, or a live accessor (default false). @tr Başta açık mı, ya da canlı bir erişimci (varsayılan false). */
+  /** Open or closed (default false). A signal or a reactive accessor (`open={$open}` in JSX) is followed one way; the user's clicks do not write it back (use onToggle). @tr Açık mı kapalı mı (varsayılan false). Bir sinyal ya da reaktif erişimci (JSX'te `open={$open}`) tek yönlü izlenir; kullanıcının tıklaması geri yazmaz (onToggle kullan). */
   open?: boolean | (() => boolean);
   /** Called with the new state when it opens or closes. @tr Açılınca ya da kapanınca yeni durumla çağrılır. */
   onToggle?: Handler<[open: boolean]> | undefined;
@@ -21,7 +21,8 @@ export interface DisclosureProps {
   children?: unknown;
 }
 
-/** A native <details> section with an animated open/close and a summary line. */
+/** A collapsible section on native <details> / <summary>: an always visible title line with a turning chevron and a
+ *  body that opens and closes; keyboard, screen readers and find-in-page work without script. */
 export function Disclosure(props: DisclosureProps): Element {
   const own = props.marker != null && props.marker !== true && props.marker !== false;
   const el = h("details", { class: () => cx("m-disclosure", (own || props.marker === false) && "m-disclosure-no-marker", val(props.class)), open: () => !!read(props.open ?? false) },

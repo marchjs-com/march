@@ -65,7 +65,11 @@ export interface Action<A extends unknown[] = unknown[], R = unknown> {
 
 const errorOf = (e: unknown): { code?: unknown; message?: unknown } => (e != null && typeof e === "object" ? e : {});
 
-/** With `reason`, `fn` receives the reason string as its last argument; `run()` takes the arguments before it. */
+/**
+ * Defines one user command (label, what it does, how it is guarded) that buttons, menus, tables and the command palette
+ * all render the same way: permission check, confirmation, busy state, error toast and undo. With `reason`, `fn`
+ * receives the typed reason as its last argument; `run()` takes the arguments before it.
+ */
 export function action<A extends unknown[], R>(label: MaybeFn<string>, fn: (...args: [...A, string]) => R,
   opts: ActionOptions<A, Awaited<R>, [...A, string]> & { reason: number | ReasonOptions }): Action<A, Awaited<R>>;
 export function action<A extends unknown[], R>(label: MaybeFn<string>, fn: (...args: A) => R, opts?: ActionOptions<A, Awaited<R>>): Action<A, Awaited<R>>;

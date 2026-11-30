@@ -28,7 +28,7 @@ export function updateAt(root: unknown, p: JsonPath, fn: (old: unknown) => unkno
   return o;
 }
 
-/** Remove the entry at `p`. */
+/** A copy of `root` without the entry at `p` (an object key, or an array element: later ones move up). */
 export function removeAt(root: unknown, p: JsonPath): unknown {
   const parent = p.slice(0, -1), k = p[p.length - 1]!;
   return updateAt(root, parent, (c) => {
@@ -44,7 +44,7 @@ export function renameAt(root: unknown, p: JsonPath, to: string): unknown {
   return updateAt(root, parent, (c) => Object.fromEntries(Object.entries(c as Record<string, unknown>).map(([k, v]) => [k === from ? to : k, v])));
 }
 
-/** Insert `value` after `p` (in an array) or after key `p` with `key` (in an object). */
+/** A copy of `root` with `value` inserted right after the entry at `p`: in an array as the next element, in an object under `key` (required there). */
 export function insertAfter(root: unknown, p: JsonPath, value: unknown, key?: string): unknown {
   const parent = p.slice(0, -1), at = p[p.length - 1]!;
   return updateAt(root, parent, (c) => {

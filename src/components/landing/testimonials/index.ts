@@ -67,7 +67,10 @@ function quoteCard(it: Testimonial, props: TestimonialsProps): Element {
     }))) as Element;
 }
 
-/** `<Testimonials variant="wall" items={[{ quote: "…", name: "Ada", role: "CTO, HADİ", rating: 5 }]} />` */
+/**
+ * Customer quotes in four layouts: a grid, two drifting marquee rows, a masonry wall with "Show more", or a one-card slider. Each card has the quote, an optional star rating, an avatar, a name and a role.
+ * `<Testimonials variant="wall" items={[{ quote: "…", name: "Ada", role: "CTO, HADİ", rating: 5 }]} />`
+ */
 export function Testimonials(props: TestimonialsProps): Element {
   const variant = props.variant ?? "grid";
   const cls = cx("m-tm", `m-tm-${variant}`, props.quotes === false && "m-tm-plain", val(props.class));

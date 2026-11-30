@@ -72,8 +72,9 @@ let marquee: Promise<typeof runMarquee> | null = null;
 const loadMarquee = (): Promise<typeof runMarquee> => (marquee ??= import("./marquee.ts").then((m) => m.runMarquee));
 
 /**
- * `<OverflowText text="A very long title…" />` — scrolls on hover/focus only when clipped.
- * `<OverflowText trigger="visible" mode="loop" text={news} />`, `<OverflowText trigger="always" mode="bounce">…</OverflowText>`.
+ * One line of text that scrolls only when it is too long for its box (by default while its row is hovered or
+ * focused), with a fade at the clipped edge; text that fits stays still. For tabs, list rows and titles:
+ * `<OverflowText text={file.name} />`.
  */
 export function OverflowText(props: OverflowTextProps): Element {
   const triggers = new Set<MarqueeTrigger>(props.trigger == null ? ["hover", "focus"] : typeof props.trigger === "string" ? [props.trigger] : props.trigger);
@@ -188,7 +189,10 @@ export function OverflowText(props: OverflowTextProps): Element {
   return root;
 }
 
-/** A ticker: `<Marquee text="…" />` = OverflowText that loops whenever it is on screen; `<Marquee duplicate separator={false}>{logos}</Marquee>` is an endless strip. */
+/**
+ * A ticker: OverflowText preset to loop endlessly while it is on screen (`trigger="visible"`, `mode="loop"`). It moves
+ * when the content is wider than its box; add `duplicate` for a short strip of logos that must always move.
+ */
 export function Marquee(props: OverflowTextProps): Element {
   return OverflowText({ trigger: "visible", mode: "loop", ...props });
 }

@@ -14,9 +14,9 @@ import "./reaction-picker.css";
 import { isRtl, type Handler } from "../../../core/util.ts";
 import type { IconProp } from "../../../icons/types.ts";
 
-/** Default quick-reaction row: the six emoji shown under a message. */
+/** The six emoji a ReactionPicker offers by default in a row (the quick reactions under a message). A plain constant: pass your own list with `emojis`. */
 export const QUICK_REACTIONS: readonly string[] = ["❤️", "😂", "😮", "😢", "🙏", "👍"];
-/** Default emoji grid of the panel (ChatComposer emoji button). */
+/** The 36 emoji a ReactionPicker shows by default as a grid (the ChatComposer emoji panel). A plain constant: pass your own list with `emojis`. */
 export const EMOJI_SET: readonly string[] = ["😀", "😂", "🥰", "😍", "🤩", "😎", "🤔", "😴", "😮", "😢", "😡", "🥳", "👍", "👏", "🙏", "💪", "🤝", "👋", "❤️", "🧡", "💙", "💚", "💜", "🔥", "✨", "🎉", "☕", "🍕", "⚽", "🚴", "🏃", "📸", "🎶", "📚", "🌊", "🌲"];
 
 export interface ReactionPickerProps {
@@ -44,7 +44,7 @@ export interface ReactionPickerProps {
   class?: ClassProp;
 }
 
-/** `<ReactionPicker selected={msg.myReaction} onPick={(e) => react(msg, e)} />` */
+/** Emoji to react with: a small pill of quick reactions under a message, or a grid that serves as an emoji panel. It marks the current choice, moves focus with the arrow keys and reports the pick through `onPick`; opening and closing it is yours. */
 export function ReactionPicker(props: ReactionPickerProps): Element {
   let root!: HTMLElement;
   const items = (): HTMLButtonElement[] => [...root.querySelectorAll<HTMLButtonElement>("button")];

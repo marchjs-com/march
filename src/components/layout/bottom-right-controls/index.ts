@@ -34,7 +34,8 @@ function make(corner: Corner, props: CornerControlsProps = {}): HTMLElement {
   return h("div", { class: () => cx(`m-corner m-corner-${corner}`, val(props.class)), "data-corner": corner, role: "group", "aria-label": () => val(props.label) ?? t`Page controls` }) as HTMLElement;
 }
 
-/** The element of a corner: the rendered one, else made and put at the end of <body>. */
+/** The element of a page corner: the one rendered with `CornerControls`, else one made on first use in a page layer.
+ *  To place a control, use `addCornerControl` instead. */
 export function cornerControls(corner: Corner = "bottom-end"): HTMLElement {
   const el = hosts.get(corner);
   if (el && el.isConnected) return el;
@@ -56,7 +57,9 @@ export function addCornerControl(corner: Corner, node: Node, order = 0): () => v
   return owned((): void => { node.parentNode?.removeChild(node); });
 }
 
-/** Renders a corner in place; controls added to it go in here (a corner made earlier hands its controls over). */
+/** One of the four fixed page corners that page-wide controls (back to top, chat, feedback) stack in instead of
+ *  overlapping. Rendering it is optional (a corner is made on first use); do it to place the corner in your tree or to
+ *  give it a label or class. A corner made earlier hands its controls over. */
 export function CornerControls(props: CornerControlsProps = {}): Element {
   const corner = props.corner ?? "bottom-end";
   const el = make(corner, props);
@@ -67,11 +70,13 @@ export function CornerControls(props: CornerControlsProps = {}): Element {
   return el;
 }
 
-/** The bottom-end corner (right in LTR, left in RTL). */
+/** The bottom-end page corner (bottom right in LTR, bottom left in RTL), rendered in place: `CornerControls` with
+ *  `corner="bottom-end"`, where most page-wide controls such as ScrollToTop go. */
 export function BottomRightControls(props: Omit<CornerControlsProps, "corner"> = {}): Element {
   return CornerControls({ corner: "bottom-end", get label() { return props.label; }, get class() { return props.class; } });
 }
-/** Put a control into the bottom-end corner. */
+/** Put a control into the bottom-end page corner, kept in `order` (lower = nearer the edge). Returns off(), also run
+ *  when the calling component goes away. */
 export const addBottomRightControl = (node: Node, order = 0): (() => void) => addCornerControl("bottom-end", node, order);
-/** The bottom-end corner element. */
+/** The element of the bottom-end page corner (`cornerControls("bottom-end")`), made on first use. */
 export const bottomRightControls = (): HTMLElement => cornerControls("bottom-end");

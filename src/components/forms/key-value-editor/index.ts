@@ -30,8 +30,8 @@ export interface KeyValueEditorProps extends ControlProps<Record<string, string 
 }
 
 /**
- * Edit an object of string → string (or number with `numbers`). Rows keep their order; empty keys are skipped; duplicate
- * keys are flagged. Props: keyPlaceholder, valuePlaceholder, numbers (numeric-looking values become numbers).
+ * Edits an object as rows of key and value fields (headers, environment variables, labels). Rows keep their order, empty
+ * keys are left out, a repeated key is flagged on its row, and with `numbers` numeric values are stored as numbers.
  */
 export function KeyValueEditor(props: KeyValueEditorProps): unknown {
   const [get, set] = model<Record<string, string | number>>(props, {});

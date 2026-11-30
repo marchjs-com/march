@@ -26,7 +26,10 @@ export interface StepsProps {
   /** Extra class on the list. @tr Listeye eklenen sınıf. */
   class?: ClassProp;
 }
-/** Progress through stages: `<Steps steps={[{ title: "Account" }, …]} current={$step} onSelect={(i) => $step = i} />` */
+/**
+ * The progress bar of a multi-stage task: done steps show a check, the current one is marked, the rest wait. With
+ * `onSelect` each step is a button: `<Steps steps={stages} current={$step} onSelect={(i) => $step = i} />`.
+ */
 export function Steps(props: StepsProps): Element {
   const renderDot = props.renderDot;
   return h("ol", { class: () => cx("m-steps2", props.vertical && "m-steps2-v", props.connector === false && "m-steps2-bare", val(props.class)) }, props.steps.map((s, i) => {

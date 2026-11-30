@@ -29,7 +29,11 @@ export interface LiveStatusProps {
   [attr: string]: unknown;
 }
 
-/** `<LiveStatus text={() => `${$n} selected`} />`, `<LiveStatus visible={false} text={$moved} help="Drag an event to move it" helpId={id} />` */
+/**
+ * A polite live region that tells screen readers what just changed ("3 selected"), visible or read only, with an
+ * optional hint line for `aria-describedby`. `text` is read once: pass a function for text that changes.
+ * `<LiveStatus text={() => `${$n} selected`} />`
+ */
 export function LiveStatus(props: LiveStatusProps): unknown {
   const status = h(props.as ?? "span", {
     ...rest(props, ["text", "children", "visible", "politeness", "as", "help", "helpId", "helpClass"]),

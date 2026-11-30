@@ -120,7 +120,8 @@ const isSignal = <T>(v: unknown): v is Signal<T> => typeof v === "function" && t
 const isField = (el: Element | null | undefined): el is HTMLInputElement | HTMLTextAreaElement =>
   !!el && ((el.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test((el as HTMLInputElement).type)) || el.tagName === "TEXTAREA");
 
-/** A same-origin page in a frame (h() never creates <iframe>: only pages of this site, never another origin). */
+/** Create an <iframe> that shows only pages of this site: `src` (reactive) of another origin becomes about:blank.
+ *  DevicePreview draws its `src` with it; h() and JSX never create an <iframe> themselves. */
 export function previewFrame(src: MaybeFn<string | undefined>, title: MaybeFn<string>, cls: string): HTMLIFrameElement {
   const f = document.createElement("iframe");
   f.className = cls;

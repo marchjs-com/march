@@ -64,7 +64,10 @@ let loading: Promise<void> | null = null;
 /** The panel's sections (one module for every ThemeMenu), loaded once. */
 const loadPanel = (): Promise<void> => (loading ??= import("./panel.ts").then((m) => { panelModule.set(m); }));
 
-/** One menu for appearance, color theme and accent: `<ThemeMenu />` (or `<ThemeMenu themes={false} accents={["primary", "brand-blue"]} />`). */
+/**
+ * One top-bar menu for the whole look: light / dark / system, the color theme and the accent color, applied to the page at once (or, with
+ * `value` and `onChange`, a theme of its own). `<ThemeMenu />` or `<ThemeMenu themes={false} accents={["primary", "brand-blue"]} />`.
+ */
 export function ThemeMenu(props: ThemeMenuProps = {}): unknown {
   void loadPanel();
   // current: the trigger is the swatch and the name of the theme in use

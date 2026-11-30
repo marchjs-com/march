@@ -79,7 +79,11 @@ export function PostSkeleton(props: {
     h(Skeleton, { lines: 2, class: "m-feed-skel-text" }));
 }
 
-/** `<Feed posts={$posts} hasMore={$more} onRefresh={reload} onLoadMore={next} onLike={like} onOpenMedia={open} />` */
+/**
+ * A social feed: PostCards in a virtual list inside a pull-to-refresh area, with skeleton cards while loading, infinite
+ * scroll through `onLoadMore`, a "N new posts" pill and an end mark.
+ * `<Feed posts={$posts} hasMore={$more} onRefresh={reload} onLoadMore={next} onLike={like} />`
+ */
 export function Feed(props: FeedProps): Element {
   const more = signal(false);
   let root!: HTMLElement;

@@ -43,7 +43,11 @@ export interface SectionHeadProps {
   children?: unknown | undefined;
 }
 
-/** Buttons for a list of actions; nodes pass through. `size` follows the head (lg for lg / xl heads). */
+/**
+ * Turns a list of action objects (`{ label, href?, onClick?, variant?, icon?, iconEnd? }`) into Buttons; ready nodes
+ * pass through unchanged. The first button is primary, the others secondary, unless an action sets `variant`. `size`
+ * is the Button size (default "md"). Returns an array of nodes to place in your own markup.
+ */
 export function sectionActions(actions: readonly (SectionAction | Node)[] | Node | undefined, size: "sm" | "md" | "lg" = "md"): unknown[] {
   const list = actions == null ? [] : Array.isArray(actions) ? actions as readonly (SectionAction | Node)[] : [actions as Node];
   return list.map((a, i) => {
@@ -53,7 +57,10 @@ export function sectionActions(actions: readonly (SectionAction | Node)[] | Node
   });
 }
 
-/** `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />` */
+/**
+ * The heading group of a page section: eyebrow, title, lead, action buttons and a small note, stacked and aligned as one block, with an optional entrance. Hero, SiteSection and other landing blocks open with it.
+ * `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />`
+ */
 export function SectionHead(props: SectionHeadProps): Element {
   const size = (): string => val(props.size) ?? "md";
   const cls = (): string => cx("m-section-head", `m-section-head-${size()}`, `m-section-head-${val(props.align) ?? "center"}`, val(props.width) === "full" && "m-section-head-full", val(props.class));

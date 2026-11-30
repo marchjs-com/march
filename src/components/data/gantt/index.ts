@@ -117,7 +117,10 @@ interface BarGeo { x: number; w: number; row: number }
 interface DrawnGeo extends BarGeo { from: IsoDate; p: number }
 const NAME_W = 220;
 
-/** `<Gantt tasks={$tasks} scale="week" onChange={(task) => save(task)} />` */
+/**
+ * Gantt chart: project tasks as bars on a day / week / month timeline with dependency arrows. Bars can be dragged,
+ * resized and given progress, and `cascade` pushes dependent tasks later.
+ */
 export function Gantt(props: GanttProps): Element {
   const id = uid("m-gantt");
   const tasks = signal<readonly GanttTask[]>(untrack(() => val(props.tasks)) ?? []);

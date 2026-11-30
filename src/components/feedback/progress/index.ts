@@ -72,8 +72,9 @@ export interface ProgressProps {
 type Play = { pause(): void; play(): void; cancel(): void };
 
 /**
- * `<Progress value={$p} label="Uploading" showValue />`, `<Progress />` (indeterminate),
- * `<Progress variant="line" fillRef={(el) => scrollIndicator(el)} />`, `<Progress segments={5} value={$i} duration={6000} onDone={next} />`.
+ * A bar that shows how far a task has come (0 to `max`, with an optional label and percentage), or an indeterminate
+ * sweep while the amount is unknown; also a thin line, a vertical rail and equal segments with an optional timed fill.
+ * `<Progress value={$sent} max={total} label="Uploading" showValue />`
  */
 export function Progress(props: ProgressProps): Element {
   const parts = props.segments != null, driven = !!props.fillRef, vertical = props.orientation === "vertical";

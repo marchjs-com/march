@@ -23,7 +23,7 @@ export interface ChoicePickerProps<T = unknown> extends ControlProps<T | null> {
 /** Labels longer than this in total do not fit a segmented row on a phone. */
 const SEGMENTED_CHARS = 42;
 
-/** The look `kind: "auto"` gives these options. */
+/** The look ChoicePicker gives these normalised options (`{ value, label, preview? }`): a forced `kind` is returned as is; "auto" picks combobox (10+), cards (any preview), segmented (≤ 6 short labels) or chips. */
 export function pickerKind(options: readonly Option[], kind: PickerKind | "auto" = "auto"): PickerKind {
   if (kind !== "auto") return kind;
   if (options.length >= 10) return "combobox";
@@ -32,7 +32,10 @@ export function pickerKind(options: readonly Option[], kind: PickerKind | "auto"
   return "chips";
 }
 
-/** Single choice that never needs a drop-down for a few values: `<ChoicePicker bind:value={$x} options={…} />`. */
+/**
+ * A single-choice control that picks its look from its options (segmented row, chips, preview cards or a combobox), so
+ * an options panel never hides a few values in a drop-down nor lays out dozens as buttons. `<ChoicePicker bind:value={$x} options={…} />`
+ */
 export function ChoicePicker<T = unknown>(props: ChoicePickerProps<T>): unknown {
   // a computed owned by this component, not a bare thunk: the part is drawn inside this scope, so context (m:parts)
   // reaches it, and the previous part is disposed on a rebuild

@@ -164,7 +164,10 @@ const ariaKeys = (sc: string): string => {
   return keys.includes("mod") ? ["Control", "Meta"].map((m) => keys.map((k) => (k === "mod" ? m : k)).join("+")).join(" ") : keys.join("+");
 };
 
-/** Side menu: groups, search, recent and featured items, collapsible rail, resizable width, remembered state. */
+/**
+ * The side navigation of an app: items grouped into collapsible categories, typo-tolerant search, featured and recent items, an icon rail, a
+ * resizable width and a drawer on narrow screens. Open categories and recent visits are remembered in localStorage.
+ */
 export function NavSidebar(props: NavSidebarProps): Element {
   const storeKey = props.storageKey ?? "m.sidebar";
   const saved = load<Saved | null>(storeKey, {}) ?? {};

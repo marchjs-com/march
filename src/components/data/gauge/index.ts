@@ -158,14 +158,17 @@ export function dialStep(span: number, count: number): number {
   return whole.length ? pick(whole, (s) => Math.abs(span / s - count)) : pick(all, (s) => Math.abs(s - raw));
 }
 
-/** Dial geometry in viewBox units (200 wide): centre, radius, height, where the readout and the caption sit. */
+/** Where the parts of a Gauge dial sit, in viewBox units (200 wide): hub centre, radius, height, readout and caption
+ *  positions. An internal building block, exported for drawing in line with a Gauge's hub. */
 export function dialGeometry(variant: GaugeVariant, sweep: number): { cx: number; cy: number; r: number; h: number; readY: number; capY: number } {
   if (variant === "vu") return { cx: 100, cy: 152, r: 112, h: 126, readY: 92, capY: 106 };
   if (sweep > 180) return { cx: 100, cy: 100, r: 88, h: 200, readY: 142, capY: 66 };
   return { cx: 100, cy: 100, r: 88, h: 150, readY: 130, capY: 68 };
 }
 
-/** `<Gauge value={$speed} max={240} unit="km/h" />` */
+/** A dial with a needle that springs to a value or an audio level: zones, redline, ticks, peak marker and a readout;
+ *  extra needles, full circles and a turning scale make it the dial of the clock, compass and aircraft instruments.
+ *  `<Gauge value={$speed} max={240} unit="km/h" />` */
 export function Gauge(props: GaugeProps): Element {
   const variant: GaugeVariant = props.variant && props.variant in LOOKS ? props.variant : "speedometer";
   const look = LOOKS[variant], vu = variant === "vu", tach = variant === "tachometer";

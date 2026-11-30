@@ -34,13 +34,13 @@ export type ExplodedLayer = "shadow" | "surface" | "content" | "ring";
 export interface ExplodedViewProps {
   /** Apart or together: a signal, a value / accessor, or `bind:open`. @tr Ayrık mı, birleşik mi: bir sinyal, bir değer / erişimci ya da `bind:open`. */
   open?: MaybeFn<boolean | undefined>;
-  /** Called with the new state (with `bind:open` it is set for you). @tr Yeni durumla çağrılır (`bind:open` ile sizin yerinize verilir). */
+  /** The setter half of `bind:open` (set for you). ExplodedView never changes `open` itself, so it does not call it. @tr `bind:open`'ın yazan yarısı (sizin yerinize verilir). ExplodedView `open`'ı kendisi hiç değiştirmez, bu yüzden onu çağırmaz. */
   setOpen?: ((v: boolean) => void) | undefined;
   /** Elements that rise as plates (reactive). Without it: the layers of one element. @tr Plaka olarak yükselen öğeler (reaktif). Yoksa: tek bir öğenin katmanları. */
   parts?: MaybeFn<readonly ExplodedPart[] | undefined>;
   /** Layers mode: the element taken apart, a selector inside the content (default: the first element). @tr Katman modu: ayrılan öğe, içerikte bir seçici (varsayılan: ilk öğe). */
   target?: MaybeFn<string | undefined>;
-  /** Layers mode: the name of a layer, or false to leave that layer out (defaults: Shadow, Surface, Content, Focus ring; translated). @tr Katman modu: bir katmanın adı ya da o katmanı dışarıda bırakmak için false (varsayılanlar: Gölge, Yüzey, İçerik, Odak halkası; çevrilir). */
+  /** Layers mode: the name of a layer, or false to leave that layer out (defaults: Shadow, Surface, Content, Focus ring; translated). @tr Katman modu: bir katmanın adı ya da o katmanı dışarıda bırakmak için false (varsayılanlar: Gölge, Zemin, İçerik, Odak halkası; çevrilir). */
   layers?: Partial<Record<ExplodedLayer, string | false>> | undefined;
   /** The name tags (default true). @tr Ad etiketleri (varsayılan true). */
   tags?: MaybeFn<boolean | undefined>;
@@ -69,7 +69,8 @@ interface Ghost { kind: "shadow" | "surface" | "ring"; label: string | null; x: 
 
 const MARKS = ["data-m-xv", "data-m-xv-id", "data-m-xv-through", "data-m-xv-on"];
 
-/** `<ExplodedView bind:open={$apart} parts={[{ selector: ".m-avatar", label: "Avatar" }]}><PostCard … /></ExplodedView>` */
+/** Takes its content apart like an exploded drawing: the same elements tilt and rise as labelled plates (`parts`), or
+ *  one element opens into its shadow, surface, content and focus ring; pressing a plate while apart calls onPick. */
 export function ExplodedView(props: ExplodedViewProps): Element {
   const [isOpen] = model<boolean>(props, false, "open");
   const tags = signal<Tag[]>([]), ghosts = signal<Ghost[]>([]), scale = signal(1);

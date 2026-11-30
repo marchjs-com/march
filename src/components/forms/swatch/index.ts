@@ -45,7 +45,11 @@ export interface SwatchProps {
 const isToken = (c: string): boolean => (COLOR_TOKENS as readonly string[]).includes(c) || /^(brand|cat)-[\w-]+$/.test(c);
 const CHECKED = ["radio", "checkbox", "menuitemradio", "menuitemcheckbox", "switch"];
 
-/** `<Swatch color="#ff7a1a" label="Orange" selected={$c === "#ff7a1a"} onClick={() => $c = "#ff7a1a"} />`, `<Swatch color="linear-gradient(90deg, #f60, #06f)" shape="circle" />` */
+/**
+ * A small sample of a CSS colour, gradient or colour token, drawn over a checkerboard so transparency shows. Without
+ * `onClick` it is a picture; with it, a button that announces whether it is `selected` (palettes, preset rows).
+ * `<Swatch color="#ff7a1a" label="Orange" selected={$c === "#ff7a1a"} onClick={() => $c = "#ff7a1a"} />`
+ */
 export function Swatch(props: SwatchProps): Element {
   const label = (): string | null => val(props.label) || null;
   const on = (): boolean => !!val(props.selected);

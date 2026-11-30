@@ -95,7 +95,7 @@ export interface FlowCanvasProps {
 const ZOOM_MIN = 0.25, ZOOM_MAX = 2.5;
 const editable = (el: EventTarget | null): boolean => !!(el as Element | null)?.closest?.("input, select, textarea, [contenteditable=true], .m-flow-fields");
 
-/** `<FlowCanvas flow={createFlow({ types, doc })} snap={16} minimap />` */
+/** A node editor on an endless, zoomable canvas: place nodes, connect their ports, group, copy, undo and arrange them, with minimap and full keyboard use. It draws a store made by `createFlow`. */
 export function FlowCanvas(props: FlowCanvasProps): Element {
   const flow = props.flow;
   const vp = flow.viewport;

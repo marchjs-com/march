@@ -55,8 +55,8 @@ export interface FieldProps<V = Values> {
 }
 
 /**
- * Label + control + help + error. With `name` inside a form (or `form` prop) it renders the schema field's input;
- * otherwise wraps its children. Props: name, form, label, help, error, required, inline, compact, class, controlProps.
+ * One form row: a label, a control, a help line and an error line wired together (ids, aria-describedby, invalid
+ * state). With `name` in a form it renders that schema field's input; without, it wraps its children.
  */
 export function Field<V = Values>(props: FieldProps<V>): unknown;
 export function Field(props: FieldProps): unknown {

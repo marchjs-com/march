@@ -15,7 +15,7 @@ export interface DateRange { from: IsoDate | null; to: IsoDate | null }
 /** A preset of DateRangePicker. */
 export interface RangePreset { id: string; label: string; range: DateRange }
 
-/** Built-in range presets relative to `today` (ISO). */
+/** The built-in periods of DateRangePicker (today, last 7 / 30 / 90 days, this month), each ending on `today` (ISO, default the current date); a start for your own preset list. */
 export function rangePresets(today: IsoDate = todayIso()): RangePreset[] {
   return [
     { id: "today", label: t`Today`, range: { from: today, to: today } },
@@ -48,8 +48,8 @@ export interface DateRangePickerProps extends ControlProps<DateRange | null>, Co
 }
 
 /**
- * Date range { from, to } with presets (today, 7/30/90 days, this month) and a custom from/to pair.
- * Props: presets (array like rangePresets() or false), today, min, max.
+ * Picks a period `{ from, to }` (ISO dates, either end may be null): a row of presets (today, last 7 / 30 / 90 days,
+ * this month) and a "Custom" pair of DatePickers that keep each other in order. For report filters and dashboards.
  */
 export function DateRangePicker(props: DateRangePickerProps): unknown {
   const [get, set] = model<DateRange | null>(props, null);

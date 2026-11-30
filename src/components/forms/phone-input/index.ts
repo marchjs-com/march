@@ -9,7 +9,7 @@ import type { AffixProps, TextAttrProps } from "../../../forms/affix.ts";
 import { TextInput, type TextInputProps } from "../text-input/index.ts";
 import { phone, loadPhoneFormats } from "../../../mask/phone.ts";
 
-/** Normalize a typed phone number to "+" and digits; `country` ("+90") is prepended to national numbers. */
+/** Turns a typed or pasted phone number into "+" and digits; a national number gets `country` (a calling code such as "+90", not an ISO code) in front, a leading "00" becomes "+". */
 export function normalizePhone(raw: unknown, country?: string | null): string {
   const s = String(raw ?? "").replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
   if (!s) return "";
@@ -31,7 +31,7 @@ export interface PhoneInputProps extends ControlProps<string>, TextAttrProps, Af
   onMaskState?: TextInputProps["onMaskState"];
 }
 
-/** Phone number: `<PhoneInput bind:value={$tel} country="TR" />` → value "+905551234567", shown "(555) 123 45 67". */
+/** A phone number field that formats the digits in the country's style while typing and stores "+" and digits. `<PhoneInput bind:value={$tel} country="TR" />` → shown "(555) 123 45 67", value "+905551234567". */
 export function PhoneInput(props: PhoneInputProps): unknown {
   // the calling code of an ISO country comes with the formats
   const dial = signal<string | null>(null);

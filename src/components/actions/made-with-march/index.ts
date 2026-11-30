@@ -29,7 +29,10 @@ export interface MadeWithMarchProps {
 
 const LINK = "\u0001", HEART = "\u0002";
 
-/** `<MadeWithMarch />`, `<MadeWithMarch variant="badge" />`. The sentence is one i18n message, so word order follows the language. */
+/**
+ * An optional credit line, "Developed with MarchJS and 💗", with MarchJS as a link. The sentence is one translatable
+ * message, so word order follows the language. `<MadeWithMarch variant="small" />`
+ */
 export function MadeWithMarch(props: MadeWithMarchProps): Element {
   const link = (): Element => h("a", { class: "m-madewith-link", href: props.href ?? MARCH_URL, target: "_blank", rel: "noopener" }, props.link ?? "MarchJS") as Element;
   const heart = (): Element | null => (props.heart === false ? null

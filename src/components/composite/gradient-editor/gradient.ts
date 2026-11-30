@@ -7,7 +7,7 @@ export interface GradientStop { color: string; at: number }
 export interface Gradient { type: GradientType; angle: number; stops: GradientStop[] }
 
 const round = (n: number): number => Math.round(n * 10) / 10;
-/** CSS of a gradient (stops sorted by position). */
+/** Writes a gradient object as a CSS linear-, radial- or conic-gradient() string, stops sorted by position (radial ignores the angle). */
 export function gradientCss(g: Gradient): string {
   const stops = [...g.stops].sort((a, b) => a.at - b.at).map((s) => `${s.color} ${round(s.at)}%`).join(", ");
   if (g.type === "radial") return `radial-gradient(circle, ${stops})`;
@@ -29,7 +29,7 @@ function parts(s: string): string[] {
 }
 const SIDE: Record<string, number> = { top: 0, right: 90, bottom: 180, left: 270, "top right": 45, "right top": 45, "bottom right": 135, "right bottom": 135, "bottom left": 225, "left bottom": 225, "top left": 315, "left top": 315 };
 
-/** Parse a CSS gradient (the forms gradientCss writes and the common hand-written ones). Null when it is not one. */
+/** Reads a CSS gradient string into { type, angle, stops }: the forms gradientCss writes and the common hand-written ones. Null when it is not a gradient or has fewer than two usable stops. */
 export function parseGradient(css: string): Gradient | null {
   const m = /^\s*(repeating-)?(linear|radial|conic)-gradient\(([\s\S]*)\)\s*$/i.exec(String(css ?? ""));
   if (!m) return null;
@@ -65,7 +65,7 @@ export function parseGradient(css: string): Gradient | null {
   return { type, angle: ((angle % 360) + 360) % 360, stops: stops.map((s) => ({ ...s, at: clamp(s.at, 0, 100) })) };
 }
 
-/** The color of the gradient at a position (0–100), in sRGB — for a stop added on the bar. */
+/** The color a gradient has at a position (0–100), blended in sRGB between the two stops around it, as hex; used for a stop added on the bar. */
 export function colorAt(g: Gradient, at: number): string {
   const s = [...g.stops].sort((a, b) => a.at - b.at);
   const rgb = (x: GradientStop): Rgba => parse(x.color) ?? { r: 0, g: 0, b: 0, a: 1 };

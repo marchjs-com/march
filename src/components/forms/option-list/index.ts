@@ -82,7 +82,10 @@ export interface OptionListProps<T = string> {
 const isSignal = (v: unknown): v is Signal<unknown> => typeof v === "function" && (v as Partial<Signal<unknown>>).signal === true;
 const ROLES = { radio: ["radiogroup", "radio"], listbox: ["listbox", "option"], menu: ["menu", "menuitem"] } as const;
 
-/** `<OptionList bind:value={$theme} label="Theme" options={[{ value: "light", label: "Light", icon: sun }, { value: "dark", label: "Dark", icon: moon }]} />` */
+/**
+ * A list of choices for a panel or popover (theme picker, type menu, suggestions): rows with icon, label, hint and a tick,
+ * acting as radio group, listbox or menu, with its own focus or driven by the keys of a field (`keysFrom`).
+ */
 export function OptionList<T = string>(props: OptionListProps<T>): Element {
   const id = props.id ?? uid("m-ol");
   const driven = props.keys === false;

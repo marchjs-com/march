@@ -13,7 +13,7 @@ export type NetKind = "fetch" | "xhr" | "module" | "chunk";
 export interface NetRequest { id: number; url: string; method: string; kind: NetKind; start: number; sent?: number; first?: number; end?: number; bytes: number; up: number; status?: number | string; error?: boolean }
 export interface NetPreset { id: string; label: string; profile: NetProfile }
 
-/** The ready-made networks (as the browsers' developer tools name them). */
+/** The ready-made networks of NetworkThrottle (no limit, Wi-Fi, 4G, fast 3G, slow 3G, offline), as `{ id, label, profile }`; `profile` can be passed to `setThrottle`. */
 export const NET_PRESETS: readonly NetPreset[] = [
   { id: "none", label: "Kısıtsız", profile: {} },
   { id: "wifi", label: "Wi-Fi", profile: { down: 30000, up: 15000, latency: 2 } },
@@ -33,7 +33,7 @@ const notify = (): void => { for (const f of [...S.listeners]) f(); };
 
 /** Is any limit on? */
 export const throttled = (p: NetProfile = S.profile): boolean => !!(p.offline || p.down || p.up || p.latency);
-/** The network now. */
+/** The network the throttle is set to now, as a `NetProfile` (`{}`: no limit). Copy it before changing; use `setThrottle` to set. */
 export const getThrottle = (): NetProfile => S.profile;
 /** Set the network (`{}` or null: no limit). */
 export function setThrottle(p: NetProfile | null): void { S.profile = { ...(p ?? {}) }; notify(); }

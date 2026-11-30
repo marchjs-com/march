@@ -84,7 +84,10 @@ const tok = (c: string): string => NAMED[c] ?? (c.startsWith("--") ? `var(${c})`
 /** Rows fill one after another on the first draw, then a plain spring. */
 const FILL = (c: MotionContext): AnimateOptions | boolean => (c.phase === "enter" ? { stagger: 80 } : true);
 
-/** Bullet chart. See docs.md for props. */
+/**
+ * Bullet chart: one or more measures drawn as a bar against a target tick, an optional comparison marker and shaded
+ * qualitative ranges (poor / ok / good), one compact row per measure.
+ */
 export function BulletChart<D>(props: BulletChartProps<D>): Element {
   const hidden = signal(new Set<string>()), active = signal(-1);
   const tip = tooltipState();

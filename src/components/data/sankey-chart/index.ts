@@ -157,7 +157,10 @@ const ribbon = (m: LinkMark): string => {
   return `M${f1(m.x0)},${f1(m.y0)}C${f1(xm)},${f1(m.y0)} ${f1(xm)},${f1(m.y1)} ${f1(m.x1)},${f1(m.y1)}`;
 };
 
-/** Sankey diagram: nodes in columns, links as ribbons whose width is the value. See docs.md for props. */
+/**
+ * Sankey diagram: nodes in columns and links as ribbons whose width is the amount that flows between them, to show how
+ * a quantity splits and merges across stages.
+ */
 export function SankeyChart<L, N = unknown>(props: SankeyChartProps<L, N>): Element {
   const size = useSize(props, 640, 320);
   const hidden = signal(new Set<string>()), active = signal(-1), lit = signal<{ nodes: Set<string>; links: Set<string> } | null>(null);

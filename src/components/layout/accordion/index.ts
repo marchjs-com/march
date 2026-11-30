@@ -28,7 +28,11 @@ export interface AccordionProps {
   /** Extra class on the root (`.m-accordion`). @tr Köke (`.m-accordion`) eklenen sınıf. */
   class?: ClassProp;
 }
-/** `<Accordion items={[{ title: "Shipping", content: … }]} multiple />` — animated height, ↑ ↓ Home End between headers. */
+/**
+ * Stacked sections, each with a header button that opens or closes its body: one open at a time by default, several
+ * with `multiple`. The body opens with an animated height and ↑ ↓ Home End move between headers. For FAQs, product
+ * details and groups of optional settings.
+ */
 export function Accordion(props: AccordionProps): Element {
   const keyOf = (it: AccordionItem, i: number): string | number => it.id ?? i;
   const open = signal(new Set<string | number>(props.open ?? []));

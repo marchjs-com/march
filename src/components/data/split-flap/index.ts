@@ -57,7 +57,8 @@ interface Cell {
   el: HTMLElement; top: Text; bottom: Text; front: Text; back: Text; drawn: number;
 }
 
-/** `<SplitFlap value="İSTANBUL" length={10} />` */
+/** A split-flap board like a station's departures: on a new value every cell flips forward flap by flap to its
+ *  character, the cells staggered; screen readers get the text once. `<SplitFlap value="İSTANBUL" length={10} />` */
 export function SplitFlap(props: SplitFlapProps): Element {
   const reel = computed(() => { const r = val(props.chars); return r && r.length > 1 ? [...r] : [...FLAP_REEL]; });
   const upper = computed(() => !reel().some((c) => c !== c.toLocaleUpperCase()));

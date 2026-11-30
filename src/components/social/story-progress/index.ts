@@ -32,7 +32,7 @@ export interface StoryProgressProps {
   class?: ClassProp;
 }
 
-/** `<StoryProgress count={items.length} index={$i} run={item.id} paused={$hold} onDone={next} />` */
+/** The segmented bars on top of a story viewer: segments before `index` are full and the current one fills over `duration`, then `onDone` fires (advance `index` there). `paused` holds the fill; `run` restarts it for a new story. */
 export function StoryProgress(props: StoryProgressProps): Element {
   // a segmented line Progress over media: the part at `index` fills over `duration`
   return h(Progress, {

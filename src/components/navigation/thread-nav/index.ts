@@ -69,7 +69,7 @@ export interface ThreadNavProps {
   class?: ClassProp;
 }
 
-/** The path (section … item) to the item with this id, or []. */
+/** The chain of items from the top-level section down to the item with this id (depth-first, first match), or []. */
 export function threadPath(items: readonly ThreadNavItem[], id: string | null | undefined): ThreadNavItem[] {
   if (!id) return [];
   for (const it of items) {
@@ -82,7 +82,10 @@ export function threadPath(items: readonly ThreadNavItem[], id: string | null | 
 
 const fold = (s: string): string => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 
-/** `<ThreadNav items={sections} value={$page} onNavigate={(it) => go(it.href)} fixed />` */
+/**
+ * An app navigation drawn as a thread at the side of the screen: sections are beads, a bead opens a capsule with a
+ * search and its categories, a category's pages hang from it. It reports choices through `onNavigate`.
+ */
 export function ThreadNav(props: ThreadNavProps): unknown {
   const items = (): readonly ThreadNavItem[] => val(props.items) ?? [];
   const path = computed(() => threadPath(items(), val(props.value)));

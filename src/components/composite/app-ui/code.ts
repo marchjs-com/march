@@ -102,7 +102,7 @@ const KIND_LABEL: Record<string, string> = {
 const kindLabel = (kind: string | undefined): string | undefined => (kind ? (KIND_LABEL[kind] ? t(KIND_LABEL[kind]!) : kind) : undefined);
 const sourceOf = (it: CodeSuggestion): string => (TS_KINDS.has(it.hint ?? "") || (it.hint === "keyword" && TS_WORDS.has(it.label)) ? "ts" : "js");
 
-/** `<AppUI plugins={[codeEditorPlugin()]} …>`: code files open in a code editor. */
+/** The plugin that opens code files (.ts, .tsx, .js, .css, .html, .json, .sh) of an AppUI in March's CodeEditor, with suggestions, problems, the debugger's gutter and Ctrl+S. `<AppUI plugins={[codeEditorPlugin()]} …>` */
 export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.code", title: "Code editor", version: "1.0.0",

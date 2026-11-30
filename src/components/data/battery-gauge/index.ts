@@ -56,7 +56,9 @@ export interface BatteryGaugeProps {
 const FILL = { spring: { stiffness: 140, damping: 22 } };
 const STATE_COLOR: Record<BatteryState, ColorToken> = { ok: "success", low: "warning", critical: "danger" };
 
-/** `<BatteryGauge value={$battery} charging={$plugged} />` */
+/** A charge level in a battery shape: a fill or cells that spring to the level, amber when low and red when critical,
+ *  a bolt while charging and a rolling percentage; the meter says the state in words.
+ *  `<BatteryGauge value={$level} charging={$plugged} />` */
 export function BatteryGauge(props: BatteryGaugeProps): Element {
   const p = props.parts ?? {};
   const value = computed(() => clamp(Number(val(props.value) ?? 0) || 0, 0, 100));

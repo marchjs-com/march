@@ -47,7 +47,9 @@ export interface CompassProps {
 /** A heading within one turn, 0–359.9…: `normHeading(-90)` → 270. */
 export const normHeading = (deg: number): number => ((deg % 360) + 360) % 360;
 
-/** `<Compass heading={$heading} bearing={120} />` */
+/** A heading on a compass rose, built on Gauge: the rose turns under a fixed lubber line, or a needle turns on a fixed
+ *  rose; translated point letters, a bearing marker and a rolling "045° NE" readout.
+ *  `<Compass heading={$heading} />` */
 export function Compass(props: CompassProps): Element {
   const p = props.parts ?? {};
   const mode = computed(() => val(props.mode) ?? "rose");

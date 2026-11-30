@@ -39,7 +39,10 @@ export interface ClampTextProps {
   children?: unknown;
 }
 
-/** `<ClampText lines={3}>{post.text}</ClampText>`, `<ClampText text={bio} lines={2} open={$open} onOpenChange={(v) => $open = v} labels={{ more: "read on" }} />` */
+/**
+ * Text folded to a number of lines (default 3) with a "more" switch that appears only when the text is really cut,
+ * and "less" to fold it again. For posts, bios and descriptions: `<ClampText lines={3}>{post.text}</ClampText>`.
+ */
 export function ClampText(props: ClampTextProps): Element {
   const own = signal(!!props.defaultOpen);
   const open = (): boolean => val(props.open) ?? own();

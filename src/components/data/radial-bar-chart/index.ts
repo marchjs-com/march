@@ -62,7 +62,10 @@ export interface RadialBarChartProps<D = unknown> extends ChartBaseProps {
 interface Ring<D> { key: string; label: string; index: number; value: number; max: number; share: number; datum: D; r: number; th: number }
 const rad = (deg: number): number => (deg * Math.PI) / 180;
 
-/** Radial bar chart. See docs.md for props. */
+/**
+ * Radial bar chart: one ring per row, filled along an arc as far as its value, on a faint track; concentric progress
+ * bars for comparing a few values.
+ */
 export function RadialBarChart<D>(props: RadialBarChartProps<D>): Element {
   const size = useSize(props, 320, 280);
   const hidden = signal(new Set<string>()), active = signal(-1);

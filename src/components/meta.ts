@@ -39,5 +39,8 @@ export interface ComponentMeta {
   replacedBy?: string;
 }
 
-/** Typed helper for a component folder's meta.ts (name, status, category, composedOf …). */
+/**
+ * Declares a component's catalogue record (name, status, category, summary, composedOf …) as the default export of
+ * its folder's meta.ts; returns it unchanged, typed. Read by the registry and check tools; app code does not need it.
+ */
 export const defineMeta = (m: ComponentMeta): ComponentMeta => m;

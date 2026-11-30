@@ -41,7 +41,11 @@ export interface RevealProps extends RevealOptions {
   [attr: string]: unknown;
 }
 
-/** Start and end state of an effect (transform strings, opacity, filter). */
+/**
+ * The start and end state of a named reveal effect as animation keyframes (opacity, transform, filter), for a given
+ * travel distance in px. `isRtl` mirrors the start / end effects. Reveal uses it internally; call it to build your own
+ * `{ from, to }` effect from a ready one. `revealFrames("up", 28, false)`
+ */
 export function revealFrames(effect: RevealEffect, distance: number, isRtl: boolean): { from: Record<string, string | number>; to: Record<string, string | number> } {
   const d = distance, s = isRtl ? -1 : 1;
   const from: Record<RevealEffect, Record<string, string | number>> = {
@@ -65,8 +69,8 @@ const targets = (el: Element, self?: boolean, select?: string): HTMLElement[] =>
   (self ? [el as HTMLElement] : select ? ([...el.querySelectorAll(select)] as HTMLElement[]) : ([...el.children] as HTMLElement[]));
 
 /**
- * Reveal an element's children (or the element) when it enters the viewport. Works as an action:
- * `<ul use:reveal={{ effect: "up", stagger: 80 }}>`. Returns stop.
+ * Reveals an element's children (or the element itself) when it scrolls into view, one after another. Works as an
+ * action: `<ul use:revealOnScroll={{ effect: "up", stagger: 80 }}>`. Returns a function that stops it.
  */
 export function revealOnScroll(el: Element, raw?: unknown): () => void {
   const o: RevealOptions = raw && typeof raw === "object" ? (raw as RevealOptions) : {};
@@ -109,7 +113,10 @@ export function revealOnScroll(el: Element, raw?: unknown): () => void {
   return onVisible(el, go, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
 }
 
-/** `<Reveal effect="up" stagger={80}><Card/><Card/><Card/></Reveal>` */
+/**
+ * A wrapper whose children animate in when it scrolls into view (fade, rise, slide, scale, blur, flip), one after another. It is the component form of `revealOnScroll`.
+ * `<Reveal effect="up" stagger={80}><Card/><Card/><Card/></Reveal>`
+ */
 export function Reveal(props: RevealProps): Element {
   const { as, class: c, children, effect, easing, stagger, delay, duration, distance, scrub, self, select, ...attrs } = props;
   const el = h(as ?? "div", { ...attrs, class: cx("m-reveal-box", val(c as MaybeFn<unknown>)) }, children) as HTMLElement;

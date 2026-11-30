@@ -107,7 +107,10 @@ export function heatLevel(v: number | null | undefined, max: number, levels = 5)
   return clamp(Math.ceil((v / max) * (levels - 1)), 1, levels - 1);
 }
 
-/** Heatmap. See docs.md for props. */
+/**
+ * Heatmap: a grid of squares coloured by value (one category on each axis), or a calendar of daily values laid out as
+ * weeks and weekdays (`calendar`).
+ */
 export function Heatmap<D>(props: HeatmapProps<D>): Element {
   const size = useSize(props, 640, 0);
   const active = signal(-1);

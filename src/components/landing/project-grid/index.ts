@@ -58,7 +58,10 @@ export interface ProjectGridProps {
   class?: ClassProp | undefined;
 }
 
-/** `<ProjectGrid projects={work} onOpen={(p, cover) => sharedTransition(`project-${p.id}`, cover, () => $open = p)} />` */
+/**
+ * A portfolio grid of cover cards with category filter chips. Filtering fades out, glides and scales cards; opening a card calls `onOpen` or shows the cover in the lightbox.
+ * `<ProjectGrid projects={work} onOpen={(p, cover) => sharedTransition(`project-${p.id}`, cover, () => $open = p)} />`
+ */
 export function ProjectGrid(props: ProjectGridProps): Element {
   const projects = props.projects ?? []; // the raw component (no projects yet) draws an empty grid
   const cats = [...new Set(projects.map((p) => p.category).filter((c): c is string => !!c))];

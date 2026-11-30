@@ -34,7 +34,7 @@ export interface CountRollProps {
 
 export { formatCount };
 
-/** `<CountRoll value={$likes} />` */
+/** A number that rolls like an odometer when it changes: only the changed digits move, up when it grows and down when it shrinks. Compact by default; screen readers get the full number: `<CountRoll value={$likes} />`. */
 export function CountRoll(props: CountRollProps): Element {
   let box!: HTMLElement;
   let prev: number | null = null, shown = "";

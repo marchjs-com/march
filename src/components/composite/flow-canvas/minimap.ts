@@ -20,7 +20,7 @@ export interface MinimapProps {
 
 const MW = 168, MH = 112;
 
-/** `<Minimap flow={flow} size={() => ({ w, h })} />` (FlowCanvas shows one unless minimap={false}). */
+/** The overview map of a flow: nodes as small blocks and the visible area as a frame; click or drag to move the view. FlowCanvas already shows one unless `minimap={false}`. */
 export function Minimap(props: MinimapProps): Element {
   const flow = props.flow;
   // world box that holds the drawing and the visible area

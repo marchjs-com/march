@@ -37,7 +37,10 @@ export interface SiteSectionProps {
   [attr: string]: unknown;
 }
 
-/** `<SiteSection eyebrow="Features" title="Everything you need" lead="…">…</SiteSection>` */
+/**
+ * The frame of one website block: a `<section>` with width, vertical spacing, a tone (plain, muted, inverse, brand) and an optional heading group. Pages are stacks of SiteSections.
+ * `<SiteSection eyebrow="Features" title="Everything you need" lead="…">…</SiteSection>`
+ */
 export function SiteSection(props: SiteSectionProps): Element {
   const { eyebrow, title, lead, align, tone, width, space, level, reveal, class: c, children, ...attrs } = props;
   const hid = title != null ? uid("m-ss") : null;

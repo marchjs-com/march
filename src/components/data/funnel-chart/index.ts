@@ -81,7 +81,10 @@ const tok = (c: string): string => NAMED[c] ?? (c.startsWith("--") ? `var(${c})`
 /** Pour in: one stage after another on the first draw, then a plain spring. */
 const POUR = (c: MotionContext): AnimateOptions | boolean => (c.phase === "enter" ? { stagger: 90 } : true);
 
-/** Funnel chart. See docs.md for props. */
+/**
+ * Funnel chart: ordered stages whose width is their value, with the share of the first stage and the conversion and
+ * drop-off between stages, as a funnel, bars or a pyramid.
+ */
 export function FunnelChart<D>(props: FunnelChartProps<D>): Element {
   const size = useSize(props, 560, 300);
   const hidden = signal(new Set<string>()), active = signal(-1);

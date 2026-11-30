@@ -25,7 +25,7 @@ messages("tr", tr);
 
 /** A filter of the panel: its label and the icon names it keeps. */
 export interface IconGroup { id: string; label: MaybeFn<string>; match: RegExp | ((name: string, def: IconDef) => boolean) }
-/** The built-in filters. */
+/** The filter chips IconPicker shows by default (arrows, files, media, messages, people, layout, filled); start from it to build your own `groups` list. */
 export const ICON_GROUPS: readonly IconGroup[] = [
   { id: "arrows", label: () => t`Arrows`, match: /arrow|chevron|corner|undo|redo|refresh|rotate/i },
   { id: "files", label: () => t`Files`, match: /file|folder|archive|save|download|upload|clipboard|copy|book/i },
@@ -80,7 +80,11 @@ const ensure = (pack: IconPickerPack): void => {
 /** "lucide:arrow-left" → ["lucide", "arrow-left"]; a name of `icons` → ["", name]. */
 const split = (v: string): [string, string] => { const i = v.indexOf(":"); return i < 0 ? ["", v] : [v.slice(0, i), v.slice(i + 1)]; };
 
-/** `<IconPicker value={$icon} onChange={(n) => $icon = n} />` */
+/**
+ * Lets a person choose an icon: a button shows the chosen icon and opens a panel with a search, filter chips and a grid
+ * of icons (or the panel right in the page with `inline`). The value is the icon's name, e.g. "plus", or "id:name" for an
+ * icon from one of the `packs`. `<IconPicker value={$icon} onChange={(n) => $icon = n} />`
+ */
 export function IconPicker(props: IconPickerProps): unknown {
   const base = props.icons ?? ICONS;
   const packs = props.packs ?? [];

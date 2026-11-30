@@ -42,7 +42,7 @@ export interface PaginationProps {
   sizes?: readonly number[] | undefined;
   /** Called with the new size from the rows-per-page select. @tr Sayfa başına satır seçicisinde yeni boyutla çağrılır. */
   onSize?: Handler<[size: number]> | undefined;
-  /** Cursor mode (simple variant, no page count): whether there is a previous / next page. @tr İmleç modu (simple görünüm, sayfa sayısı yok): önceki sayfa var mı. */
+  /** Cursor mode (simple variant, no page count): whether there is a previous page. @tr İmleç modu (simple görünüm, sayfa sayısı yok): önceki sayfa var mı. */
   hasPrev?: MaybeFn<boolean | null | undefined>;
   /** Cursor mode: whether there is a next page. @tr İmleç modu: sonraki sayfa var mı. */
   hasNext?: MaybeFn<boolean | null | undefined>;

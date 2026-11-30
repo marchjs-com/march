@@ -53,8 +53,8 @@ const INTERACTIVE = "button, a, input, select, textarea, label, [contenteditable
 interface Controls { exit(done: () => void): void; reopen(): void }
 
 /**
- * `<Drawer open={$open} onClose={() => $open = false} side="bottom" snapPoints={[0.4, 0.9]} title="…">…</Drawer>`
- * Closing animates out before the panel leaves the document.
+ * A panel that slides in from an edge (side panels, bottom sheets), shown while `open` is true. It adds drag to close,
+ * snap points and a non-modal mode to the Dialog frame, and animates out before it leaves the document.
  */
 export function Drawer(props: DrawerProps): () => unknown {
   return drawer(props);

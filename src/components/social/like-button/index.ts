@@ -44,7 +44,7 @@ export interface LikeButtonProps {
   class?: ClassProp;
 }
 
-/** `<LikeButton liked={$liked} count={$likes} onToggle={(on) => { $liked = on; $likes += on ? 1 : -1 }} />` */
+/** A heart toggle with a rolling like count. It is controlled: a press calls `onToggle` with the next state, and liking pops the heart and throws a burst of particles (motion engine): `<LikeButton liked={$liked} count={$likes} onToggle={toggle} />`. */
 export function LikeButton(props: LikeButtonProps): Element {
   let icon!: HTMLElement, hit!: HTMLElement;
   const toggle = (): void => {

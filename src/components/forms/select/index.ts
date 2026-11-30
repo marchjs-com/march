@@ -13,7 +13,7 @@ export interface SelectProps<T = unknown> extends ControlProps<T | null> {
   placeholder?: string | false | undefined;
 }
 
-/** Native select. Props: options ([value] or [{value,label,disabled}], may be live, or a comma-separated text), placeholder. Values keep their type. */
+/** The browser's drop-down list, styled like the other fields; option values keep their type (a number stays a number), and an empty first option (`placeholder`) means `null`. */
 export function Select<T = unknown>(props: SelectProps<T>): unknown {
   const [get, set] = model<T | null>(props, null);
   const opts = computed(() => normOptions(props.options));

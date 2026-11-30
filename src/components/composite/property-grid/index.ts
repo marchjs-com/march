@@ -144,7 +144,10 @@ const CONTROLS: Record<PropertyType, PropertyControl> = {
   segmented: Segmented as PropertyControl, color: ColorInput as PropertyControl,
 };
 
-/** `<PropertyGrid properties={[{ key: "width", label: "Width", type: "number", group: "Layout", unit: "px" }]} bind:value={$props} onSave={save} />` */
+/**
+ * An inspector: grouped, searchable property rows, each edited with the control of its type, with undo / redo, change marks, per-row reset,
+ * a Revert / Save footer and an unsaved-changes warning. `<PropertyGrid properties={specs} bind:value={$props} onSave={save} />`
+ */
 export function PropertyGrid(props: PropertyGridProps): Element {
   const base = props.id ?? uid("m-pg");
   const [get, set] = model<Values>(props, {});

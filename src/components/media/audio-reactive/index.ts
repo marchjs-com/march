@@ -50,7 +50,7 @@ export interface AudioReactiveProps {
   [attr: string]: unknown;
 }
 
-/** The CSS variable name of each reading under `vars` (null: not written). */
+/** Resolves AudioReactive's `vars` prop: the CSS variable name each reading is written to, or null when it is left out. */
 export function audioVarNames(vars: AudioReactiveProps["vars"]): Record<AudioVar, string | null> {
   const v = val(vars);
   const out = {} as Record<AudioVar, string | null>;
@@ -62,7 +62,11 @@ export function audioVarNames(vars: AudioReactiveProps["vars"]): Record<AudioVar
   return out;
 }
 
-/** `<AudioReactive source={mic} effect="ring"><Avatar … /></AudioReactive>` */
+/**
+ * A wrapper that makes its content move with a sound: on each reading of an audio source it writes --m-level,
+ * --m-bass, --m-mid, --m-treble and --m-peak (0–1) on itself for your CSS or a ready pulse / glow / ring / bounce
+ * effect. `<AudioReactive source={mic} effect="ring"><Avatar name="Ada" /></AudioReactive>`
+ */
 export function AudioReactive(props: AudioReactiveProps): Element {
   const effects = (): string[] => { const e = val(props.effect); return !e ? [] : (Array.isArray(e) ? e : [e]).map((x) => `m-ar-${x}`); };
   const el = h(props.as || "div", {

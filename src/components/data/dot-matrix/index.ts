@@ -113,7 +113,8 @@ function dotsPath(cols: readonly number[], round: boolean, x0 = 0): string {
 // a fixed pseudo-random order of the dots for the dissolve (the same every time)
 const order = (c: number, r: number): number => { const s = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453; return s - Math.floor(s); };
 
-/** `<DotMatrix value="ANKARA 14:05" />` */
+/** An LED dot-matrix display: text and numbers in a 5×7 dot font (Turkish letters, your own glyphs) that wipe or
+ *  dissolve on change and scroll when wider than the window. `<DotMatrix value="ANKARA 14:05" />` */
 export function DotMatrix(props: DotMatrixProps): Element {
   const own = (): Readonly<Record<string, DotGlyph>> | undefined => props.glyphs;
   const parts = (): DotMatrixParts => val(props.parts) ?? {};
