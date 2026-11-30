@@ -31,3 +31,13 @@ test("motion.flat: reduced motion, data-m-flat on the root, stacked ScrollStory,
   assert.equal(story.classList.contains("is-stacked"), false);
   dispose();
 });
+
+test("motion.flat gives the app's reduced-motion override back when it ends", async () => {
+  const { setReducedOverride } = await import("./engine/prefs.ts");
+  setReducedOverride(false); // the app forced motion on
+  motion.flat(true);
+  assert.equal(reducedMotion(), true);
+  motion.flat(false);
+  assert.equal(reducedMotion(), false, "the override the app had is back");
+  setReducedOverride(null);
+});
