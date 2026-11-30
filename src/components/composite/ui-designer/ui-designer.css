@@ -29,8 +29,8 @@
 .m-dz.is-interact .m-dz-view, .m-dz.is-editing .m-dz-view { pointer-events: none; }
 .m-dz.is-interact .m-dz-box, .m-dz.is-interact .m-dz-quick { opacity: 0; }
 .m-dz-box, .m-dz-drop { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; box-sizing: border-box; border-radius: 2px;
-  transition: translate var(--m-dur-fast, 120ms) var(--m-ease-out, ease-out), width var(--m-dur-fast, 120ms) var(--m-ease-out, ease-out), height var(--m-dur-fast, 120ms) var(--m-ease-out, ease-out), opacity var(--m-dur-fast, 120ms); }
-.m-dz.no-motion .m-dz-box, .m-dz.no-motion .m-dz-drop { transition: none; }
+  /* no transition: the boxes sit exactly on their element every frame while the page scrolls (a glide would lag) */
+}
 .m-dz-box.is-outline { outline: 1px dashed color-mix(in srgb, var(--m-primary) 28%, transparent); }
 .m-dz-box.is-hover { outline: 1px solid color-mix(in srgb, var(--m-primary) 70%, transparent); background: color-mix(in srgb, var(--m-primary) 6%, transparent); }
 .m-dz-box.is-sel { outline: 2px solid var(--m-primary); }
@@ -107,7 +107,7 @@
 .m-dzi-text { display: grid; gap: .25rem; }
 .m-dzi-textlabel { font-size: var(--m-text-xs); font-weight: 600; color: var(--m-text-2); }
 .m-dzi-several { margin: 0; font-size: var(--m-text-xs); color: var(--m-text-2); }
-@media (prefers-reduced-motion: reduce) { .m-dz-box, .m-dz-drop, .m-dzp-card, .m-dzl-fold::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .m-dzp-card, .m-dzl-fold::before { transition: none; } }
 
 /* ------------------------------------------------------------------ in-page preview (DesignPreview) */
 .m-dzv { min-block-size: 100%; }

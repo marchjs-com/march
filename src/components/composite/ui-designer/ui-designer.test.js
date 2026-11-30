@@ -185,3 +185,31 @@ test("designModePlugin: a panel, a command and the design service; the screen de
   assert.deepEqual(edits, ["/src/main.tsx"], "a design edit asks the host to rebuild");
   dispose(); kit.dispose();
 });
+
+test("DesignCanvas: the page is settled (no transitions or scroll effects) and the boxes sit on their element after a scroll", async () => {
+  const text = signal(`export default function App() {\n  return <section class="p">\n    <b>Merhaba</b>\n  </section>;\n}\n`);
+  const d = createDesigner({ file: { path: "/App.tsx", text, set: (t) => text.set(t) } });
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const page = h(DesignPreview, { designer: d, components: {} });
+  const dispose = render(() => h(DesignCanvas, { designer: d, content: page, toolbar: false }), host);
+  assert.ok(page.classList.contains("m-dz-settled"), "the page is marked settled");
+  const view = host.querySelector(".m-dz-view");
+  view.getBoundingClientRect = () => ({ left: 10, top: 20, right: 810, bottom: 620, width: 800, height: 600, x: 10, y: 20 });
+  const b = page.querySelector("b");
+  let top = 300;
+  b.getBoundingClientRect = () => ({ left: 50, top, right: 150, bottom: top + 20, width: 100, height: 20, x: 50, y: top });
+  d.select(d.doc().roots[0].items[0]);
+  const frame = () => new Promise((r) => setTimeout(r, 40));
+  await frame(); await frame();
+  const box = () => host.querySelector(".m-dz-box.is-sel");
+  assert.ok(box(), "the selection box is drawn");
+  assert.equal(box().style.getPropertyValue("translate"), "40px 280px");
+  // the page scrolls by 120 px: the box follows to the element's new place
+  top = 180;
+  document.dispatchEvent(new Event("scroll"));
+  await frame(); await frame();
+  assert.equal(box().style.getPropertyValue("translate"), "40px 160px");
+  assert.equal(box().style.getPropertyValue("height"), "20px");
+  dispose();
+  assert.ok(!page.classList.contains("m-dz-settled"), "the mark goes with the canvas");
+});

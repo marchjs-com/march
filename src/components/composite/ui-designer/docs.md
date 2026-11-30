@@ -60,11 +60,11 @@ designModePlugin({ file: () => activeFile(), page: () => designFrameBox, palette
 | `devices` | `DesignDevice[]` / `false` | desktop, tablet, phone | device widths of the canvas |
 | `side` | boolean | `true` | the palette and layers on the left |
 | `inspector` | boolean | `true` | the inspector on the right |
-| `motion` | boolean | `true` | outlines glide; the palette card tilts and flies back |
+| `motion` | boolean | `true` | the dragged palette card tilts and flies back |
 | `labels` | `{ components, layers }` | — | own texts of the side tabs |
 | `class` | class value | — | on the root (`.m-uid`; parts: `.m-dz` canvas, `.m-dzp` palette, `.m-dzl` layers, `.m-dzi` inspector) |
 
-DesignCanvas also takes `file` (the name in the source marks), `toolbar`, `actions` (the quick actions over the
+DesignCanvas also takes `file` (the name in the source marks), `settle`, `toolbar`, `actions` (the quick actions over the
 selection), `outlines` (every element faintly outlined), `interact` (the page gets the pointer) and `labels`.
 DesignPalette takes `tabs`, `search`, `renderCard`, `motion`, `labels`; DesignLayers `all`, `draggable`, `renderRow`,
 `labels`; DesignInspector `htmlProps`, `search`, `onApi`, `labels`.
@@ -83,5 +83,11 @@ outlines are decorative; the selection is announced by the layers and the inspec
 
 ## Motion
 
-The hover and selection outlines glide to the next element (transforms only); a dragged palette card tilts, melts into
-the page or flies back on the motion engine. `motion={false}` turns these off; reduced motion is honoured.
+The outlines never animate: they sit on their element every frame, also while the page scrolls (they follow every
+scroll, resize and change of the page). A dragged palette card tilts, melts into the page or flies back on the motion
+engine (`motion={false}` turns that off; reduced motion is honoured).
+
+While designed, the page is settled (`settle`, default true): CSS transitions and animations end at once and
+reveal-on-scroll content is shown, so every element is in its final state and stays put; the host also sets the
+page's motion engine to reduced motion (MarchIDE does), which settles counters, tilts and other scripted effects.
+After an edit the selection stays selected and, once the page shows the edit, in view.

@@ -50,7 +50,11 @@ export interface DesignCanvasProps {
   outlines?: MaybeFn<boolean | undefined>;
   /** The page gets the pointer (clicks, typing) instead of the designer. @tr İşaretçiyi tasarımcı yerine sayfa alır (tıklama, yazma). */
   interact?: MaybeFn<boolean | undefined>;
-  /** Motion of the outlines (they glide to the new element); false: they jump. Reduced motion is honoured. @tr Çerçevelerin hareketi (yeni öğeye kayarlar); false: atlarlar. Azaltılmış hareket gözetilir. */
+  /** The page shows every element in its final, settled state while designed: CSS transitions and animations end at
+   * once, reveal-on-scroll content is shown, `data-m-reduced` is set (default true; false: the page moves as it runs).
+   * Effects a script drives (the motion engine's) follow the page's own reduced-motion setting: the host sets it. @tr Tasarlanırken sayfa her öğeyi son, oturmuş hâliyle gösterir: CSS geçişleri ve animasyonları hemen biter, kaydırınca beliren içerik görünür, `data-m-reduced` konur (varsayılan true; false: sayfa çalıştığı gibi hareket eder). Betiğin sürdüğü efektler (hareket motorununkiler) sayfanın kendi azaltılmış hareket ayarına uyar: onu barındıran ayarlar. */
+  settle?: boolean | undefined;
+  /** Motion of the canvas's own parts (the quick actions); the outlines never move on their own, they sit on their element. @tr Tuvalin kendi parçalarının hareketi (hızlı eylemler); çerçeveler kendiliğinden hareket etmez, öğelerinin üstünde durur. */
   motion?: boolean | undefined;
   /** Own texts. @tr Kendi metinlerin. */
   labels?: { region?: string; empty?: string; interact?: string; parent?: string; duplicate?: string; remove?: string; code?: string; inside?: string } | undefined;
@@ -130,6 +134,23 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     return null;
   };
 
+  // ---------------------------------------------------------------------------------------------- a settled page
+  // Design mode shows the page at rest: what is selected stays where it is. The rules apply inside the marked root
+  // only (the whole frame, or the content element in this page), as a constructed sheet (no <style>: CSP-safe).
+  const SETTLE = `.m-dz-settled, .m-dz-settled *, .m-dz-settled *::before, .m-dz-settled *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+.m-dz-settled .m-reveal.is-pending > *, .m-dz-settled .m-reveal.is-pending:not(:has(> *)), .m-dz-settled .m-reveal.is-pending .m-reveal-item { opacity: 1 !important; transform: none !important; filter: none !important; }`;
+  const settled = new WeakSet<Document>();
+  const settle = (doc: Document, root: Element | null): void => {
+    if (!root) return;
+    root.classList.add("m-dz-settled");
+    if (root === doc.documentElement) root.setAttribute("data-m-reduced", "");
+    const Sheet = (doc.defaultView as (typeof globalThis) | null)?.CSSStyleSheet;
+    if (settled.has(doc) || !Sheet || !("adoptedStyleSheets" in doc)) return;
+    settled.add(doc);
+    try { const sh = new Sheet(); sh.replaceSync(SETTLE); doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sh]; } catch { /* an old browser: the page moves as it runs */ }
+  };
+  onCleanup(() => { props.content?.classList.remove("m-dz-settled"); });
+
   // ---------------------------------------------------------------------------------------------- drawing the layer
   let queued = false;
   const redraw = (): void => {
@@ -145,10 +166,22 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       const sel = untrack(d.selected).map((x, i) => ({ x, i }));
       const sb = sel.flatMap(({ x, i }) => boxOf(elementsOf(x)).map((box) => ({ box, label: x.name || "<>", primary: i === 0 })));
       const ob = val(props.outlines) ? jd.all.flatMap((x) => boxOf(elementsOf(x))) : [];
+      // after an edit has reached the page (it was rebuilt or patched), the selection is brought into view if it left it
+      if (revealAfter && pageChanged) { revealAfter = false; keepInView(sel[0]?.x ?? null); }
+      pageChanged = false;
       mutate(() => { hoverBoxes.set(hb); selBoxes.set(sb); outlineBoxes.set(ob); });
     });
   };
   effect(() => { d.hover(); d.selected(); d.doc(); tick(); val(props.outlines); device(); zoom(); untrack(redraw); });
+  // an edit of the file: once the page shows it, the selected element stays in view
+  let revealAfter = false, pageChanged = false, lastSource = "";
+  effect(() => { const src = d.doc().source; untrack(() => { if (lastSource && src !== lastSource) revealAfter = true; lastSource = src; }); });
+  const keepInView = (x: JsxNode | null): void => {
+    const el = x ? elementsOf(x)[0] : null, win = el?.ownerDocument.defaultView;
+    if (!el || !win) return;
+    const r = el.getBoundingClientRect(), vh = win.innerHeight || 0;
+    if (vh && (r.bottom < 0 || r.top > vh)) el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+  };
 
   // the page changes on its own (a rebuild, an animation, a scroll): watch it
   let watched: Document | null = null, unwatch = (): void => {}, loadsOf: HTMLIFrameElement | null = null;
@@ -160,14 +193,22 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (doc === watched) return;
     unwatch(); watched = doc;
     if (!doc) return;
+    if (props.settle !== false) settle(doc, frame() ? doc.documentElement : props.content);
     const win = doc.defaultView;
+    // the boxes follow the page: any scroll in it (the page's or an inner scroller's: capture), a resize, a change of
+    // its elements or of their size (an image loading, a lazy part arriving)
     const bump = (): void => { redraw(); };
-    const MO = (win as (typeof globalThis) | null)?.MutationObserver ?? globalThis.MutationObserver;
-    const mo = MO ? new MO(bump) : null;
-    mo?.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-m-src"] });
-    win?.addEventListener("scroll", bump, { capture: true, passive: true });
+    const changed = (): void => { pageChanged = true; redraw(); };
+    const G = (win as (typeof globalThis) | null) ?? globalThis;
+    const MO = G.MutationObserver ?? globalThis.MutationObserver;
+    const mo = MO ? new MO(changed) : null;
+    mo?.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-m-src", "style"] });
+    const RO = G.ResizeObserver ?? globalThis.ResizeObserver;
+    const rob = RO ? new RO(bump) : null;
+    if (rob) { rob.observe(doc.documentElement); if (doc.body) rob.observe(doc.body); }
+    doc.addEventListener("scroll", bump, { capture: true, passive: true });
     win?.addEventListener("resize", bump);
-    unwatch = () => { mo?.disconnect(); win?.removeEventListener("scroll", bump, { capture: true }); win?.removeEventListener("resize", bump); };
+    unwatch = () => { mo?.disconnect(); rob?.disconnect(); doc.removeEventListener("scroll", bump, { capture: true }); win?.removeEventListener("resize", bump); };
     redraw();
   };
   function onLoad(): void { watch(); tick.set(untrack(tick) + 1); }
