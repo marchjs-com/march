@@ -299,7 +299,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "a0a6d681986ccaae0cecadb6a1ff9af9"
+   "hash": "934f6838a1f9e889d9733c27ab94cc42"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -537,7 +537,7 @@
    "paths": [
     "src/components/data/json-view"
    ],
-   "hash": "18f7f275eb7043cdafe56bc0b0849bf8"
+   "hash": "46f4fbf873829ad9253d8b1a2e0d3e1d"
   },
   "Kanban": {
    "frozen": "2026-11-20",
@@ -1314,7 +1314,7 @@
    "paths": [
     "src/components/data/virtual-list"
    ],
-   "hash": "1e3c3dad490017624ff7f80f0666e788"
+   "hash": "dcadd83c5e2cdb6785cbbf5da67ecfab"
   },
   "Window": {
    "frozen": "2026-11-20",
@@ -4354,6 +4354,24 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "rows and columns given by getters were read once (columns read once)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "JsonView",
+   "what": "refresh",
+   "reason": "a new value rebuilt the tree and lost what was opened or closed by hand"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "header comment named march/ui (the component is in march/data)"
   }
  ]
 }

@@ -64,8 +64,21 @@ test("AttitudeIndicator: later values (getters) for colors, color and size take 
   colors.set({ sky: "brand-purple" });
   assert.match(el.querySelector(".m-att-sky").style.getPropertyValue("fill"), /brand-purple/);
   col.set("danger");
-  assert.equal(el.querySelector(".m-att-aircraft").style.getPropertyValue("--m-att-mark"), "var(--m-danger)");
+  assert.equal(el.querySelector(".m-att").style.getPropertyValue("--m-att-mark"), "var(--m-danger)", "the aircraft and the sky pointer share it");
   size.set(150);
   assert.equal(el.querySelector(".m-gauge").style.getPropertyValue("--m-gauge-w"), "150px");
+  dispose();
+});
+
+test("AttitudeIndicator: the sky pointer takes the mark colour; parts are live", async () => {
+  const { readFileSync } = await import("node:fs");
+  assert.match(readFileSync(new URL("./attitude-indicator.css", import.meta.url), "utf8"), /\.m-gauge-peak \{ fill: var\(--m-att-mark/);
+  const parts = signal({ aircraft: false, glass: false, ladder: false });
+  const [el, dispose] = mount(() => h(AttitudeIndicator, { pitch: 0, roll: 0, motion: false, get parts() { return parts(); } }));
+  for (const c of ["m-att-rung", "m-att-aircraft", "m-gauge-glass"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  parts.set({ pointer: false });
+  await new Promise((r) => setTimeout(r, 0));
+  for (const c of ["m-att-rung", "m-att-aircraft", "m-gauge-glass"]) assert.ok(el.querySelector(`.${c}`), c);
+  assert.ok(el.querySelector(".m-gauge-peak.is-off"), "no sky pointer");
   dispose();
 });

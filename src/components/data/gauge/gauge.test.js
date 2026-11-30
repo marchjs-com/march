@@ -239,3 +239,16 @@ test("Gauge turn tweens like a needle; unwrap takes the short way round", async 
   assert.match(el.querySelector(".m-gauge-scale").getAttribute("transform"), /^rotate\(-90 /);
   dispose();
 });
+test("Gauge: parts are live (a getter turns parts on and off)", async () => {
+  const parts = signal({ ticks: false, glass: false });
+  const [el, dispose] = mount(() => h(Gauge, { value: 10, motion: false, get parts() { return parts(); } }));
+  assert.equal(el.querySelector(".m-gauge-ticks"), null);
+  assert.equal(el.querySelector(".m-gauge-glass"), null);
+  parts.set({ hub: false, face: false });
+  await wait(0);
+  assert.ok(el.querySelector(".m-gauge-ticks"), "ticks on");
+  assert.ok(el.querySelector(".m-gauge-glass"), "glass on");
+  assert.equal(el.querySelector(".m-gauge-hub"), null, "hub off");
+  assert.ok(el.querySelector(".m-gauge").classList.contains("m-gauge-bare"));
+  dispose();
+});

@@ -84,3 +84,18 @@ test("Sparkline: the line morphs on the motion engine, the dot glides, leaving b
     dispose2();
   } finally { manualClock(false); }
 });
+
+test("Sparkline: a CSS length sizes the element (the drawing stretches); the summary is translated", async () => {
+  const [el, dispose] = mount(() => h(Sparkline, { data: [1, 3, 2], width: "100%", height: 40 }));
+  const svg = el.querySelector("svg");
+  assert.equal(svg.getAttribute("width"), "100%");
+  assert.equal(svg.getAttribute("height"), "40");
+  assert.equal(svg.getAttribute("viewBox"), "0 0 120 40");
+  const { messages } = await import("../../../core/i18n.ts");
+  messages("tr", (await import("../../../i18n/tr.ts")).default);
+  setLocale("tr");
+  const [el2, dispose2] = mount(() => h(Sparkline, { data: [1, 3, 2] }));
+  assert.match(el2.querySelector("svg").getAttribute("aria-label"), /^3 değer, 1 ile başlıyor/);
+  setLocale("en");
+  dispose(); dispose2();
+});

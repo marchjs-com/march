@@ -42,3 +42,18 @@ test("JsonView: own texts, no arrow, own arrow, accessible name", () => {
   assert.equal(t0.querySelector(".m-json-arrow").textContent, "+");
   m.dispose();
 });
+
+test("JsonView: a new value keeps what was opened or closed by hand", () => {
+  const value = signal({ a: { b: 1 }, c: [1, 2] });
+  const m = mount(() => h(JsonView, { get value() { return value(); }, open: 1 }));
+  const toggle = (i) => m.el.querySelectorAll(".m-json-toggle")[i];
+  toggle(1).click(); // open "a"
+  assert.equal(toggle(1).getAttribute("aria-expanded"), "true");
+  value.set({ a: { b: 2 }, c: [1, 2, 3] });
+  assert.equal(toggle(1).getAttribute("aria-expanded"), "true", "a stays open");
+  assert.equal(m.el.querySelector(".m-json-number").textContent, "2");
+  toggle(0).click(); // close the root
+  value.set({ a: { b: 3 } });
+  assert.equal(toggle(0).getAttribute("aria-expanded"), "false", "the root stays closed");
+  m.dispose();
+});

@@ -40,3 +40,20 @@ test("PieChart: with animation a removed slice stays while it closes (marked lea
   assert.ok(el.querySelector(".m-chart-slice-label"));
   dispose();
 });
+
+test("PieChart: no legend for one slice unless asked; the table headers are translated", async () => {
+  const legendItems = (el) => el.querySelectorAll(".m-chart-legend-item").length;
+  const [el, dispose] = mount(() => [h(PieChart, { data: rows.slice(0, 1), width: 300, height: 200 }), h(PieChart, { data: rows.slice(0, 1), legend: true, width: 300, height: 200 }), h(PieChart, { data: rows, width: 300, height: 200 })]);
+  const [one, asked, three] = el.querySelectorAll(".m-chart");
+  assert.equal(legendItems(one), 0);
+  assert.equal(legendItems(asked), 1);
+  assert.equal(legendItems(three), 3);
+  dispose();
+  const { messages } = await import("../../../core/i18n.ts");
+  messages("tr", (await import("../../../i18n/tr.ts")).default);
+  setLocale("tr");
+  const [el2, dispose2] = mount(() => h(PieChart, { data: rows, width: 300, height: 200 }));
+  assert.deepEqual([...el2.querySelectorAll("th[scope=col]")].map((x) => x.textContent), ["Etiket", "Değer"]);
+  setLocale("en");
+  dispose2();
+});

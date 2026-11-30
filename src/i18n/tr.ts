@@ -627,6 +627,7 @@ const tr: Record<string, string> = {
   "Running total": "Birikimli toplam",
   "{0} wins, {1} losses": "{0} kazanç, {1} kayıp",
   ", {0} ties": ", {0} beraberlik",
+  "{0} values, from {1} to {2}, min {3}, max {4}": "{0} değer, {1} ile başlıyor, {2} ile bitiyor, en düşük {3}, en yüksek {4}",
   "Less": "Az",
   // dials (AnalogClock, Stopwatch, Compass, Altimeter, AttitudeIndicator, Thermometer, BatteryGauge)
   "Clock": "Saat",

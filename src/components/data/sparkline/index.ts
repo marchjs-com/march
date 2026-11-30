@@ -104,6 +104,8 @@ function morph(target: () => Pts, how: () => AnimateProp): () => Line {
 /** Tiny trend line (or columns, or a win/loss strip) without axes. `data` = numbers or objects (`y` key/fn). */
 export function Sparkline<D>(props: SparklineProps<D>): Element {
   const w = computed(() => num(read(props.width)) ?? 120), ht = computed(() => num(read(props.height)) ?? 32);
+  // a CSS length ("100%", "8rem") sizes the element; the drawing keeps the default units and stretches to it
+  const cssLength = (v: unknown, px: number): string | number => (typeof v === "string" && num(v) == null ? v : px);
   const vals = computed(() => { const g = accessor(props.y); return rowsOf(props.data).map((d, i) => num(g(d, i))); });
   const fmt = computed(() => formatter(read<FormatSpec | null | undefined>(props.format)));
   const variant = computed((): SparklineVariant => { const v = read(props.variant); return v === "bar" || v === "winloss" ? v : "line"; });
@@ -162,12 +164,12 @@ export function Sparkline<D>(props: SparklineProps<D>): Element {
       const won = v.filter((x) => x > 0).length, lost = v.filter((x) => x < 0).length, tie = v.length - won - lost;
       return `${t`${won} wins, ${lost} losses`}${tie ? t`, ${tie} ties` : ""}`;
     }
-    return `${v.length} values, from ${f(v[0])} to ${f(v[v.length - 1])}, min ${f(Math.min(...v))}, max ${f(Math.max(...v))}`;
+    return t`${v.length} values, from ${f(v[0])} to ${f(v[v.length - 1])}, min ${f(Math.min(...v))}, max ${f(Math.max(...v))}`;
   };
   return h("svg", {
     class: () => `m-sparkline m-sparkline-${variant()} ${seriesClass(num(read(props.color)) ?? 0)}`, style: () => colorStyle(props.colors, 0),
     role: "img", "aria-label": () => (read(props.title) ? `${read(props.title)}: ${summary()}` : summary()),
-    viewBox: () => `0 0 ${w()} ${ht()}`, width: w, height: ht, preserveAspectRatio: "none",
+    viewBox: () => `0 0 ${w()} ${ht()}`, width: () => cssLength(read(props.width), w()), height: () => cssLength(read(props.height), ht()), preserveAspectRatio: "none",
   },
   () => (variant() === "line" && read(props.area) ? h("path", { class: "m-chart-area", d: attr(() => { const p = path(), { xs } = line(); return p ? `${p}L${f1(xs[xs.length - 1] as number)},${ht()}L${f1(xs[0] as number)},${ht()}Z` : ""; }) }) : null),
   () => (variant() === "line" ? [
