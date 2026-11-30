@@ -22,7 +22,8 @@ export interface TrackOptions {
   /** Called on press; return false to ignore this press. */
   onStart?: (p: TrackPoint) => boolean | void;
   onMove: (p: TrackPoint) => void;
-  onEnd?: Handler<[p: TrackPoint]> | undefined;
+  /** `cancelled`: Escape or pointercancel (the editor puts its value back). */
+  onEnd?: Handler<[p: TrackPoint, cancelled: boolean]> | undefined;
   /** Keep x / y inside 0–1 (default true). */
   clamp?: boolean;
   /** Mirror x in right-to-left text (x = 0 at the right edge). */
@@ -55,8 +56,8 @@ export function track(el: Element, o: TrackOptions): () => void {
     pointerDrag(e, {
       threshold: 0,
       onMove: (q) => o.onMove(point(at(q), x0, y0)),
-      onEnd: (q) => o.onEnd?.(point(at(q), x0, y0)),
-      onClick: (u) => o.onEnd?.(point(u, x0, y0)),
+      onEnd: (q, cancelled) => o.onEnd?.(point(at(q), x0, y0), cancelled),
+      onClick: (u) => o.onEnd?.(point(u, x0, y0), false),
     });
   };
   return listen(el, { pointerdown: down });

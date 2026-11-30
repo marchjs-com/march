@@ -5,7 +5,7 @@ installDom({ url: "http://localhost/" });
 const { signal, h, render, effect, createRoot } = await import("../src/index.ts");
 const R = await import("../src/router/index.ts");
 const D = await import("../src/data/index.ts");
-const { schema } = await import("../src/schema/index.ts");
+const { schema, fieldType } = await import("../src/schema/index.ts");
 const A = await import("../src/access/index.ts");
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -204,6 +204,10 @@ test("schema: validate, coerce, defaults, columns, conditional fields", () => {
   assert.deepEqual(cols.find((c) => c.key === "price").format, ["money", "EUR"]);
   assert.equal(cols.find((c) => c.key === "status").filter, "select");
   assert.equal(S.pick("title").fields.length, 1);
+  // a field type marked hidden (password, hidden, or a custom one) gets no column
+  fieldType("apiSecret", { hidden: true });
+  const keys = schema({ name: "text", pw: "password", id: "hidden", token: "apiSecret" }).columns().map((c) => c.key);
+  assert.deepEqual(keys, ["name"]);
   assert.throws(() => schema({ x: "nope" }), /unknown field type/);
 });
 

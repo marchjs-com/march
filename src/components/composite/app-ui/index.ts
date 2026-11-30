@@ -16,7 +16,7 @@ import { createAppKit, type AppKit, type AppPlugin, type AppFile } from "./kit.t
 import type { IconProp } from "../../../icons/types.ts";
 
 export { definePlugin } from "./kit.ts";
-export type { AppPlugin, AppFile, FileType, PluginContext, AppKit } from "./kit.ts";
+export type { AppPlugin, AppFile, FileType, PluginContext, AppKit, NewFileEntry, MountOptions } from "./kit.ts";
 export { codeEditorPlugin } from "./code.ts";
 export type { LanguageService, CodeEditorPluginOptions } from "./code.ts";
 export { MARCH_SNIPPETS, snippetRows, type CodeSnippet } from "./snippets.ts";
@@ -68,9 +68,10 @@ export interface AppUIProps extends Omit<DockLayoutProps, "panels"> {
 /** A file panel's content: the file type that opens it (a plugin may come later: it is drawn again then), else text. */
 function fileView(kit: AppKit, file: AppFile): () => unknown {
   return () => {
-    const type = kit.typeOf(file.path);
-    // only a change of the file type draws it again: what the view reads while it is built (the text) must not
-    return untrack(() => (type ? type.mount(file) : h("pre", { class: "m-app-plain" }, () => file.text())));
+    kit.typesOf(file.path);
+    // only a change of the file types draws it again: what the view reads while it is built (the text) must not; a type
+    // whose mount returns null passes to the next one
+    return untrack(() => kit.mount(file) ?? h("pre", { class: "m-app-plain" }, () => file.text()));
   };
 }
 

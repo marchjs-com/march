@@ -188,8 +188,16 @@ test("presets", () => {
   assert.equal(maskInfo("1.2.3", P.semver()).error, null);
   assert.ok(maskInfo("1.2", P.semver()).error);
   assert.equal(maskInfo("ada@example.com", P.email()).error, null);
+  // the domain goes to lower case, the local part stays as typed
+  assert.equal(formatMask("Ada@Example.COM", P.email()), "Ada@example.com");
+  // #RGBA is a CSS color too
+  assert.equal(maskInfo("f80c", P.hexColor()).error, null);
+  assert.equal(P.hexColor().toValue("F80C", P.hexColor().format("F80C")), "#F80C");
   assert.equal(formatMask("12345", P.postalCode({ country: "US" })), "12345");
   assert.equal(formatMask("k1a0b1", P.postalCode({ country: "CA" })), "K1A 0B1");
+  // AZ is a literal prefix, not two letter slots: only the digits are typed
+  assert.equal(formatMask("1000", P.postalCode({ country: "AZ" })), "AZ 1000");
+  assert.equal(P.postalCode({ country: "AZ" }).hint, "AZ 9999");
 });
 
 test("text kind: filter, case, accept", () => {

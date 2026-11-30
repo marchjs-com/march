@@ -117,6 +117,8 @@ export function optionLabels(col: { options?: OptionsInput | undefined }): Map<u
 export function filterFn<R>(col: Column<R>, f: unknown): (row: R) => boolean {
   const own = col.filterFn;
   if (own) return (row) => own(row, f);
+  // an empty value ("", null, [], { min: "" }) is no filter: every row passes
+  if (isEmptyFilter(f)) return () => true;
   const get = col.filterValue ?? ((row: R) => valueOf(row, col));
   const r = f as RangeValue;
   switch (col.filter === true ? "text" : col.filter) {

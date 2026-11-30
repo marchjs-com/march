@@ -154,6 +154,13 @@ test("net: cache (stale-while-revalidate), record / replay, invalidate", async (
   r.use(N.record(rec));
   await r.get("/hello", { query: { a: 1 } });
   assert.deepEqual(Object.keys(rec), ["GET /hello?a=1"]);
+  // an error response is recorded too, and the log filter sees the error
+  const logged = [];
+  const { n: r2 } = fakeNet(() => ({ status: 404, data: { message: "gone" } }));
+  r2.use(N.log({ out: (l) => logged.push(l), filter: (ctx) => ctx.error?.status === 404 }), N.record(rec));
+  await assert.rejects(r2.get("/gone", { report: false }));
+  assert.equal(rec["GET /gone"].status, 404);
+  assert.equal(logged.length, 1);
   const { n: p, calls: pc } = fakeNet(() => ({ data: "network" }));
   p.use(N.replay(rec));
   assert.deepEqual(await p.get("/hello", { query: { a: 1 } }), { hello: "world" });
@@ -226,6 +233,20 @@ test("mock: delay, error rate, seeded data, OpenAPI, stateful CRUD", async () =>
   const pet = await o.get("/pets/1");
   assert.equal(typeof pet.id, "number");
   assert.ok(["cat", "dog"].includes(pet.kind));
+  // path-level keys are not operations; Prefer: code=404 gives the documented error; oneOf / allOf; $ref without a doc
+  const doc2 = { openapi: "3.0.0", paths: { "/a": { summary: "A", parameters: [], get: { responses: {
+    200: { content: { "application/json": { schema: { allOf: [{ type: "object", properties: { x: { type: "integer" } } }, { type: "object", properties: { y: { oneOf: [{ type: "boolean" }, { type: "string" }] } } }] } } } },
+    404: { content: { "application/json": { example: { message: "No a" } } } } } } } } };
+  const handlers = M.fromOpenApi(doc2);
+  assert.deepEqual(Object.keys(handlers), ["GET /a"]);
+  const p = N.createNet();
+  p.mock(doc2, { delay: 0 });
+  const got = await p.get("/a");
+  assert.equal(typeof got.x, "number");
+  assert.equal(typeof got.y, "boolean");
+  await assert.rejects(p.get("/a", { headers: { prefer: "code=404" }, report: false }), (e) => e.status === 404 && e.message === "No a");
+  p.mock(false);
+  assert.equal(M.sample({ $ref: "#/components/schemas/X" }, undefined, M.fake(1)), null);
   n.mock(false);
   o.mock(false);
 });

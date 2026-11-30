@@ -712,6 +712,7 @@ const tr: Record<string, string> = {
   "{0} h ago": "{0} sa önce",
   "{0} d ago": "{0} gün önce",
   "Author saved: try again": "Yazar kaydedildi: yeniden deneyin",
+  "Signed in: try again": "Giriş yapıldı: yeniden deneyin",
   "{0}: {1} conflicts to resolve": "{0}: çözülecek {1} çakışma",
   "Already up to date": "Zaten güncel",
   "{0} done": "{0} tamamlandı",
@@ -886,5 +887,9 @@ const tr: Record<string, string> = {
   "Initialize repository": "Depo başlat",
   "Stashes": "Raf",
   "Source control": "Kaynak denetimi",
+  "Stopped": "Durduruldu",
+  "{0}: could not connect (is it running, does it allow this page?)": "{0}: bağlanılamadı (çalışıyor mu, bu sayfaya izin veriyor mu?)",
+  "{0}: could not connect (the network or the page's permissions: connect-src {1})": "{0}: bağlanılamadı (ağ ya da sayfanın izinleri: connect-src {1})",
+  "{0}: no API key": "{0}: API anahtarı yok",
 };
 export default tr;

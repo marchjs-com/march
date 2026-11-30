@@ -14,6 +14,20 @@ test("parsePath: implicit repeats, relative commands", () => {
   assert.equal(M.pathLength("M0 0H30V40"), 70);
 });
 
+test("parsePath: an arc's one-digit flags may touch the next number", () => {
+  assert.deepEqual(M.parsePath("M0 0A10 10 0 1150 50").at(-1).v, [10, 10, 0, 1, 1, 50, 50]);
+  assert.deepEqual(M.parsePath("M0 0a5,5 0 0,1 10,0 5 5 0 0010 0").slice(1).map((s) => s.v), [[5, 5, 0, 0, 1, 10, 0], [5, 5, 0, 0, 0, 10, 0]]);
+});
+
+test("pathSampler: subpaths are not joined by a line; the total matches pathLength", () => {
+  const d = "M0 0H100M0 50H100";
+  assert.equal(M.pathLength(d), 200);
+  const at = M.pathSampler(d);
+  assert.deepEqual([at(0.25).x, at(0.25).y], [50, 0]);
+  assert.deepEqual([at(0.75).x, at(0.75).y], [50, 50], "half way through the second line, not on the jump");
+  assert.equal(at(0.75).angle, 0);
+});
+
 test("pathSampler: points by distance and the tangent angle", () => {
   const at = M.pathSampler("M0 0H100V100");
   assert.deepEqual([at(0.25).x, at(0.25).y], [50, 0]);
@@ -87,6 +101,12 @@ test("svg filters: a filter per call, removed when it settles to 0; goo is stati
   pb.finish();
   await pb.finished;
   assert.equal(el.style.filter, "");
+  const d = M.displace(el, { from: 40, to: 10, duration: 1000 });
+  assert.match(el.style.filter, /^url\(#m-f-/);
+  d.cancel();
+  await new Promise((r) => setTimeout(r, 0)); // (finished is a fresh promise after cancel)
+  assert.equal(el.style.filter, "", "a cancelled run takes its filter away (also one that would not settle at 0)");
+  assert.equal(el.parentNode.querySelector("svg"), null, "and its <svg>");
   const off = M.goo(el, { blur: 8 });
   assert.match(el.style.filter, /^url\(#m-f-/);
   off();

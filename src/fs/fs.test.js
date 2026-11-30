@@ -19,6 +19,9 @@ test("paths", () => {
   assert.equal(extname(".gitignore"), "");
   assert.equal(relative("/src", "/src/x/a.ts"), "x/a.ts");
   assert.equal(relative("/", "/a"), "a");
+  assert.equal(relative("/src", "/src"), "");
+  assert.equal(relative("/src", "/srcx/a.ts"), "../srcx/a.ts", "a path outside the folder gets ../ steps");
+  assert.equal(relative("/src/x", "/lib/b.ts"), "../../lib/b.ts");
 });
 
 test("memory: write makes parents, read, stat, readdir, errors like Node", async () => {
@@ -131,6 +134,7 @@ test("subFs: a folder as its own root, watch paths relative to it", async () => 
   assert.deepEqual(seen, ["/b.txt"]);
   assert.equal(await readText(fs, "/repo/b.txt"), "B");
   assert.equal((await code(r.readFile("/zz"))), "ENOENT");
+  assert.equal((await code(r.readFile("../other.txt"))), "ENOENT", "../ does not leave the root");
 });
 
 test("mountFs: longest mount wins, mounts show in readdir, rename across mounts copies", async () => {
@@ -152,6 +156,7 @@ test("mountFs: longest mount wins, mounts show in readdir, rename across mounts 
 test("zip: toZip then zipFs gives the same tree (deflated and stored), strip removes one top folder", async () => {
   const big = "export const x = 1;\n".repeat(200);
   const fs = memoryFs({ "src/a.ts": big, "b.bin": new Uint8Array([1, 2, 3]), "empty.txt": "" });
+  await fs.mkdir("/empty-dir");
   const z = await toZip(fs, "/", { folder: "proj" });
   assert.equal(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
   const back = await zipFs(z, { strip: true });
@@ -159,6 +164,7 @@ test("zip: toZip then zipFs gives the same tree (deflated and stored), strip rem
   assert.equal(await readText(back, "/src/a.ts"), big);
   assert.deepEqual([...await back.readFile("/b.bin")], [1, 2, 3]);
   assert.equal(await readText(back, "/empty.txt"), "");
+  assert.equal((await back.stat("/empty-dir"))?.type, "dir", "an empty folder is kept");
   const kept = await zipFs(z);
   assert.equal((await kept.stat("/proj")).type, "dir");
   assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);

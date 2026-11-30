@@ -11,6 +11,28 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
   FileSystemObserver or polling) and `zipFs` / `toZip`; views `subFs` and `mountFs`; `watch` with batched changes;
   `gitignore` rules; `walk`, `copy`; `saveChecked` refuses to overwrite a file changed elsewhere (a conflict to resolve).
   march/git works on the same interface.
+- `march/editors`: file types with visual editors for an IDE. `defineFileType({ match, priority, load, mount,
+  newFile })` and `editorsPlugin(types)` for any AppUI: types are tried by priority, a mount that returns null passes
+  the file on, every visual editor has a `</>` button to its text view and back, "new file" entries come from the
+  types; `createEditorDoc` (value, undo / redo, outside edits read again) and `stableJson` (diff-friendly). The AppUI kit
+  gained `typesOf(path)` and `mount(file, { skip })` (fall-through) for it.
+- `march/editors/form`: declarative form editors, `*.editor.json` in the `march.editor/1` format (JSON Schema + `ui`
+  order, groups and widgets + an optional live `view`), drawn with PropertyGrid; widgets guessed from the schema or
+  named (curve, gradient, code, icon, date, mask…, heavy ones lazy); a project's own *.editor.json files become file
+  types; HADİ Studio's `hadi.editor/1` is read too.
+- `march/editors/types`: the built-in file types, each editor its own lazy chunk: .theme.json, .anim.json, .flow.json,
+  .i18n.json, openapi.json / .api.json, .env, .srt / .vtt / .lrc, .led.json, .chart.json, .mock.json, .editor.json,
+  and form types for .seo.json, .routes.json, .db.json, .palette.json, .easing.json, .icons.json.
+- `.css` visual editor (march/editors/types): a lossless CSS model (comments, unknown parts, nesting and at-rules kept;
+  clean, stable formatting); rules, @media / @container / @layer / @keyframes in a searchable list; the chosen rule as
+  an inspector by property kind (theme colour tokens first, spacing / radius / type scale chips, box model drawn as
+  nested boxes, flex and grid presets, layered shadows, gradients, transitions with the easing curve editor, a
+  keyframe timeline, any other declaration with property autocomplete); Turkish checks (unknown or refused values,
+  raw colours with the nearest token, duplicates, missing @keyframes, unused selectors); side by side with the CSS
+  text; a "css-preview" service applies every change to the running preview at once and outlines a rule's elements.
+- `march.project.json` editor: keys grouped (Proje, Özellikler, Bağımlılıklar, Backend / API, Dil, Tema, Derleme,
+  Yayın), each explained in Turkish with its effect and what removing it changes, "Ekle" rows for keys not set yet,
+  unknown keys flagged; the manifest's schema and `checkProject` live in one place (exported from march/editors/types).
 
 ### Breaking
 - The package exports only its entries: the wildcard `march/components/*` is gone, so no internal file of a
