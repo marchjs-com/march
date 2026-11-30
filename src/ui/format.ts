@@ -38,8 +38,13 @@ export function formatCount(n: number, format: "compact" | "full" | CountFormat 
   return new Intl.NumberFormat(loc ?? untrack(locale), { ...(d != null ? { minimumFractionDigits: d, maximumFractionDigits: d } : { maximumFractionDigits: 0 }), ...format.format }).format(n);
 }
 
-/** The message of a caught value: an Error's `message`, anything else as text. */
-export const errorText = (e: unknown): string => (e as { message?: string } | null | undefined)?.message ?? String(e);
+/** The message of a caught value: an Error's `message`, a plain object as JSON ("" when it holds nothing), anything else as text. */
+export const errorText = (e: unknown): string => {
+  const m = (e as { message?: unknown } | null | undefined)?.message;
+  if (m != null) return String(m);
+  if (e && typeof e === "object" && String(e) === "[object Object]") { try { const j = JSON.stringify(e); return j === "{}" ? "" : j; } catch { return ""; } }
+  return String(e);
+};
 
 /** A stable unsigned number for a string (the same text always gives the same number): `hashString(id) % 8` picks one of eight colors. */
 export function hashString(s: unknown): number {

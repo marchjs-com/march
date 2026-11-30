@@ -166,7 +166,7 @@
    "paths": [
     "src/components/feedback/check-mark"
    ],
-   "hash": "e127c2a22609710f8016f99bbdc9ddc2"
+   "hash": "cc3361efa00a85b0286de4b1bfe1b71c"
   },
   "Chevron": {
    "frozen": "2026-11-20",
@@ -194,7 +194,7 @@
    "paths": [
     "src/components/typography/clamp-text"
    ],
-   "hash": "fa374bd0a7e765f2dd186332bd79c7dd"
+   "hash": "65b65538186255e95585f2bf926a7d8b"
   },
   "CodeEditor": {
    "frozen": "2026-11-20",
@@ -376,7 +376,7 @@
    "paths": [
     "src/components/motion/easing-curve-editor"
    ],
-   "hash": "b43cab01d925f1c97145cde6f086c341"
+   "hash": "9f1a1650284767dc96e019a5d30256b2"
   },
   "EditorFrame": {
    "frozen": "2026-11-20",
@@ -397,7 +397,7 @@
    "paths": [
     "src/components/feedback/error-box"
    ],
-   "hash": "3397b75f150fc557a5592ecde5477de3"
+   "hash": "0946918046151aef5defc25708169219"
   },
   "ExplodedView": {
    "frozen": "2026-11-20",
@@ -628,7 +628,7 @@
    "paths": [
     "src/components/feedback/live-status"
    ],
-   "hash": "3f73a3e05f6b3c12e5106df3994b1f01"
+   "hash": "b96797ef002babc5e89317b508bc26f6"
   },
   "Loader": {
    "frozen": "2026-11-20",
@@ -740,7 +740,7 @@
    "paths": [
     "src/components/typography/overflow-text"
    ],
-   "hash": "4e5049c4d9400fdc3db1a1dd851f543f"
+   "hash": "2c79f2e9e5de298e1d06e9ee0ab20566"
   },
   "OverflowToolbar": {
    "frozen": "2026-11-20",
@@ -887,7 +887,7 @@
    "paths": [
     "src/components/feedback/pull-to-refresh"
    ],
-   "hash": "e3948ec894b78be98d9511f9571e2a75"
+   "hash": "f4086025962b13e518ea8e47c5e5aad5"
   },
   "RadioGroup": {
    "frozen": "2026-11-20",
@@ -992,7 +992,7 @@
    "paths": [
     "src/components/typography/secret"
    ],
-   "hash": "495e518fcd67d94b7bc5c1a7dde0c61a"
+   "hash": "72d4c1563d29a6f8aeb59aa516adef43"
   },
   "SectionHead": {
    "frozen": "2026-11-20",
@@ -1006,7 +1006,7 @@
    "paths": [
     "src/components/typography/section-label"
    ],
-   "hash": "9450a8c9e77d5bbdf02383822dead1a7"
+   "hash": "460d9023e57fea876081f70d134b724d"
   },
   "SectionTimeline": {
    "frozen": "2026-11-20",
@@ -1076,7 +1076,7 @@
    "paths": [
     "src/components/feedback/spinner"
    ],
-   "hash": "7653403bfa909dcbafb28cd4e5728eda"
+   "hash": "30105f3133d277d3b916da51d6ec1dbf"
   },
   "Splitter": {
    "frozen": "2026-11-20",
@@ -1118,7 +1118,7 @@
    "paths": [
     "src/components/feedback/status-dot"
    ],
-   "hash": "6ac03aee8dfb18f91f284b4a3da3bab1"
+   "hash": "c9b0cb06ec3a9fc69e49cafe34969a95"
   },
   "Stepper": {
    "frozen": "2026-11-20",
@@ -4444,6 +4444,72 @@
    "name": "IconPicker",
    "what": "refresh",
    "reason": "@tr text of setValue; locale-proof test"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatusDot",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ClampText",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionLabel",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PullToRefresh",
+   "what": "refresh",
+   "reason": "the m:color indicator rule never matched (data-m-color is on the root)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ErrorBox",
+   "what": "refresh",
+   "reason": "a plain object error showed [object Object] (errorText gives JSON)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Spinner",
+   "what": "refresh",
+   "reason": "with reduced motion the global rule stopped the ring; it now turns slowly as documented (test)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "EasingCurveEditor",
+   "what": "refresh",
+   "reason": "parseBezier gave the fallback curve for an unknown name and read 1.2.3 as numbers; header folder path"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Secret",
+   "what": "refresh",
+   "reason": "with maskLength screen readers still heard the real length"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowText",
+   "what": "refresh",
+   "reason": "loop without duplicate kept the old text in its copy after a same-width change"
   },
   {
    "at": "2026-11-30",

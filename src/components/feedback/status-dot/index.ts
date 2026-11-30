@@ -4,7 +4,6 @@
 import "./status-dot.css";
 import { h } from "../../../dom/h.ts";
 import { cx, val, rest, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 
 /** Meaning of a StatusDot. */
 export type StatusDotTone = "neutral" | "primary" | "info" | "success" | "warn" | "danger";
@@ -30,7 +29,7 @@ export interface StatusDotProps {
   [attr: string]: unknown;
 }
 
-/** `<StatusDot tone="success" pulse label="Live" />`, `<StatusDot color="brand-orange" size="xs" />` (decorative). */
+/** `<StatusDot tone="success" pulse label="Live" />`, `<StatusDot m:color="brand-orange" size="xs" />` (decorative). */
 export function StatusDot(props: StatusDotProps): Element {
   const label = (): string | null => val(props.label) || null;
   const pulse = (): string | false => { const p = val(props.pulse); return p === true ? "ring" : p || false; };
