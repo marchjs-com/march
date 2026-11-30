@@ -13,11 +13,13 @@ interface Sig<T> { (): T; peek(): T; set(v: T): T }
 // dicts, missingKeys and fallback are shared with core/i18n-tools.ts (missing, unused, setFallbackLocale live there, so an
 // app that never calls them does not carry them in its start-up chunk); not part of the package API.
 export const dicts = new Map<string, Dict>();
-// loaders and version are shared with i18n/locales.ts too (knownLocales: the languages an app has)
-export const loaders = new Map<string, () => Promise<{ default: Dict } | Dict>>();
+const loaders = new Map<string, () => Promise<{ default: Dict } | Dict>>();
 export const missingKeys = new Map<string, Set<string>>();
-export const version = signal(0) as unknown as Sig<number>;
-export const fallback = { loc: "en" };
+const version = signal(0) as unknown as Sig<number>;
+// fallback also carries the lazy packs and the change counter to i18n/locales.ts (knownLocales): fields of an object
+// already shared, not new exports (a new export renames the imports of every chunk that reads this module, and every
+// component entry grows by a few bytes)
+export const fallback = { loc: "en", packs: loaders, ver: version };
 /** The active locale as a signal ("tr", "en" …); change it with setLocale(). */
 export const locale = signal(globalThis.navigator?.language?.slice(0, 2) ?? "en", { name: "locale" }) as unknown as Sig<string>;
 

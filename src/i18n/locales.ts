@@ -2,7 +2,7 @@
 // browser's languages (matchLocale: tr-TR finds tr, en finds en-GB), a language's own name (languageName, from
 // Intl.DisplayNames: no table of names ships), and startLocale: the remembered choice, else the browser's language,
 // else a default, applied with setLocale (its lazy pack loads, <html lang dir> follows). LanguagePicker is built on it.
-import { dicts, loaders, version, fallback, setLocale } from "../core/i18n.ts";
+import { dicts, fallback, setLocale } from "../core/i18n.ts";
 
 /** The localStorage key a chosen language is remembered under (startLocale, LanguagePicker). */
 export const LOCALE_KEY = "march-locale";
@@ -13,8 +13,8 @@ export const LOCALE_KEY = "march-locale";
  * order they were registered. Reactive: a pack registered later shows up in a picker that reads it.
  */
 export function knownLocales(): string[] {
-  version();
-  return [...new Set([fallback.loc, ...dicts.keys(), ...loaders.keys()])];
+  fallback.ver();
+  return [...new Set([fallback.loc, ...dicts.keys(), ...fallback.packs.keys()])];
 }
 
 const base = (code: string): string => code.toLowerCase().split(/[-_]/)[0] ?? "";
