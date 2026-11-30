@@ -11,14 +11,14 @@ export interface Credentials { username: string; password: string }
 export interface Progress { phase: "connecting" | "receiving" | "indexing" | "checking out" | "sending" | "done"; loaded?: number | undefined; total?: number | undefined; message?: string | undefined }
 export interface RemoteOptions {
   /** Credentials for a URL (asked when the remote wants them); return undefined to cancel. */
-  auth?: (url: string, attempt: number) => Promise<Credentials | undefined> | Credentials | undefined;
+  auth?: ((url: string, attempt: number) => Promise<Credentials | undefined> | Credentials | undefined) | undefined;
   /** "https://proxy.example" → requests go to "https://proxy.example/github.com/owner/repo.git/…". */
   corsProxy?: string | undefined;
   /** The HTTP client (defaults to fetch); tests and other transports plug in here. */
   http?: (url: string, init: { method: string; headers: Record<string, string>; body?: Uint8Array | undefined }) => Promise<{ status: number; headers?: { get(n: string): string | null }; body: Uint8Array }>;
-  onProgress?: (p: Progress) => void;
+  onProgress?: ((p: Progress) => void) | undefined;
   /** Server messages ("Counting objects…", hook output). */
-  onMessage?: (line: string) => void;
+  onMessage?: ((line: string) => void) | undefined;
   signal?: AbortSignal | undefined;
 }
 export interface RemoteRef { name: string; oid: string; peeled?: string | undefined }

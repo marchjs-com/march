@@ -1,0 +1,148 @@
+// SourceControl on a march/git repository in memory: the changes list follows the repository, a row opens its diff
+// with per-hunk staging, staging / committing from the panel, the history graph, branches, the conflict resolver and
+// the "no repository" state.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { initRepo } = await import("../../../git/index.ts");
+const { SourceControl } = await import("./index.ts");
+const { layoutGraph } = await import("./graph.ts");
+const { parseConflicts, resolveBlock } = await import("./diff-view.ts");
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, ms = 3000) => { const end = Date.now() + ms; while (Date.now() < end) { const v = fn(); if (v) return v; await tick(5); } throw new Error("timeout"); };
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+
+// a small in-memory FileSystem (test only; apps use march/fs)
+function memFs() {
+  const files = new Map(), dirs = new Set(["/"]);
+  const norm = (p) => (p.replace(/\/+/g, "/").replace(/(.)\/$/, "$1") || "/");
+  const parent = (p) => { const i = p.lastIndexOf("/"); return i <= 0 ? "/" : p.slice(0, i); };
+  const mk = (p) => { for (let d = norm(p); !dirs.has(d); d = parent(d)) dirs.add(d); };
+  let clock = 1;
+  return {
+    kind: "memory",
+    async readFile(p) { const f = files.get(norm(p)); if (!f) throw Object.assign(new Error("ENOENT " + p), { code: "ENOENT" }); return f.data; },
+    async writeFile(p, d) { p = norm(p); mk(parent(p)); files.set(p, { data: typeof d === "string" ? new TextEncoder().encode(d) : d, mtimeMs: clock++ }); },
+    async stat(p) { p = norm(p); const f = files.get(p); if (f) return { type: "file", size: f.data.length, mtimeMs: f.mtimeMs }; return dirs.has(p) ? { type: "dir", size: 0, mtimeMs: 0 } : null; },
+    async readdir(p) { p = norm(p); const pre = p === "/" ? "/" : p + "/", out = new Map();
+      for (const k of [...files.keys(), ...dirs]) if (k !== p && k.startsWith(pre)) { const rest = k.slice(pre.length), i = rest.indexOf("/"), n = i < 0 ? rest : rest.slice(0, i); out.set(n, { name: n, type: i < 0 && files.has(k) ? "file" : "dir" }); }
+      return [...out.values()]; },
+    async mkdir(p) { mk(p); },
+    async rm(p) { p = norm(p); for (const k of [...files.keys()]) if (k === p || k.startsWith(p + "/")) files.delete(k); for (const d of [...dirs]) if (d === p || d.startsWith(p + "/")) dirs.delete(d); },
+    async rename(a, b) { const f = files.get(norm(a)); files.delete(norm(a)); files.set(norm(b), f); },
+  };
+}
+const author = { name: "Ada", email: "ada@example.test" };
+
+test("graph lanes: a branch and its merge", () => {
+  const rows = layoutGraph([
+    { oid: "m", parents: ["a", "b"] }, { oid: "b", parents: ["base"] }, { oid: "a", parents: ["base"] }, { oid: "base", parents: [] },
+  ]);
+  assert.deepEqual(rows.map((r) => r.lane), [0, 1, 0, 0]);
+  assert.equal(rows[0].merge, true);
+  assert.ok(rows[0].bottom.some(([f, t]) => f === 0 && t === 1), "the merge draws a line to its second parent");
+  assert.ok(rows[3].top.some(([f, t]) => f === 1 && t === 0), "the branch joins back at the base");
+});
+
+test("conflict blocks: parse and resolve", () => {
+  const src = "a\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> f\nb\n";
+  assert.equal(parseConflicts(src).length, 3);
+  assert.equal(resolveBlock(src, 0, "theirs"), "a\ntheirs\nb\n");
+  assert.equal(resolveBlock(src, 0, "both"), "a\nours\ntheirs\nb\n");
+});
+
+test("SourceControl: changes, diff with hunk staging, commit, history, branches", async () => {
+  const fs = memFs();
+  const repo = await initRepo(fs, { author });
+  await fs.writeFile("/a.txt", Array.from({ length: 12 }, (_, i) => `line ${i}\n`).join(""));
+  await repo.add("."); await repo.commit({ message: "first" });
+  const lines = Array.from({ length: 12 }, (_, i) => `line ${i}\n`); lines[0] = "changed 0\n"; lines[11] = "changed 11\n";
+  await fs.writeFile("/a.txt", lines.join(""));
+  await fs.writeFile("/src/new.ts", "export {};\n");
+  await repo.refresh();
+  let opened = null;
+  const m = mount(() => h(SourceControl, { repo, motion: false, onOpenFile: (p) => (opened = p) }));
+  await until(() => m.el.querySelectorAll(".m-scm-file").length === 2);
+  const names = [...m.el.querySelectorAll(".m-scm-file .m-scm-name")].map((n) => n.textContent);
+  assert.deepEqual(names, ["a.txt", "new.ts"]);
+  assert.equal(m.el.querySelector('[data-status="untracked"] .m-scm-letter').textContent, "U");
+  assert.equal(m.el.querySelector('[data-status="untracked"] .m-scm-dir').textContent, "src");
+
+  // open the diff: two hunks, stage the first one only
+  m.el.querySelector('[data-status="modified"] .m-scm-file-row').click();
+  await until(() => m.el.querySelectorAll(".m-scm-hunk").length === 2);
+  assert.ok(m.el.querySelector(".m-scm-line-add .m-scm-code").textContent.includes("changed 0"));
+  m.el.querySelector(".m-scm-hunk .m-scm-hunk-actions button").click();
+  await until(() => repo.changes().find((c) => c.path === "a.txt")?.staged === "modified");
+  assert.equal(repo.changes().find((c) => c.path === "a.txt").unstaged, "modified", "the second hunk stays unstaged");
+  await until(() => m.el.querySelectorAll(".m-scm-group").length === 2);
+
+  // open file action
+  [...m.el.querySelectorAll('[data-status="untracked"] button')].find((b) => b.getAttribute("aria-label") === "Open file").click();
+  assert.equal(opened, "src/new.ts");
+
+  // commit what is staged with Ctrl+Enter
+  const ta = m.el.querySelector(".m-scm-commit textarea");
+  ta.value = "Stage one hunk"; ta.dispatchEvent(new Event("input", { bubbles: true }));
+  ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true }));
+  await until(() => repo.changes().every((c) => !c.staged));
+  assert.equal((await repo.log())[0].commit.message, "Stage one hunk\n");
+  assert.equal(ta.value, "", "the message box empties after a commit");
+
+  // history tab with the graph
+  const tabs = [...m.el.querySelectorAll('[role="tab"]')];
+  assert.deepEqual(tabs.map((t) => t.textContent.replace(/\d+$/, "")), ["Changes", "History", "Branches", "Stashes"]);
+  tabs[1].click();
+  await until(() => m.el.querySelectorAll(".m-scm-log-row").length === 2);
+  assert.ok(m.el.querySelector(".m-scm-log-row svg circle"));
+  assert.equal(m.el.querySelector(".m-scm-headref").textContent, "main");
+  m.el.querySelector(".m-scm-log-row").click();
+  await until(() => m.el.querySelector(".m-scm-commit-files .m-scm-file"));
+
+  // branches tab
+  await repo.createBranch("feature");
+  tabs[2].click();
+  await until(() => [...m.el.querySelectorAll(".m-scm-branch-row .m-scm-name")].some((n) => n.textContent === "feature"));
+  m.dispose();
+});
+
+test("SourceControl: conflicts banner and resolver", async () => {
+  const fs = memFs();
+  const repo = await initRepo(fs, { author });
+  await fs.writeFile("/f.txt", "1\n2\n"); await repo.add("."); await repo.commit({ message: "base" });
+  await repo.createBranch("x", { checkout: true });
+  await fs.writeFile("/f.txt", "X\n2\n"); await repo.add("."); await repo.commit({ message: "x" });
+  await repo.checkout("main");
+  await fs.writeFile("/f.txt", "M\n2\n"); await repo.add("."); await repo.commit({ message: "m" });
+  const r = await repo.merge("x");
+  assert.equal(r.kind, "conflicts");
+  const m = mount(() => h(SourceControl, { repo, motion: false }));
+  await until(() => m.el.querySelector(".m-scm-op"));
+  assert.match(m.el.querySelector(".m-scm-op").textContent, /Merging: 1 conflicts left/);
+  m.el.querySelector('[data-status="conflicted"] .m-scm-file-row').click();
+  await until(() => m.el.querySelector(".m-scm-conflict"));
+  const take = [...m.el.querySelectorAll(".m-scm-conflict-head button")].find((b) => b.textContent === "Take incoming");
+  take.click();
+  await until(() => !repo.changes().some((c) => c.conflicted));
+  assert.equal(new TextDecoder().decode(await fs.readFile("/f.txt")), "X\n2\n");
+  await until(() => /conflicts resolved/.test(m.el.querySelector(".m-scm-op")?.textContent ?? ""));
+  [...m.el.querySelectorAll(".m-scm-op button")].find((b) => b.textContent === "Continue").click();
+  await until(() => repo.operation() === null);
+  assert.equal((await repo.log())[0].commit.parents.length, 2);
+  m.dispose();
+});
+
+test("SourceControl: without a repository it offers init and clone", async () => {
+  const repo = signal(null);
+  let inited = 0;
+  const m = mount(() => h(SourceControl, { repo, onInit: () => { inited++; }, onClone: async () => {} }));
+  await tick();
+  const buttons = [...m.el.querySelectorAll("button")].map((b) => b.textContent);
+  assert.ok(buttons.includes("Initialize repository") && buttons.includes("Clone…"));
+  [...m.el.querySelectorAll("button")].find((b) => b.textContent === "Initialize repository").click();
+  await tick();
+  assert.equal(inited, 1);
+  m.dispose();
+});
