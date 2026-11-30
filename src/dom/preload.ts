@@ -71,7 +71,7 @@ export function preloadChunks(key: string | undefined | null, low = false): bool
  */
 export function prefetchCommon(): boolean { return !saveData() && preloadChunks("march:common", true); }
 
-/** The manifest key the compiler attached to a loader (`() => import("./x.tsx")`), if any. */
+/** The build-manifest key the compiler attached to a loader (`() => import("./x.tsx")`), or undefined when it has none. */
 export const loaderKey = (fn: unknown): string | undefined => (fn as { m?: string } | null)?.m;
 
 let delayMs = 0;

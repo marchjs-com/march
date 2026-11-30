@@ -54,7 +54,7 @@ export interface Locator {
 
 const DEFAULTS: LocationConfig = { highAccuracy: false, timeout: 15_000, maxAge: 60_000 };
 
-/** Haversine distance in metres. */
+/** Straight-line (great-circle) distance in metres between two `{ lat, lng }` points given in degrees. Pure: needs no location permission. */
 export function distance(a: GeoPoint, b: GeoPoint): number {
   const r = Math.PI / 180, R = 6_371_008.8;
   const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;

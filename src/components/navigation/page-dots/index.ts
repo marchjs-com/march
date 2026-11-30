@@ -39,7 +39,10 @@ export interface PageDotsProps {
   class?: ClassProp;
 }
 
-/** `<PageDots count={5} bind:value={$page} />`, `<PageDots count={steps.length} value={$active} color="brand-orange" />` (read-only) */
+/**
+ * One dot per page, the current one longer and coloured (carousels, stories, onboarding). With `onChange` or
+ * `bind:value` the dots are buttons; without, they only show the position: `<PageDots count={5} bind:value={$page} />`.
+ */
 export function PageDots(props: PageDotsProps): Element {
   const count = (): number => Math.max(0, Math.floor(val(props.count) || 0));
   const value = (): number => clamp(val(props.value) ?? 0, 0, Math.max(0, count() - 1));

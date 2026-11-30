@@ -118,7 +118,10 @@ export function countBins(values: readonly number[], bins: readonly Bin[]): numb
   return out;
 }
 
-/** Histogram. */
+/**
+ * Shows how raw values are spread: bins them on round thresholds (or a fixed `binWidth`), counts them and draws touching
+ * bars; optional running totals, density, a normal or KDE curve, and overlaid groups.
+ */
 export function Histogram<D>(props: HistogramProps<D>): Element {
   const size = useSize(props, 640, 260);
   const hidden = signal(new Set<string>()), active = signal(-1);

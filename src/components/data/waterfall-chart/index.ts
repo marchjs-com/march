@@ -91,7 +91,10 @@ const tok = (c: string): string => NAMED[c] ?? (c.startsWith("--") ? `var(${c})`
 /** Build: bar after bar on the first draw, then a plain spring. */
 const BUILD = (c: MotionContext): AnimateOptions | boolean => (c.phase === "enter" ? { stagger: 110 } : true);
 
-/** Waterfall chart. See docs.md for props. */
+/**
+ * Waterfall chart: shows how a start value turns into an end value through a series of increases and decreases, with
+ * subtotals and a total standing on the axis.
+ */
 export function WaterfallChart<D>(props: WaterfallChartProps<D>): Element {
   const size = useSize(props, 640, 280);
   const hidden = signal(new Set<string>()), active = signal(-1);

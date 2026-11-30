@@ -50,7 +50,10 @@ export function numberSeparators(loc: string): { dec: string; grp: string } {
   return s;
 }
 
-/** A number mask: `number({ decimals: 2, prefix: "₺", min: 0 })`. Raw "-1234.5", display per locale. */
+/**
+ * A number mask with thousands separators, decimals, a sign, a prefix or suffix and limits. The raw value is plain
+ * number text ("-1234.5"); the display follows the locale. `number({ decimals: 2, prefix: "₺", min: 0 })`.
+ */
 export function number(o: NumberMaskOptions = {}): Mask {
   const dp = Math.max(0, o.decimals ?? 0);
   const minDp = o.fixed ? dp : Math.min(dp, Math.max(0, o.minDecimals ?? 0));

@@ -103,7 +103,7 @@ function scrambler(el: El, o: ScrambleOptions, chars: string, mode: "scramble" |
 export const scramble = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?", "scramble", { duration: 1400 });
 /** Characters appear as flickering binary in random order, then decode. */
 export const decode = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "01", "decode", { duration: 1600, from: "random" });
-/** Green glyphs rain into place and turn into the text. */
+/** Characters appear in random order as glowing green glyphs (katakana and digits), then turn into the real text. */
 export const matrix = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789", "matrix", { duration: 1800, from: "random" });
 /** A split-flap board: each character flips through the alphabet to its letter. */
 export const splitFlap = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, " ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789", "flap", { duration: 2000 });
@@ -150,7 +150,7 @@ export const counter = (el: El, o: CounterOptions = {}): TextAnimation => ticker
   return (p) => { node.data = n.before + fmt.format(start + (end - start) * p) + n.after; };
 });
 
-/** Each digit rolls like a mechanical counter wheel. */
+/** Each digit rolls like a mechanical counter wheel, from 0 to its value; other characters stay. */
 export const odometer = (el: El, o: TextOptions = {}): TextAnimation => run(el, { ...o, by: "char" }, { duration: 1800, easing: "expo", stagger: 90, from: "end" }, (s, tl, r) => {
   const doc = s.el.ownerDocument;
   s.parts.forEach((p, i) => {

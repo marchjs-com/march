@@ -51,7 +51,7 @@ export function parse(input: string): Rgba | null {
 }
 
 const hx = (n: number): string => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, "0");
-/** RGBA → "#rrggbb" or "#rrggbbaa", "rgb(r g b / a)" or "hsl(h s% l% / a)". */
+/** Writes an RGBA color as CSS text: hex (default), rgb() or hsl(); alpha only when below 1. `hue` is the hue written for greys in hsl. */
 export function format(c: Rgba, f: ColorFormat = "hex", hue?: number): string {
   const a = Math.round(c.a * 100) / 100;
   if (f === "hex") return `#${hx(c.r)}${hx(c.g)}${hx(c.b)}${a < 1 ? hx(a * 255) : ""}`;

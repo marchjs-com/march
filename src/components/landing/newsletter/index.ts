@@ -48,7 +48,11 @@ export interface NewsletterProps {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** `<Newsletter title="Stay in the loop" onSubmit={(email) => api.subscribe(email)} note="No spam." />` */
+/**
+ * An email sign-up form: it checks the address, shows a spinner while `onSubmit` runs, shakes the field and announces the
+ * message on an error, and replaces the form with a thank-you line on success.
+ * `<Newsletter title="Stay in the loop" onSubmit={(email) => api.subscribe(email)} note="No spam." />`
+ */
 export function Newsletter(props: NewsletterProps): Element {
   const email = signal(""), state = signal<"idle" | "pending" | "done" | "error">("idle"), error = signal("");
   const id = uid("m-nl");

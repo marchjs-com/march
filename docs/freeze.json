@@ -5,21 +5,21 @@
    "paths": [
     "src/components/layout/accordion"
    ],
-   "hash": "374c840dddb9ce753fb8679edfe36bd0"
+   "hash": "3b351a4f004fb9e92ed58b196f06e3a0"
   },
   "ActivityBar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/activity-bar"
    ],
-   "hash": "50915793de82269283f68dfaddc414e6"
+   "hash": "ea0afaa02b5ebcf6963334a7e7fa4b9e"
   },
   "Alert": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/alert"
    ],
-   "hash": "4693f83309b644b9a6169eead8d728d3"
+   "hash": "e5caa5438f1f97fa35c2ef7579f90388"
   },
   "AppShell": {
    "frozen": "2026-11-20",
@@ -33,175 +33,175 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "1031e7c73cb4e9f474e0c44028f32220"
+   "hash": "970ed0c618909b52a7b4c9d53f2100e7"
   },
   "Avatar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/avatar"
    ],
-   "hash": "c409a57995d2baa8ef021538a20dc4bc"
+   "hash": "11c4a01681398a5611379f7ac197585c"
   },
   "AvatarGroup": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/avatar-group"
    ],
-   "hash": "176365eb09813d30f281ef7c8deb5064"
+   "hash": "6b69b2a3f41b22a3a4439b142cfea073"
   },
   "Badge": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/badge"
    ],
-   "hash": "8f12476fd1ca7c32953a649f91e972f5"
+   "hash": "8579e14cad024bbfd0d4ca040d3bb1ab"
   },
   "BeforeAfter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/before-after"
    ],
-   "hash": "74df840b765dd671c9bc49ecb242eaec"
+   "hash": "5a3be9f0ce7d078db0bbb0337e575a5d"
   },
   "BottomNav": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/bottom-nav"
    ],
-   "hash": "ab846b7a0022f33ea209f59089cc2b03"
+   "hash": "ed53c0cf58101c4fc62eb648a0ead900"
   },
   "BottomRightControls": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/bottom-right-controls"
    ],
-   "hash": "92f00360a47325cb9375aae643be30f5"
+   "hash": "26e598dc834a7c2510728144b6e65297"
   },
   "BranchingStory": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/branching-story"
    ],
-   "hash": "2bcb14437f11cbfb1282c795728043b5"
+   "hash": "f2b53234b1b9d7b8c962adc50e9aeec6"
   },
   "Breadcrumbs": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/breadcrumbs"
    ],
-   "hash": "a974c269e4afe2974fd38fe184b1725a"
+   "hash": "a9fd09adc094fda1235edf378d223aa7"
   },
   "Button": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/button"
    ],
-   "hash": "93a4f04f6e2b73f1a97c9fb9f79e895f"
+   "hash": "70d1d5b660c72849270ea5d36065bbb7"
   },
   "ButtonGroup": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/button-group"
    ],
-   "hash": "2b9809b1ef736df368b20b862b063b17"
+   "hash": "f759c10d164456804b7d417db2fdf367"
   },
   "Calendar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/calendar"
    ],
-   "hash": "6508fd97bf70be14dfa842c15e8fb8fb"
+   "hash": "7943c944ee92bc3d186df2a8f35d93b1"
   },
   "Card": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/card"
    ],
-   "hash": "7dd360663ab6087f0b577644e6d9dd1b"
+   "hash": "9a52a684d5d20266e6593bbe55a3fe6f"
   },
   "Carousel": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/carousel"
    ],
-   "hash": "b9936654ebc04cd181929ab3378ac43d"
+   "hash": "6bd50b6949a29d3215eca4541a9eb1bd"
   },
   "ChatBubble": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/chat-bubble"
    ],
-   "hash": "b5193301d5c97bb9269921865bf61868"
+   "hash": "e9acba7d14105b85540078d1c3fedb67"
   },
   "ChatComposer": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/chat-composer"
    ],
-   "hash": "f07ee33a57126069148eebf4252b6a35"
+   "hash": "7104e264baa3ec92c13abd3f0b4a5d03"
   },
   "ChatThread": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/chat-thread"
    ],
-   "hash": "f58c929e46f655e66d35b277b69e8727"
+   "hash": "0175d7d6ca156b1924823400775f4953"
   },
   "Checkbox": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/checkbox"
    ],
-   "hash": "cd1a8ee3bbd81f49645ef15e83774bd4"
+   "hash": "ebb4e40ac87eaf82ebe9dfb7475ae472"
   },
   "CheckboxGroup": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/checkbox-group"
    ],
-   "hash": "4f983279f2703bef744a6211f73310df"
+   "hash": "f0c95df1e2e6a402cb961db718aeba7c"
   },
   "CheckMark": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/check-mark"
    ],
-   "hash": "cc3361efa00a85b0286de4b1bfe1b71c"
+   "hash": "37dee0bc2d6f26851a638ba9d13bb13a"
   },
   "Chevron": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/chevron"
    ],
-   "hash": "299a414482dbba4797f035ddbd91fdae"
+   "hash": "cb4d2e446376ef1cf5819ed8f18c6298"
   },
   "Chip": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/chip"
    ],
-   "hash": "dfeb45c0f9564c0b7ccca32c5d22b471"
+   "hash": "abf31dec522b0f8fd55bc967afeb0822"
   },
   "ChoicePicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/choice-picker"
    ],
-   "hash": "38772c72585018026686c5218c1e3b0c"
+   "hash": "3d4d0651d76d67b95500102bc58dac5a"
   },
   "ClampText": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/clamp-text"
    ],
-   "hash": "65b65538186255e95585f2bf926a7d8b"
+   "hash": "c1d53f2673e95a4eff14e05fd10717e0"
   },
   "CodeEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "9cfc793e75dac2fe5f02e74e65fca495"
+   "hash": "5fb91ca6d423df5458640f18d760d8f4"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -215,105 +215,105 @@
    "paths": [
     "src/components/typography/code-view"
    ],
-   "hash": "f33bf7bbdb868459b56a6d7cb9cd7a1e"
+   "hash": "428144e1d577a530d733dc3cca16d972"
   },
   "ColorInput": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/color-input"
    ],
-   "hash": "30aacadfb8ad5ab7764ba11c0a3122d4"
+   "hash": "b91fac226bb278e3d0e3d52fdce85719"
   },
   "ColorPicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/color-picker"
    ],
-   "hash": "ab4c029fa160e82255d25532294c7469"
+   "hash": "f85577067d4ca527f9f8c83a64aff932"
   },
   "Combobox": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/combobox"
    ],
-   "hash": "e960d9cbd50ae8a951dc4acaae0eb6d1"
+   "hash": "04e6aebab68e43d3b6e15033422e8a3c"
   },
   "CommandPalette": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/command-palette"
    ],
-   "hash": "07a2ddea8f493d48667549f19650d3b3"
+   "hash": "b992d6dbe32b600067930170a772aaec"
   },
   "ConsentBanner": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/consent-banner"
    ],
-   "hash": "6f55ebce8edd0e6ea9ac5b9b379b6fbf"
+   "hash": "4a53b199145f869d9f31ee6269c1912a"
   },
   "ContextMenu": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/overlays/context-menu"
    ],
-   "hash": "c9e278efb847ce09eba73a14a5050126"
+   "hash": "9d32cd0be7e970d735446a9e445fb214"
   },
   "CopyButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/copy-button"
    ],
-   "hash": "bbf9b79867e2c4bbfc2c2b6e3f0c072c"
+   "hash": "d6813e8cc84219b25a8fb70b9884c1e0"
   },
   "CornerMark": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/corner-mark"
    ],
-   "hash": "41d202de3bdd2632987726846c9a1100"
+   "hash": "067351b8c564c51cc32510a597c271ff"
   },
   "Counter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/counter"
    ],
-   "hash": "e451fe8753ce8db5338b6123ba8294dd"
+   "hash": "502c3e9d48b3bab64b1cd848294c5ceb"
   },
   "CountRoll": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/count-roll"
    ],
-   "hash": "0461a03d254e75e6610c0c7ce9692e68"
+   "hash": "e49af224a97d56a28df907cd48490f94"
   },
   "CtaBand": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/cta-band"
    ],
-   "hash": "5bce80ba000a67b4287577d8508f4a52"
+   "hash": "394bad24aa35b10c9e26e8fde291261a"
   },
   "DataGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "b967f48b1f54d9e1bb52bc347b2a1bda"
+   "hash": "fe546d62d755f43fe72742879409ce0f"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
    "paths": [
     "src/components/forms/date-picker"
    ],
-   "hash": "462315582e3ce31d8d9653af8631f6ff"
+   "hash": "9caf406a98f11ac51fd617af7c044528"
   },
   "DateRangePicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/date-range-picker"
    ],
-   "hash": "43bf52cf0afcc15d4bc870c93e62c3ab"
+   "hash": "351412bccb7800ca691344ab13fdc315"
   },
   "DateTimeInput": {
    "frozen": "2026-11-26",
@@ -327,140 +327,140 @@
    "paths": [
     "src/components/composite/debugger"
    ],
-   "hash": "a210d5e716c8a58ac4165aec0c0bc6e3"
+   "hash": "ddedea4deac840e8e2bdb5051d0d1abe"
   },
   "DevicePicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/device-picker"
    ],
-   "hash": "e85b9ee6e7b5b3df6363f368bc87ff42"
+   "hash": "8a40b0933a5ce419b26075e556854217"
   },
   "DevicePreview": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/device-preview"
    ],
-   "hash": "52eddb6d5b8516ccb0a4c354b4d3c551"
+   "hash": "c251f47b0c481e30fa0c4f0085d82f21"
   },
   "Dialog": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/overlays/dialog"
    ],
-   "hash": "89f09c24b67c5e20fe40e5d0b1966978"
+   "hash": "30d41b576bda341c0b087aa8b18c3296"
   },
   "Disclosure": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/disclosure"
    ],
-   "hash": "6f336099b2b1cfa810db19d18d2bcda4"
+   "hash": "a9d019ab58bb29c940323bffdf618a93"
   },
   "DockLayout": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/dock-layout"
    ],
-   "hash": "54d23c01736dc96c351875b30fb7d6c5"
+   "hash": "130f07929724a686eb86bb9d71d731bb"
   },
   "Drawer": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/overlays/drawer"
    ],
-   "hash": "c1d123c851545a570dbe8a516e5184a1"
+   "hash": "b6f84e5e8a2839e99003ada330e16ec9"
   },
   "EasingCurveEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/motion/easing-curve-editor"
    ],
-   "hash": "9f1a1650284767dc96e019a5d30256b2"
+   "hash": "3c4f501037f88832705e1c65459e96a2"
   },
   "EditorFrame": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/editor-frame"
    ],
-   "hash": "0f0478536862767a4d749bbe64a4c48d"
+   "hash": "102537b260d447bf37f4208c1ebcddf8"
   },
   "Empty": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/empty"
    ],
-   "hash": "c31fc7f9e8192f089eab6955c49d74ac"
+   "hash": "f686611b55a6b1d4750b357d8f065c90"
   },
   "ErrorBox": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/error-box"
    ],
-   "hash": "0946918046151aef5defc25708169219"
+   "hash": "cfc4b970192c2d302bb25b4aa2029ed4"
   },
   "ExplodedView": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/exploded-view"
    ],
-   "hash": "c08a06925bb8eba34a0eab78825b4e50"
+   "hash": "02d19922f25dc2c2ea7d4fc4d85fcf5d"
   },
   "Faq": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/faq"
    ],
-   "hash": "d6c662bc371feff848412dad883ca6f9"
+   "hash": "b3291a547f84df237480fd4a3fe82b8f"
   },
   "FeatureGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/feature-grid"
    ],
-   "hash": "09364ef09f5a831c7380b9a534cf1c2f"
+   "hash": "c8b0173c169ce442eeda97c7377e05b4"
   },
   "Feed": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/feed"
    ],
-   "hash": "1dc25b3fef7cc231a9f6b0b71d64ee5a"
+   "hash": "593524dd330e23780f81a29e9d9a56df"
   },
   "FileUpload": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/file-upload"
    ],
-   "hash": "224288251772a6cd72ca54dcbb9d4168"
+   "hash": "167a4d9990e0e7fdb2e3282f1f612e62"
   },
   "FollowButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/follow-button"
    ],
-   "hash": "7da2bd92c69ace3da2b43c62b489f396"
+   "hash": "d4b6112799321ee72630470e80eddd33"
   },
   "FontPicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/font-picker"
    ],
-   "hash": "4a4221b495aff334f7fdcde8fce7efd3"
+   "hash": "eac231be4b5428460fa6d52d5f70d55d"
   },
   "FormatToolbar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/format-toolbar"
    ],
-   "hash": "3f9c8f22e03e46f822c142b8252ab943"
+   "hash": "8ebd25d1e87ad47fbb881ae9c029acbc"
   },
   "GradientEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/gradient-editor"
    ],
-   "hash": "86a5f534aba4dde5628240e2396b3352"
+   "hash": "3f06a05ce58b2381722eca17e03a2df4"
   },
   "Grid": {
    "frozen": "2026-11-20",
@@ -474,49 +474,49 @@
    "paths": [
     "src/components/landing/hero"
    ],
-   "hash": "8d9c106314f89958cc43a20eb5fcb650"
+   "hash": "3ebf5df2571673da39f8c3f5ad21a66e"
   },
   "HonestCompare": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/honest-compare"
    ],
-   "hash": "acdb5fdcbd4ce4084da34687d6b52b3b"
+   "hash": "f77b7969a977140c75edeedda05599b1"
   },
   "HorizontalScroll": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/horizontal-scroll"
    ],
-   "hash": "122427e89bf13d719b6b25eea8e18821"
+   "hash": "6e12e817b7cd61a2dd0534b0b71fe632"
   },
   "IconButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/icon-button"
    ],
-   "hash": "c3eea19272b217ec45bcb39960164a6d"
+   "hash": "7f7b05405a592544c0d3b9c001527d92"
   },
   "IconPicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "7d83377c8ab41d42a06b6dd56bee8abb"
+   "hash": "ad24184f2100453b16abb7292aa98a7b"
   },
   "IconTile": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/icon-tile"
    ],
-   "hash": "d119ac88ac991065b26f2d3445fc4f8c"
+   "hash": "8960375b0ded8259502a8c028f08347b"
   },
   "ImageCropper": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/image-cropper"
    ],
-   "hash": "bd5ca3de4b2eddb9cdab5249f01ce1a4"
+   "hash": "4409bb13ef72bb2ff7a2150747aa24b0"
   },
   "Joined": {
    "frozen": "2026-11-20",
@@ -537,224 +537,224 @@
    "paths": [
     "src/components/data/json-view"
    ],
-   "hash": "46f4fbf873829ad9253d8b1a2e0d3e1d"
+   "hash": "9d338e410a73b0d9182af98581c65bb4"
   },
   "Kanban": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/kanban"
    ],
-   "hash": "7b3f949f5fa1a8e48a30c262296b13e4"
+   "hash": "e2c78311c91e5cce67f277a7342da4cc"
   },
   "Kbd": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/kbd"
    ],
-   "hash": "13e57bffe43eece293ae502fdfc718a8"
+   "hash": "f3eb7c243fe5f8d938d87fdd749b4314"
   },
   "KeyframeTimeline": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/keyframe-timeline"
    ],
-   "hash": "9a9e3e167857635148ef5e725ee3fb91"
+   "hash": "65e44e719ae27d6f98154a43147a5484"
   },
   "KeyValue": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/key-value"
    ],
-   "hash": "e547107be4a86a4c19bfbcd7bbbb65eb"
+   "hash": "9b130e7de02a756855e2f9854e6a6bca"
   },
   "KeyValueEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/key-value-editor"
    ],
-   "hash": "80414d05d7b562dfe5c14d2c1237c0cf"
+   "hash": "ab0fd37392a9128dac9ac5acfa2c96aa"
   },
   "Layout": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/layout"
    ],
-   "hash": "b3374cc5af22984db6579c97cd6b822d"
+   "hash": "afa526ed02f99b4832934df0c7e526be"
   },
   "LikeButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/like-button"
    ],
-   "hash": "c85e3341a27f6da040de646dea500285"
+   "hash": "d519504d02a66b08a0a890b150604de0"
   },
   "LinkCard": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/link-card"
    ],
-   "hash": "6340ef4b389a0c3e405d800e6ec56836"
+   "hash": "4f7cf3fb0d1a593612d028350fb1eeea"
   },
   "ListEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/list-editor"
    ],
-   "hash": "0cd2cb07ddad6da04d73be0799378f40"
+   "hash": "be57e44824e433e0f1533872db82fb14"
   },
   "ListRow": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/list-row"
    ],
-   "hash": "084e3a09d81568bd148e793f46473727"
+   "hash": "59c4dc0e024c425247c8f7f2f5e9d4a8"
   },
   "LiveCounter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/live-counter"
    ],
-   "hash": "2c511fc221377fbc330a9fd0afe4f84e"
+   "hash": "f34965d0a1c3a215dae585df9dd9c108"
   },
   "LiveFeed": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/live-feed"
    ],
-   "hash": "8f77c12b25b4e7d6eed4037c964f0863"
+   "hash": "6e789bc1c6f1301320ee3436eb1d3deb"
   },
   "LiveStatus": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/live-status"
    ],
-   "hash": "b96797ef002babc5e89317b508bc26f6"
+   "hash": "f6840f8060b170875a99ac93cfa9144f"
   },
   "Loader": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/loader"
    ],
-   "hash": "69f0115a9dae0b8c9fd96dbc26de8afc"
+   "hash": "b4686ff9857985ac8abb096b8e1deaa2"
   },
   "LogoCloud": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/logo-cloud"
    ],
-   "hash": "3e036ac00183a3630fc1b85a61333e59"
+   "hash": "5654f167fab91128a07fda74d09bebed"
   },
   "MadeWithMarch": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/made-with-march"
    ],
-   "hash": "e1fe82993ba72ae48545cb3583065196"
+   "hash": "cb0316a1597b78fcb7cc9c35969c11de"
   },
   "MarkdownEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/markdown-editor"
    ],
-   "hash": "37db9ee172770acb5e196e7913762c9b"
+   "hash": "c89fc5562558cf72001db31539cb837a"
   },
   "Media": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/media"
    ],
-   "hash": "af0830f3965ca0e3b520dc4fd9828718"
+   "hash": "c6d74c28472f560fb940f64cd3bda42f"
   },
   "MediaGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/media-grid"
    ],
-   "hash": "5a7282ae9b0f7890dfe3ca1c62ad8340"
+   "hash": "05fd5db0e59b06a3bc9d3015d57e7130"
   },
   "Menu": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "ca290e8a27d9844403d7f4cfe2666c8f"
+   "hash": "edfb0214845250a547f022938237cff5"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/multi-select"
    ],
-   "hash": "a430cfcce7e12d397d13cd09fb9a4dad"
+   "hash": "38c1d65ebacaddbb5776f6cf6a11b184"
   },
   "NavMenu": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/nav-menu"
    ],
-   "hash": "be8d2caf93c74ea71876b1cf37806308"
+   "hash": "42a58b66ba4a138cc59aed87e655f802"
   },
   "NavSidebar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/nav-sidebar"
    ],
-   "hash": "7d4c16fd6b3266df096435c246629c23"
+   "hash": "dd77de6a98a66b9389f5a9235bde8fb9"
   },
   "NetworkThrottle": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/network-throttle"
    ],
-   "hash": "678fa524867456a81381c60651fa4ce4"
+   "hash": "5eb5a1d77da41d0a93b0d7cb67d0c770"
   },
   "Newsletter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/newsletter"
    ],
-   "hash": "901cb60f5eb04781a1ef3adbe11bd584"
+   "hash": "c31ff7dd658e60839762cc2eb18d54d7"
   },
   "NotForYou": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/not-for-you"
    ],
-   "hash": "da5fab1b5fd4dc80f5d28ed054989241"
+   "hash": "b63262559fff4fe1db3836ade8dd6f91"
   },
   "NumberInput": {
    "frozen": "2026-11-26",
    "paths": [
     "src/components/forms/number-input"
    ],
-   "hash": "42c3263fa751c5065dd7eade1aebe212"
+   "hash": "39092a9ee9288d13cc5c3af9edbd9d2a"
   },
   "OptionList": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/option-list"
    ],
-   "hash": "ed4a25cf19ad8052a9fcdda30b15bc9a"
+   "hash": "c7f1ec7ac96ed71d46fe9636b97d137b"
   },
   "OverflowText": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/overflow-text"
    ],
-   "hash": "2c79f2e9e5de298e1d06e9ee0ab20566"
+   "hash": "3f1218682560a7b87e1f28424e7fbf99"
   },
   "OverflowToolbar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/overflow-toolbar"
    ],
-   "hash": "719025e7f5ad86bbd97b60060f5d0ecb"
+   "hash": "80f880d33af25083b530e5cd234340aa"
   },
   "Overlay": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/overlay"
    ],
-   "hash": "8a0669633ce9ab9e8bc95268e4d8b37f"
+   "hash": "6103e3f8c74578539aabadc5e902dc22"
   },
   "OverlayScope": {
    "frozen": "2026-11-20",
@@ -768,28 +768,28 @@
    "paths": [
     "src/components/navigation/page-dots"
    ],
-   "hash": "16078d25424fbc1e9db7d90e60f2c3bd"
+   "hash": "9dba42de46971affd80d468e07ba5f51"
   },
   "Pagination": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/pagination"
    ],
-   "hash": "3be6c63e9ca235784a66a68f64af12b7"
+   "hash": "b7398b51603548550984fd674d5d44e7"
   },
   "PanelHeader": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/panel-header"
    ],
-   "hash": "18434d76414c6587de8e73168bf8dc3f"
+   "hash": "6f7b27c1e8e370495f188f3f0f2edcaa"
   },
   "Parallax": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/parallax"
    ],
-   "hash": "9d59cc4213d29eedcc7d8f5b57b5d72d"
+   "hash": "244b1abc1f12b7cc9846da44a82d6e73"
   },
   "PasswordInput": {
    "frozen": "2026-11-20",
@@ -803,133 +803,133 @@
    "paths": [
     "src/components/navigation/period-nav"
    ],
-   "hash": "bdc7b65891299fe126a0001af86b3799"
+   "hash": "b05394d1fe914cbb32cb8f6b4db0e3a6"
   },
   "PhoneInput": {
    "frozen": "2026-11-26",
    "paths": [
     "src/components/forms/phone-input"
    ],
-   "hash": "6139f54b06f6d7a57e5566e87e53ac01"
+   "hash": "fcd698f2ea71640d2e29bda0c7166e27"
   },
   "Picture": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/picture"
    ],
-   "hash": "a86e21abb7f73e85ff2527ee1097933e"
+   "hash": "8a737a1fa84ff9d8d7a9423850728558"
   },
   "Popover": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/overlays/popover"
    ],
-   "hash": "76c26fdd4a2ebc6b59a2ada7704ceb6e"
+   "hash": "6e4c92dd46669ed0f16d583ba0308e73"
   },
   "PostCard": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/post-card"
    ],
-   "hash": "9ed4a5d71e519ab86b61fa40162b7f7a"
+   "hash": "0677958132a632d5ddc96a5be25025c2"
   },
   "Presentation": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/presentation"
    ],
-   "hash": "7f61405050feab0d7ed6009327e83f7f"
+   "hash": "466b56fc02ba80ee5a6592c5341402ee"
   },
   "Pricing": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/pricing"
    ],
-   "hash": "af22cd1d99149b5a6022e8e038ff58ab"
+   "hash": "75b4f6cc6aac9a2e4df30ef0ce8f276d"
   },
   "ProfileHeader": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/profile-header"
    ],
-   "hash": "bd5234b6a120bc97cc57a0df344efefd"
+   "hash": "b6b2dde386862712c4aac4b828b64e9a"
   },
   "Progress": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/progress"
    ],
-   "hash": "99b1d97783d5378a990332c99c111efd"
+   "hash": "52603623a9c3d2568b52f78be38f26a7"
   },
   "ProjectDetail": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/project-detail"
    ],
-   "hash": "61238cc4afa47a3c325ebb77e98453a7"
+   "hash": "a0d8c18fa9d93e359db8764fe032552b"
   },
   "ProjectGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/project-grid"
    ],
-   "hash": "97c91422b37eb06f29cb981b7643536b"
+   "hash": "20feb6e790618225c9f3cd40e214300f"
   },
   "PropertyGrid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/property-grid"
    ],
-   "hash": "b6bf29310f6c756ae4e955fdf4d81dab"
+   "hash": "7c74b9e44e2f6e4862b281d35d433694"
   },
   "PullToRefresh": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/pull-to-refresh"
    ],
-   "hash": "f4086025962b13e518ea8e47c5e5aad5"
+   "hash": "a0eea52837506e59e5897cb3f09c11fa"
   },
   "RadioGroup": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/radio-group"
    ],
-   "hash": "9caf45fb3540cf48eea7b71fdc1fde89"
+   "hash": "39826f4ebb90e1b5b70e2325aa0b022e"
   },
   "Rating": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/rating"
    ],
-   "hash": "fab40991423a13aa425efba3f8d43730"
+   "hash": "32602bdb1328128d113ffd31f9456f33"
   },
   "ReactionPicker": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/reaction-picker"
    ],
-   "hash": "2d2030b40118d74e0a9b211c04f9e625"
+   "hash": "b5bcc38228645cc5e36d75c70677ce59"
   },
   "ReplyQuote": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/reply-quote"
    ],
-   "hash": "39e33a37bb5753f471a80071778ff7d1"
+   "hash": "29350a47239a89fdeca88881763d981b"
   },
   "ResizeHandle": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/resize-handle"
    ],
-   "hash": "3eebaddf071d26d11dc6a06b034d53fa"
+   "hash": "fac9553a7fd76998e05d90e2d5ca70a1"
   },
   "Reveal": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/reveal"
    ],
-   "hash": "077d23608f0f21f3515e795c1fdc6e0b"
+   "hash": "848fce54a20e944ee9b846ed80d1886b"
   },
   "RichTextEditor": {
    "frozen": "2026-11-20",
@@ -943,35 +943,35 @@
    "paths": [
     "src/components/landing/roadmap"
    ],
-   "hash": "3f62764ed938479a3348d5c02ba01f52"
+   "hash": "37840137a49d53f2139a99f668279d7c"
   },
   "RowTools": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/row-tools"
    ],
-   "hash": "ad4d0a254f38c0aaf879bb69a2e6e010"
+   "hash": "a45a07ff4c9ca081bf72f119116f3584"
   },
   "Scheduler": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/scheduler"
    ],
-   "hash": "6fc7ccb3e1968288119431cca3aed6cc"
+   "hash": "143bcb1578611d3768ea5a2c5ff1a76b"
   },
   "ScrollProgress": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/scroll-progress"
    ],
-   "hash": "86b50eb5b89f3f79675d01080e6bf286"
+   "hash": "1a009c6fcb9572e097c2e1d387d90cd5"
   },
   "ScrollStory": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/scroll-story"
    ],
-   "hash": "aab730e1f07882d39d20e634cda3e81b"
+   "hash": "6a0f2560f9e84936c47b058eecd26194"
   },
   "ScrollToTop": {
    "frozen": "2026-11-20",
@@ -985,7 +985,7 @@
    "paths": [
     "src/components/forms/search-box"
    ],
-   "hash": "ea08de605da9da801867c1b55fe86107"
+   "hash": "f565bdf377f7daf8ae0593ec9004962b"
   },
   "Secret": {
    "frozen": "2026-11-20",
@@ -999,21 +999,21 @@
    "paths": [
     "src/components/landing/section-head"
    ],
-   "hash": "1f533e54054343763471cdd7afab60b3"
+   "hash": "7a1d1d083be91081e33b8dd3d79743cf"
   },
   "SectionLabel": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/section-label"
    ],
-   "hash": "460d9023e57fea876081f70d134b724d"
+   "hash": "1f85e6083d3eb58c64b91187f54ffabb"
   },
   "SectionTimeline": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/section-timeline"
    ],
-   "hash": "bd796c8c378b68753f6677bd0d92c5b5"
+   "hash": "4bd755947468fd61f991e4544c09cd6a"
   },
   "Segmented": {
    "frozen": "2026-11-20",
@@ -1027,217 +1027,217 @@
    "paths": [
     "src/components/forms/select"
    ],
-   "hash": "e20b691eb664ab62db3e954819572ffb"
+   "hash": "97af3b82eb7f52a302f5f1b166181be2"
   },
   "SiteFooter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/site-footer"
    ],
-   "hash": "08d6150add518f402d3b5b2ec097a9b8"
+   "hash": "97977de1ba42350715d4e081d97b10cd"
   },
   "SiteNav": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/site-nav"
    ],
-   "hash": "68ed72b1a543fb83ae168015184d1c98"
+   "hash": "0f752bc33cc9ccbb54004c1215efe8fd"
   },
   "SiteSection": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/site-section"
    ],
-   "hash": "3f144b3974e0ef56cf883db2e40cec7f"
+   "hash": "b456d6618011fa771dbdb79339175bd0"
   },
   "Skeleton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/skeleton"
    ],
-   "hash": "1cf760d5af5ad20ce2ef0389b219b24e"
+   "hash": "bf303f367e683ff77e0c2f51046bb288"
   },
   "Slider": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/slider"
    ],
-   "hash": "a1e4923e3784c1bd55a91fefb304c756"
+   "hash": "0f38283d74d2c859e08071dc2c6681de"
   },
   "Spacer": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/spacer"
    ],
-   "hash": "67637ec84ced386d1f53aae900cbbadb"
+   "hash": "15647f8c36827c52f3db3bdff0946b8a"
   },
   "Spinner": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/spinner"
    ],
-   "hash": "30105f3133d277d3b916da51d6ec1dbf"
+   "hash": "93efec50d71432517205ce7356ca6a2e"
   },
   "Splitter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/splitter"
    ],
-   "hash": "4def3be63a511dab4235c4594fcbefdb"
+   "hash": "350a92e82a17c37d26495659ec4ce2f4"
   },
   "Stack": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/stack"
    ],
-   "hash": "93fe17ff08f1dc5ffeac68aac964279e"
+   "hash": "baf6a763f8c96fd29dcdad5797ddbfa5"
   },
   "StatsBand": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/stats-band"
    ],
-   "hash": "658a2bb177af09f289e795e6b8c4d7c5"
+   "hash": "e31288fbd5ce87c2ca54c136924609a3"
   },
   "StatTile": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/stat-tile"
    ],
-   "hash": "c2b0d2444e1fb8826d174d30783ee91a"
+   "hash": "3835c41e549abd165930d626a0068a51"
   },
   "StatusBar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/status-bar"
    ],
-   "hash": "a08b15a52126064497c4026f539380e6"
+   "hash": "20dd3677f0d7c407c1577c5301d03f53"
   },
   "StatusDot": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/status-dot"
    ],
-   "hash": "c9b0cb06ec3a9fc69e49cafe34969a95"
+   "hash": "541498464f75f13a347998b32d491484"
   },
   "Stepper": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/stepper"
    ],
-   "hash": "5a6b8a9c1314061fdd0313b4f5d42dc3"
+   "hash": "96800756c88377a15cb79dfa467a6300"
   },
   "Steps": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/steps"
    ],
-   "hash": "36ef884d53f141672f1b394150e918bb"
+   "hash": "1773119780a97cc57b98270a7be9ea53"
   },
   "StoryProgress": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/story-progress"
    ],
-   "hash": "79b8ac86797bf0c8f0fa58e83bafaab2"
+   "hash": "3caa47f9bfbdf29ac2063deb224e3829"
   },
   "StoryRing": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/story-ring"
    ],
-   "hash": "30732d10459533da6437cd33aca30064"
+   "hash": "3e5ce744c94bc22002112e8e0667bf81"
   },
   "StoryViewer": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/story-viewer"
    ],
-   "hash": "e2fa839ddae2ca6c3a14b3608094d141"
+   "hash": "37fe043b3e7d96212be3c54ae51476ef"
   },
   "Swatch": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/swatch"
    ],
-   "hash": "d3ec88755ed038c95d6564b6dee4c7dc"
+   "hash": "d51ddce752c155f7431bd7d46f91b34e"
   },
   "Tabs": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/tabs"
    ],
-   "hash": "68a7542e057078c8b1b86cf1913bc9bc"
+   "hash": "ee7cf15b693c80df66c82132d41bfcc5"
   },
   "Terminal": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/terminal"
    ],
-   "hash": "0a0ae61c0b7870eab40b3da4f579e1e9"
+   "hash": "3c6b7825ae7f0df2a80a3bf502903036"
   },
   "Testimonials": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/testimonials"
    ],
-   "hash": "9a41164bd959b240dfa55a0d7aa1a184"
+   "hash": "b7624503621a4dc7dea0514c1f42a5c0"
   },
   "Textarea": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/textarea"
    ],
-   "hash": "fbf7a9941ff991082024f4339b61cc61"
+   "hash": "ef0d175fa70919f6cf4b78477d89c4fb"
   },
   "TextInput": {
    "frozen": "2026-11-26",
    "paths": [
     "src/components/forms/text-input"
    ],
-   "hash": "562e690931c0088ed785f1cbd53a01fa"
+   "hash": "0d8c2ddc874543e197ff7a90883b3ff4"
   },
   "ThemeEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/theme-editor"
    ],
-   "hash": "0cafd0e824a001b316fe343766d804b7"
+   "hash": "572a9344191eebe877bf188a7da4d5d8"
   },
   "ThemeMenu": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/theme-menu"
    ],
-   "hash": "ac780e9c21e5fc4a332df7368cf19858"
+   "hash": "3e89394ae8d6d82278198de09200fa42"
   },
   "ThreadNav": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/thread-nav"
    ],
-   "hash": "a569e9b4cad2dc27d79f97db07112e85"
+   "hash": "d7544052f6b63b5310118c5313f33589"
   },
   "TimeInput": {
    "frozen": "2026-11-26",
    "paths": [
     "src/components/forms/time-input"
    ],
-   "hash": "09fe0abd68fee4757d51071683f28dcd"
+   "hash": "c88b202bef0d3a1a1b5bd72b48417ae9"
   },
   "Timeline": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/timeline"
    ],
-   "hash": "c25dc366599f07774e69bb3796d9d7c8"
+   "hash": "6f341e30fb7d663d2987252d1d1cb648"
   },
   "TimeRuler": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/time-ruler"
    ],
-   "hash": "6bff64063964319386d4f99984273f4c"
+   "hash": "5f905ae7291e1f5f4b8c1a324f67590c"
   },
   "Toast": {
    "frozen": "2026-11-20",
@@ -1258,77 +1258,77 @@
    "paths": [
     "src/components/overlays/tooltip"
    ],
-   "hash": "9c66eb11a0d2d0aff0f747e22c95edbb"
+   "hash": "d89599fc85a3727c54db11b8bd09ecc8"
   },
   "Tree": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/tree"
    ],
-   "hash": "bfce99723ad50996f8a3eeb9254abfc7"
+   "hash": "9d0855d5bb62e47265dfcdb98f3ad802"
   },
   "TreeEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/tree-editor"
    ],
-   "hash": "2d0e135f72b963e25d6210005cf513fc"
+   "hash": "e4dfce37dc2693f93829dc6922dfaf0a"
   },
   "TreeView": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/tree-view"
    ],
-   "hash": "85032730fe30d9dd378279c3908cb26f"
+   "hash": "3fd65a6b3b537eaee8a30c99f2c34d2d"
   },
   "TypingIndicator": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/typing-indicator"
    ],
-   "hash": "25bd022dea79ecc2376c4459b74279ff"
+   "hash": "4d4e0219b67b07f4dea114b765b48052"
   },
   "UndoRedo": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/undo-redo"
    ],
-   "hash": "f06a5c2eaef4a93ff8c393b473fccaf1"
+   "hash": "3ebc221a793804786244590322ef7535"
   },
   "VerifiedMark": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/verified-mark"
    ],
-   "hash": "3439abc2e0f0d7f7c05a225960deb6b2"
+   "hash": "dc4d617428dc75b944d8a4997666789e"
   },
   "VideoBackground": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/video-background"
    ],
-   "hash": "5480da227cb96d055f3a34f283cae99a"
+   "hash": "da10bea19bda0260581f79410aea00c4"
   },
   "VirtualList": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/virtual-list"
    ],
-   "hash": "9b467403a0f5b9e82dd973f80505c304"
+   "hash": "c5e4382c4a88a1cdb6adbe4e4e368196"
   },
   "Window": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/window"
    ],
-   "hash": "c592de17eef0050b339e2fcb1c5f9902"
+   "hash": "b15c3008c49c7c5817c2bce55fc2db77"
   },
   "Wizard": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/wizard"
    ],
-   "hash": "32566376cb1b07caaa7dd7152bbcc12f"
+   "hash": "a295a26c6e9add0d4fa18e41a722c478"
   }
  },
  "log": [
@@ -4888,6 +4888,1062 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "march/editors: file-type editors in AppUI"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Accordion",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ActivityBar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Alert",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Avatar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AvatarGroup",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Badge",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BeforeAfter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BottomNav",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BottomRightControls",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BranchingStory",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Breadcrumbs",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Button",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ButtonGroup",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Calendar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Card",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Carousel",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChatBubble",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChatComposer",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChatThread",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Checkbox",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CheckboxGroup",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CheckMark",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Chevron",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Chip",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChoicePicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ClampText",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeView",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ColorInput",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ColorPicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Combobox",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CommandPalette",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ConsentBanner",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ContextMenu",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CopyButton",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CornerMark",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Counter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CountRoll",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CtaBand",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DatePicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DateRangePicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Debugger",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePreview",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Disclosure",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DockLayout",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "EasingCurveEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "EditorFrame",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Empty",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ErrorBox",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ExplodedView",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Faq",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FeatureGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Feed",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FileUpload",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FollowButton",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FontPicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FormatToolbar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "GradientEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Hero",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HonestCompare",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HorizontalScroll",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconButton",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconTile",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ImageCropper",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "JsonView",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Kanban",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Kbd",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "KeyframeTimeline",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "KeyValue",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "KeyValueEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Layout",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LikeButton",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LinkCard",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ListEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ListRow",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveCounter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveFeed",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LiveStatus",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Loader",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LogoCloud",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MadeWithMarch",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MarkdownEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Media",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MediaGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MultiSelect",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NavMenu",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NavSidebar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NetworkThrottle",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Newsletter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NotForYou",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NumberInput",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OptionList",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowText",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowToolbar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Overlay",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PageDots",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pagination",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PanelHeader",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Parallax",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PeriodNav",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PhoneInput",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Picture",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Popover",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PostCard",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Presentation",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pricing",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ProfileHeader",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Progress",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ProjectDetail",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ProjectGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PropertyGrid",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PullToRefresh",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "RadioGroup",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Rating",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ReactionPicker",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ReplyQuote",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ResizeHandle",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Reveal",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Roadmap",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "RowTools",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Scheduler",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ScrollProgress",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ScrollStory",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SearchBox",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionHead",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionLabel",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionTimeline",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Select",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteFooter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteNav",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteSection",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Skeleton",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Slider",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Spacer",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Spinner",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Splitter",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Stack",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatsBand",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatTile",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatusBar",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatusDot",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Stepper",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Steps",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StoryProgress",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StoryRing",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StoryViewer",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Swatch",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Tabs",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Terminal",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Testimonials",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Textarea",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TextInput",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeMenu",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThreadNav",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TimeInput",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Timeline",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TimeRuler",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Tooltip",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Tree",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TreeEditor",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TreeView",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TypingIndicator",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "UndoRedo",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VerifiedMark",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VideoBackground",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Window",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Wizard",
+   "what": "refresh",
+   "reason": "docs: teaching API summaries (JSDoc only)"
   }
  ]
 }

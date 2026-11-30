@@ -158,7 +158,10 @@ function insertAt(list: readonly TreeViewNode[], target: string, pos: DropPositi
   return list.map((n) => (n.children?.length ? { ...n, children: insertAt(n.children, target, pos, add) } : n));
 }
 
-/** `<TreeView nodes={files} load={(n) => api.children(n.id)} selection="multiple" search={$q} draggable />` */
+/**
+ * Large virtual tree: lazy children, single or multiple selection, drag and drop, search that keeps the path to every hit
+ * open, and the full tree keyboard model. Use `Tree` for a short static tree.
+ */
 export function TreeView(props: TreeViewProps): Element {
   const id = uid("m-tv");
   const rowH = props.rowHeight ?? 32;

@@ -169,6 +169,9 @@ export const a11y: A11y = {
   audit: (r) => untrack(() => manager.get()).audit(r),
   dispose: () => manager.dispose(),
 };
+/** Set the accessibility manager's options (starting preferences, storage key and place, apply to the page). Call once at startup; a live instance is disposed. */
 export const configureA11y = (config: Partial<A11yConfig>): void => manager.configure(config);
+/** Stop the accessibility manager and remove its settings from `<html>`; saved choices stay in storage and return on the next use. */
 export const disposeA11y = (): void => manager.dispose();
+/** The accessibility manager's lifecycle handle (get, alive, config, configure, dispose). Use `a11y` to read and write preferences. */
 export const a11yManager = manager;

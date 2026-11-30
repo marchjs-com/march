@@ -77,7 +77,10 @@ export interface KeyframeTimelineProps extends ControlProps<M.TimelineModel> {
 const SPEEDS = [0.25, 0.5, 1, 2];
 const fmt = (ms: number): string => formatDuration(ms, { pad: true, decimals: 2 });
 
-/** Keyframe timeline editor: `<KeyframeTimeline bind:value={$timeline} />`. */
+/**
+ * Editor for keyframe animations on a time axis: transport, scrub ruler, lanes with draggable keyframes, a preview stage and an inspector.
+ * The value is a `TimelineModel`: `<KeyframeTimeline bind:value={$timeline} />`.
+ */
 export function KeyframeTimeline(props: KeyframeTimelineProps): unknown {
   const [get, set] = model<M.TimelineModel>(props, { duration: 2000, tracks: [] });
   const id = uid("m-kt");

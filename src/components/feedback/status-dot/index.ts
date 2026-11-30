@@ -29,7 +29,10 @@ export interface StatusDotProps {
   [attr: string]: unknown;
 }
 
-/** `<StatusDot tone="success" pulse label="Live" />`, `<StatusDot m:color="brand-orange" size="xs" />` (decorative). */
+/**
+ * A small coloured dot that shows a state (online, live, unsaved), still or pulsing; with a `label` it is an image
+ * screen readers name, without one it is decoration beside text that says the state. `<StatusDot tone="success" pulse label="Live" />`
+ */
 export function StatusDot(props: StatusDotProps): Element {
   const label = (): string | null => val(props.label) || null;
   const pulse = (): string | false => { const p = val(props.pulse); return p === true ? "ring" : p || false; };

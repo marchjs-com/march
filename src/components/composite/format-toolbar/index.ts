@@ -47,7 +47,7 @@ const ICON: Record<Exclude<FormatTool, "emoji">, IconDef> = {
   paragraph: pilcrow, h2: heading, h3: heading, bold, italic, strike: strikethrough, code, link, ul: list, ol: listOrdered, task: checkCircle, quote, codeblock: terminal, undo, redo,
 };
 
-/** `aria-keyshortcuts` of the shortcuts formatShortcut() reads. */
+/** The keyboard shortcut of each tool that has one ("Control+B"), written into `aria-keyshortcuts`; the same keys formatShortcut() recognises. */
 export const FORMAT_KEYS: Partial<Record<FormatTool, string>> = { bold: "Control+B", italic: "Control+I", strike: "Control+Shift+X", code: "Control+E", link: "Control+K", ol: "Control+Shift+7", ul: "Control+Shift+8", quote: "Control+Shift+9" };
 const PLAIN: Record<string, FormatTool> = { b: "bold", i: "italic", e: "code", k: "link" };
 const SHIFT: Record<string, FormatTool> = { x: "strike", "7": "ol", "8": "ul", "9": "quote", "&": "ol", "*": "ul", "(": "quote", Digit7: "ol", Digit8: "ul", Digit9: "quote" };
@@ -91,7 +91,11 @@ export interface FormatToolbarProps<T extends FormatTool = FormatTool> {
   class?: ClassProp;
 }
 
-/** `<FormatToolbar tools={["bold", "italic", "|", "link"]} onTool={exec} pressed={{ bold: () => $bold }} hints />` */
+/**
+ * The formatting bar of a text editor: one icon button per tool (bold, italic, lists, link, undo...) with a single Tab
+ * stop and arrow-key movement. It only reports which tool was pressed through `onTool`; your editor applies the format.
+ * `<FormatToolbar tools={["bold", "italic", "|", "link"]} onTool={exec} pressed={{ bold: () => $bold }} hints />`
+ */
 export function FormatToolbar<T extends FormatTool = FormatTool>(props: FormatToolbarProps<T>): Element {
   const p = props.prefix;
   const own = (part: string): string | false => !!p && `${p}-${part}`;

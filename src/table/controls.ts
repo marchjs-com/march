@@ -25,7 +25,7 @@ const list = (v: unknown): unknown[] => ([] as unknown[]).concat(v);
 // the calendar is the one large control here: the same chunk the form engine loads for date fields
 const DatePicker = lazy<DatePickerProps>(() => import("../forms/date.ts"), { pick: "DatePicker", placeholder: () => skeleton("text") });
 
-/** One control per filter type. */
+/** The filter input of one column, wired to the table's filter state: two number fields for `range`, two date pickers for `dateRange`, a Yes/No select for `bool`, checkboxes (or one select) for `select`, a search box for text. */
 export function FilterControl<R>(table: TableState<R>, col: TableColumn<R>): Element {
   const key = col.key as string;
   const cur = (): unknown => table.filters()[key];

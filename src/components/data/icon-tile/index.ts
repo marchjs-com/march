@@ -26,7 +26,8 @@ export interface IconTileProps {
   /** Own content instead of the icon. @tr İkon yerine kendi içeriğiniz. */
   children?: unknown;
 }
-/** An icon in a tinted rounded square: `<IconTile icon={users} tone="primary" />` */
+/** An icon in a tinted, rounded square or circle, the coloured lead of a card, a list row or an empty state; decorative
+ *  unless it has a `label`. `<IconTile icon={users} tone="primary" />` */
 export function IconTile(props: IconTileProps): Element {
   const variant = (): string => val(props.variant) ?? "soft";
   return h("span", {

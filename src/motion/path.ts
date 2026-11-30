@@ -138,7 +138,7 @@ export function resample(d: string, n = 64): { pts: number[]; closed: boolean } 
 }
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
-/** Points → `d`. */
+/** Turns a flat coordinate list `[x0, y0, x1, y1, ...]` into an SVG path string (`M x y L x y ...`, with `Z` when `closed`); numbers are rounded to two decimals. */
 export const toD = (pts: ArrayLike<number>, closed: boolean): string => {
   let s = "";
   for (let i = 0; i < pts.length; i += 2) s += `${i ? "L" : "M"}${r2(pts[i]!)} ${r2(pts[i + 1]!)}`;

@@ -43,7 +43,7 @@ export interface StoryRingProps {
   class?: ClassProp;
 }
 
-/** `<StoryRing name={u.name} src={u.avatar} state={u.seen ? "seen" : "new"} label={u.name} onClick={() => open(u)} />` */
+/** An Avatar inside a ring that tells whether there are stories to watch (new, seen, close friends, none). With `onClick` it is the button that opens them, and the ring turns while they load; a row of them is a story tray. */
 export function StoryRing(props: StoryRingProps): Element {
   let ring!: HTMLElement;
   let spin: ReturnType<typeof play> | null = null;

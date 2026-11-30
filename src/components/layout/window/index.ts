@@ -105,7 +105,8 @@ const EDGES = ["top", "bottom", "start", "end", "top-start", "top-end", "bottom-
 type Edge = (typeof EDGES)[number];
 let front = 1;
 
-/** A window in its area: move, resize, dock to an edge, minimize, fill, close; Windows, Mac or HADİ look. */
+/** A desktop-style window inside its area (the nearest positioned ancestor): move it by the title bar, resize it from
+ *  any edge, dock it to half of the area, fill, minimize or close it; "hadi", "mac" or "windows" look. */
 export function Window(props: WindowProps): unknown {
   const id = uid("m-win");
   const key = props.persist ? `m.win.${props.persist}` : "";

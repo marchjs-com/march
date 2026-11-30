@@ -17,7 +17,7 @@ export interface BurstOptions {
   ring?: boolean;
 }
 
-/** Throws a particle burst (and a ring) from the center of `host` (give it position: relative). */
+/** Plays the like burst: a ring and coloured dots fly out from the centre of `host` (give it position: relative) and clean up after themselves. Does nothing for reduced motion. */
 export function heartBurst(host: HTMLElement, o: BurstOptions = {}): void {
   if (reducedMotion()) return;
   const n = o.count ?? 10, r = o.radius ?? 26;
@@ -43,7 +43,7 @@ export function heartBurst(host: HTMLElement, o: BurstOptions = {}): void {
   void Promise.all(runs).then(() => layer.remove());
 }
 
-/** Pops a heart: squash, overshoot, settle (on) or a small press (off). */
+/** Gives an icon the like-button pop: squash, overshoot and settle when `on`, a small press when off. */
 export function heartPop(el: Element, on: boolean): void {
   if (on) animate(el, [{ transform: "scale(1)" }, { transform: "scale(.62)", offset: 0.18 }, { transform: "scale(1.32)", offset: 0.55 }, { transform: "scale(.94)", offset: 0.8 }, { transform: "scale(1)" }], { duration: 560, easing: "linear" });
   else animate(el, [{ transform: "scale(1)" }, { transform: "scale(.8)" }, { transform: "scale(1)" }], { duration: 220, easing: "easeOutCubic" });

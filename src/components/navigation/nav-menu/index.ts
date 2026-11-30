@@ -88,7 +88,10 @@ export interface NavMenuProps {
 
 const titleOf = (x: { title?: MaybeFn<string | null | undefined> }): string => String(val(x.title) ?? "");
 
-/** Order helper shared with the palette: "alpha" (default, Intl.Collator of the active locale), "none", or a compare fn. */
+/**
+ * Turns a NavMenu `sort` option into a compare function: "alpha" (default) compares titles with the locale's collator,
+ * "none" / false gives null (keep the order), a function is returned as it is. NavMenu orders items and groups with it.
+ */
 export function sorter(sort: NavSort | undefined, loc?: string): ((a: { title: MaybeFn<string> }, b: { title: MaybeFn<string> }) => number) | null {
   if (typeof sort === "function") return sort;
   if (sort === false || sort === "none") return null;
@@ -97,7 +100,10 @@ export function sorter(sort: NavSort | undefined, loc?: string): ((a: { title: M
 
 interface SavedNav { collapsed?: unknown; opened?: unknown; pins?: unknown; recent?: unknown; rail?: unknown }
 
-/** items: [{ id, title, href, icon?, group?, badge?: () => number, keywords?, can?, hidden? }] */
+/**
+ * The sidebar navigation of a large app: pages in collapsible groups, pins, recently visited pages and a filter; the
+ * active page follows the router, and on narrow screens the menu opens in a drawer from a menu button.
+ */
 export function NavMenu(props: NavMenuProps): Element {
   const storeKey = props.storageKey ?? "m.nav";
   const maxPinned = props.maxPinned ?? 8, maxRecent = props.maxRecent ?? 5;

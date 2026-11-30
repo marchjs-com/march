@@ -36,7 +36,10 @@ export interface StatsBandProps {
   class?: ClassProp | undefined;
 }
 
-/** `<StatsBand items={[{ value: 12000, label: "teams", format: { notation: "compact" } }, { value: 99.9, decimals: 1, suffix: "%", label: "uptime" }]} />` */
+/**
+ * A row of big figures ("12k teams", "99.9 % uptime") that count up when the band scrolls into view, each with a label and an optional note.
+ * `<StatsBand items={[{ value: 12000, label: "teams", format: { notation: "compact" } }, { value: 99.9, decimals: 1, suffix: "%", label: "uptime" }]} />`
+ */
 export function StatsBand(props: StatsBandProps): Element {
   const mode = props.mode;
   return h(Reveal, { class: cx("m-stats", `m-stats-${props.variant ?? "divided"}`, val(props.class)), effect: "up", stagger: 90, ...(props.reveal === false ? { effect: "none" } : props.reveal), as: "dl" },

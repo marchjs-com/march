@@ -27,7 +27,7 @@ export interface AttitudeIndicatorProps {
   range?: MaybeFn<number | undefined>;
   /** Theme color tokens of the sky and the ground. Default { sky: "info", ground: "brand-orange" }. @tr Gök ve yerin tema renk belirteçleri. Varsayılan { sky: "info", ground: "brand-orange" }. */
   colors?: { sky?: ColorToken; ground?: ColorToken } | undefined;
-  /** Theme color token of the aircraft symbol and the sky pointer. Default "warning". @tr Uçak simgesinin ve gök işaretçisinin tema renk belirteci. Varsayılan "warning". */
+  /** Theme color token of the aircraft symbol (the sky pointer keeps the theme's warning colour). Default "warning". @tr Uçak simgesinin tema renk belirteci (gök işaretçisi temanın uyarı rengini korur). Varsayılan "warning". */
   color?: ColorToken | undefined;
   /** Accessible name. Default "Attitude". @tr Erişilebilir ad. Varsayılan "Attitude". */
   label?: MaybeFn<string | undefined>;
@@ -45,7 +45,9 @@ const GYRO = { spring: { stiffness: 120, damping: 16 } };
 const ROLL_MARKS = [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60];
 const f1 = (v: number): number => Math.round(v * 10) / 10;
 
-/** `<AttitudeIndicator pitch={$pitch} roll={$roll} />` */
+/** An artificial horizon: sky and ground tilt with the bank and move with the pitch, with a pitch ladder, a roll scale
+ *  and a fixed aircraft symbol, built on Gauge. For flight, drone or device-tilt data:
+ *  `<AttitudeIndicator pitch={$p} roll={$r} />`. */
 export function AttitudeIndicator(props: AttitudeIndicatorProps): Element {
   const p = (): AttitudeParts => val(props.parts) ?? {};
   const pitch = computed(() => clamp(Number(val(props.pitch) ?? 0) || 0, -90, 90));

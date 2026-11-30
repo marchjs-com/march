@@ -46,7 +46,10 @@ export interface CodeViewProps {
   /** The toolbar's buttons as "text" (default) or "icon": icon buttons whose text is their tooltip and accessible name. @tr Araç çubuğu düğmeleri "text" (varsayılan) ya da "icon": metni ipucu ve erişilebilir adı olan simge düğmeler. */
   buttons?: "text" | "icon" | undefined;
 }
-/** Read-only code block with line numbers: `<CodeView code={src} lang="js" wrap={false} copy />` */
+/**
+ * Read-only code block: line numbers, syntax colours for js / ts / jsx / tsx, css, html, json and sh, a Wrap toggle
+ * and a Copy button. The code is inserted as text, never as HTML: `<CodeView code={src} lang="ts" />`.
+ */
 export function CodeView(props: CodeViewProps): Element {
   const wrap = signal(!!props.wrap);
   const lines = (): Token[][] => tokenLines(String(val(props.code) ?? ""), props.highlight === false ? "" : props.lang ?? "");

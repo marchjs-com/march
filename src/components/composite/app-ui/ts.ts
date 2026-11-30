@@ -98,7 +98,11 @@ function scriptUrl(url: string): unknown {
   return policy ? policy.createScriptURL(url) : url;
 }
 
-/** `<AppUI plugins={[codeEditorPlugin(), typeScriptPlugin({ worker, typescript, lib })]} …>` */
+/**
+ * The plugin that gives an AppUI real TypeScript intelligence: the language service runs in a Web Worker and answers
+ * errors, suggestions, hover, definitions, rename and formatting for the editor's files. `worker`, `typescript` and
+ * `lib` are URLs of files your app serves. `plugins={[typeScriptPlugin({ worker, typescript, lib }), codeEditorPlugin()]}`
+ */
 export function typeScriptPlugin(o: TypeScriptPluginOptions): AppPlugin {
   return definePlugin({
     id: "march.typescript", title: "TypeScript", version: "1.0.0",

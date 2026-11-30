@@ -96,7 +96,7 @@ type Turn = { leave: Record<string, unknown[]>; enter: Record<string, unknown[]>
 // how long the arriving passage takes per ready-made kind (the frames are the shared swap frames)
 const ENTER: Record<"turn" | "slide" | "fade", { duration: number; easing: string }> = { turn: { duration: 760, easing: "expo" }, slide: { duration: 520, easing: "expo" }, fade: { duration: 420, easing: "out" } };
 
-/** Every ending reachable from `start` (passages without choices), in reading order. */
+/** The ids of every ending reachable from `start` (passages without choices), in the order a breadth-first walk meets them. `BranchingStory` uses it to count endings. */
 export function storyEndings(passages: Record<string, StoryPassage>, start: string): string[] {
   const seen = new Set<string>(), out: string[] = [], queue = [start];
   while (queue.length) {
@@ -110,7 +110,11 @@ export function storyEndings(passages: Record<string, StoryPassage>, start: stri
   return out;
 }
 
-/** `<BranchingStory start="intro" passages={{ intro: { body: "…", choices: [{ label: "Go", to: "next" }] }, next: { body: "The end", ending: "Short" } }} />` */
+/**
+ * A choose-your-own-path story: each passage ends in choices that lead to other passages; the reader's path shows as a
+ * trail that can be rewound, and the endings found are counted.
+ * `<BranchingStory start="intro" passages={{ intro: { body: "…", choices: [{ label: "Go", to: "next" }] }, next: { body: "The end", ending: "Short" } }} />`
+ */
 export function BranchingStory(props: BranchingStoryProps): Element {
   // no passages yet (a raw component): the start passage reads as missing, not an error
   const passages = props.passages ?? {}, start = props.start ?? "";

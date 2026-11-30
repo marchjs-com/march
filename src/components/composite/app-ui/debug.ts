@@ -50,7 +50,11 @@ export interface DebuggerPluginOptions extends DebugSessionOptions {
 
 const SCRIPT = /\.(m?[jt]sx?)$/i;
 
-/** `<AppUI plugins={[typeScriptPlugin(…), debuggerPlugin({ run: build, evaluate }), codeEditorPlugin()]} …>` */
+/**
+ * The plugin that gives an AppUI a debugger: a debug session, the Debugger panel, breakpoint marks in the code editor's
+ * gutter and the keys F5, Shift+F5, F8, F10, F11, Shift+F11. Needs typeScriptPlugin to instrument the code; the host
+ * builds and runs it. `plugins={[typeScriptPlugin(…), debuggerPlugin({ run: build }), codeEditorPlugin()]}`
+ */
 export function debuggerPlugin(o: DebuggerPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.debugger", title: "Debugger", version: "1.0.0",

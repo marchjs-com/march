@@ -11,7 +11,10 @@ import { listRow, type ListRowProps } from "./core.ts";
 
 export type { ListRowProps } from "./core.ts";
 
-/** `<ListRow lead={home} title="Home" sub="Overview" trail={<Badge count={3} />} href="/" active />`, `<ListRow as="li" role="option" aria-selected={on} title={cmd.title} trail={<Kbd keys="mod+k" />} />` */
+/**
+ * The row lists are built from: a lead (icon, avatar), a title, a sub text and a trail. It is a link with `href`, a
+ * button with `onClick`, or a plain element that takes any role (option, menu item, tree item) for a host list.
+ */
 export function ListRow(props: ListRowProps): Element {
   return listRow(props, (cls, text, play) => h(OverflowText, { class: cls, text, play, ...props.marquee }));
 }

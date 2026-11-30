@@ -82,7 +82,11 @@ export interface AppPreviewProps {
   class?: ClassProp;
 }
 
-/** `<AppPreview theme={$theme} toolbar={{ accent: false }}><MyComponent /></AppPreview>` */
+/**
+ * The preview panel of an IDE shell: a stage that shows its children, with a toolbar to try them in another theme,
+ * accent, light / dark mode, language, device size or network speed (only the preview changes) and a full-screen button.
+ * Tools are off until named in `toolbar`. `<AppPreview toolbar={{ theme: true, device: true }}><MyComponent /></AppPreview>`
+ */
 export function AppPreview(props: AppPreviewProps): Element {
   const theme = props.theme ?? signal(""), accent = props.accent ?? signal<ColorToken>("primary"), mode = props.mode ?? signal<ThemeMode>("system");
   const look = (): "light" | "dark" | null => (mode() === "system" ? null : (mode() as "light" | "dark"));

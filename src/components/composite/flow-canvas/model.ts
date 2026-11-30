@@ -19,7 +19,7 @@ const undoManager = () => import("../../../managers/undo/index.ts");
 export const FLOW_SCHEMA = "march.flow/v1";
 /** Node width in world units (ports sit on its inline edges). */
 export const NODE_W = 232;
-/** Header height and port row height: port positions are known without measuring. */
+/** Height of a node's header strip in world units; ports start right below it, so their positions are known without measuring. */
 export const NODE_HEAD = 44;
 /** Height of one port row on a node, in px. */
 export const PORT_ROW = 26;
@@ -202,7 +202,7 @@ const freshId = (prefix: string, taken: (id: string) => boolean): string => {
   return id;
 };
 
-/** A flow store: `const flow = createFlow({ types, doc })`, then `<FlowCanvas flow={flow} />`. */
+/** Creates the store behind a node editor: nodes, edges, groups, view, selection, undo and JSON in one object that FlowCanvas draws, FlowPalette adds to and createFlowRunner executes. Throws when `doc` is invalid. */
 export function createFlow(o: FlowOptions): FlowStore {
   const types = o.types;
   const typeOf = (type: string): FlowNodeType | undefined => types.find((x) => x.type === type);
@@ -450,7 +450,7 @@ export function layeredLayout(store: FlowStore, o: { gapX?: number; gapY?: numbe
   return out;
 }
 
-/** Bounds of nodes in world units. */
+/** The rectangle `{ x, y, w, h }` that contains all nodes (or the given ids) in world units; null when there is nothing to measure. Reads node signals, so it tracks inside an effect. */
 export function boundsOf(store: FlowStore, ids?: Iterable<string>): { x: number; y: number; w: number; h: number } | null {
   const set = ids ? new Set(ids) : null;
   const list = store.nodes().filter((n) => !set || set.has(n.id));

@@ -74,7 +74,10 @@ export interface StoryViewerProps {
 
 const CLOSE_AT = 120, HOLD = 180;
 
-/** `<StoryViewer open={$open} onClose={() => $open = false} groups={stories} start={tappedId} onSeen={markSeen} onReply={send} />` */
+/**
+ * Full-screen stories in a Dialog: timed progress bars, tap / hold / swipe gestures, and optional reply field and like button. You close it in
+ * `onClose`. `<StoryViewer open={$open} onClose={() => $open = false} groups={stories} start={tappedId} onSeen={markSeen} />`
+ */
 export function StoryViewer(props: StoryViewerProps): () => unknown {
   return h(Dialog, { open: props.open, onClose: props.onClose, size: "full", label: props.labels?.dialog ?? t`Stories`, class: cx("m-story-dlg", val(props.class)), children: () => body(props) }) as () => unknown;
 }

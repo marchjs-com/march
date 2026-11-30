@@ -24,9 +24,9 @@ export interface CheckboxProps extends ControlProps<boolean>, ChoiceLook {
 }
 
 /**
- * Checkbox with its label (`label` prop or children): a drawn box (animated tick), the real input stays for keyboard,
- * forms and screen readers. `variant="classic" | "soft" | "chip" | "card" | "toggle"`, `size`, `shape`, `icon`, `color`.
- * Without a label (a table or grid cell) only the box is drawn: name it with `aria-label`.
+ * One yes / no choice with its label; the value is a boolean. A drawn box (animated tick, five looks) sits over the
+ * real `<input type="checkbox">`, which stays for the keyboard, forms and screen readers. Without a label (a table or
+ * grid cell) only the box is drawn: name it with `aria-label`.
  */
 export function Checkbox(props: CheckboxProps): unknown {
   const [get, set] = model(props, false);

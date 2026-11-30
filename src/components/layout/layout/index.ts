@@ -54,41 +54,50 @@ export type FeatureConfig = Record<string, boolean | object | LayoutFeature | un
 export type FeaturesProp = FeatureConfig | readonly LayoutFeature[] | ((defaults: readonly LayoutFeature[]) => readonly LayoutFeature[]);
 
 export interface LayoutProps {
+  /** A strip above the header (an announcement bar), inside the frame's body column. Any region turns the frame on. @tr Üst çubuğun üstündeki şerit (duyuru bandı), çerçevenin gövde sütununda. Herhangi bir bölge çerçeveyi açar. */
   top?: unknown;
+  /** The sticky top bar (a `<header>`). `false` / null: no header. @tr Yapışkan üst çubuk (bir `<header>`). `false` / null: üst çubuk yok. */
   header?: unknown;
+  /** The side navigation (an `<aside class="m-shell-nav">`): sticky on wide screens, a drawer bar on narrow ones. @tr Yan gezinme (`<aside class="m-shell-nav">`): geniş ekranda yapışkan, dar ekranda çekmece çubuğu. */
   nav?: unknown;
+  /** The side panel next to main (a table of contents, filters); below 1100 px a bottom sheet opened from a corner button. @tr Ana alanın yanındaki panel (içindekiler, filtreler); 1100 px altında köşe düğmesiyle açılan alt sayfa. */
   aside?: unknown;
+  /** The `<footer>` under the content row. @tr İçerik satırının altındaki `<footer>`. */
   footer?: unknown;
   /** Content for the page corners, e.g. `{ "top-end": <Status/> }` (a node or a list each). @tr Sayfa köşeleri için içerik, ör. `{ "top-end": <Status/> }` (her biri bir düğüm ya da liste). */
   corners?: Partial<Record<Corner, unknown>> | undefined;
   /** Page-wide behaviours for this page: `{ name: true | false | options }`, a list, or a function over the layout's list. @tr Bu sayfaya özel davranışlar: `{ ad: true | false | seçenekler }`, bir liste ya da düzenin listesini alan bir işlev. */
   features?: FeaturesProp | undefined;
-  /** Document title pattern for pages ("%s · MarchJS"). */
+  /** Document title pattern for pages: `%s` is the page title ("%s · MarchJS"). Default "%s". @tr Sayfalar için belge başlığı kalıbı: `%s` sayfa başlığıdır ("%s · MarchJS"). Varsayılan "%s". */
   titleTemplate?: string | undefined;
-  /** Always draw the frame (skip link, main), also without regions (AppShell). */
+  /** Always draw the frame (skip link, main), also without regions (AppShell). Default: on when any region is given. @tr Bölge olmasa da çerçeveyi (atlama bağlantısı, main) çizer (AppShell). Varsayılan: bir bölge verilince açık. */
   framed?: boolean | undefined;
-  /** id of the main element (skip link target). Default "main". */
+  /** id of the main element (skip link target). Default "main". @tr Ana elementin id'si (atlama bağlantısının hedefi). Varsayılan "main". */
   mainId?: string | undefined;
-  /** Texts the frame writes itself: the skip link and the button that opens the aside on narrow screens. */
+  /** Texts the frame writes itself: `skip` (the skip link, default "Skip to content") and `panel` (the button that opens the aside on narrow screens, default "Panel"); a string or accessor each. @tr Çerçevenin kendi yazdığı metinler: `skip` (atlama bağlantısı, varsayılan "Skip to content") ve `panel` (dar ekranda aside'ı açan düğme, varsayılan "Panel"); her biri metin ya da erişimci. */
   labels?: { skip?: MaybeFn<string>; panel?: MaybeFn<string> } | undefined;
-  /** false: no "Skip to content" link (default true). */
+  /** false: no "Skip to content" link (default true). @tr false: "Skip to content" bağlantısı çizilmez (varsayılan true). */
   skipLink?: boolean | undefined;
-  /** false: no corner button for the aside sheet on narrow screens; open it yourself (`data-open` on the aside). */
+  /** false: no corner button for the aside sheet on narrow screens; open it yourself (`data-open` on the aside). Default true. @tr false: dar ekranda aside sayfası için köşe düğmesi yok; kendin aç (aside'a `data-open`). Varsayılan true. */
   asideToggle?: boolean | undefined;
+  /** Extra classes on the frame (`.m-layout`); a string, array, object or accessor. @tr Çerçeveye (`.m-layout`) eklenen sınıflar; metin, dizi, nesne ya da erişimci. */
   class?: MaybeFn<ClassProp>;
+  /** The page content, rendered inside `<main>` (usually the router's `<Outlet/>`). @tr Sayfa içeriği; `<main>` içine çizilir (çoğunlukla yönlendiricinin `<Outlet/>`'i). */
   children?: unknown;
 }
 
 /** The nearest Layout's API for components inside it (`useLayout()` reads it). */
 export const LayoutContext = context<LayoutApi | null>(null);
-/** The Layout around this code, or null. */
+/** The API of the nearest Layout around the calling component, or null outside one. Call it while the component is
+ *  set up (not later in an event handler or after an await): it reads the owner tree. */
 export const useLayout = (): LayoutApi | null => useContext(LayoutContext);
 
 // ── features registry ───────────────────────────────────────────────────────────────────────────────────────────
 
 const REGISTRY = new Map<string, (opts: Record<string, unknown>) => LayoutFeature>();
 
-/** Register a named feature (usable as `features={{ name: true | {…} }}`). */
+/** Register a page-wide behavior under a name and return its factory: `features={{ name: true | {…} }}` then turns it
+ *  on (with options), and `factory(options)` gives the same feature for a list or `useLayout().use()`. */
 export function defineLayoutFeature<O extends object>(name: string, make: (opts: O) => (api: LayoutApi) => void | (() => void)): (opts?: O) => LayoutFeature {
   const factory = (opts: O = {} as O): LayoutFeature => Object.assign(make(opts), { featureName: name });
   REGISTRY.set(name, factory as never);
@@ -97,13 +106,17 @@ export function defineLayoutFeature<O extends object>(name: string, make: (opts:
 
 const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null || v === false ? [] : [v]);
 
-/** Add nodes (a node or a list) to a region at increasing order from `base`. */
+/** Put a node or a list of nodes into a layout region, the first at order `base` (default 10) and each next one 1 later;
+ *  anything that is not a DOM node is skipped. A building block of Layout's and Page's `corners`; app code calls
+ *  `useLayout().add()` or passes `corners`. */
 export function addControls(api: LayoutApi, region: LayoutRegion, nodes: unknown, base = 10): void {
   const list = listOf(nodes);
   for (let i = 0; i < list.length; i++) { const n = list[i]; if (n instanceof Node) api.add(region, n, base + i); }
 }
 
-/** The features a prop stands for, over `def` (a config merges by name, a list replaces, a function maps). */
+/** Turn a layout's default `features` prop and an override into the list of features to run: a config object merges
+ *  by name over the defaults (own wins, `false` turns one off), a list replaces them, a function maps them. Used by
+ *  Layout and Page; app code passes `features` instead. */
 export function resolveFeatures(def: FeaturesProp | undefined, own: FeaturesProp | undefined): LayoutFeature[] {
   const fromConfig = (c: FeatureConfig): LayoutFeature[] => {
     const out: LayoutFeature[] = [];
@@ -144,7 +157,8 @@ export interface LayoutComponent {
   readonly defaults: LayoutProps;
 }
 
-/** A Layout with its own defaults (regions, corners, features, title pattern). */
+/** Make a Layout component with its own defaults (regions, corners, features, title pattern, labels). Props given at
+ *  use win over them; `.extend({ … })` derives a further variant. `Layout` itself is `defineLayout({ features: … })`. */
 export function defineLayout(defaults: LayoutProps = {}): LayoutComponent {
   const Comp = ((props: LayoutProps) => render(defaults, props)) as LayoutComponent;
   Comp.extend = (more) => defineLayout({ ...defaults, ...more, corners: { ...defaults.corners, ...more.corners }, features: mergeFeatures(defaults.features, more.features) });

@@ -74,13 +74,17 @@ export interface ChatThreadProps {
 type Entry = { key: string; day?: string; date?: Date; m?: ChatMessage; pos?: "single" | "first" | "middle" | "last"; sender?: boolean; avatar?: boolean; color?: number };
 
 const dayKey = (d: Date): string => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-/** "Today", "Yesterday" or the date. */
+/** The label of a day separator: "Today", "Yesterday" or the medium date of the active locale. Compares calendar days in the local time zone; `now` defaults to the current time. */
 export function dayLabel(v: Date | string | number, now = new Date()): string {
   const d = new Date(v), y = new Date(now); y.setDate(y.getDate() - 1);
   return dayKey(d) === dayKey(now) ? t`Today` : dayKey(d) === dayKey(y) ? t`Yesterday` : applyPipe("date", d, "medium");
 }
 
-/** `<ChatThread messages={$messages} typing={$typing} onReact={react} onReply={(m) => $replyTo = m} />` */
+/**
+ * The scrolling message list of a chat: bubbles grouped into runs per sender, day separators, a typing indicator, reactions,
+ * and a view that stays at the newest message. Rows are keyed by message id.
+ * `<ChatThread messages={$messages} typing={$typing} onReact={react} onReply={(m) => $replyTo = m} />`
+ */
 export function ChatThread(props: ChatThreadProps): Element {
   const moves = (): boolean => val(props.motion) !== false;
   const picking = signal<string | null>(null);

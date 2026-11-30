@@ -60,7 +60,7 @@ export interface ChatComposerProps {
   disabled?: MaybeFn<boolean | undefined>;
   /** Own texts (names of the field and the buttons, the reply line, the recording status). Defaults: the built-in texts. @tr Kendi metinlerin (alanın ve düğmelerin adları, yanıt satırı, kayıt durumu). Varsayılan: yerleşik metinler. */
   labels?: MaybeFn<ChatComposerLabels | undefined>;
-  /** Own icons (an icon of march/icons, an emoji / short text, or a node). Defaults: plus, smile, send arrow, microphone. @tr Kendi ikonların (march/icons ikonu, emoji / kısa metin ya da düğüm). Varsayılan: artı, gülen yüz, gönder oku, mikrofon. */
+  /** Own icon of the attach button (an icon of march/icons, an emoji / short text, or a node). Default: a plus. @tr Ekleme düğmesinin kendi ikonu (march/icons ikonu, emoji / kısa metin ya da düğüm). Varsayılan: artı. */
   attachIcon?: IconProp;
   /** Own icon of the emoji button (default: a smile). @tr Emoji düğmesinin kendi ikonu (varsayılan: gülen yüz). */
   emojiIcon?: IconProp;
@@ -68,7 +68,7 @@ export interface ChatComposerProps {
   sendIcon?: IconProp;
   /** Own icon of the microphone button (default: a microphone). @tr Mikrofon düğmesinin kendi ikonu (varsayılan: mikrofon). */
   micIcon?: IconProp;
-  /** Color of the round button while it sends (default: Aktivite blue) and while it is the microphone (default: Heyecan orange). @tr Yuvarlak düğmenin gönderirken rengi (varsayılan: Aktivite mavisi) ve mikrofonken rengi (varsayılan: Heyecan turuncusu). */
+  /** Color of the round button while it sends (default: Aktivite blue). @tr Yuvarlak düğmenin gönderirken rengi (varsayılan: Aktivite mavisi). */
   sendColor?: ColorToken | undefined;
   /** Color of the round button while it is the microphone (default: Heyecan orange). @tr Yuvarlak düğme mikrofonken rengi (varsayılan: Heyecan turuncusu). */
   micColor?: ColorToken | undefined;
@@ -82,7 +82,11 @@ export interface ChatComposerProps {
   class?: ClassProp;
 }
 
-/** `<ChatComposer onSend={(text) => send(text)} onVoice={sendVoice} attachments={[photo, file]} replyTo={$reply} />` */
+/**
+ * The message box of a chat: attach menu, growing text field, emoji panel, reply preview and one round button that is a
+ * microphone while the field is empty and a send arrow once there is text. It calls your handlers; it sends nothing itself.
+ * `<ChatComposer onSend={(text) => send(text)} onVoice={sendVoice} attachments={[photo, file]} replyTo={$reply} />`
+ */
 export function ChatComposer(props: ChatComposerProps): Element {
   const text = signal(""), emojiOpen = signal(false), rec = signal(false), elapsed = signal(0);
   let field: HTMLTextAreaElement | null = null, action!: HTMLElement;

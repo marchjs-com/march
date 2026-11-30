@@ -100,8 +100,8 @@ export interface CommandPaletteProps {
 }
 
 /**
- * `<CommandPalette ask={(q) => api.intent(q)} placeholder="…" shortcut="mod+k" limit={50} commands={[…]} />`
- * ask(query) → Promise<{ results: [{ id, reason }] }> (ids of commands/pages/actions). The dialog itself loads on first open.
+ * The search dialog (Ctrl/⌘+K) over the registered commands, pages and actions, with typo-tolerant ranking and an optional
+ * `ask(query)` intent search. The dialog code loads on first open. `<CommandPalette ask={(q) => api.intent(q)} />`
  */
 export function CommandPalette(props: CommandPaletteProps): unknown {
   mounted++;

@@ -26,7 +26,9 @@ export interface CardProps {
   children?: unknown;
   [attr: string]: unknown;
 }
-/** `<Card title="…" subtitle="…" actions={[edit]} footer={…}>…</Card>` */
+/** A framed surface for one piece of content: an optional header (title, subtitle, actions; `action()` objects become
+ *  buttons), the body and an optional footer, styled by the theme.
+ *  `<Card title="Project" actions={[edit]}>…</Card>` */
 export function Card(props: CardProps): Element {
   const head = props.title != null || props.actions != null || props.subtitle != null;
   return h(props.as ?? "section", { ...rest(props, ["title", "subtitle", "actions", "footer", "as", "flush", "plain"]), class: () => cx("m-card", props.flush && "m-card-flush", val(props.plain) && "m-card-plain", val(props.class)) },

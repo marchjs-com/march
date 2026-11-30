@@ -62,7 +62,7 @@ export interface HonestCompareProps {
 }
 
 const score = (v: CompareValue): number | null => (v === true ? 2 : v === "partial" ? 1 : v === false ? 0 : null);
-/** How the `us` column does in a row: 1 ahead, 0 even, -1 behind, null when the row is not scored. */
+/** Scores one row for the `us` column against the best other column (`true` 2, `"partial"` 1, `false` 0): 1 ahead, 0 even, -1 behind, null when the row is not scored. */
 export function compareRow(row: CompareRow, us: string): 1 | 0 | -1 | null {
   const mine = score(row.values[us]);
   if (mine == null) return null;
@@ -72,7 +72,11 @@ export function compareRow(row: CompareRow, us: string): 1 | 0 | -1 | null {
   return mine > best ? 1 : mine < best ? -1 : 0;
 }
 
-/** `<HonestCompare columns={[{ id: "us", name: "HADİ" }, { id: "a", name: "Other" }]} rows={[{ label: "Offline", values: { us: false, a: true }, note: "Planned for spring" }]} />` */
+/**
+ * A comparison table that also shows where the product is behind: rows where another column scores higher are tagged and
+ * keep their note visible, with a summary and a toggle for the rows where the product loses.
+ * `<HonestCompare columns={[{ id: "us", name: "HADİ" }, { id: "a", name: "Other" }]} rows={[{ label: "Offline", values: { us: false, a: true }, note: "Planned for spring" }]} />`
+ */
 export function HonestCompare(props: HonestCompareProps): Element {
   const us = props.us ?? "us";
   // no columns / rows yet (a raw component): an empty table, not an error

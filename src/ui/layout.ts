@@ -55,8 +55,8 @@ export interface PageProps extends Pick<LayoutProps, "corners" | "features"> {
 }
 
 /**
- * `<Page title="Users" subtitle="…" actions={[invite, exportCsv]} breadcrumbs={[{ label: "Admin", href: "/admin" }]}
- *        back="/users" tabs={[…]} tabsQuery="tab">…</Page>`
+ * The frame of one app screen: heading (written to the document title too), subtitle, action buttons, breadcrumbs, a Back
+ * button and tabs, with your content below. `<Page title="Users" actions={[invite]}>…</Page>`.
  * `back`: a path (Link) or `true` (history back). Actions render through ActionButton (hidden when not allowed).
  * A Page builds on Layout: under one it adds its `corners` content, `features` and `layout` region content to it (all
  * leave with the page) and writes its title to the document; on its own it brings the default Layout first.
@@ -152,8 +152,9 @@ export interface ListDetailProps {
   class?: ClassProp;
 }
 /**
- * Master list + detail. On narrow screens only one pane shows: the list, or the detail (with a back button) when
- * `selected` is truthy. `<ListDetail list={<UserList/>} detail={() => <UserDetail id={$id}/>} selected={() => $id} onBack={() => $id = null} />`
+ * Master / detail layout: a list pane and a detail pane side by side. On narrow screens only one shows: the list, or the
+ * detail (with a Back button) while `selected` is truthy.
+ * `<ListDetail list={<UserList/>} detail={() => <UserDetail id={$id}/>} selected={$id} onBack={() => { $id = null; }} />`
  */
 export function ListDetail(props: ListDetailProps): Element {
   const has = (): boolean => !!val(props.selected);
@@ -193,8 +194,8 @@ export interface PagerProps {
   class?: ClassProp;
 }
 /**
- * `<Pagination variant="simple">` under its older name. Offset mode: `<Pager page={$page} total={n} size={20} onPage={(p) => $page = p} sizes={[20, 50]} onSize={…} />`
- * (page is 1-based). Cursor mode: `<Pager hasPrev={…} hasNext={…} onPrev={…} onNext={…} />`.
+ * The Previous / Next page control: `<Pagination variant="simple">` under its older name (use Pagination in new code).
+ * Offset mode: `<Pager bind:page={$page} total={n} size={20} />` (page is 1-based); cursor mode: `hasPrev`, `hasNext`, `onPrev`, `onNext`.
  */
 export function Pager(props: PagerProps): Element {
   // the props as they are (getters stay live), as the simple variant, with the old class on the root

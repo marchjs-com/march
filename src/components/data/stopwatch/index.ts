@@ -56,7 +56,10 @@ export interface StopwatchProps {
 
 const clock = (): number => globalThis.performance?.now?.() ?? Date.now();
 
-/** `<Stopwatch onLap={(l) => console.log(l.lap)} />` */
+/**
+ * A chronograph people operate: a sweeping seconds hand, a 30-minute sub-dial, a digital readout, Start / Stop, Lap
+ * and Reset buttons and a lap list. It measures real time, so motion speed or pauses never change the time shown.
+ */
 export function Stopwatch(props: StopwatchProps): Element {
   // the parts: read live where a part comes and goes (sub-dial, readout, controls, laps); the dial's own parts once
   const P = (): StopwatchParts => props.parts ?? {};

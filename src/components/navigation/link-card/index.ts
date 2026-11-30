@@ -35,7 +35,10 @@ export interface LinkCardProps {
   class?: ClassProp;
   [attr: string]: unknown;
 }
-/** A navigational card: `<LinkCard href="/users" icon={users} title="Members" description="Search and manage" />` */
+/**
+ * A card that is one link (the router's `Link`): an icon tile or your own lead, a one-line title, a description, a
+ * small text at the end and a hover arrow. For the entry points of a dashboard or a section page.
+ */
 export function LinkCard(props: LinkCardProps): Element {
   return h(Link, {
     ...rest(props, ["href", "title", "description", "icon", "tone", "color", "lead", "meta", "arrow", "class"]),

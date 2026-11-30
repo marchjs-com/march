@@ -124,5 +124,5 @@ export const shortcutHints: ShortcutHints = {
 export const configureShortcutHints = (config: Partial<ShortcutHintConfig>): void => manager.configure(config);
 /** Stop the shortcut hint manager and remove its listeners; the next call starts it again. */
 export const disposeShortcutHints = (): void => manager.dispose();
-/** The shortcut hint manager (get, configure, dispose). */
+/** The lifecycle handle behind `shortcutHints`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Configuring or disposing hides the badges and closes the help list. */
 export const shortcutHintManager = manager;

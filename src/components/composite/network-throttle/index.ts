@@ -68,7 +68,10 @@ export function throttleLabel(p: NetProfile = getThrottle()): string {
 const toKbps = (v: number): number | null => (v >= 100 ? null : Math.round(20 * Math.pow(5000, v / 100)));
 const fromKbps = (k: number | null | undefined): number => (k == null || k <= 0 ? 100 : Math.max(0, Math.min(99, (Math.log(k / 20) / Math.log(5000)) * 100)));
 
-/** The network speed panel (see the module comment). */
+/**
+ * A panel that makes the page behave as if it were on a slow or offline network: preset or custom speeds and latency, a
+ * gauge and a live waterfall of the requests it slowed. `<NetworkThrottle scope={(stack) => /blob:/.test(stack)} />`
+ */
 export function NetworkThrottle(props: NetworkThrottleProps): Element {
   // the scope is shared by the window: the one before this panel comes back when it goes
   if (props.scope !== undefined) { const before = getThrottleScope(); setThrottleScope(props.scope ?? null); onCleanup(() => setThrottleScope(before)); }

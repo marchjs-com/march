@@ -28,7 +28,7 @@ export interface KanbanProps<T> {
   columns: MaybeFn<readonly KanbanColumn<T>[]>;
   /** Card content for an item (default: its `title`, else `label`, else the item as text). @tr Bir ögenin kart içeriği (varsayılan: `title`'ı, yoksa `label`'ı, yoksa ögenin metni). */
   card?: ((item: T) => unknown) | undefined;
-  /** Stable key of an item (keeps cards in place across updates; default: its `id`). @tr Bir ögenin kalıcı anahtarı (güncellemelerde kartları yerinde tutar; varsayılan: `id`'si). */
+  /** Stable key of an item: written as the card's `data-key` and used to keep the focus on a card moved with the keyboard (default: its `id`). @tr Bir ögenin kalıcı anahtarı: kartın `data-key`'ine yazılır ve klavyeyle taşınan kartta odağı tutmak için kullanılır (varsayılan: `id`'si). */
   itemKey?: ((item: T) => string) | undefined;
   /** Called when a card is dropped on another column (drag and drop; keyboard: Alt+← / Alt+→ on a focused card). @tr Bir kart başka bir sütuna bırakılınca çağrılır (sürükle bırak; klavye: odaklı kartta Alt+← / Alt+→). */
   onMove?: Handler<[item: T, from: string, to: string]> | undefined;
@@ -41,7 +41,10 @@ export interface KanbanProps<T> {
   /** Extra CSS classes on the board. @tr Panoya eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** Board with columns and draggable cards. */
+/**
+ * A board of columns with cards that people move between columns by drag and drop or with Alt+← / Alt+→. The board
+ * never moves a card itself: `onMove(item, from, to)` reports the move and you update `columns`.
+ */
 export function Kanban<T>(props: KanbanProps<T>): Element {
   const over = signal<string | null>(null);
   // without card / itemKey (data from JSON): the item's title / label and its id

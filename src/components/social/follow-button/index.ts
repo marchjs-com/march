@@ -44,7 +44,7 @@ export interface FollowButtonProps {
   class?: ClassProp;
 }
 
-/** `<FollowButton state={$state} name={user.name} onChange={(s) => $state = s} />` */
+/** The Follow button of a profile or channel: follow, following, or requested for a private account. It is controlled: a press calls `onChange` with the next state, and the button morphs between the looks: `<FollowButton state={$state} name={user.name} onChange={(s) => $state = s} />`. */
 export function FollowButton(props: FollowButtonProps): Element {
   let btn!: HTMLElement, ico: HTMLElement | null = null;
   const state = (): FollowState => val(props.state) ?? "follow";

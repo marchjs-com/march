@@ -45,7 +45,9 @@ export interface AltimeterProps {
   class?: ClassProp;
 }
 
-/** `<Altimeter value={$altitude} pressure={1013} />` */
+/** An aircraft's three-pointer altimeter: hundreds, thousands and ten-thousands hands on one 0–9 dial and a pressure
+ *  window with rolling digits, built on Gauge. For showing an altitude as pilots know it:
+ *  `<Altimeter value={$alt} pressure={1013} />`. */
 export function Altimeter(props: AltimeterProps): Element {
   const p = props.parts ?? {};
   const alt = computed(() => Number(val(props.value) ?? 0) || 0);

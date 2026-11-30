@@ -35,7 +35,10 @@ export interface RoadmapProps {
 
 const TONE: Record<RoadmapStatus, TimelineItem["tone"]> = { done: "success", now: "info", next: undefined };
 
-/** `<Roadmap items={[{ time: "2025 Q1", title: "Launch", status: "done" }, { time: "Q3", title: "Teams", status: "now" }]} />` */
+/**
+ * A scroll-driven timeline for a product roadmap or history: each entry has a status (done, now, next), the line fills while the section scrolls and the dots it passed light up.
+ * `<Roadmap items={[{ time: "2025 Q1", title: "Launch", status: "done" }, { time: "Q3", title: "Teams", status: "now" }]} />`
+ */
 export function Roadmap(props: RoadmapProps): Element {
   const label = (s: RoadmapStatus): unknown => props.labels?.[s] ?? (s === "done" ? t`Done` : s === "now" ? t`In progress` : t`Planned`);
   const own = typeof props.badges === "function" ? props.badges : null;

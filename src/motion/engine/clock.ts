@@ -68,7 +68,7 @@ export function onFrame(fn: FrameFn, o: FrameOptions = {}): () => void {
   schedule();
   return () => { set.delete(fn); };
 }
-/** Run `fn` once on the next frame (in the given phase). Returns a cancel function. */
+/** Run `fn(time, dt)` once on the next frame, in the given phase (default "update"). Returns a cancel function. */
 export function nextFrame(fn: FrameFn, phase: Phase = "update"): () => void {
   let live = true;
   const wrap: FrameFn = (t, dt) => { if (live) fn(t, dt); };
@@ -76,9 +76,9 @@ export function nextFrame(fn: FrameFn, phase: Phase = "update"): () => void {
   schedule();
   return () => { live = false; };
 }
-/** Batch a DOM read into the next frame's read phase (before any write). */
+/** Run a DOM read once in the next frame's read phase, before any write of that frame. Returns a cancel function. */
 export const measure = (fn: () => void): (() => void) => nextFrame(fn, "read");
-/** Batch a DOM write into the next frame's write phase (after every read). */
+/** Run a DOM write once in the next frame's write phase, after every read of that frame. Returns a cancel function. */
 export const mutate = (fn: () => void): (() => void) => nextFrame(fn, "write");
 
 /** Give the main thread back (scheduler.yield where available): long setup work stays under the 50 ms long-task line. */

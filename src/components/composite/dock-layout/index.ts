@@ -141,7 +141,11 @@ interface PanelView { def: DockPanel; el: HTMLElement; stab: HTMLElement; label:
 interface Frame { group: string; placed: boolean; el: HTMLElement; tabs: Signal<TabSpec[]>; active: Signal<string | null>; max: Signal<boolean>; canClose: Signal<boolean>; bar: HTMLElement | undefined; dispose: () => void }
 interface Sep { key: string; info: Signal<C.SplitterRect>; el: HTMLElement; dispose: () => void }
 
-/** `<DockLayout panels={panels} presets={{ main: { title: "Main", tree: () => row([.25, tabs("files")], [.75, tabs("editor")]) } }} persist="ide" />` */
+/**
+ * An IDE-style workspace: panels sit in resizable tab groups that the user can split, merge, collapse to a strip and
+ * save as plain JSON. Each panel's `content` runs once and is never moved in the DOM.
+ * `<DockLayout panels={panels} presets={presets} persist="ide" />`
+ */
 export function DockLayout(props: DockLayoutProps): Element {
   const base = uid("m-dock");
   const owner = getOwner();

@@ -52,7 +52,7 @@ export function consoleTransport(): Transport {
   return { name: "console", write: (e) => { (console[e.level] ?? console.log)(`[${e.scope || "app"}] ${e.msg}`, ...(e.data ? [e.data] : [])); } };
 }
 
-/** Keeps the last `size` entries as a reactive list (`entries()`), newest first. */
+/** A log transport that keeps the last `size` entries (default 100) in memory as a reactive list, newest first: for a debug panel, an error report or a test. `entries()` updates a microtask after the log call; `clear()` empties it. */
 export function memoryTransport(size = 100): Transport & { entries: Accessor<readonly LogEntry[]>; clear(): void } {
   const list = signal<readonly LogEntry[]>([], { name: "log.memory" });
   return {
@@ -161,8 +161,10 @@ const manager = defineManager<LogHub, LogConfig>("log", create, {
   captureErrors: false,
 });
 
-/** The app logger (created on first call). */
+/** The app logger: write `debug` / `info` / `warn` / `error` messages and send them to the console, a panel or a server. Created on first call. */
 export const logger = (): LogHub => manager.get();
 export const configureLog = (config: Partial<LogConfig>): void => manager.configure(config);
+/** Stop the log manager: window error capture ends and every transport is disposed (the beacon sends what is queued). */
 export const disposeLog = (): void => manager.dispose();
+/** The log manager object behind `logger()`: `get()`, `alive()`, `configure()`, `config()` and `dispose()`. */
 export const logManager = manager;

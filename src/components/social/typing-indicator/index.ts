@@ -34,7 +34,7 @@ export function typingText(names: readonly string[]): string {
   return t`${names.length} people are typing…`;
 }
 
-/** `<TypingIndicator names={$typing} />` */
+/** Shows that someone is typing: three dots that lift in turn, in a bubble or in a line with "Deniz is typing…". It hides when `names` is empty and announces the sentence politely to screen readers: `<TypingIndicator names={$typing} />`. */
 export function TypingIndicator(props: TypingIndicatorProps): Element {
   const names = (): readonly string[] => val(props.names) ?? ["…"];
   const dots: HTMLElement[] = [];

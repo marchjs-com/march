@@ -22,7 +22,10 @@ export interface LoaderProps {
   /** The delayed fade-in (default true); false shows the loader at once. @tr Gecikmeli belirme (varsayılan true); false yükleyiciyi hemen gösterir. */
   fade?: boolean | undefined;
 }
-/** Full-area spinner: `<Loader text="Loading users…" />` */
+/**
+ * The loading state of a whole page, panel or card: a large spinner with an optional line of text, announced as a
+ * polite status and faded in after a short delay; `overlay` lays it over existing content. `<Loader text="Loading users…" />`
+ */
 export function Loader(props: LoaderProps = {}): Element {
   const own = props.spinner;
   const spinner = own === false ? null
@@ -33,7 +36,10 @@ export function Loader(props: LoaderProps = {}): Element {
     h("span", { class: props.text != null ? "m-loader-text" : "m-sr-only" }, () => val(props.text) ?? val(props.label) ?? t`Loading`));
 }
 
-/** Boot loader: the app's index.html shows a static `#m-boot` element; call `bootLoader.done()` once the app rendered. */
+/**
+ * Removes the static boot screen (`#m-boot` in index.html) that shows before the app starts: call `bootLoader.done()`
+ * once after `render(...)`; it fades the element out and deletes it, and returns false when there is none.
+ */
 export const bootLoader = {
   done({ id = "m-boot", fade = 250 }: { id?: string; fade?: number } = {}): boolean {
     const el = globalThis.document?.getElementById(id);

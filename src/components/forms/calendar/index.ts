@@ -16,7 +16,7 @@ export type { IsoDate };
 // the keys of a day grid live in a module of their own (ui/date-grid.ts); the name stays exported from here
 export { dayGridKey };
 
-/** Keep an ISO date inside min / max. */
+/** Keeps an ISO date inside `min` / `max` (either may be null): returns `min`, `max` or the date itself; used by Calendar for its cursor. */
 export const clampIso = (iso: string, min: string | null | undefined, max: string | null | undefined) => (min && iso < min ? min : max && iso > max ? max : iso);
 
 export interface CalendarProps extends ControlProps<IsoDate | null> {
@@ -57,9 +57,9 @@ export interface CalendarProps extends ControlProps<IsoDate | null> {
 }
 
 /**
- * Month grid. Keyboard: arrows (day / week), PageUp/PageDown (month; with Shift: year), Home/End (week start/end),
- * Enter/Space pick, Escape → onEscape. Props: value, setValue/onChange, min, max, firstDay (0–6), locale, onPick(iso),
- * rangeFrom/rangeTo (highlight), autoFocus.
+ * An always-visible month grid for picking one day with the mouse or the keyboard; the value is an ISO date string
+ * (`"2026-03-14"`) and the day arithmetic runs in UTC. `min`, `max` and `isDisabled` block days, `rangeFrom` / `rangeTo`
+ * highlight a range; DatePicker and DateRangePicker show this grid in their popovers.
  */
 export function Calendar(props: CalendarProps): unknown {
   const [get, set] = model<IsoDate | null>(props, null);

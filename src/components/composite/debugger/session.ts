@@ -77,9 +77,9 @@ function snap(v: unknown, depth = 0): unknown {
   for (const k of Object.keys(v).slice(0, 100)) { try { out[k] = snap((v as Record<string, unknown>)[k], depth + 1); } catch (e) { out[k] = e; } }
   return out;
 }
-/** What a kept accessor was ("signal" / "computed"), or null. */
+/** Tells whether a value kept by a debug session was a signal or a computed value: returns "signal", "computed" or null (for anything else). Only for code that shows a session's values. */
 export const accessorKind = (v: unknown): string | null => (typeof v === "function" ? ((v as unknown as Record<symbol, string>)[SIGNAL] ?? null) : null);
-/** A value is a name read before its declaration ran. */
+/** True when a value kept by a debug session is the "not yet defined" marker: the name was read before its `let` / `const` ran (not the same as `undefined`). */
 export const isUndeclared = (v: unknown): boolean => v === TDZ;
 
 interface Frame { fi: number; fn: number; step: number; /** The module step that called it (the code at the top of a file, in the same task), or -1. */ caller?: number }
@@ -136,7 +136,11 @@ export interface DebugSession {
 }
 
 let ids = 0;
-/** `const s = createDebugSession({ evaluate })`; instrumented code reports to it once `s.begin(metas)` ran. */
+/**
+ * Makes the engine of a debugger: a recording of a program run (every step with the names in scope and the call stack)
+ * and the controls over it (continue, step over / into / out / back), breakpoints, watches and console output. The
+ * Debugger panel is a view over it. `const s = createDebugSession({ persist: "my.debug" }); s.begin(metas)`.
+ */
 export function createDebugSession(o: DebugSessionOptions = {}): DebugSession {
   const untrack = o.untrack ?? ownUntrack;
   const max = o.maxSteps ?? 20000;

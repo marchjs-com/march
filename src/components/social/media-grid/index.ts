@@ -54,7 +54,7 @@ export interface MediaGridProps {
 
 const DOUBLE = 230;
 
-/** `<MediaGrid items={post.media} onOpen={(i) => openLightbox(post.media, i)} onDoubleTap={like} />` */
+/** The photos and videos of a post in one frame: 1 to 4 tiles in a layout chosen by their number, "+N" on the last tile for the rest. Every tile is a button that opens the item; a double tap (like) is told apart from a single tap. */
 export function MediaGrid(props: MediaGridProps): Element {
   let pending: ReturnType<typeof setTimeout> | null = null, last = -1, lastAt = 0;
   // a single tap still waiting when the grid goes away does not open anything

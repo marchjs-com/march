@@ -39,7 +39,12 @@ export interface EditorFrameProps {
 
 const USED = ["head", "actions", "showHead", "headProps", "foot", "showFoot", "footProps", "disabled", "readonly", "ring", "color"];
 
-/** `<EditorFrame head={<FormatToolbar onTool={exec} />} foot={<span>120 words</span>}><textarea /></EditorFrame>` */
+/**
+ * The shared frame of an editor: a bordered box with a focus ring, an optional head bar (toolbar, tabs, status), your
+ * editing area as children and an optional foot bar (counts, hints). Use it to give your own editor the same look as
+ * the built-in ones.
+ * `<EditorFrame head={<FormatToolbar onTool={exec} />} foot={<span>120 words</span>}><textarea /></EditorFrame>`
+ */
 export function EditorFrame(props: EditorFrameProps): Element {
   const bar = (as: "div" | "footer", cls: string, more: Partial<PanelHeaderProps> | undefined, own: Partial<PanelHeaderProps>): Element =>
     h(PanelHeader, { as, size: "sm", ...own, ...more, class: () => cx(cls, val(more?.class)) }) as Element;

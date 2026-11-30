@@ -59,7 +59,10 @@ export interface TextInputProps extends ControlProps<string>, TextAttrProps, Aff
   onComplete?: Handler<[state: MaskState]> | undefined;
 }
 
-/** Single-line text. Props: type, placeholder, readonly, autocomplete, inputmode, maxLength, prefix, suffix, transform(v), onPaste, error, errorSpace, mask (maskValue, maskPlaceholder, maskMotion, maskDone, maskHint). */
+/**
+ * A single-line text field that works alone or inside a `<Field>` / `<Form>` (id, label, error wiring), with optional
+ * prefix / suffix, its own error line and formatting while typing (`mask`). `<TextInput bind:value={$name} />`
+ */
 export function TextInput(props: TextInputProps): unknown {
   const [get, set] = model(props, "");
   const c = ctl(props);
@@ -104,7 +107,7 @@ export function TextInput(props: TextInputProps): unknown {
   return errId ? [control, h("div", { class: cx("m-field-error m-input-error", props.errorSpace && "is-kept"), id: errId, role: "alert", hidden: props.errorSpace ? null : () => !error() }, error)] : control;
 }
 
-/** Text input for an e-mail address (email keyboard, trimmed). */
+/** A TextInput for one e-mail address: `type="email"`, the e-mail keyboard, `autocomplete="email"` and trimmed text. It does not validate the address. */
 export const EmailInput = (props: TextInputProps): unknown => TextInput(extend(props, { type: () => "email", autocomplete: () => props.autocomplete ?? "email", inputmode: () => "email", transform: () => (v) => v.trim() }));
-/** Text input for a web address (url keyboard, https:// placeholder). */
+/** A TextInput for one web address: `type="url"`, the URL keyboard, an "https://" placeholder and trimmed text. It neither adds a scheme nor validates. */
 export const UrlInput = (props: TextInputProps): unknown => TextInput(extend(props, { type: () => "url", inputmode: () => "url", placeholder: () => props.placeholder ?? "https://", transform: () => (v) => v.trim() }));

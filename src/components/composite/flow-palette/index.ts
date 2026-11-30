@@ -49,7 +49,7 @@ export interface FlowPaletteProps {
   class?: ClassProp;
 }
 
-/** `<FlowPalette flow={flow} />` next to `<FlowCanvas flow={flow} />`. */
+/** The searchable shelf of a flow's node types next to a FlowCanvas: drag a card onto the canvas, or click / press Enter to add it in the middle of the view. */
 export function FlowPalette(props: FlowPaletteProps): Element {
   const flow = props.flow;
   const q = signal("");

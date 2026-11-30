@@ -37,7 +37,7 @@ export interface ChatBubbleProps {
   time?: MaybeFn<Date | string | number | undefined>;
   /** Delivery state of your message: sending, sent, delivered, read or failed (drawn as ticks). @tr Mesajınızın iletim durumu: sending, sent, delivered, read ya da failed (tiklerle çizilir). */
   status?: MaybeFn<MessageStatus | undefined>;
-  /** Group chats: shown on the first bubble of a run, colored by `senderColor` (0–3: the HADİ colors). @tr Grup sohbetleri: bir dizinin ilk balonunda gösterilir, rengi `senderColor` ile seçilir (0–3: HADİ renkleri). */
+  /** Group chats: the sender name over the text of a bubble that is not yours, colored by `senderColor` (0–3: the HADİ colors). Shown on every bubble that has it: pass it on the first bubble of a run only. @tr Grup sohbetleri: senin olmayan balonda metnin üstündeki gönderen adı, rengi `senderColor` ile seçilir (0–3: HADİ renkleri). Verildiği her balonda gösterilir: yalnızca bir dizinin ilk balonuna ver. */
   sender?: MaybeFn<string | undefined>;
   /** Colour of the sender name: 0–3, the four HADİ colours (default 0). @tr Gönderen adının rengi: 0–3, dört HADİ rengi (varsayılan 0). */
   senderColor?: MaybeFn<number | undefined>;
@@ -80,7 +80,10 @@ export interface ChatBubbleProps {
 const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u;
 const SWIPE = 72, TRIGGER = 52;
 
-/** `<ChatBubble mine text="Hello" time={m.at} status="read" position="last" reactions={m.reactions} onReply={…} />` */
+/**
+ * One chat message: yours on the end side in the accent colour, theirs on the card colour. It carries the sender name,
+ * a reply quote, the time, delivery ticks, reaction chips, React / Reply buttons and drag-to-reply; the list is yours.
+ */
 export function ChatBubble(props: ChatBubbleProps): Element {
   let row!: HTMLElement, bub!: HTMLElement, hint: HTMLElement | null = null;
   const L = (k: MessageStatus | "edited" | "retry" | "react" | "reply", def: string): string => val(props.labels)?.[k] ?? def;

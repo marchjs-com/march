@@ -73,7 +73,10 @@ export interface TimeRulerProps {
   class?: ClassProp;
 }
 
-/** `<TimeRuler duration={2000} value={$now} onSeek={(ms) => playback.seek(ms)} />`, `<TimeRuler duration={() => span()} value={() => runner.elapsed()} minor={false} />` (read-only) */
+/**
+ * The ruler above a timeline: ticks, time labels and a playhead, all in milliseconds. With `onSeek` it becomes a
+ * scrubber (press or drag to seek) and the playhead a keyboard slider. `<TimeRuler duration={2000} value={$now} />`
+ */
 export function TimeRuler(props: TimeRulerProps): Element {
   const D = (): number => Math.max(0, val(props.duration) || 0);
   const ticks = computed(() => (props.ticks ? props.ticks(D()) : timeTicks(D(), { step: val(props.step), major: val(props.major), minor: props.minor })));

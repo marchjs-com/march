@@ -24,7 +24,10 @@ export interface TimelineProps {
   /** Extra CSS classes on the list. @tr Listeye eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** `<Timeline items={[{ time, title, body, tone, icon }]} />` — time may be a Date/epoch/ISO (formatted) or text. */
+/**
+ * Events in order, joined by a vertical line: each entry may have a time, a title, a body and a coloured dot or icon.
+ * Dates (Date, epoch, ISO) are formatted for the reader's locale; other text is shown as given.
+ */
 export function Timeline(props: TimelineProps): Element {
   // a string is a time only when it is ISO ("2026-01-02…"): Date would also read "Step 1" or "2026"
   const when = (v: unknown): Date | null => (typeof v === "string" && !/^\d{4}-\d{2}-\d{2}/.test(v) ? null : toDate(v));

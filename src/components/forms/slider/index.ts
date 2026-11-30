@@ -30,7 +30,7 @@ export interface SliderProps extends ControlProps<number> {
   onCommit?: Handler<[v: number]> | undefined;
 }
 
-/** Range slider with the current value shown. Props: min, max, step, format(v), track (your own track). */
+/** A native range slider with its value shown next to it; `onChange` follows the drag, `onCommit` fires once when it ends, and `track` draws your own track. */
 export function Slider(props: SliderProps): unknown {
   const [get, set] = model(props, props.min ?? 0);
   const track = props.track != null && props.track !== false ? props.track : null;

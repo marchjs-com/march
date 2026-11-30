@@ -170,7 +170,10 @@ const DEFAULT_W = 160;
 type Item<R> = GroupItem<R>;
 interface Painted { el: HTMLElement; sig: string; dispose: () => void }
 
-/** `<DataGrid rows={rows} columns={[{ key: "amount", aggregate: "sum" }]} groupBy={["region"]} selectable />` */
+/**
+ * Spreadsheet-like grid for large tables: virtual rows and columns, sorting, filters, grouping with aggregates, inline
+ * editing, pinned and resizable columns and a keyboard cell cursor.
+ */
 export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
   const id = uid("m-dg");
   const table: TableState<R> = props.table ?? createTable<R>({

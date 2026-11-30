@@ -54,7 +54,10 @@ function lift(el: Element): () => void {
   return () => { for (const [e, cls] of done) e.classList.remove(...cls); };
 }
 
-/** Action: drag the element with the pointer (keyboard: arrow keys move by 10px when focused). */
+/**
+ * Action `use:drag={{ axis, bounds, snapBack, onStart, onMove, onEnd }}`: move the element with the pointer through an
+ * inline transform. Arrow keys move it by 10 px (50 with Shift) when it has focus: give it a tabindex.
+ */
 export function drag(el: Element, raw?: unknown): () => void {
   const o = obj<DragOptions>(raw);
   const h = el as HTMLElement;
@@ -115,7 +118,7 @@ export function drag(el: Element, raw?: unknown): () => void {
   return () => { stop(release); unlift(); off(); if (!focusable) h.removeAttribute("tabindex"); };
 }
 
-/** Action: detect a swipe (left/right/up/down) with distance and velocity thresholds. */
+/** Action: report a quick flick over the element as `"left"`, `"right"`, `"up"` or `"down"` through `{ onSwipe, threshold = 40 }` (a longer or faster move counts). It reports after release and moves nothing; give the element a matching `touch-action`. */
 export function swipe(el: Element, raw?: unknown): () => void {
   const o = obj<{ onSwipe: (dir: "left" | "right" | "up" | "down") => void; threshold: number }>(raw);
   const h = el as HTMLElement;
@@ -157,7 +160,7 @@ export function press(el: Element, raw?: Opts<number | { scale?: number; easing?
   return () => { stop(held); stop(release); off(); };
 }
 
-/** Action: the element is pulled toward the pointer while hovered. */
+/** Action: the element is pulled toward the pointer while hovered and springs back when it leaves. `strength` (default 0.25) is the fraction of the pointer's offset from the centre that it follows. */
 export function magnet(el: Element, raw?: unknown): () => void {
   const o = obj<{ strength: number }>(raw);
   const k = o.strength ?? 0.25;

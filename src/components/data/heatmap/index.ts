@@ -113,7 +113,10 @@ const toneOf = (l: number, n: number): { class: string; style: Record<string, st
   n === 5 || l === 0 ? { class: `m-heat-${Math.min(4, l)}`, style: { "--m-heat-k": null } }
     : { class: "m-heat-mix", style: { "--m-heat-k": `${Math.round((l / Math.max(1, n - 1)) * 100)}%` } };
 
-/** Heatmap. See docs.md for props. */
+/**
+ * Heatmap: a grid of squares coloured by value (one category on each axis), or a calendar of daily values laid out as
+ * weeks and weekdays (`calendar`).
+ */
 export function Heatmap<D>(props: HeatmapProps<D>): Element {
   const size = useSize(props, 640, 0);
   const active = signal(-1);

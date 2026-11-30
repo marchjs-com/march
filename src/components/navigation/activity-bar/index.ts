@@ -67,7 +67,10 @@ export interface ActivityBarProps {
   class?: ClassProp;
 }
 
-/** `<ActivityBar items={[{ id: "files", label: "Files", icon: files }, …]} value={$view} onChange={(v) => $view = v} controls="side" />` */
+/**
+ * The narrow icon bar at the edge of an editor that switches the side view (Files, Search, Source control…): a
+ * tablist with a gliding indicator and count badges; choosing the open view again collapses it (`onChange(null)`).
+ */
 export function ActivityBar(props: ActivityBarProps): Element {
   const base = uid("m-ab");
   // orientation is live: the bar turns, the indicator moves to the other edge and keys follow the new axis

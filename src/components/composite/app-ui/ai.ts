@@ -77,7 +77,7 @@ export interface VaultPluginOptions extends VaultOptions {
   /** The keys panel (id "ai-keys"); false: the service only. */
   panel?: { id?: string; title?: string; place?: DockPanel["place"] } | false | undefined;
 }
-/** `<AppUI plugins={[vaultPlugin(), aiPlugin({ context, apply }), …]}>` */
+/** The plugin that adds an encrypted vault for secrets to an AppUI and an "AI keys" panel (one API key per AI provider). The base of aiPlugin. `plugins={[vaultPlugin(), aiPlugin({ context, apply })]}` */
 export function vaultPlugin(o: VaultPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.vault", title: "Vault", version: "1.0.0",
@@ -122,7 +122,7 @@ export interface AiPluginOptions {
   /** The keys panel's id (default "ai-keys"). */
   keysPanel?: string | undefined;
 }
-/** `<AppUI plugins={[vaultPlugin(), aiPlugin({ context, apply, open }), …]}>`: the AI panel (a chat about the open file with the user's own key) and its commands. */
+/** The plugin that adds an AI assistant to an AppUI: a chat about the open file that uses the user's own API key (from vaultPlugin, which it requires) and the commands explain, fix, write tests and ask about the selection. `plugins={[vaultPlugin(), aiPlugin({ context, apply, open })]}` */
 export function aiPlugin(o: AiPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.ai", title: "AI", version: "1.0.0", requires: ["march.vault"],

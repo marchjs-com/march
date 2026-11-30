@@ -31,11 +31,11 @@ export type UploadProgress = number | { loaded: number; total: number };
 export type UploadFn<R = unknown> = (file: File, ctx: { onProgress: (p: UploadProgress) => void; signal: AbortSignal }) => Promise<R> | R;
 
 export interface FileUploadProps<R = unknown> extends ControlProps<unknown> {
-  /** "image/*,.pdf" @tr Kabul edilen dosya türleri, ör. "image/*,.pdf". */
+  /** Accepted file types, as in the native attribute (e.g. "image/*,.pdf"); other files are rejected. @tr Kabul edilen dosya türleri, yerel öznitelikteki gibi (ör. "image/*,.pdf"); diğer dosyalar reddedilir. */
   accept?: string | undefined;
   /** Allows choosing several files; the value becomes an array. @tr Birden çok dosya seçilebilir; değer dizi olur. */
   multiple?: boolean | undefined;
-  /** Bytes. @tr Dosya başına en büyük boyut, bayt. */
+  /** Largest size per file, in bytes; larger files are rejected. @tr Dosya başına en büyük boyut, bayt; daha büyük dosyalar reddedilir. */
   maxSize?: number | undefined;
   /** Most files allowed (with `multiple`). @tr İzin verilen en fazla dosya sayısı (`multiple` ile). */
   maxFiles?: number | undefined;
@@ -43,7 +43,7 @@ export interface FileUploadProps<R = unknown> extends ControlProps<unknown> {
   upload?: UploadFn<R> | undefined;
   /** Drop zone text. @tr Bırakma alanının metni. */
   label?: unknown;
-  /** Called with the message and the file when a file is rejected or its upload fails. @tr Bir dosya reddedilince ya da yüklemesi başarısız olunca mesaj ve dosyayla çağrılır. */
+  /** Called with the message and the file when a file is rejected (type, size or count); a failed upload shows its error on its row instead. @tr Bir dosya reddedilince (tür, boyut ya da sayı) mesaj ve dosyayla çağrılır; başarısız bir yükleme ise hatasını kendi satırında gösterir. */
   onError?: Handler<[message: string, file: File]> | undefined;
   /** The small line under the drop text ("image/* · max 5 MB"): `false` removes it, a node / text / `() => node` replaces it. @tr Bırakma metninin altındaki küçük satır ("image/* · max 5 MB"): `false` kaldırır, düğüm / metin / `() => node` onun yerine geçer. */
   hint?: unknown;
@@ -76,9 +76,9 @@ type Status = "ready" | "uploading" | "done" | "error";
 interface Item { id: string; file: File; url: string | null; status: Signal<Status>; progress: Signal<number>; error: Signal<string | null>; result: unknown; ctrl: AbortController | null }
 
 /**
- * Props: accept, multiple, maxSize (bytes), maxFiles, upload(file, { onProgress(fraction|{loaded,total}), signal }) → Promise<result>,
- * label (drop zone text). Value: without `upload` the File (or File[] with multiple); with `upload` the result(s).
- * onError(message, file) is called for rejected files and failed uploads.
+ * A drop zone and file chooser that checks type, size and count, lists the chosen files with previews, and can upload
+ * each file with progress and cancel. The value is the File (File[] with `multiple`), or with an `upload` function the
+ * results it resolves with (a URL, an id). `onError(message, file)` is called for rejected files and failed uploads.
  */
 export function FileUpload<R = unknown>(props: FileUploadProps<R>): unknown {
   const multi = !!props.multiple;

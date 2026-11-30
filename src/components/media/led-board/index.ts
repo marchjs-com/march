@@ -37,7 +37,7 @@ export interface LedBoardProps extends LedLookProps {
   direction?: MaybeFn<LedDirection | undefined>;
   /** Scroll speed in LEDs per second. Default 30. @tr LED/saniye cinsinden kayma hızı. Varsayılan 30. */
   speed?: MaybeFn<number | undefined>;
-  /** How long text that fits stays, in ms (half of a scene's minimum). Default 1400. @tr Sığan metnin kalma süresi, ms (bir sahnenin en kısasının yarısı). Varsayılan 1400. */
+  /** Hold time in ms. Text that fits stands for 2 × pause (at least 2400 ms); typed, paged and vertically scrolled text stays at least about this long at the end. Default 1400. @tr Bekleme süresi, ms. Sığan metin 2 × pause kadar durur (en az 2400 ms); daktilo, sayfalanan ve dikey kayan metin sonunda yaklaşık en az bu kadar kalır. Varsayılan 1400. */
   pause?: MaybeFn<number | undefined>;
   /** Text effect: "none" (default), "typewriter", "blink", "wave", "rainbow". @tr Metin efekti: "none" (varsayılan), "typewriter", "blink", "wave", "rainbow". */
   effect?: MaybeFn<LedEffect | undefined>;
@@ -45,7 +45,7 @@ export interface LedBoardProps extends LedLookProps {
   font?: MaybeFn<PixelFontName | undefined>;
   /** LEDs between letters. Default 1. @tr Harfler arası LED sayısı. Varsayılan 1. */
   spacing?: MaybeFn<number | undefined>;
-  /** Text and art size: 1, 2, 3 or "auto" (default: as big as the rows allow, 2 on 16 rows). @tr Metin ve çizim boyutu: 1, 2, 3 ya da "auto" (varsayılan: satırların izin verdiği kadar, 16 satırda 2). */
+  /** How many LEDs one font pixel takes: 1–4 or "auto" (default: rows ÷ 8, at most 3; 2 on 16 rows). Standing text that does not fit drops to a smaller scale. @tr Yazı tipinin bir pikselinin kaç LED tuttuğu: 1–4 ya da "auto" (varsayılan: satır ÷ 8, en çok 3; 16 satırda 2). Sığmayan duran metin daha küçük ölçeğe iner. */
   scale?: MaybeFn<number | "auto" | undefined>;
   /** Color of the text ("#ff8a00"); default the screen's color. @tr Metnin rengi ("#ff8a00"); varsayılan ekranın rengi. */
   ink?: MaybeFn<string | undefined>;
@@ -75,7 +75,14 @@ export interface LedBoardProps extends LedLookProps {
   class?: ClassProp;
 }
 
-/** `<LedBoard text="HADİ'ye hoş geldin :heart:" color="amber" />` */
+/**
+ * An animated LED sign: text that scrolls in any direction with effects, or a list of scenes (text, emoji, eyes,
+ * pixel art, clock, countdown, score, ticker, audio bars) played one after another with transitions. Focusable:
+ * Space pauses, the arrow keys step through scenes. Example: `<LedBoard text="HADİ'ye hoş geldin :heart:" />`.
+ * @tr Hareketli LED pano: her yöne kayan efektli metin ya da art arda geçişlerle oynayan sahneler (metin, emoji,
+ * gözler, piksel çizim, saat, geri sayım, skor, kayan yazı, ses çubukları). Odaklanabilir: Boşluk duraklatır, ok
+ * tuşları sahneler arasında gezer.
+ */
 export function LedBoard(props: LedBoardProps): Element {
   const cols = (): number => Math.max(4, Math.round(val(props.cols) ?? 64));
   const rows = (): number => Math.max(5, Math.round(val(props.rows) ?? 16));

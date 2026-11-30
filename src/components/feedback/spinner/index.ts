@@ -19,7 +19,10 @@ export interface SpinnerProps {
   /** One theme color token ("brand-orange", "success"…): a one-colour ring in that colour. @tr Tek bir tema renk belirteci ("brand-orange", "success"…): o renkte tek renkli halka. */
   color?: ColorToken | undefined;
 }
-/** `<Spinner size="sm" label="Loading users" />`, `<Spinner decorative size="em" />` (inside a control that names the state itself). */
+/**
+ * A small CSS ring that turns while something is busy: a named status ("Loading") by default, or decoration next to
+ * text that already says it; sizes sm / md / lg or `em` (the surrounding text). `<Spinner size="sm" label="Loading users" />`
+ */
 export function Spinner(props: SpinnerProps): Element {
   const el = spinnerRing(() => props.size, () => cx((props.colors === "single" || (props.color && !colorList(props.colors))) && "m-spin-single", val(props.class)), { "data-m-color": () => colorAttr(props.color), ...(props.decorative ? { "aria-hidden": "true" } : { role: "status", "aria-label": () => val(props.label) ?? t`Loading` }) });
   const list = colorList(props.colors);

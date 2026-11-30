@@ -38,8 +38,9 @@ export interface NumberInputProps extends ControlProps<number | null>, TextAttrP
 }
 
 /**
- * Locale aware number: accepts "12,5" and "12.5", never produces NaN (characters that make no number are refused).
- * Props: min, max, step (ArrowUp/Down), decimals, minDecimals, grouping, scale (display = value × scale), locale, prefix, suffix.
+ * A text field for a number that accepts the locale's way of typing it ("12,5" or "12.5") and stores a `number` or
+ * `null`, never NaN: characters that make no number are refused. It clamps to `min` / `max`, rounds to `decimals`,
+ * steps with ArrowUp / ArrowDown and can show a prefix or suffix ("kg").
  */
 export function NumberInput(props: NumberInputProps): unknown {
   const [get, set] = model<number | null>(props, null);
@@ -93,14 +94,14 @@ export function NumberInput(props: NumberInputProps): unknown {
   return affix(props, el);
 }
 
-/** Whole numbers: NumberInput with 0 decimals. */
+/** NumberInput for whole numbers (`decimals` defaults to 0): counts, quantities, ages; the value is an integer or null. */
 export const IntInput = (props: NumberInputProps): unknown => NumberInput(extend(props, { decimals: () => props.decimals ?? 0 }));
 
 // Intl currency option, kept in a constant: the CSP source check reads a quoted value after the style key as an inline style
 const CURRENCY_STYLE = "currency" as const;
 const CURRENCY: Intl.NumberFormatOptions = { style: CURRENCY_STYLE };
 
-/** Currency symbol, its side and the currency's minor digits for a locale. */
+/** How a currency is written in a locale: its narrow symbol, whether it goes before the number, and its minor digits (`{ symbol: "€", prefix: false, digits: 2 }`). */
 export function currencyInfo(loc: string | undefined, currency: string): { symbol: string; prefix: boolean; digits: number } {
   try {
     const f = new Intl.NumberFormat(loc, { ...CURRENCY, currency, currencyDisplay: "narrowSymbol" });
@@ -115,7 +116,7 @@ export interface MoneyInputProps extends NumberInputProps {
   currency?: string | undefined;
 }
 
-/** Money: NumberInput with the currency symbol on the locale's side and the currency's decimals (2 for most). Props: currency. */
+/** NumberInput for an amount in one currency (`currency`, default "USD"): the symbol on the locale's side, the currency's decimals, grouped thousands; the value is in main units (12.5 = 12.50). */
 export function MoneyInput(props: MoneyInputProps): unknown {
   const info = computed(() => currencyInfo(props.locale ?? locale(), props.currency ?? "USD"));
   return NumberInput(extend(props, {
@@ -129,5 +130,5 @@ export interface PercentInputProps extends NumberInputProps {
   fraction?: boolean | undefined;
 }
 
-/** Percent: shows 12.5 % for a stored 0.125 (`fraction={false}` stores 12.5). */
+/** NumberInput for percentages: shows 12.5 % for a stored fraction 0.125 (`fraction={false}` stores 12.5), with a "%" suffix and up to 2 decimals. */
 export const PercentInput = (props: PercentInputProps): unknown => NumberInput(extend(props, { scale: () => (props.fraction === false ? 1 : 100), suffix: () => "%", decimals: () => props.decimals ?? 2 }));

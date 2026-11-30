@@ -10,7 +10,7 @@ import { hashString } from "../../../ui/format.ts";
 import { colorAttr, type ColorToken } from "../../../theme/colors.ts";
 import type { IconProp } from "../../../icons/types.ts";
 
-/** Initials for a name ("Ada Lovelace" → "AL"), locale aware upper casing. */
+/** The one or two letters an Avatar shows for a name: first and last word ("Ada Lovelace" → "AL"), the first two letters of a single word, "?" for none; upper-cased for the active locale. */
 export function initials(name: unknown): string {
   const w = String(name ?? "").trim().split(/\s+/).filter(Boolean);
   const first = w[0], last = w[w.length - 1];
@@ -46,7 +46,10 @@ export interface AvatarProps {
   /** Own content instead of the image / initials. @tr Resim / baş harfler yerine kendi içeriğiniz. */
   children?: unknown;
 }
-/** `<Avatar name="Ada Lovelace" src={url} size="sm|md|lg" />` — initials when there is no image or it fails. */
+/**
+ * A person's picture next to their name. Without an image, or when it fails to load, it shows the initials of the name
+ * on a colour taken from the name, so the same person always gets the same colour: `<Avatar name="Ada Lovelace" src={url} />`.
+ */
 export function Avatar(props: AvatarProps): Element {
   const failed = signal<string | null>(null); // the src that failed: a new src is tried again
   const fixed = (): string | null => colorAttr(val(props.color));

@@ -166,9 +166,9 @@ export interface MenuProps extends PopoverButtonProps {
   args?: Args<unknown[]>;
 }
 /**
- * Dropdown menu. items: [{ label, onSelect, icon, href, danger, disabled, hidden, can, shortcut, checked, radio } | action | "-"].
- * `<Menu label="Row actions" icon="⋯" items={[edit, remove, "-", { label: "Open", href: "/x" }]} args={[row]} />`
- * Keyboard: ↓/↑ on the trigger opens, ↑ ↓ Home End move, Enter activates, Esc closes, Tab leaves.
+ * A button that opens an ARIA menu of entries given as data: plain items, links, checked choices, separators ("-") or
+ * action() objects (their permission, confirmation and toasts come along); `args` are passed to every handler.
+ * `<Menu label="Row actions" icon={more} items={[edit, remove]} args={[row]} />`
  */
 export function Menu(props: MenuProps): unknown[] {
   return popButton(props, "menu", (p) => menuPanel({

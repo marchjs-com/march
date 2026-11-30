@@ -32,7 +32,10 @@ export interface SectionLabelProps {
 
 const USED = ["label", "as", "icon", "count", "actions", "upper", "size", "rule", "color"] as const;
 
-/** `<SectionLabel icon={star} count={3} actions={<IconButton size="sm" icon={plus} label="Add" />}>Favorites</SectionLabel>` */
+/**
+ * The small, faint, uppercase heading of a group inside a menu, sidebar, palette or inspector, with an optional icon,
+ * count, rule and actions slot: `<SectionLabel count={3}>Favorites</SectionLabel>`.
+ */
 export function SectionLabel(props: SectionLabelProps): Element {
   return h(props.as ?? "div", {
     ...rest(props, USED),

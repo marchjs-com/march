@@ -85,7 +85,11 @@ export interface LocaleSelectProps {
   /** Extra CSS classes on the select. @tr Seçim kutusuna eklenen ek CSS sınıfları. */
   class?: ClassProp;
 }
-/** `<LocaleSelect options={[{ value: "en", label: "English" }, { value: "tr", label: "Türkçe" }]} />` (strings allowed) */
+/**
+ * A small select that switches the app's language: it lists the locales you give it and calls `setLocale` on a pick
+ * (text bound to `t` redraws; `<html lang dir>` follows). Options are `{ value, label }` or plain strings.
+ * `<LocaleSelect options={[{ value: "en", label: "English" }, { value: "tr", label: "Türkçe" }]} />`
+ */
 export function LocaleSelect(props: LocaleSelectProps): Element {
   const opts = (): LocaleOption[] => (val(props.options) ?? []).map((o) => (typeof o === "string" ? { value: o, label: o } : o));
   return h(Select<string>, {

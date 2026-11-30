@@ -42,7 +42,11 @@ export interface CounterProps {
 export { formatCount };
 
 
-/** `<Counter value={12500} />`, `<Counter value={$price} mode="roll" format={EUR} />` (format: Intl.NumberFormat options) */
+/**
+ * An animated number: it counts up when it scrolls into view, glides to every new value and can roll its digits like an
+ * odometer. The text follows the current locale (`format` takes Intl.NumberFormat options).
+ * `<Counter value={12500} />`, `<Counter value={$price} mode="roll" format={{ style: "currency", currency: "EUR" }} />`
+ */
 export function Counter(props: CounterProps): Element {
   const fmt = (n: number): string => formatCount(n, props, locale());
   const rolls = props.mode === "roll";

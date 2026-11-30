@@ -40,7 +40,7 @@ export interface FlowRunnerOptions {
 
 const SKIP = Symbol("skip");
 
-/** `const runner = createFlowRunner(flow)`; `<FlowControls runner={runner} flow={flow} />` */
+/** Creates the executor of a flow: runs the nodes in order, writes status and values into the store for the canvas to draw, and keeps a timeline and clock. Drive it with `<FlowControls runner={runner} />` or its own methods. */
 export function createFlowRunner(flow: FlowStore, o: FlowRunnerOptions = {}): FlowRunner {
   const state = signal<RunState>("idle");
   const speed = signal(1);

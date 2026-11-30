@@ -45,7 +45,11 @@ export interface FaqProps {
   class?: ClassProp | undefined;
 }
 
-/** `<Faq items={[{ q: "Is it free?", a: "Yes, MIT." }]} layout="split" title="Questions" search />` */
+/**
+ * Frequently asked questions as an accordion, with an optional search box that narrows the list as you type and a
+ * `split` layout that puts the heading and a contact line beside the questions.
+ * `<Faq items={[{ q: "Is it free?", a: "Yes, MIT." }]} layout="split" title="Questions" search />`
+ */
 export function Faq(props: FaqProps): Element {
   const q = signal("");
   const all = (): readonly FaqItem[] => props.items ?? []; // no questions yet (a raw component in the IDE): the empty line, not an error
