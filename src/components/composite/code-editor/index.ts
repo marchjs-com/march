@@ -26,6 +26,8 @@ import { measure } from "../../../motion/engine/clock.ts";
 import { EditorFrame } from "../editor-frame/index.ts";
 import { OptionList } from "../../forms/option-list/index.ts";
 import { CopyButton } from "../../actions/copy-button/index.ts";
+import { Button } from "../../actions/button/index.ts";
+import { sparkles as formatIcon } from "../../../icons/glyphs/sparkles.ts";
 import { Kbd } from "../../typography/kbd/index.ts";
 import { Chip } from "../../actions/chip/index.ts";
 import { StatusDot } from "../../feedback/status-dot/index.ts";
@@ -50,7 +52,7 @@ messages("tr", {
   "Previous match (Shift+Enter)": "Önceki (Shift+Enter)", "Next match (Enter)": "Sonraki (Enter)", "Close (Esc)": "Kapat (Esc)", "No results": "Sonuç yok",
   "Go to line": "Satıra git", "Line (or line:column)": "Satır (ya da satır:sütun)", "Find / replace": "Bul / değiştir", "Next / previous match": "Sonraki / önceki eşleşme",
   "Go to definition": "Tanıma git", "Rename symbol": "Adı her yerde değiştir", "Format document": "Belgeyi biçimlendir", "Text size": "Yazı boyutu",
-  "No definition found": "Tanım bulunamadı", "This can't be renamed": "Bu ad değiştirilemez", "Already formatted": "Zaten biçimli", "Formatted": "Biçimlendirildi",
+  "No definition found": "Tanım bulunamadı", "This can't be renamed": "Bu ad değiştirilemez", "Already formatted": "Zaten biçimli", "Formatted": "Biçimlendirildi", "Format": "Biçimlendir",
   "New name": "Yeni ad", "Enter: rename, Esc: cancel": "Enter: değiştir, Esc: vazgeç", "{0} places": "{0} yerde",
   "Bigger / smaller / default text": "Yazıyı büyüt / küçült / varsayılan",
 });
@@ -194,6 +196,10 @@ export interface CodeEditorProps extends ControlProps<string> {
   moreShortcuts?: MaybeFn<readonly CodeShortcut[] | undefined>;
   /** Name of the shortcuts button and its menu (default "Keyboard shortcuts", translated). @tr Kısayollar düğmesinin ve menüsünün adı (varsayılan "Keyboard shortcuts", çevrilir). */
   shortcutsLabel?: MaybeFn<string> | undefined;
+  /** The format button in the foot line, shown when `format` is given (default true): the same as Shift + Alt + F. @tr Alt satırdaki biçimlendir düğmesi, `format` verildiğinde görünür (varsayılan true): Shift + Alt + F ile aynı. */
+  formatButton?: boolean | undefined;
+  /** Text of the format button (default "Format", translated). @tr Biçimlendir düğmesinin metni (varsayılan "Format", çevrilir). */
+  formatLabel?: MaybeFn<string> | undefined;
   /** The copy button (default true). @tr Kopyala düğmesi (varsayılan true). */
   copy?: boolean | undefined;
   /** Text of the copy button (default "Copy", translated). @tr Kopyala düğmesinin metni (varsayılan "Copy", çevrilir). */
@@ -1545,6 +1551,8 @@ export function CodeEditor(props: CodeEditorProps): Element {
     return h("div", { class: "m-ced-keys", role: "group", "aria-label": keysLabel },
       [...groups].map(([g, rows]) => h("section", { class: "m-ced-keys-group" }, g ? h("h4", { class: "m-ced-keys-head" }, g) : null, h("ul", { class: "m-ced-keys-list" }, rows.map(keyRow)))));
   };
+  // the format button: the same as Shift + Alt + F, there while the text can be formatted (a format function, editable)
+  const formatButton = !props.format || props.formatButton === false ? null : () => (ro() ? null : h(Button, { variant: "ghost", size: "sm", icon: formatIcon, class: "m-ced-format", title: "Shift+Alt+F", onClick: () => void formatAll() }, () => val(props.formatLabel) ?? t`Format`));
   const keysButton = props.shortcuts === false ? null : h(Dropdown, { icon: commandIcon, label: keysLabel, variant: "ghost", size: "sm", placement: "top-end", class: "m-ced-keys-btn", panelClass: "m-ced-keys-panel", children: () => keysMenu() });
   const foot = props.message === false ? undefined : h("span", { class: () => cx("m-ced-msg", status() === "error" && "is-error"), id: `${id}-msg`, role: "status", "aria-live": "polite" },
     () => (status() === false ? null : h(StatusDot, { tone: untrack(status) === "error" ? "warn" : "success", size: "sm" })),
@@ -1674,6 +1682,6 @@ export function CodeEditor(props: CodeEditorProps): Element {
   return h(EditorFrame, {
     class: () => cx("m-ced", gutter() && "is-gutter", val(props.palette) !== "theme" && "is-ide", val(props.class)), disabled: () => !!props.disabled, readonly: () => !!props.readonly,
     foot, showFoot: props.message !== false,
-    footProps: { class: "m-ced-foot", divider: true, actions: [hint, keysButton, props.copy !== false && h(CopyButton, { text: get, iconOnly: true, class: "m-ced-copy", ...(props.copyLabel != null ? { label: props.copyLabel } : {}) })] },
+    footProps: { class: "m-ced-foot", divider: true, actions: [hint, formatButton, keysButton, props.copy !== false && h(CopyButton, { text: get, iconOnly: true, class: "m-ced-copy", ...(props.copyLabel != null ? { label: props.copyLabel } : {}) })] },
     children: [h("div", { class: "m-ced-body" }, barNode, stickyBar, area), list, fixPop, refPop, sigPop, tipPop, renamePop] }) as Element;
 }
