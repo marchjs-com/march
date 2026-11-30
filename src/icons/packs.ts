@@ -52,7 +52,13 @@ export function registerIconPack(pack: IconPack): () => void {
   packs.set(pack.id, pack);
   for (const [ref, s] of cache) if (parseIconRef(ref)[0] === pack.id && !s.peek()) cache.delete(ref);
   registered.set(registered.peek() + 1);
-  return () => { if (packs.get(pack.id) === pack) { packs.delete(pack.id); registered.set(registered.peek() + 1); } };
+  return () => {
+    if (packs.get(pack.id) !== pack) return;
+    packs.delete(pack.id);
+    // its icons are gone too: drawn ones go blank, and icon() asks again when a pack of this id comes back
+    for (const [ref, s] of cache) if (parseIconRef(ref)[0] === pack.id) { cache.delete(ref); s.set(undefined); }
+    registered.set(registered.peek() + 1);
+  };
 }
 
 /** Registered packs (the March set first). */
@@ -76,7 +82,7 @@ export function icon(ref: string | undefined): IconDef {
     const done = signal<IconDef | undefined>(undefined);
     cache.set(ref, (s = done));
     const r = pack.resolve(name);
-    if (r && typeof (r as Promise<IconDef>).then === "function") (r as Promise<IconDef | undefined>).then((d) => done.set(d), () => done.set(undefined));
+    if (r && typeof (r as Promise<IconDef>).then === "function") (r as Promise<IconDef | undefined>).then((d) => done.set(d), () => { if (cache.get(ref) === done) cache.delete(ref); });   // a failed load is tried again on the next ask
     else done.set(r as IconDef | undefined);
   }
   return s() ?? blank(ref);

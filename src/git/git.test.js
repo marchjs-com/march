@@ -263,3 +263,32 @@ T("clone, fetch, pull and push over smart HTTP", async () => {
     assert.equal(asked, 1);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+T("clone keeps credentials out of .git/config; a failed clone leaves no .git", async () => {
+  const root = tmp();
+  try {
+    const origin = join(root, "origin.git"), work = join(root, "work"); mkdirSync(work);
+    run(root, "init", "-q", "--bare", origin);
+    run(origin, "config", "http.receivepack", "true");
+    run(work, "init", "-q"); writeFileSync(join(work, "a.txt"), "a\n"); run(work, "add", "."); run(work, "commit", "-qm", "c1");
+    run(work, "push", "-q", origin, "main");
+    const served = gitHttp({ "r.git": origin }), seen = [];
+    const http = async (u, init) => { seen.push(init.headers.Authorization); return init.headers.Authorization ? served(u, init) : { status: 401, body: new Uint8Array() }; };
+    const mine = join(root, "mine"); mkdirSync(mine);
+    const fs = diskFs(mine);
+    const repo = await clone(fs, "https://x-access-token:secret-token@example.test/r.git", { http, author, now });
+    const config = readFileSync(join(mine, ".git/config"), "utf8");
+    assert.ok(!config.includes("secret-token") && !config.includes("x-access-token"), config);
+    assert.match(config, /url = https:\/\/example\.test\/r\.git/);
+    assert.ok(seen.length && seen.every(Boolean), "the clone itself signed in with the URL's credentials");
+    // later fetch / push sign in through auth
+    await fs.writeFile("/b.txt", "b\n"); await repo.add("."); await repo.commit({ message: "b" });
+    await assert.rejects(push(repo, { http }), (e) => e instanceof GitError && e.code === "auth");
+    await push(repo, { http, auth: () => ({ username: "x-access-token", password: "secret-token" }) });
+    assert.equal(run(origin, "log", "-1", "--format=%s"), "b");
+
+    const other = join(root, "other"); mkdirSync(other);
+    await assert.rejects(clone(diskFs(other), "https://example.test/r.git", { http, author, now }), (e) => e.code === "auth");
+    assert.equal(existsSync(join(other, ".git")), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

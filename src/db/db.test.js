@@ -69,6 +69,41 @@ test("tx: writes over several stores land together", async () => {
   assert.equal(await db.store("kv").get("count"), 1);
 });
 
+test("tx: reads see the transaction's own writes; an autoIncrement put returns its key", async () => {
+  const db = open();
+  await db.store("notes").put({ title: "old", tags: [], updated: 1 });
+  await db.store("kv").put("x", "gone");
+  const r = await db.tx(["notes", "kv"], async (t) => {
+    const id = await t.notes.put({ title: "new", tags: ["a"], updated: 2 });
+    assert.equal(id, 2);
+    assert.equal((await t.notes.get(id)).title, "new");
+    assert.deepEqual((await t.notes.find({ index: "byTag", eq: "a" })).map((n) => n.title), ["new"]);
+    assert.equal(await t.notes.put({ title: "third", tags: [], updated: 3 }), 3);
+    await t.kv.delete("gone");
+    assert.equal(await t.kv.get("gone"), undefined);
+    assert.equal(await db.store("notes").get(id), undefined, "nothing lands before fn returns");
+    return id;
+  });
+  assert.equal(r, 2);
+  assert.deepEqual((await db.store("notes").find()).map((n) => [n.id, n.title]), [[1, "old"], [2, "new"], [3, "third"]]);
+  assert.equal(await db.store("kv").get("gone"), undefined);
+});
+
+test("tx: every write lands or none; changes name the right keys", async () => {
+  const db = open(), kv = db.store("kv"), changes = [];
+  await kv.put(1, "a");
+  db.store("notes").on((c) => changes.push(c));
+  await assert.rejects(db.tx(["kv"], async (t) => { await t.kv.put(2, "b"); await t.kv.delete("a"); throw new Error("stop"); }));
+  assert.equal(await kv.get("a"), 1);
+  assert.equal(await kv.get("b"), undefined);
+  await db.tx(["kv", "notes"], async (t) => { await t.notes.put({ id: 7, title: "n", tags: [], updated: 1 }); await t.kv.delete("a"); });
+  assert.deepEqual(changes, [{ store: "notes", type: "put", keys: [7] }]);
+  // a write that fails undoes the ones before it (the in-memory backend too)
+  const db2 = openDb(`t-${Math.random()}`, { version: 1, memory: true, stores: { items: { key: "id" } } }), items = db2.store("items");
+  await assert.rejects(items.putMany([{ id: 1 }, { nokey: true }]));
+  assert.equal(await items.count(), 0);
+});
+
 test("live queries follow changes; on() reports them", async () => {
   const db = open(), notes = db.store("notes"), seen = [], changes = [];
   const off = notes.on((c) => changes.push(c.type));

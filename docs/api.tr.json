@@ -1042,6 +1042,7 @@
   "paper": "Kâğıt: editoryal; kâğıt tonu, serif başlık, çerçeveli yüzey, gölgesiz.",
   "mint": "Nane: ferah yeşil; yumuşak yükseltilmiş kartlar, büyük köşe, rahat boşluk.",
   "candy": "Şeker: eğlenceli pastel; gradyan düğmeler, hap gibi köşeler, hafif parıltı, kalın ikon.",
+  "studio": "Stüdyo: IDE benzeri uygulamalar için lacivert paneller, turuncu odak, sıkı yerleşim.",
   "spaceTokens": "Bir boşluk biriminin (px) ve yoğunluğun boşluk adımları (`space-1` … `space-8`) ile denetim yükseklikleri: jeton adı → değer.",
   "night": "Gece Mavisi: her zaman koyu lacivert gece, soğuk mavi.",
   "onBrandFill": "HADİ'nin marka kuralı: beyaz 2.6:1'e ulaşıyorsa marka dolgusu üzerinde beyaz metin, değilse beyaz / koyuya yakın siyahtan daha iyisi.",

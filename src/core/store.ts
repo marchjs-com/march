@@ -243,7 +243,11 @@ export function readonly<T extends object>(node: T): Readonly<T> {
   const hit = READONLY.get(r);
   if (hit) return hit as Readonly<T>;
   const p = new Proxy(node, {
-    get(t, k, rec) { const v = Reflect.get(t, k, rec); return v && typeof v === "object" && (v as Record<PropertyKey, unknown>)[RAW] ? readonly(v as object) : v; },
+    get(t, k, rec) {
+      // an array's push / sort / … would write through the store: here they throw like a set
+      if (Array.isArray(t) && ARRAY_MUTATORS.has(k as string)) return () => { throw new TypeError(`March: store is read-only here (tried to ${String(k)}).`); };
+      const v = Reflect.get(t, k, rec); return v && typeof v === "object" && (v as Record<PropertyKey, unknown>)[RAW] ? readonly(v as object) : v;
+    },
     set(_t, k) { throw new TypeError(`March: store is read-only here (tried to set "${String(k)}").`); },
     deleteProperty(_t, k) { throw new TypeError(`March: store is read-only here (tried to delete "${String(k)}").`); },
   });
