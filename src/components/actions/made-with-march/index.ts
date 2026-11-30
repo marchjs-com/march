@@ -1,10 +1,10 @@
-// MadeWithMarch (march/ui): an optional "Developed with MarchJS and 💗" line. Folder: src/components/made-with-march/.
+// MadeWithMarch (march/ui): an optional "Developed with MarchJS and 💗" line. Folder: src/components/actions/made-with-march/.
 import "./made-with-march.css";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 
-messages("tr", { "Developed with {0}": "{0} ile geliştirildi" });
+messages("tr", { "Developed with {0}": "{0} ile geliştirildi", "Developed with {0} and {1}": "{0} ve {1} ile geliştirildi", "Love": "Sevgi" });
 
 import { MARCH_URL } from "../../../brand.js";
 /** Where "MarchJS" links point: one constant in src/brand.js (shared with the console banner). */

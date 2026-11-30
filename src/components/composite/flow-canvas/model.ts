@@ -187,6 +187,11 @@ export function validateFlow(doc: unknown, types?: readonly FlowNodeType[]): str
   for (const g of Array.isArray(d.groups) ? d.groups : []) {
     if (!Array.isArray(g?.nodes) || g.nodes.some((id) => !ids.has(id))) out.push(t`Group "${String(g?.label ?? g?.id)}" names a missing node.`);
   }
+  // a loop never runs (its nodes wait for each other) and has no layers; the editor never makes one (canConnect)
+  const next = new Map<string, string[]>(), mark = new Map<string, 1 | 2>();
+  for (const e of Array.isArray(d.edges) ? d.edges : []) if (typeof e?.from === "string" && typeof e?.to === "string") next.set(endOf(e.from)[0], [...(next.get(endOf(e.from)[0]) ?? []), endOf(e.to)[0]]);
+  const loops = (id: string): boolean => { if (mark.has(id)) return mark.get(id) === 1; mark.set(id, 1); const hit = (next.get(id) ?? []).some(loops); mark.set(id, 2); return hit; };
+  if ([...ids.keys()].some(loops)) out.push(t`The edges form a loop; a flow must run one way.`);
   return out;
 }
 
@@ -394,7 +399,8 @@ export function portPoint(store: FlowStore, ref: string, side: "in" | "out"): { 
   if (!n) return null;
   const ty = store.typeOf(n.type);
   const list = side === "in" ? ty?.inputs ?? [] : ty?.outputs ?? [];
-  const i = Math.max(0, list.findIndex((p) => p.id === port));
+  const i = ty ? list.findIndex((p) => p.id === port) : 0;
+  if (i < 0) return null;
   return { x: n.x() + (side === "out" ? NODE_W : 0), y: n.y() + NODE_HEAD + i * PORT_ROW + PORT_ROW / 2 };
 }
 /** Cubic bezier between two port points; the handles stretch with the distance (and bend back for a loop-around). */

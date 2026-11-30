@@ -1,4 +1,4 @@
-// EasingCurveEditor (march/ui): edit a cubic-bezier easing and see it move. Folder: src/components/composite/easing-curve-editor/.
+// EasingCurveEditor (march/ui): edit a cubic-bezier easing and see it move. Folder: src/components/motion/easing-curve-editor/.
 //   <EasingCurveEditor bind:value={$ease} name="hadi-pop" />   value: "cubic-bezier(.34, 1.56, .64, 1)"
 // Two handles on the curve (drag, or arrows on a focused handle), the motion engine's named curves as presets, a live
 // preview on the engine clock (global speed, Stop all and reduced motion apply) and, with `name`, the curve registered
@@ -50,11 +50,16 @@ export const bezierCss = (b: Bezier): string => `cubic-bezier(${b.map(num).join(
  * to its fallback curve ("out").
  */
 export function parseBezier(v: string): Bezier | null {
-  const m = /^cubic-bezier\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/.exec(String(v ?? "").trim());
+  const m = /^cubic-bezier\(\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*\)$/.exec(String(v ?? "").trim());
   if (m) return [clamp(+m[1]!, 0, 1), +m[2]!, clamp(+m[3]!, 0, 1), +m[4]!];
+  // a malformed cubic-bezier (the engine would read numbers out of "1.2.3")
+  if (/^cubic-bezier\(/.test(String(v ?? "").trim())) return null;
   const p = EASING_PRESETS.find((x) => x.name === v);
   if (p) return [...p.value] as Bezier;
-  const css = ease(v)?.css;
+  // an unknown name: the engine falls back, so two fallbacks give two different curves
+  const e = ease(v);
+  if (e !== ease(v, "linear")) return null;
+  const css = e.css;
   return css && css !== v && /^cubic-bezier/.test(css) ? parseBezier(css) : css === "linear" ? [0, 0, 1, 1] : null;
 }
 

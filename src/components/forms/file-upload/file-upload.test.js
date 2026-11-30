@@ -69,3 +69,15 @@ test("FileUpload: the hint, previews, the remove button and every text are yours
   assert.ok(c.el.querySelector(".m-drop-hint").textContent.startsWith("up to "));
   c.dispose();
 });
+
+test("FileUpload: a failed upload calls onError with the message and the file", async () => {
+  const errs = [];
+  const f = new File(["1"], "one.pdf");
+  const m = mount(() => h(FileUpload, { upload: () => Promise.reject(new Error("server down")), onError: (msg, file) => errs.push([msg, file]) }));
+  fire(m.el.querySelector(".m-drop"), "drop", { dataTransfer: { files: [f] } });
+  await tick(); await tick();
+  assert.equal(errs.length, 1);
+  assert.match(errs[0][0], /server down/);
+  assert.equal(errs[0][1], f);
+  m.dispose();
+});

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { installDom } from "../../../testing/dom.ts";
 const { mProps } = await import("../../../props/index.ts");
 const { document } = installDom({ url: "http://localhost/" });
-const { h, render } = await import("../../../index.ts");
+const { h, render, signal } = await import("../../../index.ts");
 const { SiteSection } = await import("./index.ts");
 
 test("SiteSection: labelled by its title, tone and width classes", () => {
@@ -28,5 +28,15 @@ test("SiteSection: own colour, heading without the entrance", () => {
   assert.ok(s.classList.contains("mine"));
   const head = s.querySelector(".m-ss-head");
   assert.ok(head.classList.contains("is-revealed") && !head.classList.contains("is-pending"));
+  dispose();
+});
+
+test("SiteSection: tone, width and space are live", () => {
+  const tone = signal("muted"), width = signal("narrow"), space = signal("sm");
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const dispose = render(() => h(SiteSection, { title: "T", get tone() { return tone(); }, get width() { return width(); }, get space() { return space(); } }), el);
+  const s = el.querySelector("section.m-ss");
+  tone.set("inverse"); width.set("wide"); space.set("lg");
+  assert.ok(s.classList.contains("m-ss-inverse") && s.classList.contains("m-ss-w-wide") && s.classList.contains("m-ss-s-lg"), s.className);
   dispose();
 });

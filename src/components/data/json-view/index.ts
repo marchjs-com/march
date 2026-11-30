@@ -17,9 +17,10 @@ export interface JsonViewLabels {
   circular: string;
 }
 type Arrow = boolean | ((open: () => boolean) => unknown) | undefined;
-interface NodeOptions { openDepth: number; labels: Partial<JsonViewLabels> | undefined; arrow: Arrow; describe: ((value: unknown) => string | null | undefined) | undefined }
+interface NodeOptions { openDepth: number; labels: Partial<JsonViewLabels> | undefined; arrow: Arrow; describe: ((value: unknown) => string | null | undefined) | undefined; opened: Map<string, boolean> }
 
-function jsonNode(key: string | number | null, value: unknown, depth: number, o: NodeOptions, seen: Set<object>): Element {
+// `path` names the node across rebuilds: a new value keeps what was opened or closed by hand
+function jsonNode(key: string | number | null, value: unknown, depth: number, o: NodeOptions, seen: Set<object>, path = ""): Element {
   const keyEl = key != null && [h("span", { class: "m-json-key" }, typeof key === "number" ? String(key) : JSON.stringify(key)), h("span", { class: "m-json-punct" }, ": ")];
   // a value the owner names itself (a function, an element, a signal): its text, as a leaf
   const own = o.describe?.(value);
@@ -34,11 +35,11 @@ function jsonNode(key: string | number | null, value: unknown, depth: number, o:
   const arr = Array.isArray(value);
   const entries: [string | number, unknown][] | null = arr ? (value as unknown[]).map((v, i) => [i, v]) : value instanceof Date ? null : Object.entries(value);
   if (!entries) return h("li", { class: "m-json-row" }, keyEl, h("span", { class: "m-json-string" }, JSON.stringify(value)));
-  const open = signal(depth < o.openDepth);
+  const open = signal(o.opened.get(path) ?? depth < o.openDepth);
   const [ob, cb] = arr ? ["[", "]"] : ["{", "}"];
-  const kids = (): Element[] => untrack(() => entries.map(([k, v]) => jsonNode(k, v, depth + 1, o, new Set(seen))));
+  const kids = (): Element[] => untrack(() => entries.map(([k, v]) => jsonNode(k, v, depth + 1, o, new Set(seen), `${path}/${JSON.stringify(k)}`)));
   return h("li", { class: "m-json-row" },
-    h("button", { type: "button", class: cx("m-json-toggle", o.arrow === false && "is-plain", typeof o.arrow === "function" && "is-own"), "aria-expanded": () => String(open()), onClick: () => open.update((x) => !x) },
+    h("button", { type: "button", class: cx("m-json-toggle", o.arrow === false && "is-plain", typeof o.arrow === "function" && "is-own"), "aria-expanded": () => String(open()), onClick: () => { open.update((x) => !x); o.opened.set(path, open.peek()); } },
       // the arrow: a Chevron that follows the button's aria-expanded; an own one is drawn for the state it reads
       o.arrow === false ? null : typeof o.arrow === "function" ? h(Chevron, { class: "m-json-arrow", open: false, motion: false, icon: () => (o.arrow as (open: () => boolean) => unknown)(open) }) : h(Chevron, { class: "m-json-chev" }),
       keyEl, h("span", { class: "m-json-punct" }, ob),
@@ -64,6 +65,7 @@ export interface JsonViewProps {
 /** A collapsible, read-only JSON tree for inspecting API responses, settings and logs: coloured values, counts on
  *  closed objects and arrays, circular references marked. `<JsonView value={obj} open={2} />` */
 export function JsonView(props: JsonViewProps): Element {
+  const opened = new Map<string, boolean>();
   return h("div", { class: () => cx("m-json", val(props.class)) },
-    h("ul", { class: "m-json-list m-json-root", "aria-label": () => val(props.label) ?? null }, () => { const v = val(props.value); return untrack(() => jsonNode(null, v, 0, { openDepth: props.open ?? 1, labels: props.labels, arrow: props.arrow, describe: props.describe }, new Set())); }));
+    h("ul", { class: "m-json-list m-json-root", "aria-label": () => val(props.label) ?? null }, () => { const v = val(props.value); return untrack(() => jsonNode(null, v, 0, { openDepth: props.open ?? 1, labels: props.labels, arrow: props.arrow, describe: props.describe, opened }, new Set())); }));
 }

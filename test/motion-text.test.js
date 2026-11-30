@@ -165,3 +165,13 @@ test("the docs name every exported animation", () => {
   const docs = readFileSync(new URL("../src/motion/text/docs.md", import.meta.url), "utf8");
   for (const name of ANIMS) assert.match(docs, new RegExp(`[^A-Za-z]${name}[^A-Za-z]`), `docs mention ${name}`);
 });
+
+test("parseNumber: a locale's separators decide an ambiguous number; without one the three-digit guess", () => {
+  assert.equal(T.parseNumber("3.141", "en").value, 3.141);
+  assert.equal(T.parseNumber("3.141", "tr").value, 3141);
+  assert.equal(T.parseNumber("3,14", "tr").value, 3.14);
+  assert.equal(T.parseNumber("1.234.567,5", "tr").value, 1234567.5);
+  assert.equal(T.parseNumber("1,234", "en").value, 1234);
+  assert.equal(T.parseNumber("₺12.500,75", "en").value, 12500.75, "text that does not fit the locale: the guess");
+  assert.equal(T.parseNumber("3.141").value, 3141, "no locale: three digits after the mark group thousands");
+});

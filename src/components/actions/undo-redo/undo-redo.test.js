@@ -66,3 +66,13 @@ test("UndoRedo: partClass adds the host's class to a button", () => {
   assert.equal(host.querySelector(".m-undo-redo-redo").className.includes("my-"), false);
   dispose();
 });
+
+test("undoKeys is public in march/ui (the editor binds the keys UndoRedo shows)", async () => {
+  const { readFileSync } = await import("node:fs");
+  assert.match(readFileSync(new URL("../../../ui/index.ts", import.meta.url), "utf8"), /export \{[^}]*\bundoKeys\b[^}]*\} from "\.\/key-label\.ts"/);
+  const U = await import("../../../ui/key-label.ts");
+  const seen = [];
+  const e = Object.assign(new Event("keydown", { cancelable: true }), { key: "z", ctrlKey: true, metaKey: false, shiftKey: false, altKey: false });
+  assert.equal(U.undoKeys(e, { undo: () => seen.push("undo"), redo: () => seen.push("redo") }), true);
+  assert.deepEqual(seen, ["undo"]);
+});

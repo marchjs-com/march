@@ -1,4 +1,4 @@
-// Thermometer (march/ui): a glass tube with a bulb and a liquid column that rises and falls on a spring, a scale in °C
+// Thermometer (march/data): a glass tube with a bulb and a liquid column that rises and falls on a spring, a scale in °C
 // or °F (or both, one on each side), coloured zones (freezing, comfortable, hot) and a rolling readout. Values are
 // always given in °C; `unit="F"` shows the scale and the readout in Fahrenheit with round Fahrenheit ticks.
 //   <Thermometer value={$temp} />   <Thermometer value={$t} unit="F" secondary zones={[{ from: 30, to: 50, color: "danger" }]} />

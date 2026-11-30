@@ -24,6 +24,17 @@ test("model: sampling with the engine's easings, CSS variables, engine code", ()
   assert.match(M.timelineCode(MODEL), /\.add\("#logo", \[\{ translate: "0px 0" \}, \{ translate: "100px 0" \}\], \{ at: 0, duration: 1000, easing: "linear" \}\)/);
 });
 
+test("timelineCode: x and y tracks of one target do not override each other", () => {
+  const code = M.timelineCode({ duration: 1000, tracks: [
+    { id: "x", target: "logo", prop: "x", keys: [{ at: 0, value: 0 }, { at: 1000, value: 100 }] },
+    { id: "y", target: "logo", prop: "y", keys: [{ at: 0, value: 0 }, { at: 500, value: 40 }] },
+  ] });
+  assert.doesNotMatch(code, /translate: "/, "two translate animations on one element: the later one wins");
+  assert.match(code, /\.add\("#logo", \[\{ "--x": "0px" \}, \{ "--x": "100px" \}\]/);
+  assert.match(code, /\.add\("#logo", \[\{ "--y": "0px" \}, \{ "--y": "40px" \}\]/);
+  assert.match(code, /translate: var\(--x, 0px\) var\(--y, 0px\)/, "says how the target uses them");
+});
+
 test("KeyframeTimeline: lanes with keyframe sliders, keyboard moves and deletes, playhead, transport", () => {
   const v = signal(structuredClone(MODEL));
   const el = document.createElement("div");

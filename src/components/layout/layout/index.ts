@@ -16,7 +16,7 @@ import "../app-shell/app-shell.css";
 import "./layout.css";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
-import { context, provide, useContext, onCleanup, signal, type Signal } from "../../../core/reactive.ts";
+import { context, provide, useContext, onCleanup, signal, effect, untrack, getOwner, runWithOwner, type Signal } from "../../../core/reactive.ts";
 import { cx, val, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
 import { openLayer } from "../../../dom/portal.ts";
 import { COLOR_TOKENS } from "../../../theme/colors.ts";
@@ -39,8 +39,8 @@ export interface LayoutApi {
   region(name: LayoutRegion | "main"): HTMLElement | null;
   /** Plug a feature in (a name runs the built-in with options); returns off(). */
   use(feature: LayoutFeature | string, options?: unknown): () => void;
-  /** Turn a named feature off (until it is used again). */
-  disable(name: string): void;
+  /** Turn a named feature off (until it is used again); returns restore(), which starts it again if it was running. */
+  disable(name: string): () => void;
   /** Names of the features running now. */
   features(): readonly string[];
   /** Document title pattern ("%s · My app"); Page writes its title through it. */
@@ -123,7 +123,8 @@ export function resolveFeatures(def: FeaturesProp | undefined, own: FeaturesProp
     for (const name in c) {
       const v = c[name];
       if (v == null || v === false) continue;
-      if (typeof v === "function") { const f = v as LayoutFeature; out.push(Object.assign(f, { featureName: f.featureName ?? name })); continue; }
+      // a function of yours is named by its key through a wrapper (yours stays as it is)
+      if (typeof v === "function") { const f = v as LayoutFeature; out.push(f.featureName ? f : Object.assign((api: LayoutApi) => f(api), { featureName: name })); continue; }
       const make = REGISTRY.get(name);
       if (make) out.push(make(v === true ? {} : (v as Record<string, unknown>)));
     }
@@ -172,6 +173,9 @@ function render(defaults: LayoutProps, props: LayoutProps): Element {
   for (const s of SLOTS) content.set(s, signal<unknown>(pick(s)));
   const overrides = new Map<SlotName, { value: unknown }[]>();
   const running = new Map<string, () => void>();
+  const runs = new Map<string, LayoutFeature>();
+  let unnamed = 0;
+  const owner = getOwner();
   const runningNames = signal<readonly string[]>([]);
   const sync = (): void => { runningNames.set([...running.keys()]); };
 
@@ -201,42 +205,52 @@ function render(defaults: LayoutProps, props: LayoutProps): Element {
       onCleanup(restore);
       return restore;
     },
-    region: (name) => (isCorner(name) ? cornerControls(name) : els.get(name) ?? null),
+    region: (name) => (isCorner(name) ? cornerControls(name) : name === "main" || untrack(() => shown(name)) ? els.get(name) ?? null : null),
     use: (feature, options) => {
       const f = typeof feature === "string" ? REGISTRY.get(feature)?.((options ?? {}) as Record<string, unknown>) : feature;
       if (!f) return () => {};
-      const name = f.featureName ?? `feature-${running.size + 1}`;
+      const name = f.featureName ?? `feature-${++unnamed}`;
       running.get(name)?.();
       const stop = f(api);
-      const off = (): void => { if (running.get(name) === off) { running.delete(name); sync(); } if (typeof stop === "function") stop(); };
+      const off = (): void => { if (running.get(name) === off) { running.delete(name); runs.delete(name); sync(); } if (typeof stop === "function") stop(); };
       running.set(name, off);
+      runs.set(name, f);
       sync();
       onCleanup(off);
       return off;
     },
-    disable: (name) => running.get(name)?.(),
+    disable: (name) => {
+      const f = runs.get(name);
+      running.get(name)?.();
+      // restore() starts it again in the layout (not in the caller, which may be going away), if nothing else did
+      return (): void => { if (f && alive && !running.has(name)) runWithOwner(owner, () => api.use(f)); };
+    },
     features: () => runningNames(),
     titleTemplate: pick("titleTemplate") ?? "%s",
   };
   // a Layout inside another (a demo, an embedded app) does not start the page-wide features the outer one runs
   const outer = useContext(LayoutContext);
   provide(LayoutContext, api);
+  let alive = true;
+  onCleanup(() => { alive = false; });
 
   // false (a region turned off: `header={cond && <X/>}`) is no region, like null
   const has = (s: SlotName): boolean => { const v = pick(s); return v != null && v !== false; };
+  // a slot is there while it has content (live: set() can fill a slot the layout was not given)
+  const shown = (s: SlotName): boolean => { const v = content.get(s)!(); return v != null && v !== false; };
   const framed = pick("framed") ?? SLOTS.some(has);
-  const slot = (name: SlotName, tag: string, cls: string): Element | null => {
-    if (!has(name)) return null;
+  const slot = (name: SlotName, tag: string, cls: string): unknown => {
     const el = h(tag, { class: cls }, () => content.get(name)!()) as HTMLElement;
     els.set(name, el);
-    return el;
+    return () => (shown(name) ? el : null);
   };
   const mainId = pick("mainId") ?? "main";
-  const main = h("main", { class: "m-shell-main m-layout-main", id: mainId, tabindex: "-1" }, props.children) as HTMLElement;
-  els.set("main", main);
+  // without regions there is no frame and no main (the children go straight in)
+  const main = framed ? h("main", { class: "m-shell-main m-layout-main", id: mainId, tabindex: "-1" }, props.children) as HTMLElement : null;
+  if (main) els.set("main", main);
 
   const out = framed
-    ? h("div", { class: () => cx("m-layout m-shell", has("header") && "m-shell-has-header", !has("nav") && "m-layout-no-nav", has("aside") && "m-layout-has-aside", val(props.class ?? defaults.class)) },
+    ? h("div", { class: () => cx("m-layout m-shell", shown("header") && "m-shell-has-header", !shown("nav") && "m-layout-no-nav", shown("aside") && "m-layout-has-aside", val(props.class ?? defaults.class)) },
       pick("skipLink") === false ? null : h("a", { class: "m-skip", href: `#${mainId}` }, () => val(pick("labels")?.skip) ?? t`Skip to content`),
       slot("nav", "aside", "m-shell-nav"),
       h("div", { class: "m-shell-body" },
@@ -246,9 +260,11 @@ function render(defaults: LayoutProps, props: LayoutProps): Element {
         slot("footer", "footer", "m-layout-footer")))
     : h("div", { class: () => cx("m-layout", val(props.class ?? defaults.class)) }, props.children);
 
-  // narrow screens: the aside becomes a bottom sheet, opened from a corner button (Esc or the button closes it)
+  // narrow screens: the aside becomes a bottom sheet, opened from a corner button (Esc or the button closes it);
+  // set up the first time the aside has content, in the layout (an aside set later by a page gets it too)
   const asideEl = els.get("aside");
-  if (asideEl && pick("asideToggle") !== false) {
+  const sheet = (): void => {
+    if (!asideEl) return;
     asideEl.id ||= `${mainId}-aside`;
     const open = signal(false);
     let btn: HTMLElement | undefined;
@@ -256,11 +272,15 @@ function render(defaults: LayoutProps, props: LayoutProps): Element {
     // the Button comes in its own chunk, like the features
     onCleanup(lazyMount(api, "bottom-start", -10, async () => {
       const { Button } = await import("../../actions/button/index.ts");
-      return () => h(Button, { size: "sm", class: "m-layout-aside-btn", "aria-controls": asideEl.id, "aria-expanded": () => String(open()), ref: (el: HTMLElement) => { btn = el; },
+      return () => h(Button, { size: "sm", class: "m-layout-aside-btn", hidden: () => !shown("aside"), "aria-controls": asideEl.id, "aria-expanded": () => String(open()), ref: (el: HTMLElement) => { btn = el; },
         onClick: () => set(!open.peek()) }, () => val(pick("labels")?.panel) ?? t`Panel`);
     }));
     const esc = (e: KeyboardEvent): void => { if (e.key === "Escape" && open.peek()) { set(false); btn?.focus(); } };
     listen(globalThis, "keydown", esc);
+  };
+  if (asideEl && pick("asideToggle") !== false) {
+    let made = false;
+    effect(() => { if (!made && shown("aside")) { made = true; untrack(() => runWithOwner(owner, sheet)); } });
   }
 
   const corners = { ...defaults.corners, ...props.corners };
@@ -286,7 +306,13 @@ export const readingProgressFeature = defineLayoutFeature("readingProgress", (op
   let stop: (() => void) | undefined;
   const off = lazyMount(api, "body", 0, async () => {
     const [P, S] = await Promise.all([import("../../feedback/progress/index.ts"), import("../../../motion/scroll-fx.ts")]);
-    return () => h(P.Progress, { variant: "line", track: false, smooth: false, size: opts.height ?? 3, ariaLabel: () => opts.label ?? t`Reading progress`, fillRef: (fill: HTMLElement) => { stop = S.scrollIndicator(fill); } });
+    return () => h(P.Progress, { variant: "line", track: false, smooth: false, size: opts.height ?? 3, ariaLabel: () => opts.label ?? t`Reading progress`, fillRef: (fill: HTMLElement) => {
+      const off = S.scrollIndicator(fill);
+      // the progressbar (the fill's track) tells its value too, in whole percent
+      let now = -1;
+      const offValue = S.onScrollProgress({}, (p) => { const v = Math.round(p * 100); if (v !== now) { now = v; fill.parentElement?.setAttribute("aria-valuenow", String(v)); } });
+      stop = () => { off(); offValue(); };
+    } });
   }, bar);
   return () => { stop?.(); off(); };
 });
@@ -319,7 +345,9 @@ export const autoHideHeaderFeature = defineLayoutFeature("autoHideHeader", (opts
   if (!header) return;
   let last = 0;
   const onScroll = (e: Event): void => {
-    const tg = e.target as Element | Document;
+    const tg = e.target as Element | Document, doc = globalThis.document;
+    // the page's scroll only: a box scrolling inside it (a list, a code block) does not move the header
+    if (tg instanceof Element && tg !== doc.scrollingElement && tg !== doc.documentElement && tg !== doc.body) return;
     const y = tg instanceof Element ? tg.scrollTop : globalThis.scrollY ?? 0;
     const hide = y > (opts.after ?? 120) && y > last && !header.contains(globalThis.document.activeElement);
     header.toggleAttribute("data-hidden", hide);
@@ -389,7 +417,10 @@ export const feedbackFeature = defineLayoutFeature("feedback", (opts: { onSubmit
   };
   return lazyMount(api, opts.corner ?? "bottom-end", 10, async () => {
     const { Button } = await import("../../actions/button/index.ts");
-    return () => h(Button, { size: "sm", class: "m-layout-feedback", onClick: () => void open() }, () => opts.label ?? t`Feedback`);
+    return () => h(Button, { size: "sm", class: "m-layout-feedback", onClick: () => void open().catch(async () => {
+      const { toast } = await import("../../overlays/toast/index.ts");
+      toast(t`Your feedback could not be sent.`, { kind: "danger" });
+    }) }, () => opts.label ?? t`Feedback`);
   });
 });
 

@@ -42,6 +42,8 @@ export interface IconPickerPack { id: string; label: MaybeFn<string>; count?: nu
 export interface IconPickerProps {
   /** The chosen icon's name (a signal, a value or an accessor); null: none. @tr Seçilen ikonun adı (sinyal, değer ya da erişimci); null: yok. */
   value?: Signal<string | null> | MaybeFn<string | null | undefined>;
+  /** Sets the bound value (`bind:value` passes it). @tr Bağlı değeri yazar (`bind:value` verir). */
+  setValue?: Handler<[name: string | null]> | undefined;
   /** Called with the chosen icon's name (null for none). @tr Seçilen ikonun adıyla çağrılır (yoksa null). */
   onChange?: Handler<[name: string | null]> | undefined;
   /** The icons to choose from (default every built-in icon). @tr Seçilebilecek ikonlar (varsayılan: tüm yerleşik ikonlar). */
@@ -73,9 +75,11 @@ const words = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, "$1 $
 // a pack's icons, loaded once for the page (every picker shares them)
 const loaded = signal<Readonly<Record<string, Readonly<Record<string, IconDef>>>>>({});
 const loading = new Map<string, Promise<unknown>>();
+// packs whose load failed: shown as an error, not as loading forever (not retried on the page)
+const failed = signal<readonly string[]>([]);
 const ensure = (pack: IconPickerPack): void => {
-  if (loaded.peek()[pack.id] || loading.has(pack.id)) return;
-  loading.set(pack.id, pack.load().then((set) => loaded.set({ ...loaded.peek(), [pack.id]: set }), () => undefined).finally(() => loading.delete(pack.id)));
+  if (loaded.peek()[pack.id] || loading.has(pack.id) || failed.peek().includes(pack.id)) return;
+  loading.set(pack.id, Promise.resolve().then(pack.load).then((set) => loaded.set({ ...loaded.peek(), [pack.id]: set }), () => failed.set([...failed.peek(), pack.id])).finally(() => loading.delete(pack.id)));
 };
 /** "lucide:arrow-left" → ["lucide", "arrow-left"]; a name of `icons` → ["", name]. */
 const split = (v: string): [string, string] => { const i = v.indexOf(":"); return i < 0 ? ["", v] : [v.slice(0, i), v.slice(i + 1)]; };
@@ -100,6 +104,7 @@ export function IconPicker(props: IconPickerProps): unknown {
   const pick = (n: string | null): void => {
     const v = props.value as { set?: (x: string | null) => void } | undefined;
     if (typeof v?.set === "function") v.set(n); else if (props.value === undefined) own.set(n);
+    props.setValue?.(n);
     props.onChange?.(n);
   };
   /** The icon a value names (a pack's once it is loaded; asking loads it). */
@@ -118,7 +123,7 @@ export function IconPicker(props: IconPickerProps): unknown {
     const p = packs.find((x) => x.id === id);
     if (!p) return base;
     ensure(p);
-    return loaded()[p.id] ?? null;
+    return loaded()[p.id] ?? (failed().includes(p.id) ? {} : null);
   };
   /** Every chosen set is there (none is still loading). */
   const ready = (): boolean => setIds().every((id) => iconsOf(id) !== null);
@@ -161,7 +166,7 @@ export function IconPicker(props: IconPickerProps): unknown {
   ];
   const grid = (close: (refocus?: boolean) => void): unknown => {
     if (!shown().length && !ready()) return h("div", { class: "m-ipk-loading" }, h(Spinner, { size: "sm", label: () => t`Loading icons` }));
-    if (!shown().length) return h(Empty, { size: "sm", title: () => t`No icon matches` });
+    if (!shown().length) return h(Empty, { size: "sm", title: () => (setIds().some((id) => failed().includes(id)) ? t`Icons could not be loaded` : t`No icon matches`) });
     // a group of toggle buttons (aria-pressed), not a listbox: its children are buttons, not options
     return h("div", { class: "m-ipk-grid", role: "group", "aria-label": () => val(props.label) ?? t`Icon`, onScroll: more },
       props.none === false ? null : h(IconButton, { class: "m-ipk-item m-ipk-off", label: () => t`No icon`, pressed: () => value() === null, onClick: () => { pick(null); close(true); } }, h("span", { class: "m-ipk-none", "aria-hidden": "true" })),

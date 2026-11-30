@@ -125,7 +125,7 @@ export function importTheme(text: string): ThemeDraft | null {
     return normalizeDraft(v);
   }
   if (/[?#&]theme=/.test(s)) return sharedDraft(s);
-  if (/^[\w-]{40,}$/.test(s)) return decodeDraft(s);
+  if (/^[\w-]+$/.test(s)) return decodeDraft(s);
   return draftFromCss(s);
 }
 

@@ -4,7 +4,6 @@
 import "./section-label.css";
 import { h } from "../../../dom/h.ts";
 import { cx, val, rest, icon, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 
 /** Props of <SectionLabel>. Unknown props (`id`, `role`, `aria-*`, events) go to the root element. */
 export interface SectionLabelProps {

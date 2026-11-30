@@ -1,4 +1,4 @@
-// Stopwatch (march/ui): a chronograph dial: a sweeping seconds hand on a 60-second scale, a 30-minute sub-dial, a
+// Stopwatch (march/data): a chronograph dial: a sweeping seconds hand on a 60-second scale, a 30-minute sub-dial, a
 // digital readout, Start / Stop, Lap and Reset buttons and a lap list (best and worst lap marked). It measures real time
 // (performance.now), so the global motion speed never slows the time it shows; the hands only show it. On Reset the
 // hands fly back to zero on a spring, the short way round.

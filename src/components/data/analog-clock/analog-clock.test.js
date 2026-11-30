@@ -100,3 +100,14 @@ test("AnalogClock: later values (getters) for size, seconds, numerals, hands and
   assert.equal(el.querySelector(".m-clock-second"), null);
   dispose();
 });
+
+test("AnalogClock: parts are live (a getter turns parts on and off)", async () => {
+  const parts = signal({ glass: false, hub: false });
+  const [el, dispose] = mount(() => h(AnalogClock, { time: new Date(2026, 0, 1, 10, 10), get parts() { return parts(); } }));
+  for (const c of ["m-gauge-glass", "m-gauge-hub"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  parts.set({ ticks: false });
+  await new Promise((r) => setTimeout(r, 0));
+  for (const c of ["m-gauge-glass", "m-gauge-hub"]) assert.ok(el.querySelector(`.${c}`), c);
+  for (const c of ["m-gauge-ticks"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  dispose();
+});

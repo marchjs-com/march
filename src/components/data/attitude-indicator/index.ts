@@ -1,4 +1,4 @@
-// AttitudeIndicator (march/ui): an artificial horizon, the instrument at the centre of every cockpit: sky and ground
+// AttitudeIndicator (march/data): an artificial horizon, the instrument at the centre of every cockpit: sky and ground
 // meet at a horizon that tilts with the bank and moves with the pitch, a pitch ladder marks every 5° and 10°, a roll
 // scale (10, 20, 30, 45, 60°) sits on the bezel with a sky pointer that follows the bank, and a fixed aircraft symbol
 // stays in the middle. It is a Gauge (bezel, glass, the roll scale as fixed ticks, the sky pointer as its peak mark)
@@ -49,7 +49,7 @@ const f1 = (v: number): number => Math.round(v * 10) / 10;
  *  and a fixed aircraft symbol, built on Gauge. For flight, drone or device-tilt data:
  *  `<AttitudeIndicator pitch={$p} roll={$r} />`. */
 export function AttitudeIndicator(props: AttitudeIndicatorProps): Element {
-  const p = props.parts ?? {};
+  const p = (): AttitudeParts => val(props.parts) ?? {};
   const pitch = computed(() => clamp(Number(val(props.pitch) ?? 0) || 0, -90, 90));
   const roll = computed(() => clamp(Number(val(props.roll) ?? 0) || 0, -180, 180));
   // ANIMATE: pitch and roll follow on a gyro-like spring (the motion engine); none under still(motion)
@@ -60,13 +60,13 @@ export function AttitudeIndicator(props: AttitudeIndicatorProps): Element {
 
   // the horizon card: sky, ground, the horizon line and the pitch ladder, turned by the bank, moved by the pitch
   const ladder = (): unknown => {
-    if (p.ladder === false) return null;
+    if (p().ladder === false) return null;
     const out: unknown[] = [];
     for (let d = -80; d <= 80; d += 5) {
       if (!d) continue;
       const y = f1(100 - d * k()), w = d % 10 ? 10 : 22;
       out.push(h("path", { class: cx("m-att-rung", d % 10 ? "is-minor" : "is-major"), d: `M${100 - w} ${y}H${100 + w}` }));
-      if (!(d % 10) && p.labels !== false) for (const x of [100 - w - 8, 100 + w + 8]) out.push(h("text", { class: "m-att-num", x, y, "text-anchor": "middle", "dominant-baseline": "central" }, String(Math.abs(d))));
+      if (!(d % 10) && p().labels !== false) for (const x of [100 - w - 8, 100 + w + 8]) out.push(h("text", { class: "m-att-num", x, y, "text-anchor": "middle", "dominant-baseline": "central" }, String(Math.abs(d))));
     }
     return out;
   };
@@ -77,17 +77,17 @@ export function AttitudeIndicator(props: AttitudeIndicatorProps): Element {
       h("rect", { class: "m-att-ground", x: -300, y: 100, width: 800, height: 600, style: () => ({ fill: ground() }) }),
       h("path", { class: "m-att-horizon", d: "M-300 100H500" }),
       h("g", { class: "m-att-ladder" }, ladder)),
-    p.aircraft === false ? null : h("g", { class: "m-att-aircraft", style: () => ({ "--m-att-mark": tokenColor(props.color ?? "warning") }) },
+    () => (p().aircraft === false ? null : h("g", { class: "m-att-aircraft" },
       h("path", { d: "M46 100H80L88 110L96 100M104 100L112 110L120 100H154" }),
-      h("circle", { cx: 100, cy: 100, r: 2.4 })));
+      h("circle", { cx: 100, cy: 100, r: 2.4 }))));
 
   // the case, glass and roll scale: a full-circle Gauge whose 0 is at the top, marks only at the roll angles; its peak
   // mark is the sky pointer (it turns with the card, so it reads the bank on the fixed scale)
   const gauge = h(Gauge, {
     min: -180, max: 180, sweep: 360, start: -180, wrap: true, get size() { return val(props.size); }, motion: false, inlay: horizon,
     ticks: { values: ROLL_MARKS, labels: false },
-    peak: () => (p.pointer === false ? false : -shownRoll()),
-    parts: { face: p.face ?? true, ticks: p.rollScale ?? true, glass: p.glass ?? true, labels: false, track: false, arc: false, needle: false, hub: false, readout: false, caption: false, zones: false },
+    peak: () => (p().pointer === false ? false : -shownRoll()),
+    get parts() { const q = p(); return { face: q.face ?? true, ticks: q.rollScale ?? true, glass: q.glass ?? true, labels: false, track: false, arc: false, needle: false, hub: false, readout: false, caption: false, zones: false }; },
   }) as HTMLElement;
   gauge.setAttribute("aria-hidden", "true");
 
@@ -100,6 +100,8 @@ export function AttitudeIndicator(props: AttitudeIndicatorProps): Element {
   });
   return h("div", {
     class: () => cx("m-att", val(props.class)), role: "img",
+    // the aircraft symbol and the sky pointer share the mark colour
+    style: () => ({ "--m-att-mark": tokenColor(props.color ?? "warning") }),
     "aria-label": () => `${val(props.label) ?? t`Attitude`}: ${spoken()}`,
   }, gauge) as HTMLElement;
 }

@@ -148,9 +148,10 @@ export function DevicePreview(props: DevicePreviewProps): Element {
   const spec = (): DeviceSpec => { const d = val(props.device); return (typeof d === "object" ? d : deviceById(d ?? "iphone-15")) ?? DEVICES["iphone-15"]!; };
   const kind = (): string => spec().kind ?? "phone";
   const desk = (): boolean => kind() === "desktop";
-  const landRaw = props.landscape;
+  // a signal is kept as it is; any other value is read live from the prop (landscape={$land} is a getter)
+  const landRaw = untrack(() => props.landscape);
   const landSig: Signal<boolean> = isSignal<boolean>(landRaw) ? landRaw : signal(!!untrack(() => val(landRaw as MaybeFn<boolean | undefined>)));
-  if (!isSignal(landRaw)) effect(() => landSig.set(!!val(landRaw as MaybeFn<boolean | undefined>)));
+  if (!isSignal(landRaw)) effect(() => landSig.set(!!val(props.landscape as MaybeFn<boolean | undefined>)));
   const land = (): boolean => landSig();
   const touchOn = (): boolean => val(props.touch) ?? isTouch(spec());
   const fingers = props.fingers ?? signal(1);

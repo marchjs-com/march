@@ -19,6 +19,8 @@ export const CORNERS: readonly Corner[] = ["top-start", "top-end", "bottom-start
 
 const hosts = new Map<Corner, HTMLElement>();
 const orders = new WeakMap<Node, number>();
+/** Corners made on first use (not rendered by a CornerControls): a rendered corner takes their controls over. */
+const auto = new WeakSet<HTMLElement>();
 
 /** What a rendered corner accepts. */
 export interface CornerControlsProps {
@@ -43,6 +45,7 @@ export function cornerControls(corner: Corner = "bottom-end"): HTMLElement {
   // a layer of the page (under dialogs, which make it inert while open), never body.append
   openLayer("popover", made);
   hosts.set(corner, made);
+  auto.add(made);
   return made;
 }
 
@@ -64,9 +67,11 @@ export function CornerControls(props: CornerControlsProps = {}): Element {
   const corner = props.corner ?? "bottom-end";
   const el = make(corner, props);
   const old = hosts.get(corner);
-  if (old && old !== el) { while (old.firstChild) el.appendChild(old.firstChild); old.remove(); }
+  // a made corner hands its controls over; another rendered one keeps its own (and is the corner again after this one)
+  if (old && auto.has(old)) { while (old.firstChild) el.appendChild(old.firstChild); old.remove(); }
+  const prev = old && !auto.has(old) ? old : undefined;
   hosts.set(corner, el);
-  onCleanup(() => { if (hosts.get(corner) === el) hosts.delete(corner); });
+  onCleanup(() => { if (hosts.get(corner) !== el) return; if (prev?.isConnected) hosts.set(corner, prev); else hosts.delete(corner); });
   return el;
 }
 

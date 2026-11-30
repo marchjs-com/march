@@ -6,7 +6,6 @@ import { signal, effect, untrack, onCleanup, getOwner } from "../../../core/reac
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, uid, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import { Button } from "../../actions/button/index.ts";
 import tr from "./tr.ts";
 import type { Handler } from "../../../core/util.ts";

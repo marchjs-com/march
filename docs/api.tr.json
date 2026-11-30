@@ -242,6 +242,7 @@
   "Picture": "Bileşenlerin kapak, logo ve görsel yuvalarının görsel öğesi: resim nesnesini tembel yüklenen, boyutu ayrılmış bir `<img>`'ye çevirir, hazır düğümü olduğu gibi döndürür. Kırpma, ilk ekran önceliği ve yüklenemeyince yedek sunar.",
   "RowTools": "Düzenlenebilir bir listede satır sonundaki araçlar: sürükleme tutamağı, yukarı, aşağı, kaldır. İşleri sen yaparsın; index ve count ile oklar uçlarda kapanır, onReorder ile tutamak listeyi sürükleyerek sıralar.",
   "UndoRedo": "Düzenleyici araç çubuğu için geri al / yinele düğme çifti: bir geri alma geçmişine bağlanır, yapılacak iş yokken devre dışı kalır, adımın adını ve kısayolu gösterir (\"Undo: Rename (Ctrl+Z)\"). Tuşları bağlamaz.",
+  "undoKeys": "Bir tuş olayında geri al (mod+z) ve yinele (mod+shift+z, mod+y) tuşlarını yığına uygular; tuş onlardan biriyse olayı durdurup true döndürür: `if (undoKeys(e, stack)) return;`",
   "accent": "Uygulamanın vurgu rengini tutan sinyal: kendi rengi olmayan tüm bileşenler bu rengi alır. Değeri bir renk belirteci ya da temanın kendi rengi için \"primary\" olur; değiştirmek için setAccent kullanılır.",
   "ACCENT_CHOICES": "AccentPicker'ın varsayılan olarak sunduğu renk listesi: temanın kendi rengi, HADİ marka renkleri ve anlamsal renkler. Kendi listenizi kurarken başlangıç noktası olarak kullanılır.",
   "AccentPicker": "Uygulamanın vurgu rengini seçtiren, renk örneklerinden oluşan bir menü düğmesi. Seçim hemen uygulanır ve hatırlanır; kendi değer kipiyle sayfaya dokunmadan önizleme de yapabilir.",

@@ -121,7 +121,9 @@ export function Window(props: WindowProps): unknown {
   const rtl = (): boolean => dir() === "rtl";
   let root: HTMLElement | undefined, bar: HTMLElement | undefined;
 
-  effect(() => { const s = val(props.state); if (s) untrack(() => state.set(s)); });
+  // a persisted state wins at creation; later changes of a live `state` still apply
+  let first = !!saved?.state;
+  effect(() => { const s = val(props.state); if (first) { first = false; return; } if (s) untrack(() => state.set(s)); });
   const setState = (s: WindowState): void => { if (state.peek() === s) return; state.set(s); props.onStateChange?.(s); keep(); };
   const keep = (): void => { if (key) save(key, { geo: geo.peek(), state: state.peek() }); };
   const raise = (): void => { if (z.peek() !== front - 1) z.set(front++); };
@@ -214,7 +216,7 @@ export function Window(props: WindowProps): unknown {
   // ------------------------------------------------------------------ keyboard on the title bar
   const onKey = (e: KeyboardEvent): void => {
     if (e.target !== bar) return;
-    if (e.key === "Enter") { e.preventDefault(); toggleMax(); return; }
+    if (e.key === "Enter" && props.maximizable !== false) { e.preventDefault(); toggleMax(); return; }
     if (e.key === "Escape" && state.peek() !== "normal") { e.preventDefault(); setState("normal"); return; }
     const a = e.key.startsWith("Arrow") ? arrowStep(e, rtl()) : null;
     if (!a || props.movable === false) return;

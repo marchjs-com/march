@@ -35,7 +35,9 @@ messages("tr", {
 export type DevicePickerGroup = "all" | DeviceKind | "mine";
 export interface DevicePickerProps extends ControlProps<string> {
   /** Portrait / landscape (a signal keeps it); the picker shows its switch when given. @tr Dikey / yatay (bir sinyal tutar); verilince seçici anahtarını gösterir. */
-  landscape?: Signal<boolean> | undefined;
+  landscape?: Signal<boolean> | boolean | undefined;
+  /** Writes `landscape` back (set by `bind:landscape`). @tr `landscape` değerini geri yazar (`bind:landscape` bunu verir). */
+  setLandscape?: ((v: boolean) => void) | undefined;
   /** Offer "Fit the panel" first (its value is ""): true, or your own text. @tr Başta "Panele sığdır" seçeneği (değeri ""): true ya da kendi metnin. */
   fit?: MaybeFn<boolean | string | undefined>;
   /** The devices (default: the whole catalog and your own devices). @tr Cihazlar (varsayılan: bütün katalog ve kendi cihazların). */
@@ -64,7 +66,10 @@ const sizeText = (d: DeviceSpec, land: boolean): string => `${land ? d.height : 
  *  groups, portrait / landscape and a form for new devices. Its value is a device id ("" for "fit the panel"). */
 export function DevicePicker(props: DevicePickerProps): Element {
   const [get, set] = model<string>(props, "");
-  const land = props.landscape;
+  // landscape as a value model of its own (a signal, bind:landscape or a start value); given at all: the switch shows
+  const lp = Object.getOwnPropertyDescriptor(props, "landscape");
+  const hasLand = !!lp && (!!lp.get || lp.value !== undefined);
+  const [isLand, setLand] = model<boolean>(lp ? Object.defineProperty({ setLandscape: props.setLandscape }, "landscape", lp) : {}, false, "landscape");
   const g0 = props.group;
   const group: Signal<DevicePickerGroup> = typeof g0 === "function" ? g0 : signal<DevicePickerGroup>(g0 ?? "all");
   const q = signal("");
@@ -74,14 +79,15 @@ export function DevicePicker(props: DevicePickerProps): Element {
     const s = q().trim().toLocaleLowerCase("tr");
     if (s && !`${d.name} ${d.width}x${d.height} ${d.width} ${d.height}`.toLocaleLowerCase("tr").includes(s)) return false;
     const g = group();
-    return g === "all" || (g === "mine" ? !!d.own : (d.kind ?? "phone") === g && !d.own);
+    // the Desktop tab is "Desktop and screens", as its section
+    const k = d.kind ?? "phone";
+    return g === "all" || (g === "mine" ? !!d.own : (k === g || (g === "desktop" && k === "screen")) && !d.own);
   };
   const shown = computed(() => list().filter(match));
   const groups = (): { value: DevicePickerGroup; label: string }[] => [
     { value: "all", label: t`All` }, { value: "phone", label: t`Phones` }, { value: "tablet", label: t`Tablets` }, { value: "desktop", label: t`Desktop` },
     ...(list().some((d) => d.own) ? [{ value: "mine" as const, label: t`Mine` }] : []),
   ];
-  const isLand = (): boolean => !!land?.();
   const fitText = (): string | null => { const f = val(props.fit); return f ? (typeof f === "string" ? f : t`Fit the panel`) : null; };
   const pick = (id: string): void => set(id);
 
@@ -124,7 +130,7 @@ export function DevicePicker(props: DevicePickerProps): Element {
     h("div", { class: "m-dpick-top" },
       () => (val(props.search) === false ? null : untrack(() => h(SearchBox, { value: q, size: "sm", label: () => t`Search devices`, placeholder: () => t`Search devices`, debounce: 0 }))),
       h(Segmented, { class: "m-dpick-groups", size: "sm" as const, indicator: "slide" as const, value: group, options: groups }),
-      land ? h(Segmented, { size: "sm" as const, indicator: "slide" as const, get value() { return land!() ? "l" : "p"; }, onChange: (v: unknown) => land.set(v === "l"), options: () => [{ value: "p", label: t`Portrait` }, { value: "l", label: t`Landscape` }] }) : null,
+      hasLand ? h(Segmented, { size: "sm" as const, indicator: "slide" as const, get value() { return isLand() ? "l" : "p"; }, onChange: (v: unknown) => setLand(v === "l"), options: () => [{ value: "p", label: t`Portrait` }, { value: "l", label: t`Landscape` }] }) : null,
       // "fit the panel" and your own device sit in the top row: the list below is only devices
       () => (fitText() ? untrack(() => h(Button, { size: "sm", variant: "ghost", class: "m-dpick-fit-btn", icon: maximize, pressed: () => get() === "", onClick: () => pick("") }, fitText)) : null),
       () => (val(props.create) === false ? null : untrack(() => h(Button, { size: "sm", variant: "ghost", class: "m-dpick-add", icon: plus, pressed: making, onClick: () => making.set(!making.peek()) }, () => t`Your own device`)))),

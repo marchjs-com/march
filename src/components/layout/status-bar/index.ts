@@ -6,7 +6,8 @@ import { signal, computed, effect, untrack, onCleanup } from "../../../core/reac
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, icon, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
-import { Menu, Tooltip, type MenuItem } from "../../../ui/menu.ts";
+import { Menu, type MenuItem } from "../../../ui/menu.ts";
+import { tip as hint } from "../../overlays/tooltip/tip.ts";
 import { formatKey } from "../../../ui/key-label.ts";
 import { overflowFit } from "../../../ui/fit.ts";
 import { commandBinding } from "../../../managers/command/ui.ts";
@@ -91,13 +92,15 @@ export function StatusBar(props: StatusBarProps): Element {
     if (x.live) { let first = true; effect(() => { const v = text(); if (first) { first = false; return; } untrack(() => said.set(v)); }); }
     const cls = (): string => cx("m-sbar-item", `is-${tone()}`, b && "is-button");
     // an item is the smallest ListRow (the plain one): the icon or the tone dot leads, the text is the title; a button when it runs something
-    const row = { size: "xs" as const, class: cls, hidden: () => !isShown(i), lead: () => icon(b ? b.icon() : x.icon, "m-sbar-icon") ?? dot, title: text };
+    const row = { size: "xs" as const, class: cls, hidden: () => !isShown(i) || !!b?.hidden(), lead: () => icon(b ? b.icon() : x.icon, "m-sbar-icon") ?? dot, title: text };
     const el = b
       ? h(PlainListRow, { ...row, disabled: () => b.disabled(), "aria-description": () => val(x.title) ?? null, onClick: () => b.run() }) as Element
       : h(PlainListRow, { ...row, as: "span" }) as Element;
-    return tip() ? (h(Tooltip, { text: tip, placement: "top", children: el }) as unknown as Element) : el;
+    // the hint follows a title or shortcut that appears later (it stays silent while empty)
+    hint(el, tip);
+    return el;
   };
-  const overflow = computed((): MenuItem[] => ordered().flatMap((x, i): MenuItem[] => (isShown(i) ? [] : [{
+  const overflow = computed((): MenuItem[] => ordered().flatMap((x, i): MenuItem[] => (isShown(i) || (x.command && commandBinding({ command: x.command }).hidden()) ? [] : [{
     label: () => val(x.text) ?? (x.command ? commandBinding({ command: x.command }).label() : x.id), icon: x.icon,
     onSelect: () => (x.command || x.onSelect ? commandBinding({ command: x.command, onSelect: x.onSelect }).run() : undefined),
     disabled: !(x.command || x.onSelect),

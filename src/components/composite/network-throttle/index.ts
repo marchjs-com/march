@@ -7,7 +7,7 @@
 import "./network-throttle.css";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
-import { signal, onCleanup, untrack, type Signal } from "../../../core/reactive.ts";
+import { signal, effect, onCleanup, untrack, type Signal } from "../../../core/reactive.ts";
 import { cx, val, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
 import { track } from "../../../motion/engine/value.ts";
 import type { CallScope } from "../../../ui/call-scope.ts";
@@ -18,7 +18,7 @@ import { SectionLabel } from "../../typography/section-label/index.ts";
 import { Empty } from "../../feedback/empty/index.ts";
 import { trash } from "../../../icons/glyphs/trash.ts";
 import type { Handler } from "../../../core/util.ts";
-import { NET_PRESETS, getThrottle, setThrottle, setThrottleScope, getThrottleScope, presetOf, onThrottle, throttleRequests, clearThrottleRequests, installThrottle, throttled,
+import { NET_PRESETS, getThrottle, setThrottle, setThrottleScope, getThrottleScope, presetOf, onThrottle, throttleRequests, clearThrottleRequests, installThrottle, throttled, sameNet,
   type NetProfile, type NetPreset, type NetRequest } from "./engine.ts";
 
 export { NET_PRESETS, setThrottle, getThrottle, setThrottleScope, installThrottle, onThrottle, throttleRequests, clearThrottleRequests, throttledFetch, throttledImport, throttledLoad, throttleBypass,
@@ -27,7 +27,7 @@ export { NET_PRESETS, setThrottle, getThrottle, setThrottleScope, installThrottl
 messages("tr", {
   "Network speed": "Ağ hızı", "Your own": "Özel", "Incoming": "Gelen", "Outgoing": "Giden", "Latency": "Gecikme", "No limit": "Limit yok",
   "Offline": "Çevrimdışı", "Requests": "İstekler", "Clear the requests": "İstekleri temizle", "Nothing loaded yet": "Henüz bir şey yüklenmedi",
-  "Networks": "Ağlar",
+  "Networks": "Ağlar", "Fast 3G": "Hızlı 3G", "Slow 3G": "Yavaş 3G",
 });
 
 export interface NetworkThrottleProps {
@@ -56,10 +56,12 @@ export interface NetworkThrottleProps {
 /** "1.4 Mb/s", "400 kb/s", or "∞". */
 export const formatSpeed = (kbps: number | null | undefined): string => (kbps == null || kbps <= 0 ? "∞" : kbps >= 1000 ? `${(kbps / 1000).toFixed(kbps >= 10_000 ? 0 : 1)} Mb/s` : `${Math.round(kbps)} kb/s`);
 const formatBytes = (b: number): string => (b >= 1_000_000 ? `${(b / 1_000_000).toFixed(1)} MB` : b >= 1000 ? `${(b / 1000).toFixed(1)} kB` : `${b} B`);
-/** A short name for a network (default: the one now): the matching preset's label, or "<incoming speed> · <latency> ms" for your own settings. */
+// a built-in preset's label in the active language (your own presets show their labels as they are)
+const presetName = (p: NetPreset): string => (p.id === "offline" ? t`Offline` : NET_PRESETS.some((x) => x.label === p.label) ? t(p.label) : p.label);
+/** A short name of the network now ("Fast 3G", "1.2 Mb/s · 300 ms", "Offline", "No limit"; translated). */
 export function throttleLabel(p: NetProfile = getThrottle()): string {
   const pre = presetOf(p);
-  if (pre) return pre.id === "offline" ? t`Offline` : pre.label;
+  if (pre) return presetName(pre);
   return `${formatSpeed(p.down)} · ${p.latency ?? 0} ms`;
 }
 // the bandwidth sliders: 0–100 on a log scale from 20 kb/s to 100 Mb/s; 100 is "no limit"
@@ -81,12 +83,15 @@ export function NetworkThrottle(props: NetworkThrottleProps): Element {
     if (queued || gone) return;
     queued = setTimeout(() => {
       queued = undefined; prof.set(getThrottle()); reqs.set(throttleRequests());
+      if (props.value && !sameNet(props.value.peek(), getThrottle())) props.value.set(getThrottle());
       if (reqs.peek().some((r) => r.end == null && performance.now() - r.start < 60_000)) pull(200);
     }, ms);
   };
   onCleanup(onThrottle(() => pull(40)));
   onCleanup(() => { gone = true; clearTimeout(queued); });
-  if (props.value) { const v0 = untrack(props.value); if (throttled(v0) || throttled()) setThrottle(v0); }
+  // your signal and the window's network follow each other (a setThrottle() elsewhere reaches it through pull)
+  const value = props.value;
+  if (value) effect(() => { const v = value(); untrack(() => { if (!sameNet(v, getThrottle())) { setThrottle(v); prof.set(getThrottle()); } }); });
   const set = (p: NetProfile): void => { setThrottle(p); prof.set(getThrottle()); props.value?.set(p); props.onChange?.(p); };
   const presets = (): readonly NetPreset[] => val(props.presets) ?? NET_PRESETS;
   const current = (): NetPreset | null => presetOf(prof());
@@ -137,7 +142,7 @@ export function NetworkThrottle(props: NetworkThrottleProps): Element {
   return h("div", { class: () => cx("m-nt", throttled(prof()) && "is-on", val(props.class)), role: "group", "aria-label": () => val(props.label) ?? t`Network speed` },
     () => (val(props.gauge) === false ? null : untrack(gauge)),
     h("div", { class: "m-nt-presets", role: "group", "aria-label": () => t`Networks` },
-      () => untrack(() => [...presets().map((p) => h(Chip, { size: "sm", selected: () => current()?.id === p.id, onClick: () => set({ ...p.profile }), tone: p.profile.offline ? "danger" : "neutral" }, p.id === "offline" ? t`Offline` : p.label)),
+      () => untrack(() => [...presets().map((p) => h(Chip, { size: "sm", selected: () => current()?.id === p.id, onClick: () => set({ ...p.profile }), tone: p.profile.offline ? "danger" : "neutral" }, presetName(p))),
         h(Chip, { size: "sm", selected: () => !current(), onClick: () => { if (current()) set({ down: 2000, up: 750, latency: 150 }); } }, () => t`Your own`)])),
     () => (val(props.custom) === false ? null : untrack(custom)),
     () => (val(props.requests) === false ? null : untrack(waterfall)));

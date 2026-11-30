@@ -16,7 +16,7 @@ export const typeOf = (v: unknown): Exclude<JsonType, "integer"> =>
   v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "object" ? "object" : typeof v === "number" ? "number" : typeof v === "boolean" ? "boolean" : "string";
 
 /** Value at a path (array of keys / indexes) inside a JSON value, or undefined. */
-export const getAt = (root: unknown, p: JsonPath): unknown => p.reduce<unknown>((v, k) => (v != null && typeof v === "object" ? (v as Record<string | number, unknown>)[k] : undefined), root);
+export const getAt = (root: unknown, p: JsonPath): unknown => !Array.isArray(p) ? undefined : p.reduce<unknown>((v, k) => (v != null && typeof v === "object" ? (v as Record<string | number, unknown>)[k] : undefined), root);
 
 /** A copy of `root` with `fn(old)` at `p` (only the containers on the way are copied). */
 export function updateAt(root: unknown, p: JsonPath, fn: (old: unknown) => unknown): unknown {
@@ -30,6 +30,7 @@ export function updateAt(root: unknown, p: JsonPath, fn: (old: unknown) => unkno
 
 /** A copy of `root` without the entry at `p` (an object key, or an array element: later ones move up). */
 export function removeAt(root: unknown, p: JsonPath): unknown {
+  if (!p.length) return root;
   const parent = p.slice(0, -1), k = p[p.length - 1]!;
   return updateAt(root, parent, (c) => {
     if (Array.isArray(c)) return c.filter((_, i) => i !== k);
@@ -38,19 +39,21 @@ export function removeAt(root: unknown, p: JsonPath): unknown {
   });
 }
 
-/** Rename an object key in place (the order of the keys is kept). */
+/** Rename an object key in place (the order of the keys is kept); a key already taken (or an array index) is left as it is. */
 export function renameAt(root: unknown, p: JsonPath, to: string): unknown {
   const parent = p.slice(0, -1), from = p[p.length - 1] as string;
-  return updateAt(root, parent, (c) => Object.fromEntries(Object.entries(c as Record<string, unknown>).map(([k, v]) => [k === from ? to : k, v])));
+  return updateAt(root, parent, (c) => typeOf(c) !== "object" || (to !== from && to in (c as object)) ? c : Object.fromEntries(Object.entries(c as Record<string, unknown>).map(([k, v]) => [k === from ? to : k, v])));
 }
 
-/** A copy of `root` with `value` inserted right after the entry at `p`: in an array as the next element, in an object under `key` (required there). */
+/** Insert `value` after `p` (in an array) or after key `p` with `key` (in an object; a missing or taken key gets a free one, an unknown `p` appends). */
 export function insertAfter(root: unknown, p: JsonPath, value: unknown, key?: string): unknown {
   const parent = p.slice(0, -1), at = p[p.length - 1]!;
   return updateAt(root, parent, (c) => {
     if (Array.isArray(c)) { const n = c.slice(); n.splice((at as number) + 1, 0, value); return n; }
+    const o = c as Record<string, unknown>, name = key == null || key in o ? freeKey(o, key ?? "key") : key;
+    if (!(String(at) in o)) return { ...o, [name]: value };
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(c as Record<string, unknown>)) { out[k] = v; if (k === at) out[key!] = value; }
+    for (const [k, v] of Object.entries(o)) { out[k] = v; if (k === at) out[name] = value; }
     return out;
   });
 }

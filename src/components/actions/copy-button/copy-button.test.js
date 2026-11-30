@@ -25,6 +25,33 @@ test("CopyButton: writes the text, confirms, then resets; icon-only is named", a
   m.dispose();
 });
 
+test("CopyButton: m:color comes back after the copied colour; the reset timer leaves with the component", async () => {
+  const { mProps } = await import("../../../props/index.ts");
+  Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+  const m = mount(() => mProps(h(CopyButton, { text: "x", copiedColor: "brand-blue", duration: 15 }), { color: "brand-green" }));
+  const a = m.el.querySelector("button");
+  assert.equal(a.getAttribute("data-m-color"), "brand-green");
+  a.click();
+  await tick();
+  assert.equal(a.getAttribute("data-m-color"), "brand-blue");
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(a.textContent, "Copy");
+  assert.equal(a.getAttribute("data-m-color"), "brand-green", "the caller's colour, not none");
+  // a copy right before the component goes away: its timer is cleared with it
+  const set = globalThis.setTimeout, clear = globalThis.clearTimeout, pending = new Set();
+  globalThis.setTimeout = (fn, ms) => { const id = set(() => { pending.delete(id); fn(); }, ms); pending.add(id); return id; };
+  globalThis.clearTimeout = (id) => { pending.delete(id); clear(id); };
+  try {
+    const n = mount(() => h(CopyButton, { text: "x", duration: 5000 }));
+    n.el.querySelector("button").click();
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(pending.size, 1, "the reset timer runs");
+    n.dispose();
+    assert.equal(pending.size, 0, "cleared on dispose");
+  } finally { globalThis.setTimeout = set; globalThis.clearTimeout = clear; }
+  m.dispose();
+});
+
 test("CopyButton: your own texts, icons, colour; the failure toast can be turned off", async () => {
   Object.defineProperty(globalThis.navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
   const m = mount(() => [

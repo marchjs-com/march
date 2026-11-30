@@ -30,6 +30,21 @@ test("Tree: ARIA, expand / collapse with keys and clicks, selection", () => {
   m.dispose();
 });
 
+test("Tree: nodes and label are live; open branches stay open, one item keeps the tab stop", async () => {
+  const nodes = signal([{ id: "a", label: "A", children: [{ id: "a1", label: "A1" }] }]), label = signal("Files");
+  const m = mount(() => h(Tree, { get nodes() { return nodes(); }, get label() { return label(); }, expanded: ["a"] }));
+  const tree = m.el.querySelector("[role=tree]");
+  assert.equal(tree.getAttribute("aria-label"), "Files");
+  nodes.set([...nodes(), { id: "b", label: "B" }]);
+  label.set("Docs");
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual([...tree.querySelectorAll(".m-tree-label")].map((x) => x.textContent), ["A", "A1", "B"]);
+  assert.equal(tree.querySelector(".m-tree-li").getAttribute("aria-expanded"), "true");
+  assert.equal(tree.getAttribute("aria-label"), "Docs");
+  assert.equal([...tree.querySelectorAll(".m-tree-li")].filter((x) => x.tabIndex === 0).length, 1, [...tree.querySelectorAll(".m-tree-li")].map((x) => x.tabIndex).join());
+  m.dispose();
+});
+
 test("Tree: no chevron, own chevron that follows open, selection colour", () => {
   const nodes = [{ id: "a", label: "a", children: [{ id: "a1", label: "a1" }] }];
   const m = mount(() => [mProps(h(Tree, { nodes, chevron: false }), { color: "brand-purple" }), h(Tree, { nodes, chevron: (_n, open) => h("b", {}, () => (open() ? "-" : "+")) }), h(Tree, { nodes })]);

@@ -122,3 +122,10 @@ test("DotMatrix: every prop is reactive after mount", () => {
   scroll.set(false); assert.ok(!root.classList.contains("is-scrolling"));
   dispose();
 });
+
+test("glyphOf: a text of several characters (or none) is not a substring of the extra font", () => {
+  const box = [0x7f, 0x41, 0x41, 0x41, 0x7f];
+  assert.deepEqual(glyphOf("ÇĞ"), box);
+  assert.deepEqual(glyphOf(""), box);
+  assert.notDeepEqual(glyphOf("Ç"), box, "one extra character still has its glyph");
+});

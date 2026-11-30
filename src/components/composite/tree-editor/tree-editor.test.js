@@ -29,6 +29,16 @@ test("json-path: pointers, immutable updates, rename keeps order, conversions", 
   assert.deepEqual(J.convert("x", "object"), { value: "x" });
 });
 
+test("json-path: edge cases keep values (rename onto a taken key, insert with a taken / missing key, root paths)", () => {
+  assert.deepEqual(J.renameAt({ a: 1, b: 2 }, ["a"], "b"), { a: 1, b: 2 }, "renaming onto a taken key changes nothing");
+  assert.deepEqual(J.renameAt([1, 2], [0], "x"), [1, 2], "an array index is not renamed");
+  assert.deepEqual(J.insertAfter({ a: 1, b: 2 }, ["a"], 9, "b"), { a: 1, b2: 9, b: 2 }, "a taken key gets a free name");
+  assert.deepEqual(J.insertAfter({ a: 1 }, ["a"], 9), { a: 1, key: 9 }, "no key: a free one");
+  assert.deepEqual(J.insertAfter({ a: 1 }, ["zz"], 9, "n"), { a: 1, n: 9 }, "an unknown anchor appends");
+  assert.deepEqual(J.removeAt({ a: 1 }, []), { a: 1 }, "the root is not an entry");
+  assert.equal(J.getAt({ a: 1 }, "a"), undefined, "a non-array path does not throw");
+});
+
 test("json-path: schema subset reports problems with their paths", () => {
   const schema = { type: "object", required: ["name", "port"], additionalProperties: false, properties: {
     name: { type: "string", minLength: 1 }, port: { type: "integer", minimum: 1, maximum: 65535 },

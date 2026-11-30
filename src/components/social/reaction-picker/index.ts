@@ -2,6 +2,7 @@
 // motion engine), the picked one sits on a soft accent circle, hovering lifts an emoji, and arrow keys move between
 // them (mirrored in RTL). The same piece is the composer's emoji panel (layout="grid").
 import { h } from "../../../dom/h.ts";
+import { untrack } from "../../../core/reactive.ts";
 import { t } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { plus } from "../../../icons/glyphs/plus.ts";
@@ -69,9 +70,10 @@ export function ReactionPicker(props: ReactionPickerProps): Element {
     },
   }, () => {
     const list = val(props.emojis) ?? (val(props.layout) === "grid" ? EMOJI_SET : QUICK_REACTIONS);
-    const sel = val(props.selected);
+    // the buttons stay when the selection changes (focus kept): only their pressed state follows it
+    const sel = untrack(() => val(props.selected)), on = (e: string): boolean => val(props.selected) === e;
     const btns = list.map((e, i) => h("button", {
-      type: "button", class: cx("m-react-e", sel === e && "is-on"), "aria-pressed": sel === e ? "true" : "false", "aria-label": props.emojiLabel ? props.emojiLabel(e) : e,
+      type: "button", class: () => cx("m-react-e", on(e) && "is-on"), "aria-pressed": () => (on(e) ? "true" : "false"), "aria-label": props.emojiLabel ? props.emojiLabel(e) : e,
       tabindex: i === Math.max(0, list.indexOf(sel ?? "")) ? "0" : "-1", onClick: () => props.onPick(e),
     }, h("span", { "aria-hidden": "true" }, e)));
     if (props.onMore && val(props.layout) !== "grid") btns.push(h(IconButton, { class: "m-react-more", size: "sm", shape: "round", tabindex: "-1", icon: props.moreIcon ?? plus, label: () => val(props.moreLabel) ?? t`More emoji`, onClick: () => props.onMore?.() }) as HTMLButtonElement);

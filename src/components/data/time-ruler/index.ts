@@ -7,7 +7,6 @@ import { computed, untrack, onCleanup, getOwner } from "../../../core/reactive.t
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, clamp, isRtl, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import { track, arrowStep } from "../../../behaviors/drag/index.ts";
 import { frame } from "../../../motion/env.ts";
 import tr from "./tr.ts";

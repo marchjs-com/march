@@ -10,7 +10,6 @@ import { signal, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
-import { model } from "../../../forms/util.ts";
 import { observeSize } from "../../../ui/observe.ts";
 import { type ColorToken } from "../../../theme/colors.ts";
 import type { Handler } from "../../../core/util.ts";
@@ -72,7 +71,8 @@ const MARKS = ["data-m-xv", "data-m-xv-id", "data-m-xv-through", "data-m-xv-on"]
 /** Takes its content apart like an exploded drawing: the same elements tilt and rise as labelled plates (`parts`), or
  *  one element opens into its shadow, surface, content and focus ring; pressing a plate while apart calls onPick. */
 export function ExplodedView(props: ExplodedViewProps): Element {
-  const [isOpen] = model<boolean>(props, false, "open");
+  // read only (nothing inside changes it): a signal, a live getter (bind:open) or an accessor
+  const isOpen = (): boolean => !!val(props.open);
   const tags = signal<Tag[]>([]), ghosts = signal<Ghost[]>([]), scale = signal(1);
   // the room the tilted stack takes, as margins around the (unchanged) layout box: [block start, block end, inline]
   const room = signal<[number, number, number]>([0, 0, 0]);

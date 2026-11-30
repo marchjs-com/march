@@ -85,16 +85,19 @@ export function spriteFrames(s: LedSprite): LedFrame[] {
 
 /** A sprite by name (built-in or registered), or the sprite itself. @tr Ada göre (hazır ya da kayıtlı) bir çizim ya da çizimin kendisi. */
 export const spriteOf = (x: string | LedSprite | null | undefined): LedSprite | null =>
-  !x ? null : typeof x === "string" ? (LED_SPRITES[x] ?? null) : Array.isArray(x.frames) ? x : null;
+  !x ? null : typeof x === "string" ? (LED_SPRITES[x] ?? null) : Array.isArray(x.frames) && x.frames.length ? x : null;
 
 /** Add (or replace) a named sprite, usable as `:name:` in any LED text. @tr Adlı bir çizim ekler (ya da değiştirir); her LED metninde `:ad:` olarak kullanılır. */
-export function defineSprite(name: string, sprite: LedSprite): void { LED_SPRITES[name] = sprite; }
+export function defineSprite(name: string, sprite: LedSprite): void {
+  if (!(name in LED_SPRITES)) LED_SPRITE_NAMES.push(name);
+  LED_SPRITES[name] = sprite;
+}
 
 /** The frame of a sprite at a time in ms (an animated sprite loops at its fps). @tr Bir çizimin ms cinsinden bir andaki karesi (hareketli çizim kendi fps'iyle döner). */
-export function spriteAt(s: LedSprite, ms: number): LedFrame {
+export function spriteAt(s: LedSprite, ms: number, fps = s.fps ?? 4): LedFrame {
   const f = spriteFrames(s), n = f.length;
   if (n <= 1) return f[0]!;
-  const k = Math.floor((ms / 1000) * (s.fps ?? 4));
+  const k = Math.floor((ms / 1000) * fps);
   return f[s.loop === false ? Math.min(n - 1, k) : ((k % n) + n) % n]!;
 }
 
@@ -102,7 +105,7 @@ export function spriteAt(s: LedSprite, ms: number): LedFrame {
 export function parseLedJson(text: string): LedSprite | null {
   try {
     const x = JSON.parse(text) as LedSprite;
-    if (!x || !Array.isArray(x.frames) || !x.frames.every((f) => Array.isArray(f) && f.every((r) => typeof r === "string"))) return null;
+    if (!x || !Array.isArray(x.frames) || !x.frames.length || !x.frames.every((f) => Array.isArray(f) && f.every((r) => typeof r === "string"))) return null;
     return x;
   } catch { return null; }
 }

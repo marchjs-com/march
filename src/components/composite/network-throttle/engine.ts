@@ -13,14 +13,14 @@ export type NetKind = "fetch" | "xhr" | "module" | "chunk";
 export interface NetRequest { id: number; url: string; method: string; kind: NetKind; start: number; sent?: number; first?: number; end?: number; bytes: number; up: number; status?: number | string; error?: boolean }
 export interface NetPreset { id: string; label: string; profile: NetProfile }
 
-/** The ready-made networks of NetworkThrottle (no limit, Wi-Fi, 4G, fast 3G, slow 3G, offline), as `{ id, label, profile }`; `profile` can be passed to `setThrottle`. */
+/** The ready-made networks (as the browsers' developer tools name them; English labels, NetworkThrottle translates them). */
 export const NET_PRESETS: readonly NetPreset[] = [
-  { id: "none", label: "Kısıtsız", profile: {} },
+  { id: "none", label: "No limit", profile: {} },
   { id: "wifi", label: "Wi-Fi", profile: { down: 30000, up: 15000, latency: 2 } },
   { id: "4g", label: "4G", profile: { down: 9000, up: 1500, latency: 60 } },
-  { id: "fast3g", label: "Hızlı 3G", profile: { down: 1440, up: 675, latency: 563 } },
-  { id: "slow3g", label: "Yavaş 3G", profile: { down: 400, up: 400, latency: 2000 } },
-  { id: "offline", label: "Çevrimdışı", profile: { offline: true } },
+  { id: "fast3g", label: "Fast 3G", profile: { down: 1440, up: 675, latency: 563 } },
+  { id: "slow3g", label: "Slow 3G", profile: { down: 400, up: 400, latency: 2000 } },
+  { id: "offline", label: "Offline", profile: { offline: true } },
 ];
 
 interface State {
@@ -42,8 +42,10 @@ export const getThrottleScope = (): CallScope | null => S.scope;
 /** Limit it to the calls in a scope (null: every call of the page). */
 export function setThrottleScope(scope: CallScope | null): void { S.scope = scope; }
 /** The preset the network matches (or null: your own). */
-export const presetOf = (p: NetProfile = S.profile): NetPreset | null =>
-  NET_PRESETS.find((x) => !!x.profile.offline === !!p.offline && (x.profile.down ?? null) === (p.down ?? null) && (x.profile.up ?? null) === (p.up ?? null) && (x.profile.latency ?? 0) === (p.latency ?? 0)) ?? null;
+export const presetOf = (p: NetProfile = S.profile): NetPreset | null => NET_PRESETS.find((x) => sameNet(x.profile, p)) ?? null;
+/** Do two profiles describe the same network? */
+export const sameNet = (a: NetProfile, b: NetProfile): boolean =>
+  !!a.offline === !!b.offline && (a.down ?? null) === (b.down ?? null) && (a.up ?? null) === (b.up ?? null) && (a.latency ?? 0) === (b.latency ?? 0);
 /** The requests seen (newest last; at most 60). */
 export const throttleRequests = (): readonly NetRequest[] => S.requests;
 /** Forget the requests seen. */
@@ -133,7 +135,7 @@ export async function throttledImport(url: string): Promise<unknown> {
 }
 /** A loader for setLoadRunner (march/lazy): a chunk waits as a request of ~`bytes` would. */
 export function throttledLoad<T>(fn: () => Promise<T>, info: { key?: string; kind?: string } = {}, bytes = 24_000): Promise<T> {
-  if (S.bypass || !throttled()) return fn();
+  if (!throttles()) return fn();
   const rec = record({ url: info.key ?? "chunk", method: "GET", kind: "chunk" });
   return throttleWait()
     .then(() => { rec.sent = rec.first = performance.now(); return sleep(timeFor(bytes, S.profile.down)); })

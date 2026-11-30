@@ -57,3 +57,15 @@ test("CodeInput: the separator can go or be replaced; box names and the pop are 
   assert.equal(def.el.querySelector("input").getAttribute("aria-label"), "Character 1 of 4");
   def.dispose();
 });
+
+test("CodeInput: aria-label names the group; name and required reach a native form", () => {
+  const v = signal("12");
+  const { el } = mount(() => h(CodeInput, { "bind:value": v, length: 4, name: "otp", required: true, "aria-label": "Verification code" }));
+  assert.equal(el.querySelector("[role=group]").getAttribute("aria-label"), "Verification code");
+  const hidden = el.querySelector("input[type=hidden]");
+  assert.equal(hidden.getAttribute("name"), "otp");
+  assert.equal(hidden.value, "12");
+  v.set("1234");
+  assert.equal(hidden.value, "1234");
+  assert.ok(el.querySelectorAll(".m-otp-box").every((b) => b.hasAttribute("required")));
+});

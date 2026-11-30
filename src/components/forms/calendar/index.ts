@@ -9,6 +9,7 @@ import { isRtl, type Handler } from "../../../core/util.ts";
 import { colorAttr } from "../../../theme/colors.ts";
 import { utcDate as utc, isIso, todayIso, addMonths, firstDayOf, monthGrid, weekdayNames, dateFormat as dtf, type IsoDate } from "../../../core/date.ts";
 import { dayGridKey } from "../../../ui/date-grid.ts";
+import { locked } from "../../../ui/behave.ts";
 import { PeriodNav } from "../../navigation/period-nav/index.ts";
 import type { IconProp } from "../../../icons/types.ts";
 export type { IsoDate };
@@ -65,13 +66,14 @@ export function Calendar(props: CalendarProps): unknown {
   const loc = () => props.locale ?? locale();
   const focus = signal(clampIso(isIso(untrack(get)) ? untrack(get)! : props.initial ?? todayIso(), props.min, props.max));
   const titleId = uid("m-cal");
-  let moveFocus = false, shown: string | null = null;
+  let moveFocus = false, shown: string | null = null, drawn: CalendarProps["renderDay"];
   const disabled = (iso: string) => (props.min && iso < props.min) || (props.max && iso > props.max) || !!props.isDisabled?.(iso);
   const title = h("div", { class: "m-cal-title", id: titleId, "aria-live": "polite" });
   const head = h("div", { role: "row", class: "m-cal-row m-cal-head" });
   const body = h("div", { class: "m-cal-body" });
   const go = (iso: string, keyboard: boolean) => { moveFocus = keyboard; focus.set(clampIso(iso, props.min, props.max)); };
-  const pick = (iso: string) => { if (disabled(iso)) return; set(iso); props.onPick?.(iso); };
+  // disabled / readonly: the month can still be browsed, no day is picked
+  const pick = (iso: string) => { if (locked(props) || disabled(iso)) return; set(iso); props.onPick?.(iso); };
   const onKeyDown = (e: KeyboardEvent) => {
     const f = focus.peek(), k = e.key;
     // right to left the columns are mirrored: ← moves to the next day
@@ -84,33 +86,34 @@ export function Calendar(props: CalendarProps): unknown {
   effect(() => { const v = get(); untrack(() => { if (isIso(v) && v.slice(0, 7) !== focus.peek().slice(0, 7)) focus.set(clampIso(v, props.min, props.max)); }); });
   const grid = h("div", {
     role: "grid", class: "m-cal-grid", "aria-labelledby": titleId, onKeyDown,
+    "aria-disabled": () => (props.disabled ? "true" : null), "aria-readonly": () => (props.readonly ? "true" : null),
     onClick: (e: MouseEvent) => { const b = (e.target as Element).closest?.("[data-date]"); if (b) { focus.set(b.getAttribute("data-date")!); pick(b.getAttribute("data-date")!); } },
   }, props.weekdays === false ? null : head, body);
   effect(() => {
-    const f = focus(), sel = get(), l = loc(), fd = props.firstDay ?? firstDayOf(l), lo = props.min, hi = props.max, from = props.rangeFrom, to = props.rangeTo, today = todayIso();
+    const f = focus(), sel = get(), l = loc(), fd = props.firstDay ?? firstDayOf(l), from = props.rangeFrom, to = props.rangeTo, today = todayIso();
+    // read here, not untracked: a new renderDay redraws the days, a signal read by isDisabled updates them
+    const rd = props.renderDay, days = monthGrid(f, fd), offs = new Set(days.filter(disabled));
     untrack(() => {
       const key = `${f.slice(0, 7)}|${l}|${fd}`;
-      if (key !== shown) {
-        shown = key;
+      if (key !== shown || rd !== drawn) {
+        shown = key; drawn = rd;
         title.textContent = dtf(l, { month: "long", year: "numeric" }).format(utc(`${f.slice(0, 7)}-01`));
         const wl = dtf(l, { weekday: "long" }), long = weekdayNames(l, fd, "long");
         head.replaceChildren(...weekdayNames(l, fd, "short").map((name, i) => h("span", { role: "columnheader", class: "m-cal-wd", title: long[i] }, name)));
-        const days = monthGrid(f, fd);
         const rows: Element[] = [];
         for (let r = 0; r < 6; r++) {
           rows.push(h("div", { role: "row", class: "m-cal-row" }, Array.from({ length: 7 }, (_, c) => {
             const iso = days[r * 7 + c]!;
-            return h("button", { type: "button", role: "gridcell", class: cx("m-cal-day", iso.slice(0, 7) !== f.slice(0, 7) && "m-cal-out"), "data-date": iso, "aria-label": wl.format(utc(iso)) + " " + dtf(l, { dateStyle: "long" }).format(utc(iso)) }, props.renderDay ? props.renderDay(iso, +iso.slice(8)) : String(+iso.slice(8)));
+            return h("button", { type: "button", role: "gridcell", class: cx("m-cal-day", iso.slice(0, 7) !== f.slice(0, 7) && "m-cal-out"), "data-date": iso, "aria-label": wl.format(utc(iso)) + " " + dtf(l, { dateStyle: "long" }).format(utc(iso)) }, rd ? rd(iso, +iso.slice(8)) : String(+iso.slice(8)));
           })));
         }
         body.replaceChildren(...rows);
       }
       for (const b of body.querySelectorAll("[data-date]")) {
         const iso = b.getAttribute("data-date")!;
-        const off = (lo && iso < lo) || (hi && iso > hi) || !!props.isDisabled?.(iso);
         b.setAttribute("tabindex", iso === f ? "0" : "-1");
         b.setAttribute("aria-selected", String(iso === sel || iso === from || iso === to));
-        if (off) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+        if (offs.has(iso)) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
         if (iso === today) b.setAttribute("aria-current", "date"); else b.removeAttribute("aria-current");
         b.classList.toggle("m-cal-focus", iso === f);
         b.classList.toggle("m-cal-range", !!(from && to && iso > from && iso < to));

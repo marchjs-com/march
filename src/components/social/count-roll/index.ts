@@ -43,9 +43,11 @@ export function CountRoll(props: CountRollProps): Element {
     h("span", { class: "m-roll-vis", "aria-hidden": "true", ref: (x: HTMLElement) => { box = x; } }),
     h("span", { class: "m-sr-only" }, () => { const n = val(props.value); return n == null || (n === 0 && val(props.hideZero)) ? "" : props.spoken ? props.spoken(n) : formatCount(n, "full"); })) as HTMLElement;
   effect(() => {
-    const n = Number(val(props.value) ?? 0);
+    const v = val(props.value), n = Number(v ?? 0);
     val(props.format); val(props.hideZero); locale(); // a new format or language redraws the same value
     untrack(() => {
+      // no value: nothing shown (as nothing is spoken); the first value after it is drawn, not rolled
+      if (v == null) { if (shown !== "") drawDigits(box, ""); prev = null; shown = ""; return; }
       const next = text(n);
       // first paint, a detached box, `roll={false}` (or reduced motion) or a new format of the same value: draw; a new value: roll
       if (prev === null || !box.isConnected || still(props.roll) || n === prev) { if (prev === null || shown !== next) drawDigits(box, next); }

@@ -3,6 +3,7 @@ import "./error-box.css";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { errorText } from "../../../ui/format.ts";
 import { Alert } from "../alert/index.ts";
 import { Button } from "../../actions/button/index.ts";
 
@@ -28,8 +29,7 @@ export interface ErrorBoxProps {
 export function ErrorBox(props: ErrorBoxProps): Element {
   const msg = (): string => {
     const e = val(props.error) ?? val(props.message);
-    const m = e != null && typeof e === "object" ? (e as { message?: unknown }).message : undefined;
-    return (m as string | undefined) ?? (e != null ? String(e) : t`Something went wrong.`);
+    return (e != null && errorText(e)) || t`Something went wrong.`;
   };
   // an Alert in the danger tone without the icon: title, the message, Retry below; never dismissed, so the node is drawn once
   return (h(Alert, {

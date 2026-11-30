@@ -78,7 +78,7 @@ interface Item { id: string; file: File; url: string | null; status: Signal<Stat
 /**
  * A drop zone and file chooser that checks type, size and count, lists the chosen files with previews, and can upload
  * each file with progress and cancel. The value is the File (File[] with `multiple`), or with an `upload` function the
- * results it resolves with (a URL, an id).
+ * results it resolves with (a URL, an id). `onError(message, file)` is called for rejected files and failed uploads.
  */
 export function FileUpload<R = unknown>(props: FileUploadProps<R>): unknown {
   const multi = !!props.multiple;
@@ -112,7 +112,8 @@ export function FileUpload<R = unknown>(props: FileUploadProps<R>): unknown {
       it.result = res; it.progress.set(1); it.status.set("done"); emit();
     }, (err: unknown) => {
       if (ctrl.signal.aborted) return;
-      it.status.set("error"); it.error.set(errorText(err));
+      const msg = errorText(err);
+      it.status.set("error"); it.error.set(msg); props.onError?.(msg, it.file);
     });
   };
   const add = (files: File[]) => {

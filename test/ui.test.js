@@ -61,7 +61,7 @@ test("askReason enforces min length; purposes variant returns { category, text }
   input(top().querySelector("textarea"), "customer asked");
   top().querySelector("[data-ok]").click();
   assert.equal(U.openDialogs(), 1, "purpose required");
-  sel.value = "1"; // the list is a <Select>: an option's value is its index ("audit" is the second purpose)
+  sel.value = "audit"; // the list is a <Select>: an option's value is the purpose's value
   sel.dispatchEvent(new Event("change", { bubbles: true }));
   top().querySelector("[data-ok]").click();
   assert.deepEqual(await p, { category: "audit", text: "customer asked" });

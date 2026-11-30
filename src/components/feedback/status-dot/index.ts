@@ -4,7 +4,6 @@
 import "./status-dot.css";
 import { h } from "../../../dom/h.ts";
 import { cx, val, rest, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 
 /** Meaning of a StatusDot. */
 export type StatusDotTone = "neutral" | "primary" | "info" | "success" | "warn" | "danger";

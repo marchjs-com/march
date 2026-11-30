@@ -86,3 +86,14 @@ test("Compass: later values (getters) for mode, readout, size and color take eff
   assert.equal(el.querySelector(".m-compass").getAttribute("data-m-color"), "info");
   dispose();
 });
+
+test("Compass: parts are live (a getter turns parts on and off)", async () => {
+  const parts = signal({ lubber: false, glass: false });
+  const [el, dispose] = mount(() => h(Compass, { heading: 0, motion: false, get parts() { return parts(); } }));
+  for (const c of ["m-compass-lubber", "m-gauge-glass"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  parts.set({ readout: false });
+  await new Promise((r) => setTimeout(r, 0));
+  for (const c of ["m-compass-lubber", "m-gauge-glass"]) assert.ok(el.querySelector(`.${c}`), c);
+  for (const c of ["m-compass-readout"]) assert.equal(el.querySelector(`.${c}`), null, c);
+  dispose();
+});

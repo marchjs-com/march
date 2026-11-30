@@ -23,9 +23,10 @@ export interface ChoicePickerProps<T = unknown> extends ControlProps<T | null> {
 /** Labels longer than this in total do not fit a segmented row on a phone. */
 const SEGMENTED_CHARS = 42;
 
-/** The look ChoicePicker gives these normalised options (`{ value, label, preview? }`): a forced `kind` is returned as is; "auto" picks combobox (10+), cards (any preview), segmented (≤ 6 short labels) or chips. */
-export function pickerKind(options: readonly Option[], kind: PickerKind | "auto" = "auto"): PickerKind {
+/** The look `kind: "auto"` gives these options (bare values, option objects or a comma-separated text). */
+export function pickerKind(list: OptionsProp, kind: PickerKind | "auto" = "auto"): PickerKind {
   if (kind !== "auto") return kind;
+  const options = normOptions(list);
   if (options.length >= 10) return "combobox";
   if (options.some((o) => o["preview"] != null)) return "cards";
   if (options.length <= 6 && options.reduce((n, o) => n + o.label.length, 0) <= SEGMENTED_CHARS) return "segmented";

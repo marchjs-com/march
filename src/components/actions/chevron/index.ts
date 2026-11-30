@@ -1,4 +1,4 @@
-// Chevron (march/actions): the small arrow that turns when something opens (accordion, disclosure, tree row,
+// Chevron (march/ui): the small arrow that turns when something opens (accordion, disclosure, tree row,
 // grouped table row, select). It points to `direction` while closed and turns when `open`: end → down, start → down,
 // down → up, up → down; right-to-left pages mirror end / start. Without `open` it follows the nearest ancestor that
 // carries the state (`aria-expanded`, or the `<summary>` of an open `<details>`), so a trigger button needs no wiring.
