@@ -34,6 +34,15 @@ test("AudioReactive: writes the five variables on itself per reading, with gain;
   dispose();
 });
 
+test("AudioReactive: the caller's style is kept next to its own intensity variable", () => {
+  const [root, dispose] = mount(() => h(AudioReactive, { source: 0.5, intensity: 1.5, style: { color: "red", "--x": "1" } }));
+  const el = root.querySelector(".m-ar");
+  assert.equal(el.style.getPropertyValue("color"), "red");
+  assert.equal(v(el, "--x"), "1");
+  assert.equal(v(el, "--m-ar-k"), "1.5");
+  dispose();
+});
+
 test("AudioReactive: vars picks and renames; motion off writes zeros; a shared source feeds several", () => {
   const level = signal(0.6);
   const src = audioSource(() => level(), { smoothing: 0 });

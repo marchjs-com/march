@@ -5,6 +5,7 @@ const { document } = installDom({ url: "http://localhost/" });
 const { h, render, setLocale } = await import("../../../index.ts");
 const { PixelFont } = await import("./index.ts");
 const { layoutText, wrapText, textWidth, textParts, hasGlyph, spokenText } = await import("./font.ts");
+const { defineSprite } = await import("../pixel-sprite/sprites.ts");
 
 setLocale("en");
 const mount = (view) => { const el = document.createElement("div"); document.body.appendChild(el); return [el, render(view, el)]; };
@@ -44,7 +45,14 @@ test("PixelFont wrap: lines fit, long words are cut", () => {
   assert.ok(lines.length > 1);
   for (const l of lines) assert.ok(textWidth(l) <= 30, l);
   for (const l of wrapText("ÇOKUZUNBİRSÖZCÜK", 20)) assert.ok(textWidth(l) <= 20, l);
+  // a single glyph wider than the screen gets a line of its own (no endless loop)
+  assert.deepEqual(wrapText("M", 3), ["M"]);
+  assert.deepEqual(wrapText("MM", 3), ["M", "M"]);
   assert.equal(spokenText("Hi :heart:  :thumbs-up:"), "Hi heart thumbs up");
+  // an own sprite with capitals or "_" in its name is a token too; an unknown token stays text, on screen and spoken
+  defineSprite("My_Logo", { frames: [["#"]] });
+  assert.deepEqual(textParts("a:My_Logo:").map((p) => p.emoji), [false, true]);
+  assert.equal(spokenText(":My_Logo: :nope:"), "My Logo :nope:");
 });
 
 test("PixelFont: a screen as wide as the text plus a margin, spoken text, fixed cols", () => {

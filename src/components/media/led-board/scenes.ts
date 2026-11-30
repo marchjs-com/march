@@ -241,7 +241,7 @@ function countdownText(to: LedScene["countdown"], done: string | undefined): str
   const left = Math.ceil((end - Date.now()) / 1000);
   if (!Number.isFinite(left) || left <= 0) return done ?? "00:00";
   const d = Math.floor(left / 86400), hh = Math.floor((left % 86400) / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
-  return d ? `${d}g ${pad2(hh)}:${pad2(mm)}` : hh ? `${hh}:${pad2(mm)}:${pad2(ss)}` : `${pad2(mm)}:${pad2(ss)}`;
+  return d ? `${t`${d}d`} ${pad2(hh)}:${pad2(mm)}` : hh ? `${hh}:${pad2(mm)}:${pad2(ss)}` : `${pad2(mm)}:${pad2(ss)}`;
 }
 
 /** Make a scene drawable on a board with the options `env`. */
