@@ -488,7 +488,7 @@
    "paths": [
     "src/components/landing/horizontal-scroll"
    ],
-   "hash": "3e518e203cc62cd5e4a69c28d66bc4c2"
+   "hash": "4d4f5cfc8a81d65af3d8d04333153749"
   },
   "IconButton": {
    "frozen": "2026-11-20",
@@ -971,7 +971,7 @@
    "paths": [
     "src/components/landing/scroll-story"
    ],
-   "hash": "c23a2166572290c237b600ea5621c416"
+   "hash": "0695dfd7913b9cb5339280f231aa2624"
   },
   "ScrollToTop": {
    "frozen": "2026-11-20",
@@ -6004,6 +6004,18 @@
    "name": "Reveal",
    "what": "refresh",
    "reason": "Flat rule moved to the lazy flat sheet: reveal.css is back to its earlier text"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "HorizontalScroll",
+   "what": "refresh",
+   "reason": "flatLayout now comes from the flat module (motion/engine/flat.ts), not prefs"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ScrollStory",
+   "what": "refresh",
+   "reason": "flatLayout now comes from the flat module (motion/engine/flat.ts), not prefs"
   }
  ]
 }

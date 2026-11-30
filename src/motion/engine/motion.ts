@@ -3,8 +3,8 @@
 //   motion.config({ speed: 0.5 })   motion.pauseAll()   motion.resumeAll()   motion.config({ reduce: "reduce" })
 //   motion.config({ slowMo: 0.1 })  (debug)            motion.config({ character: "calm" })   (themes)
 import { configure, settings, settingsNow, resetSettings, isPaused, pausedNow, setPaused, CHARACTERS, type Character, type MotionSettings } from "./config.ts";
-import { reducedMotion, reducedNow, flatLayout } from "./prefs.ts";
-import { flatNow, setFlat } from "./flat.ts";
+import { reducedMotion, reducedNow } from "./prefs.ts";
+import { flatLayout, flatNow, setFlat } from "./flat.ts";
 import { installCssControl } from "./css-control.ts";
 import { defineEasing, type EaseInput } from "./ease.ts";
 import { keyframes, preset, type Timing } from "./keyframes.ts";

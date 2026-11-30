@@ -8,7 +8,8 @@ import { signal, effect, untrack } from "../../../core/reactive.ts";
 import { cx, val, setStyle, clamp, isRtl, type ClassProp } from "../../../ui/util.ts";
 import { owned, observeSize, whenMedia } from "../../../ui/observe.ts";
 import { Progress } from "../../feedback/progress/index.ts";
-import { reducedMotion, flatLayout } from "../../../motion/engine/prefs.ts";
+import { reducedMotion } from "../../../motion/engine/prefs.ts";
+import { flatLayout } from "../../../motion/engine/flat.ts";
 import { onScrollProgress } from "../../../motion/scroll-fx.ts";
 
 export interface HorizontalScrollProps {

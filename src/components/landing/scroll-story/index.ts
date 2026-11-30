@@ -12,7 +12,7 @@ import { owned, observeSize } from "../../../ui/observe.ts";
 import { swapTransition } from "../../../motion/engine/swap.ts";
 import { PageDots } from "../../navigation/page-dots/index.ts";
 import { onScrollProgress } from "../../../motion/scroll-fx.ts";
-import { flatLayout } from "../../../motion/engine/prefs.ts";
+import { flatLayout } from "../../../motion/engine/flat.ts";
 import type { Handler } from "../../../core/util.ts";
 
 export interface StoryStep {
