@@ -11,6 +11,7 @@ import type { TypeScriptService, CodeProblem, CodeInlay } from "./ts.ts";
 import { COLOR_TOKENS } from "../../../theme/colors.ts";
 import { snippetRows, MARCH_SNIPPETS, type CodeSnippet } from "./snippets.ts";
 import { applyEdits } from "../code-editor/assist.ts";
+import { formatterFor } from "./format.ts";
 
 const JSX_OR_SCRIPT = /\.(m?[jt]sx?)$/i;
 
@@ -118,13 +119,15 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
           const errors = (): number => problems().filter((p) => p.error).length;
           // Ctrl+S with formatOnSave / organizeOnSave: the imports sorted (unused ones out) and the file formatted first,
           // as one change of the text (Ctrl+Z takes it back)
+          // CSS, JSON, HTML, Markdown: their own formatter (format.ts); code: TypeScript's
+          const local = formatterFor(file.path)
           const tidy = async (): Promise<void> => {
-            if (!ts || !file.set || (!o.formatOnSave && !o.organizeOnSave)) return;
+            if (!file.set || (!o.formatOnSave && !o.organizeOnSave) || (!ts && !local)) return;
             let text = file.text();
             const start = text;
             try {
-              if (o.organizeOnSave) { const e = await ts.organize(file.path, text); if (e?.length) text = applyEdits(text, e, 0).value; }
-              if (o.formatOnSave) { const e = await ts.format(file.path, text, 2); if (e?.length) text = applyEdits(text, e, 0).value; }
+              if (o.organizeOnSave && ts && !local) { const e = await ts.organize(file.path, text); if (e?.length) text = applyEdits(text, e, 0).value; }
+              if (o.formatOnSave) { const e = local ? local(text) : await ts!.format(file.path, text, 2); if (e?.length) text = applyEdits(text, e, 0).value; }
             } catch { return; }
             if (text !== start && file.text() === start) file.set(text);
           };
@@ -186,6 +189,8 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
           return h(CodeEditor, {
             class: "m-app-code", get value() { return file.text(); }, onChange: (text: string) => file.set?.(text), readonly: !file.set,
             lang: codeLang(file.path), label: file.path, multiline: true, complete, suggest: "ghost", moreShortcuts: appKeys,
+            // Shift+Alt+F and the foot line's button: a formatter for every kind of file it has one for
+            ...(local && !ts ? { format: local } : {}),
             // the row picked out: TypeScript's definition (March's rows bring their own); in a call: its signature
             ...(ts ? {
               describe: async (it: CodeSuggestion, at: { value: string; at: number }): Promise<CodeDoc | null> => {
@@ -196,7 +201,7 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
               // F12 / Ctrl + click, F2, Shift + Alt + F and the pointer's rest: TypeScript's answers
               definition: (at: { value: string; at: number }) => ts.definition(file.path, at.value, at.at).catch(() => null),
               rename: (at: { value: string; at: number }) => ts.rename(file.path, at.value, at.at).catch(() => null),
-              format: (value: string) => ts.format(file.path, value, 2).catch(() => null),
+              format: local ?? ((value: string) => ts.format(file.path, value, 2).catch(() => null)),
               references: (at: { value: string; at: number }) => ts.references(file.path, at.value, at.at).catch(() => []),
               // Ctrl+.: TypeScript's fixes for the problems on the line (by their codes)
               fixes: async (at: { value: string; from: number; to: number }) => {

@@ -26,6 +26,7 @@ import { measure } from "../../../motion/engine/clock.ts";
 import { EditorFrame } from "../editor-frame/index.ts";
 import { OptionList } from "../../forms/option-list/index.ts";
 import { CopyButton } from "../../actions/copy-button/index.ts";
+import { Button } from "../../actions/button/index.ts";
 import { Kbd } from "../../typography/kbd/index.ts";
 import { Chip } from "../../actions/chip/index.ts";
 import { StatusDot } from "../../feedback/status-dot/index.ts";
@@ -39,7 +40,7 @@ import { withColor } from "../../../theme/colors.ts";
 export { jsxCompleter, type JsxProp } from "./jsx.ts";
 
 messages("tr", {
-  "Code": "Kod", "Suggestions": "Öneriler", "suggestions": "öneriler", "Copy": "Kopyala", "Suggestion source": "Önerilerin kaynağı", "Suggestion group": "Öneri grubu", "No suggestions here": "Bu kaynakta öneri yok", "Quick fixes": "Hızlı düzeltmeler", "Quick fix": "Hızlı düzeltme", "No quick fixes here": "Burada hızlı düzeltme yok", "No references here": "Burada kullanım yok", "References": "Kullanımlar", "{n} references": "{n} kullanım", "written": "yazılıyor", "Find all references": "Tüm kullanımlar", "Fold / unfold": "Katla / aç",
+  "Code": "Kod", "Format": "Biçimlendir", "Suggestions": "Öneriler", "suggestions": "öneriler", "Copy": "Kopyala", "Suggestion source": "Önerilerin kaynağı", "Suggestion group": "Öneri grubu", "No suggestions here": "Bu kaynakta öneri yok", "Quick fixes": "Hızlı düzeltmeler", "Quick fix": "Hızlı düzeltme", "No quick fixes here": "Burada hızlı düzeltme yok", "No references here": "Burada kullanım yok", "References": "Kullanımlar", "{n} references": "{n} kullanım", "written": "yazılıyor", "Find all references": "Tüm kullanımlar", "Fold / unfold": "Katla / aç",
   "Keyboard shortcuts": "Klavye kısayolları", "Editor": "Editör", "Indent (or take the suggestion)": "Girinti (ya da öneriyi al)", "Outdent": "Girintiyi azalt",
   "New line, keeping the indent": "Yeni satır, girinti korunur", "Comment / uncomment lines": "Satırları yorum yap / aç", "Move lines up": "Satırları yukarı taşı",
   "Move lines down": "Satırları aşağı taşı", "Copy lines up": "Satırları yukarı kopyala", "Copy lines down": "Satırları aşağı kopyala", "Delete lines": "Satırları sil",
@@ -194,6 +195,10 @@ export interface CodeEditorProps extends ControlProps<string> {
   moreShortcuts?: MaybeFn<readonly CodeShortcut[] | undefined>;
   /** Name of the shortcuts button and its menu (default "Keyboard shortcuts", translated). @tr Kısayollar düğmesinin ve menüsünün adı (varsayılan "Keyboard shortcuts", çevrilir). */
   shortcutsLabel?: MaybeFn<string> | undefined;
+  /** The format button in the foot line, when there is a `format` (default true): what Shift+Alt+F does. @tr Alt satırdaki biçimlendir düğmesi, `format` varken (varsayılan true): Shift+Alt+F'nin yaptığı. */
+  formatButton?: boolean | undefined;
+  /** Text of the format button (default "Format", translated). @tr Biçimlendir düğmesinin metni (varsayılan "Format", çevrilir). */
+  formatLabel?: MaybeFn<string> | undefined;
   /** The copy button (default true). @tr Kopyala düğmesi (varsayılan true). */
   copy?: boolean | undefined;
   /** Text of the copy button (default "Copy", translated). @tr Kopyala düğmesinin metni (varsayılan "Copy", çevrilir). */
@@ -1545,6 +1550,10 @@ export function CodeEditor(props: CodeEditorProps): Element {
     return h("div", { class: "m-ced-keys", role: "group", "aria-label": keysLabel },
       [...groups].map(([g, rows]) => h("section", { class: "m-ced-keys-group" }, g ? h("h4", { class: "m-ced-keys-head" }, g) : null, h("ul", { class: "m-ced-keys-list" }, rows.map(keyRow)))));
   };
+  // the format button: Shift+Alt+F for the mouse, there only while the text can be formatted
+  const formatButton = props.formatButton === false ? null : (): unknown => (props.format && !ro()
+    ? h(Button, { variant: "ghost", size: "sm", class: "m-ced-format", title: "Shift+Alt+F", onClick: () => void formatAll() }, () => val(props.formatLabel) ?? t`Format`)
+    : null);
   const keysButton = props.shortcuts === false ? null : h(Dropdown, { icon: commandIcon, label: keysLabel, variant: "ghost", size: "sm", placement: "top-end", class: "m-ced-keys-btn", panelClass: "m-ced-keys-panel", children: () => keysMenu() });
   const foot = props.message === false ? undefined : h("span", { class: () => cx("m-ced-msg", status() === "error" && "is-error"), id: `${id}-msg`, role: "status", "aria-live": "polite" },
     () => (status() === false ? null : h(StatusDot, { tone: untrack(status) === "error" ? "warn" : "success", size: "sm" })),
@@ -1674,6 +1683,6 @@ export function CodeEditor(props: CodeEditorProps): Element {
   return h(EditorFrame, {
     class: () => cx("m-ced", gutter() && "is-gutter", val(props.palette) !== "theme" && "is-ide", val(props.class)), disabled: () => !!props.disabled, readonly: () => !!props.readonly,
     foot, showFoot: props.message !== false,
-    footProps: { class: "m-ced-foot", divider: true, actions: [hint, keysButton, props.copy !== false && h(CopyButton, { text: get, iconOnly: true, class: "m-ced-copy", ...(props.copyLabel != null ? { label: props.copyLabel } : {}) })] },
+    footProps: { class: "m-ced-foot", divider: true, actions: [hint, formatButton, keysButton, props.copy !== false && h(CopyButton, { text: get, iconOnly: true, class: "m-ced-copy", ...(props.copyLabel != null ? { label: props.copyLabel } : {}) })] },
     children: [h("div", { class: "m-ced-body" }, barNode, stickyBar, area), list, fixPop, refPop, sigPop, tipPop, renamePop] }) as Element;
 }

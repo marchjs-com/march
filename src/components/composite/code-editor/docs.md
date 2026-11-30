@@ -48,6 +48,8 @@ typed and on Ctrl + Space (names already written are left out); the values of a 
 | `signature` | `({ value, caret }) => CodeSignature \| Promise` | — | inside a call's parentheses: asked on `(` and `,` and while the caret moves in the call; the overload that fits, the parameter being written lit, its documentation; `)` or Escape closes it |
 | `listAfter` | number | `2` | with `suggest="ghost"`: the list opens too once the word is this long; 0: only on Ctrl+Space / `listOn` |
 | `listOn` | string | `"."` | characters that open the list even with `suggest="ghost"` (a member list) |
+| `formatButton` | boolean | `true` | the format button in the foot line while there is a `format` and the text can be edited (what Shift+Alt+F does) |
+| `formatLabel` | string / accessor | "Format" | its text |
 | `copy` | boolean | `true` | the copy button (an icon button) |
 | `copyLabel` | string / accessor | "Copy" | its accessible name and tooltip |
 | `label` | string / accessor | "Code" | accessible name of the field |

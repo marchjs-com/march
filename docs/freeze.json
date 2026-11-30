@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "cfd33f50856880a3c96598fe5b27c399"
+   "hash": "be4ef32dd9d70a036928295af11e486b"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "4bb8823de175ebf63043a15290130816"
+   "hash": "da81321f4f4edf0a68da5cf9a619ae2d"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -4354,6 +4354,30 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "A Format button in the foot line (Shift+Alt+F for the mouse; formatButton / formatLabel), shown while the text has a formatter and can be edited"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "Formatters for CSS, JSON, HTML and Markdown (format.ts): the code editor's Format button and format on save cover every file type, not only TypeScript's"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "Formatters for CSS, JSON, HTML and Markdown (format.ts): the code editor's Format button and format on save cover every file type, not only TypeScript's"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "A Format button in the foot line (Shift+Alt+F for the mouse; formatButton / formatLabel)"
   }
  ]
 }
