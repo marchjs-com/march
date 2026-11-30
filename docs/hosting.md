@@ -62,6 +62,8 @@ sub-page opened from files (`dist/motion/index.html`) shows `/motion`; links ins
   Netlify (existing files always win over it). An absolute base gets `/app/*  /app/index.html  200`. A relative build
   gets `/*  /404.html  200`: its `index.html` cannot load its files from a deeper address, 404.html hands the address
   to the root instead. Do not write a `/* /index.html 200` rule by hand for a relative build.
+- `build.txt`: a short id that changes with the output, which `<UpdateBanner />` polls to offer a reload after a deploy
+  (`_headers` serves it with `no-cache`). A `public/build.txt` of your own (a commit hash, a release name) wins.
 - `sitemap.xml` / `robots.txt` with `seo.site`. `site` is the origin plus the base (`https://example.com/app`); an
   origin alone is completed with an absolute `base`. Canonical links (`canonical: true`) use the same root.
 

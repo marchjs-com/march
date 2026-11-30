@@ -17,11 +17,12 @@ Animasyon paketine girmemesi için kendi alt yolundan içe aktarın:
 `import { TEXT_ANIMATIONS } from "march/motion/text/meta"`. Her kaydın biçimi (`TextAnimMeta`):
 
 - `name`: dışa aktarma adı, örneğin `"rise"` ya da `"typeLoop"`.
-- `family`: `"enter"` (girişler; her biri `out: true` ile çıkış olarak da oynar), `"loop"` (sürekli efektler),
+- `family`: `"enter"` (girişler; her biri `out: true` ile çıkış olarak da oynar), `"exit"` (explode: metin gizli
+  biter; `out: true` ile giriş olarak oynar), `"loop"` (sürekli efektler),
   `"decorate"` (underline, highlight, strike, gradientSweep, strokeDraw), `"content"` (typewriter, scramble, counter,
   wordCycle…: görünen içeriği değiştirir) ya da `"interactive"` (magnetic, repel).
-- `options`: sonucu etkileyen ortak seçenekler; `"by"`, `"duration"`, `"stagger"`, `"easing"` içinden. Girişler ve
-  döngüler dördünü de listeler; süslemeler `duration`, `stagger`, `easing`; çoğu içerik efekti yalnız `duration`;
+- `options`: sonucu etkileyen ortak seçenekler; `"by"`, `"duration"`, `"stagger"`, `"easing"` içinden. Girişler,
+  çıkışlar ve döngüler dördünü de listeler; süslemeler `duration`, `stagger`, `easing`; çoğu içerik efekti yalnız `duration`;
   `typeLoop`, `wordCycle`, `morph` ve etkileşimliler hiçbirini listelemez.
 - `sample` (isteğe bağlı): efekti en iyi gösteren metin. `"|"` bir döngünün kelimelerini ayırır
   (`"hızlı|küçük|erişilebilir"`); `splitFlap`, `counter` ve `odometer` sırasıyla bir saat, bir fiyat ve bir yıl taşır.

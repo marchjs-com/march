@@ -1,6 +1,6 @@
 // Catalog of march/motion/text: every animation with its family and the shared options it reads. Tools, docs and
 // the showcase use it (a test checks that every exported animation is listed). Not imported by the animations.
-export type TextFamily = "enter" | "loop" | "decorate" | "content" | "interactive";
+export type TextFamily = "enter" | "exit" | "loop" | "decorate" | "content" | "interactive";
 /** Shared options an animation reads (the rest have no effect on it). */
 export type TextOptionKey = "by" | "duration" | "stagger" | "easing";
 export interface TextAnimMeta {
@@ -21,12 +21,13 @@ const fam = (family: TextFamily, options: readonly TextOptionKey[], names: strin
 });
 
 /**
- * The catalog of all 56 text animations: `name`, `family` (enter, loop, decorate, content, interactive), the shared
+ * The catalog of all 56 text animations: `name`, `family` (enter, exit, loop, decorate, content, interactive), the shared
  * options it reads (`by`, `duration`, `stagger`, `easing`) and an optional sample text. For pickers and docs; the
  * animations themselves do not import it.
  */
 export const TEXT_ANIMATIONS: readonly TextAnimMeta[] = [
-  ...fam("enter", ALL, "fade dissolve blurIn rise drop slideIn pop zoomIn flip rotateIn swing elastic bounceIn tilt perspective skewIn splitReveal maskReveal wipe cascade spin jelly trackIn implode explode inkBleed pixelate glitch shake"),
+  ...fam("enter", ALL, "fade dissolve blurIn rise drop slideIn pop zoomIn flip rotateIn swing elastic bounceIn tilt perspective skewIn splitReveal maskReveal wipe cascade spin jelly trackIn implode inkBleed pixelate glitch shake"),
+  ...fam("exit", ALL, "explode"),
   ...fam("loop", ALL, "wave bounce jitter float pulse rainbow neon breathe glow shimmer"),
   ...fam("decorate", LINE, "highlight underline strike gradientSweep strokeDraw"),
   ...fam("content", TIME, "typewriter scramble decode matrix splitFlap=KALKIŞ_09:45 counter=₺12.500 odometer=2026"),

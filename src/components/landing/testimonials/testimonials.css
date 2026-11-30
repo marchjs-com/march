@@ -32,3 +32,6 @@
 .m-tm-slide .m-tm-card { width: 100%; }
 /* quotes={false}: no quotation marks */
 .m-tm-plain .m-tm-quote p::before, .m-tm-plain .m-tm-quote p::after { content: none; }
+/* flat: the drifting rows become wrapped rows of cards, every quote visible */
+:root[data-m-flat] .m-tm-marquee .m-marquee-unit { display: flex; flex-wrap: wrap; gap: var(--m-space-4); }
+:root[data-m-flat] .m-tm-marquee .m-tm-card { width: min(22rem, 100%); }

@@ -344,3 +344,10 @@ test("viewTransition: an error in the update rejects, with and without View Tran
     assert.equal(used, 2, "the View Transition path ran");
   } finally { delete document.startViewTransition; E.manualClock(true); }
 });
+
+test("MOTION_DEFAULTS is frozen: writing a field throws and a reset still lands on the factory values", () => {
+  assert.ok(Object.isFrozen(E.MOTION_DEFAULTS));
+  assert.throws(() => { E.MOTION_DEFAULTS.duration = 999; }, TypeError);
+  E.motion.config({ duration: 500 }, { persist: false });
+  assert.equal(E.motion.reset().duration, 240);
+});

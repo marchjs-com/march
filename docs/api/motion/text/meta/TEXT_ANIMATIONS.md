@@ -17,11 +17,12 @@ Import it from its own subpath so that it is not part of the animation bundle:
 `import { TEXT_ANIMATIONS } from "march/motion/text/meta"`. Each entry has this shape (`TextAnimMeta`):
 
 - `name`: the export name, such as `"rise"` or `"typeLoop"`.
-- `family`: `"enter"` (entrances; every one also plays as an exit with `out: true`), `"loop"` (continuous effects),
+- `family`: `"enter"` (entrances; every one also plays as an exit with `out: true`), `"exit"` (explode: ends with the
+  text hidden; `out: true` plays it as an entrance), `"loop"` (continuous effects),
   `"decorate"` (underline, highlight, strike, gradientSweep, strokeDraw), `"content"` (typewriter, scramble, counter,
   wordCycle…: they change what is shown) or `"interactive"` (magnetic, repel).
-- `options`: the shared options that have an effect on it, from `"by"`, `"duration"`, `"stagger"`, `"easing"`. Entrances
-  and loops list all four; decorations list `duration`, `stagger`, `easing`; most content effects list only `duration`;
+- `options`: the shared options that have an effect on it, from `"by"`, `"duration"`, `"stagger"`, `"easing"`. Entrances,
+  exits and loops list all four; decorations list `duration`, `stagger`, `easing`; most content effects list only `duration`;
   `typeLoop`, `wordCycle`, `morph` and the interactive ones list none.
 - `sample` (optional): text that shows the effect best. `"|"` separates the words of a cycle (`"hızlı|küçük|erişilebilir"`),
   and `splitFlap`, `counter` and `odometer` carry a time, a price and a year.

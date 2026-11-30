@@ -174,3 +174,12 @@ freezes them.
   caught mid-flight starts where it is on screen).
 - `staggerIn(targets, { preset, each, from, grid })`, `listFrames(preset, "in" | "out", rtl)` with the presets fade,
   scale, rise, slide (RTL mirrored), pop (spring), flip.
+
+## Flat page (`motion.flat(true)`)
+
+One switch for a design canvas (MarchIDE's Tasarım modu), a print or a screenshot: nothing moves (reduced motion,
+transitions and CSS animations end at once) and components that pin or swap content as you scroll lay every state out
+one after another, in its final look: ScrollStory shows each step with its own picture, HorizontalScroll stacks its
+panels, marquees (LogoCloud, Testimonials, Marquee) wrap without their copies, Carousel shows every slide, Presentation
+lists its slides with every step, SiteNav stops sticking and shrinking, Reveal shows its content. `<html data-m-flat>`
+is set while flat (component stylesheets follow it); `flatLayout()` is the reactive flag for scripts; not saved.

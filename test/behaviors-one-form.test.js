@@ -61,6 +61,7 @@ test("following an element's size is observeSize() (disconnected with the compon
     "src/components/navigation/thread-nav/index.ts": "starts observing a box that exists only after the first frame",
     "src/components/layout/window/index.ts": "waits once until it is laid out (not a size)",
     "src/components/typography/overflow-text/index.ts": "waits once until laid out; then one observer for the box and its text",
+    "src/components/composite/ui-designer/canvas.ts": "follows the page inside the preview frame with that frame's own ResizeObserver",
   };
   assert.deepEqual(hits(/new (globalThis\.)?ResizeObserver\b|new RO0?\(/, allow, UI), []);
 });

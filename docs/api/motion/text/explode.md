@@ -1,4 +1,4 @@
-`explode(el, options?)` bursts the text apart: every character flies off in a random direction, spins, scales and fades out, starting from the middle of the text. Unlike most animations in this group it is an **exit**.
+`explode(el, options?)` bursts the text apart: every character flies off in a random direction, spins, scales and fades out, starting from the middle of the text. It is an **exit**: the catalog (`TEXT_ANIMATIONS`) lists it in the `"exit"` family, apart from the entrances.
 
 ## When to use
 

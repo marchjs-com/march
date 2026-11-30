@@ -24,8 +24,9 @@ okunur bir başvurudur; varsayılanı gösteren ayar ekranları, testler ve tek 
 
 Başlangıçta motor, varsa kayıtlı bir kaydı (`localStorage`, `m-motion` anahtarı) okur ve bu varsayılanlara göre temizler; eksik
 ya da geçersiz her alan buradaki değere döner ve `motion.reset()` bunlara geri döner. Geçerli ayarlar ayrı bir kopyadır;
-yani geçerli ayarları değiştirmek bu nesneye dokunmaz. Salt okunur say: dondurulmuş değildir, ama düzenlemek bir sıfırlamanın ya da
-geçersiz kayıtlı bir değerin neye döneceğini sessizce değiştirir.
+yani geçerli ayarları değiştirmek bu nesneye dokunmaz. Dondurulmuştur
+(`Object.freeze`): bir alana yazmak katı kodda (her modül) hata fırlatır, başka yerde hiçbir şey yapmaz; böylece bir
+sıfırlama ya da geçersiz kayıtlı bir değer her zaman bu değerlere döner.
 
 ## Dönüş değeri
 
@@ -48,6 +49,6 @@ const changed = Object.entries(MOTION_DEFAULTS).some(([k, v]) => (motion.config(
 
 ## Sık yapılan hatalar
 
-- "Varsayılanları değiştirmek" için alanlarına atama yapmak: çalışan ayarlar bir kopyadır ve izlemez; sıfırlamalar ve geçersiz
-  değerler ise senin düzenlemene döner. `motion.config` kullan.
+- "Varsayılanları değiştirmek" için alanlarına atama yapmak: nesne dondurulmuştur, `TypeError` fırlatır. `motion.config`
+  kullan.
 - Geçerli süreyi öğrenmek için okumak: fabrika değeridir; kullanıcının kayıtlı seçimi `motion.config()`'te yaşar.
