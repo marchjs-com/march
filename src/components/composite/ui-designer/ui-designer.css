@@ -122,3 +122,13 @@
 .m-dzm-file { color: var(--m-text-2); font: 12px/1.4 var(--m-font-mono, ui-monospace, monospace); }
 .m-dzm-fill { flex: 1; }
 .m-dzm-body { display: grid; min-block-size: 0; }
+
+/* ------------------------------------------------------------------ data items and the context menu */
+.m-dz-box.is-data { outline-style: solid; outline-color: var(--m-accent, var(--m-primary)); background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 8%, transparent); }
+.m-dz-box.is-data .m-dz-tag { background: var(--m-accent, var(--m-primary)); }
+.m-dz-menu { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 2; display: grid; min-inline-size: 13rem; padding: .25rem; border-radius: .625rem; background: var(--m-surface); box-shadow: var(--m-shadow-4), 0 0 0 1px var(--m-border); outline: none; }
+.m-dz-menuitem { display: block; padding: .375rem .625rem; border: 0; border-radius: .375rem; background: none; color: var(--m-text); font: inherit; font-size: var(--m-text-sm); text-align: start; cursor: pointer; }
+.m-dz-menuitem:hover, .m-dz-menuitem:focus-visible { background: color-mix(in srgb, var(--m-primary) 12%, transparent); outline: none; }
+.m-dz-menuitem:disabled { opacity: .45; cursor: default; }
+.m-dz-menuitem.is-danger { color: var(--m-danger-text, var(--m-danger)); }
+.m-dzi-actions { display: flex; flex-wrap: wrap; gap: .375rem; }

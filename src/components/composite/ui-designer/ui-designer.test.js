@@ -252,3 +252,43 @@ test("designModePlugin: leaving design mode (button, toggle, Escape with nothing
   assert.deepEqual(L, BEFORE);
   dispose(); kit.dispose();
 });
+
+test("data items: a nav link from the file and a pricing row from a data file are found by their text and edited there; one undo history", () => {
+  const main = signal(`import { LINKS } from "./data/nav.ts";\nexport default function App() {\n  return <SiteNav links={LINKS} brand="HADİ" />;\n}\n`);
+  const nav = signal(`export const LINKS = [{ label: "Neler var", href: "#a" }, { label: "SSS", href: "#b" }]\n`);
+  const plans = signal(`export const PLANS = [\n  { name: "Pro", features: ["Reklamsız", "Öncelik"] },\n]\n`);
+  const f = (path, s) => ({ path, text: s, set: (t) => s.set(t) });
+  const d = createDesigner({ file: f("/src/main.tsx", main), dataFiles: () => [f("/src/data/nav.ts", nav), f("/src/data/pricing.ts", plans)] });
+  // a nav link: found in the data file, added after, renamed
+  d.data.select(d.data.find("Neler var"));
+  assert.equal(d.data.item().key, "label");
+  assert.equal(d.data.item().path, "/src/data/nav.ts");
+  d.data.add("after");
+  assert.equal(nav(), `export const LINKS = [{ label: "Neler var", href: "#a" }, { label: "Yeni öğe", href: "#a" }, { label: "SSS", href: "#b" }]\n`);
+  assert.equal(d.data.item().str.value, "Yeni öğe", "the new item is selected");
+  d.data.setText("Fiyatlar");
+  assert.ok(nav().includes(`{ label: "Fiyatlar", href: "#a" }`));
+  d.data.setField("href", "#fiyatlar");
+  assert.ok(nav().includes(`{ label: "Fiyatlar", href: "#fiyatlar" }`));
+  // a pricing feature row in another file
+  d.data.select(d.data.find("Reklamsız"));
+  d.data.add("after");
+  assert.ok(plans().includes(`features: ["Reklamsız", "Yeni öğe", "Öncelik"]`));
+  d.data.move(1);
+  assert.ok(plans().includes(`features: ["Reklamsız", "Öncelik", "Yeni öğe"]`));
+  d.data.remove();
+  assert.ok(plans().includes(`features: ["Reklamsız", "Öncelik"]`));
+  // a lone string (a prop): its text changes, it cannot be added to
+  d.data.select(d.data.find("HADİ"));
+  assert.equal(d.data.item().array, null);
+  d.data.setText("HADİ Sosyal");
+  assert.ok(main().includes(`brand="HADİ Sosyal"`));
+  // one undo history over the three files, newest first
+  d.undo(); assert.ok(main().includes(`brand="HADİ"`));
+  d.undo(); d.undo(); d.undo();
+  assert.equal(plans(), `export const PLANS = [\n  { name: "Pro", features: ["Reklamsız", "Öncelik"] },\n]\n`);
+  d.undo(); d.undo(); d.undo();
+  assert.equal(nav(), `export const LINKS = [{ label: "Neler var", href: "#a" }, { label: "SSS", href: "#b" }]\n`);
+  d.redo();
+  assert.ok(nav().includes("Yeni öğe"));
+});

@@ -69,11 +69,23 @@ selection), `outlines` (every element faintly outlined), `interact` (the page ge
 DesignPalette takes `tabs`, `search`, `renderCard`, `motion`, `labels`; DesignLayers `all`, `draggable`, `renderRow`,
 `labels`; DesignInspector `htmlProps`, `search`, `onApi`, `labels`.
 
+### Everything on the page
+
+A text a component draws from data has no element of its own in the file: a nav link from `links={LINKS}`, a footer
+link, a pricing feature row, a card of `items={[...]}`, an entry of `src/data/*.ts`. Clicking it selects that item (the
+string literal it comes from, found by its text in the designed file and in `dataFiles`); a double click (or F2)
+retypes it in place; its toolbar, the right-click menu and the inspector add an item before / after ("Yeni öğe"),
+duplicate, move up / down and delete it, each a clean edit of the array in its own file. A lone string (a `title`
+prop) can be retyped. Right-click on an element offers edit text, select parent, duplicate, move, wrap in a stack /
+card, remove the wrapper, copy / paste, show in code and delete. Undo and redo cover every file the designer changed.
+
 ## Keyboard
 
-On the canvas and in the layers: Delete removes, Ctrl+D duplicates, Ctrl+C / X / V copy, cut and paste, Ctrl+Z and
+On the canvas and in the layers: Delete removes (an element disappears at once, the page rebuilds after), Ctrl+D duplicates, Ctrl+C / X / V copy, cut and paste, Ctrl+Z and
 Ctrl+Shift+Z (Ctrl+Y) undo and redo, Escape selects the parent, Enter the first child, ↑ ↓ the siblings, Alt+↑ ↓ move
-the element among its siblings; in the layers ← → fold and unfold. A palette card is a button: Enter adds it.
+the element among its siblings; in the layers ← → fold and unfold. A selected data item: Enter / F2 edits its text,
+Insert (or Ctrl+Enter) adds a new item after it, Ctrl+D duplicates, Alt+↑ ↓ moves, Delete removes, Escape selects its
+component. A palette card is a button: Enter adds it.
 
 ## Accessibility
 

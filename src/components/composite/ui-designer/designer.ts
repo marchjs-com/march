@@ -2,7 +2,8 @@
 // component (for the inspector), the drag in progress (a palette item or an element being moved) and where it would
 // land. The parts (DesignPalette, DesignCanvas, DesignLayers, DesignInspector) all take this one object, so they can
 // sit anywhere: side by side in UiDesigner, or spread over an IDE's side bar and editor tab.
-import { signal, computed, untrack, type Accessor, type Signal } from "../../../core/reactive.ts";
+import { signal, computed, untrack, effect, type Accessor, type Signal } from "../../../core/reactive.ts";
+import { createDataItems, type DataItems } from "./data-items.ts";
 import { createDesignDoc, type DesignDoc, type DesignFile } from "../../../designer/doc.ts";
 import { isContainerTag, searchPalette, importsOfItem as importsFor, codeOfItem, type PaletteItem, type PropInfo } from "../../../designer/props.ts";
 import { isTextOnly, type JsxNode } from "../../../designer/jsx.ts";
@@ -24,6 +25,9 @@ export interface DesignerOptions {
   props?: ((name: string) => readonly PropInfo[] | Promise<readonly PropInfo[]>) | undefined;
   /** Favorites are remembered under this key (localStorage); default "m.designer.favorites". */
   storageKey?: string | undefined;
+  /** Other files whose literals a page is drawn from (src/data/*.ts…): a nav link or a pricing row found by its text
+   *  there is edited in that file. */
+  dataFiles?: (() => readonly DesignFile[]) | undefined;
 }
 export interface Designer extends DesignDoc {
   palette: Accessor<readonly PaletteItem[]>;
@@ -47,6 +51,8 @@ export interface Designer extends DesignDoc {
   /** Where the canvas asks to show code (the host opens the code editor at the element). */
   reveal: Signal<JsxNode | null>;
   search(query: string): PaletteItem[];
+  /** Items drawn from data (a nav link, a footer link, a pricing row): selection and edits, in any file. */
+  data: DataItems;
 }
 
 const read = (key: string): string[] => { try { return JSON.parse(localStorage.getItem(key) ?? "[]") as string[]; } catch { return []; } };
@@ -54,6 +60,15 @@ const read = (key: string): string[] => { try { return JSON.parse(localStorage.g
 /** `const d = createDesigner({ file, palette, props })`, then `<UiDesigner designer={d} canvas={…} />`. */
 export function createDesigner(o: DesignerOptions): Designer {
   const doc = createDesignDoc(o.file);
+  const data = createDataItems(doc, o.dataFiles ?? (() => []));
+  // one undo history over the files: the order the files were edited in (the designed file's own steps too)
+  let seenSteps = 0, undoing = false;
+  const redoOrder: string[] = [];
+  effect(() => { const n = doc.history().length; untrack(() => { if (n > seenSteps && !undoing) { data.order.push(doc.file.path); redoOrder.length = 0; } seenSteps = n; }); });
+  const stepBack = (path: string | undefined): void => {
+    const x = path ? data.docs.get(path) : doc;
+    undoing = true; try { x?.undo(); } finally { undoing = false; }
+  };
   const palette = computed(() => val(o.palette) ?? []);
   const byName = computed(() => new Map(palette().map((p) => [p.name, p] as const)));
   const loaded = signal<ReadonlyMap<string, readonly PropInfo[]>>(new Map());
@@ -62,6 +77,18 @@ export function createDesigner(o: DesignerOptions): Designer {
   const favorites = signal<readonly string[]>(read(key));
   const d: Designer = {
     ...doc,
+    data,
+    undo() {
+      const p = data.order.pop() ?? doc.file.path;
+      redoOrder.push(p); stepBack(p); seenSteps = untrack(doc.history).length;
+    },
+    redo() {
+      const p = redoOrder.pop() ?? doc.file.path, x = data.docs.get(p) ?? doc;
+      undoing = true; try { x.redo(); } finally { undoing = false; }
+      data.order.push(p); seenSteps = untrack(doc.history).length;
+    },
+    canUndo: computed(() => doc.canUndo() || [...data.docs.values()].some((x) => x !== doc && x.canUndo())),
+    canRedo: computed(() => doc.canRedo() || [...data.docs.values()].some((x) => x !== doc && x.canRedo())),
     palette,
     itemOf: (name) => byName().get(name),
     propsOf(name) {

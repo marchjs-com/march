@@ -24,6 +24,10 @@ import { phone } from "../../../icons/glyphs/phone.ts";
 import { columns } from "../../../icons/glyphs/columns.ts";
 import { play } from "../../../icons/glyphs/play.ts";
 import { designKey, type Designer, type DesignDrop } from "./designer.ts";
+import type { DataSel } from "./data-items.ts";
+import { plus } from "../../../icons/glyphs/plus.ts";
+import { arrowDown } from "../../../icons/glyphs/arrowDown.ts";
+import { edit as editIcon } from "../../../icons/glyphs/edit.ts";
 
 /** A device width: "fill" uses the canvas width; a number is CSS px (with its height for the frame). */
 export interface DesignDevice { id: string; label: string; width: number | "fill"; height?: number; icon?: unknown }
@@ -78,6 +82,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   const selBoxes = signal<readonly { box: Box; label: string; primary: boolean }[]>([]);
   const dropBox = signal<{ box: Box; place: DesignDrop["place"]; axis: "x" | "y" } | null>(null);
   const outlineBoxes = signal<readonly Box[]>([]);
+  const dataBox = signal<Box | null>(null);
   const tick = signal(0);
   let view!: HTMLElement, stage!: HTMLElement, dev!: HTMLElement;
 
@@ -115,13 +120,13 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x, h: Math.max(...bs.map((b) => b.y + b.h)) - y };
   };
   /** The node of this file drawn at a client point, with its element (outer marks of other files are skipped). */
-  const hit = (cx0: number, cy0: number, skip?: JsxNode | null): { node: JsxNode; el: Element } | null => {
+  const hit = (cx0: number, cy0: number, skip?: JsxNode | null): { node: JsxNode; el: Element; inner: Element } | null => {
     const doc = pageDoc();
     if (!doc) return null;
     const [px, py] = toPage(cx0, cy0);
     // in this page the layer is over the content: the first element under it that is not the layer's
     let el: Element | null = frame() ? doc.elementFromPoint(px, py) : doc.elementsFromPoint(px, py).find((e) => !view.contains(e) && !e.contains(view)) ?? null;
-    const jd: JsxDoc = untrack(d.doc), f = file();
+    const jd: JsxDoc = untrack(d.doc), f = file(), inner = el;
     for (; el; el = el.parentElement) {
       const m = el.getAttribute("data-m-src");
       if (!m) continue;
@@ -129,9 +134,38 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       if (!r || r.file.replace(/^\/+/, "") !== f) continue;
       const node = r.col ? nodeAt(jd, r.line, r.col) : jd.all.find((x) => x.line === r.line) ?? null;
       if (!node || (skip && within(node, skip))) continue;
-      return { node, el };
+      return { node, el, inner: inner! };
     }
     return null;
+  };
+  // ---------------------------------------------------------------------------------------------- data items
+  // A text a component draws from data (a nav link from links={LINKS}, a pricing row, a footer link) has no mark of
+  // its own: the element holding the text under the pointer is matched to a string literal of the file or of the
+  // data files (d.data.find), so it can be selected, retyped in place, added to, moved and removed like any element.
+  const ownText = (e: Element): boolean => [...e.childNodes].some((c) => c.nodeType === 3 && !!c.textContent?.trim());
+  const dataHit = (r: { node: JsxNode; el: Element; inner: Element } | null): { sel: DataSel; el: HTMLElement } | null => {
+    if (!r) return null;
+    let holder: Element | null = null;
+    for (let e: Element | null = r.inner; e; e = e.parentElement) { if (ownText(e)) { holder = e; break; } if (e === r.el) break; }
+    // a text written in the element's own JSX is the element's (edited as its text), not data
+    if (!holder || (holder === r.el && isTextOnly(r.node))) return null;
+    const text = (holder.textContent ?? "").trim();
+    if (!text || text.length > 400) return null;
+    const sel = d.data.find(text);
+    return sel ? { sel, el: holder as HTMLElement } : null;
+  };
+  const dataEl = signal<HTMLElement | null>(null), hoverDataEl = signal<HTMLElement | null>(null);
+  /** The page element showing the selected data item now (found again by its text after a rebuild). */
+  const dataElNow = (): HTMLElement | null => {
+    const s = untrack(d.data.sel), cur = untrack(dataEl);
+    if (!s) return null;
+    if (cur?.isConnected && (cur.textContent ?? "").trim() === s.text) return cur;
+    const scope = untrack(d.selected)[0], roots = scope ? elementsOf(scope) : [];
+    const doc = pageDoc();
+    const pool: Element[] = roots.length ? roots.flatMap((r) => [r, ...r.querySelectorAll("*")]) : doc ? [...doc.querySelectorAll("body *")] : [];
+    const found = (pool.find((e) => ownText(e) && (e.textContent ?? "").trim() === s.text) as HTMLElement | undefined) ?? null;
+    if (found !== cur) untrack(() => dataEl.set(found));
+    return found;
   };
 
   // ---------------------------------------------------------------------------------------------- a settled page
@@ -168,13 +202,15 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       const sel = untrack(d.selected).map((x, i) => ({ x, i }));
       const sb = sel.flatMap(({ x, i }) => boxOf(elementsOf(x)).map((box) => ({ box, label: x.name || "<>", primary: i === 0 })));
       const ob = val(props.outlines) ? jd.all.flatMap((x) => boxOf(elementsOf(x))) : [];
+      const de = dataElNow(), db = de ? boxOf([de])[0] ?? null : null;
+      const hde = untrack(hoverDataEl), hdb = hde?.isConnected && hde !== de ? boxOf([hde])[0] ?? null : null;
       // after an edit has reached the page (it was rebuilt or patched), the selection is brought into view if it left it
       if (revealAfter && pageChanged) { revealAfter = false; keepInView(sel[0]?.x ?? null); }
       pageChanged = false;
-      mutate(() => { hoverBoxes.set(hb); selBoxes.set(sb); outlineBoxes.set(ob); });
+      mutate(() => { hoverBoxes.set(hdb ? [hdb] : hb); selBoxes.set(sb); outlineBoxes.set(ob); dataBox.set(db); });
     });
   };
-  effect(() => { d.hover(); d.selected(); d.doc(); tick(); val(props.outlines); device(); zoom(); untrack(redraw); });
+  effect(() => { d.hover(); d.selected(); d.doc(); d.data.sel(); hoverDataEl(); tick(); val(props.outlines); device(); zoom(); untrack(redraw); });
   // an edit of the file: once the page shows it, the selected element stays in view
   let revealAfter = false, pageChanged = false, lastSource = "";
   effect(() => { const src = d.doc().source; untrack(() => { if (lastSource && src !== lastSource) revealAfter = true; lastSource = src; }); });
@@ -243,6 +279,8 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   const onMove = (e: PointerEvent): void => {
     if (untrack(editing)) return;
     const r = hit(e.clientX, e.clientY);
+    const dh = dataHit(r);
+    if (dh?.el !== untrack(hoverDataEl)) hoverDataEl.set(dh?.el ?? null);
     const p = r ? pathOf(untrack(d.doc), r.node) : null;
     const cur = untrack(d.hover);
     if ((p?.join(".") ?? "") !== (cur?.join(".") ?? "")) d.hover.set(p);
@@ -251,7 +289,11 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (e.button !== 0 || untrack(editing)) return;
     view.focus({ preventScroll: true });
     const r = hit(e.clientX, e.clientY);
-    if (!r) { d.select(null); return; }
+    if (!r) { d.select(null); d.data.select(null); return; }
+    // a data item (a nav link, a row): selected on its own, inside its component
+    const dh = dataHit(r);
+    if (dh && !(e.shiftKey || e.ctrlKey || e.metaKey)) { d.select(r.node); d.data.select(dh.sel); dataEl.set(dh.el); return; }
+    d.data.select(null); dataEl.set(null);
     const already = untrack(d.selected).includes(r.node);
     if (e.shiftKey || e.ctrlKey || e.metaKey) { d.select(r.node, { add: true }); return; }
     if (!already) d.select(r.node);
@@ -269,13 +311,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       },
     });
   };
-  // a double click on a text edits it in place
-  const onDbl = (e: MouseEvent): void => {
-    const r = hit(e.clientX, e.clientY);
-    if (!r || d.readonly || !isTextOnly(r.node) || !(r.el instanceof (r.el.ownerDocument.defaultView as typeof globalThis).HTMLElement)) return;
-    const el = r.el as HTMLElement, node = r.node, before = el.textContent ?? "";
-    // the element's text must be the node's (a component may draw more around it)
-    if (before.trim() !== textOf(node) && textOf(node)) return;
+  /** Makes a page element's text editable in place; `write` gets the new text (Enter or leaving it); Escape cancels. */
+  const editInPlace = (el: HTMLElement, write: (text: string) => void): void => {
+    const before = el.textContent ?? "";
     editing.set(true);
     el.contentEditable = "plaintext-only";
     if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
@@ -286,9 +324,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       el.removeEventListener("keydown", key); el.removeEventListener("blur", blur);
       el.contentEditable = "inherit"; el.classList.remove("m-dz-editing");
       editing.set(false);
-      const now = (el.textContent ?? "").trim();
-      if (!keep) { el.textContent = before; return; }
-      if (now !== textOf(node)) { const cur = atPath(untrack(d.doc), pathOf(untrack(d.doc), node)); if (cur) d.setText(cur, now); }
+      const now = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (!keep || !now) el.textContent = before;
+      else if (now !== before.trim()) write(now);
       view.focus({ preventScroll: true });
     };
     const key = (k: KeyboardEvent): void => {
@@ -297,6 +335,26 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     };
     const blur = (): void => done(true);
     el.addEventListener("keydown", key); el.addEventListener("blur", blur);
+  };
+  /** Edits the selected text in place: a data item's, or a text-only element's. */
+  const editSelected = (): boolean => {
+    if (d.readonly) return false;
+    if (untrack(d.data.sel)) { const el = dataElNow(); if (el) { editInPlace(el, (t) => d.data.setText(t)); return true; } return false; }
+    const x = untrack(d.selected)[0];
+    if (!x || !isTextOnly(x)) return false;
+    const el = elementsOf(x)[0] as HTMLElement | undefined;
+    if (!el || ((el.textContent ?? "").trim() !== textOf(x) && textOf(x))) return false;
+    editInPlace(el, (now) => { const cur = atPath(untrack(d.doc), pathOf(untrack(d.doc), x)); if (cur) d.setText(cur, now); });
+    return true;
+  };
+  // a double click on a text edits it in place (an element's own text, or a data item's)
+  const onDbl = (e: MouseEvent): void => {
+    const r = hit(e.clientX, e.clientY);
+    if (!r || d.readonly) return;
+    const dh = dataHit(r);
+    if (dh) { d.select(r.node); d.data.select(dh.sel); dataEl.set(dh.el); }
+    else { d.data.select(null); d.select(r.node); }
+    editSelected();
   };
 
   // a drag in progress (from the palette, the layers or the canvas): where it lands
@@ -331,7 +389,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     while (r && r.node.slot && r.node.parent) {
       const up: JsxNode = r.node.parent;
       const els = elementsOf(up);
-      r = els[0] ? { node: up, el: els[0] } : null;
+      r = els[0] ? { node: up, el: els[0], inner: els[0] } : null;
     }
     if (!r) return null;
     const node = r.node, b = toView(r.el.getBoundingClientRect()), v = view.getBoundingClientRect();
@@ -347,8 +405,31 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   };
 
   // ---------------------------------------------------------------------------------------------- keys
+  const hideNow = (els: readonly Element[]): void => { for (const el of els) (el as HTMLElement).style?.setProperty("visibility", "hidden"); };
+  const removeNow = (): void => {
+    if (untrack(d.data.item)?.array) { const el = dataElNow(); if (el) hideNow([el]); d.data.remove(); dataEl.set(null); return; }
+    const xs = untrack(d.selected).filter((x) => x.parent);
+    if (!xs.length) return;
+    hideNow(xs.flatMap(elementsOf));
+    d.remove(xs);
+  };
   const onKey = (e: KeyboardEvent): void => {
     if (untrack(editing) || (e.target as Element) !== view) return;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    const go = (fn: () => void): void => { e.preventDefault(); fn(); };
+    if (k === "f2" || (k === "enter" && untrack(d.data.sel) && !mod)) { if (editSelected()) e.preventDefault(); return; }
+    if (untrack(d.data.sel) && !d.readonly) {
+      const it = untrack(d.data.item);
+      if (k === "escape") return go(() => { d.data.select(null); dataEl.set(null); });
+      if (it?.array) {
+        if (k === "delete" || k === "backspace") return go(removeNow);
+        if (mod && k === "d") return go(() => d.data.duplicate());
+        if (e.altKey && (k === "arrowup" || k === "arrowleft")) return go(() => d.data.move(-1));
+        if (e.altKey && (k === "arrowdown" || k === "arrowright")) return go(() => d.data.move(1));
+        if (k === "insert" || (mod && k === "enter")) return go(() => d.data.add("after"));
+      }
+    }
+    if ((k === "delete" || k === "backspace") && !mod && !d.readonly) return go(removeNow);
     designKey(d, e);
   };
 
@@ -361,18 +442,98 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     return el;
   };
   const primary = computed(() => d.selected()[0] ?? null);
+  const btn = (icon: unknown, label: string, onClick: () => void, disabled = false): unknown =>
+    h(IconButton, { icon, size: "sm" as const, variant: "ghost", label, disabled, onClick });
+  const dataQuick = (): unknown => {
+    const it = d.data.item(), b = dataBox();
+    if (!it || !b || val(props.actions) === false || d.readonly) return null;
+    const many = !!it.array;
+    const bar = h("div", { class: "m-dz-quick is-data", role: "toolbar", "aria-label": () => it.str.value ?? "" },
+      many ? btn(plus, t`Add an item before`, () => d.data.add("before")) : null,
+      many ? btn(plus, t`Add a new item after (Insert)`, () => d.data.add("after")) : null,
+      btn(editIcon, t`Edit the text (double click, F2)`, () => { editSelected(); }),
+      many ? btn(copyIcon, t`Duplicate (Ctrl+D)`, () => d.data.duplicate()) : null,
+      many ? btn(arrowUp, t`Move up (Alt+↑)`, () => d.data.move(-1), it.index <= 0) : null,
+      many ? btn(arrowDown, t`Move down (Alt+↓)`, () => d.data.move(1), !!it.array && it.index >= it.array.items.length - 1) : null,
+      many ? btn(trash, t`Delete (Del)`, removeNow) : null,
+    ) as HTMLElement;
+    setStyle(bar, { translate: `${Math.round(b.x + b.w)}px ${Math.round(Math.max(0, b.y - 34))}px` });
+    return bar;
+  };
   const quick = (): unknown => {
+    if (d.data.sel()) return dataQuick();
     const x = primary(), first = selBoxes().find((s) => s.primary);
     if (!x || !first || val(props.actions) === false || d.readonly) return null;
     const bar = h("div", { class: "m-dz-quick", role: "toolbar", "aria-label": () => x.name || "<>" },
       x.parent ? h(IconButton, { icon: arrowUp, size: "sm" as const, variant: "ghost", label: L("parent", () => t`Select the parent`), onClick: () => d.select(x.parent) }) : null,
       x.parent ? h(IconButton, { icon: copyIcon, size: "sm" as const, variant: "ghost", label: L("duplicate", () => t`Duplicate (Ctrl+D)`), onClick: () => d.duplicate() }) : null,
       h(IconButton, { icon: codeIcon, size: "sm" as const, variant: "ghost", label: L("code", () => t`Show in code`), onClick: () => d.reveal.set(x) }),
-      x.parent ? h(IconButton, { icon: trash, size: "sm" as const, variant: "ghost", label: L("remove", () => t`Delete (Del)`), onClick: () => d.remove() }) : null,
+      x.parent ? h(IconButton, { icon: trash, size: "sm" as const, variant: "ghost", label: L("remove", () => t`Delete (Del)`), onClick: removeNow }) : null,
     ) as HTMLElement;
     const b = first.box;
     setStyle(bar, { translate: `${Math.round(b.x + b.w)}px ${Math.round(Math.max(0, b.y - 34))}px` });
     return bar;
+  };
+
+  type MenuEntry = { label: string; run: () => void; disabled?: boolean; danger?: boolean } | null;
+  const menuAt = signal<{ x: number; y: number; items: MenuEntry[] } | null>(null);
+  const wrapIn = (name: string, open: string): void => { d.wrap(open, { "march/ui": [name] }); };
+  const menuItems = (): MenuEntry[] => {
+    const it = untrack(d.data.item), x = untrack(d.selected)[0] ?? null;
+    if (it) return [
+      it.array ? { label: t`Add a new item after`, run: () => d.data.add("after") } : null,
+      it.array ? { label: t`Add an item before`, run: () => d.data.add("before") } : null,
+      { label: t`Edit the text`, run: () => { editSelected(); } },
+      it.array ? { label: t`Duplicate`, run: () => d.data.duplicate() } : null,
+      it.array ? { label: t`Move up`, run: () => d.data.move(-1), disabled: it.index <= 0 } : null,
+      it.array ? { label: t`Move down`, run: () => d.data.move(1), disabled: it.index >= it.array.items.length - 1 } : null,
+      { label: t`Select the component`, run: () => { d.data.select(null); dataEl.set(null); } },
+      it.array ? { label: t`Delete`, run: removeNow, danger: true } : null,
+    ];
+    if (!x) return [];
+    const sib = x.parent?.items ?? [], i = sib.indexOf(x);
+    return [
+      isTextOnly(x) ? { label: t`Edit the text`, run: () => { editSelected(); } } : null,
+      x.parent ? { label: t`Select the parent`, run: () => d.select(x.parent) } : null,
+      x.parent ? { label: t`Duplicate`, run: () => d.duplicate() } : null,
+      x.parent && i > 0 && !sib[i - 1]!.slot && !x.slot ? { label: t`Move up`, run: () => d.move(x, sib[i - 1]!, "before") } : null,
+      x.parent && i < sib.length - 1 && !sib[i + 1]!.slot && !x.slot ? { label: t`Move down`, run: () => d.move(x, sib[i + 1]!, "after") } : null,
+      x.parent ? { label: t`Wrap in a stack`, run: () => wrapIn("Stack", "Stack gap={3}") } : null,
+      x.parent ? { label: t`Wrap in a card`, run: () => wrapIn("Card", "Card") } : null,
+      x.parent && x.items.length ? { label: t`Remove the wrapper (keep its content)`, run: () => d.unwrap() } : null,
+      d.copy !== undefined ? { label: t`Copy`, run: () => { d.copy(); } } : null,
+      { label: t`Paste`, run: () => d.paste() },
+      { label: t`Show in code`, run: () => d.reveal.set(x) },
+      x.parent ? { label: t`Delete`, run: removeNow, danger: true } : null,
+    ];
+  };
+  const onMenu = (e: MouseEvent): void => {
+    if (d.readonly) return;
+    e.preventDefault();
+    const r = hit(e.clientX, e.clientY);
+    if (!r) return;
+    const dh = dataHit(r);
+    if (dh) { d.select(r.node); d.data.select(dh.sel); dataEl.set(dh.el); }
+    else if (!untrack(d.selected).includes(r.node)) { d.data.select(null); d.select(r.node); }
+    const v = view.getBoundingClientRect();
+    menuAt.set({ x: e.clientX - v.left, y: e.clientY - v.top, items: menuItems() });
+  };
+  const menuEl = (): unknown => {
+    const m = menuAt();
+    if (!m) return null;
+    const close = (): void => { menuAt.set(null); view.focus({ preventScroll: true }); };
+    const list = h("div", { class: "m-dz-menu", role: "menu", tabindex: "-1",
+      onKeydown: (e: KeyboardEvent) => {
+        const items = [...list.querySelectorAll<HTMLElement>("[role=menuitem]:not([disabled])")], at = items.indexOf(list.ownerDocument.activeElement as HTMLElement);
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); items[(at + 1) % items.length]?.focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); items[(at - 1 + items.length) % items.length]?.focus(); }
+      },
+      onFocusout: (e: FocusEvent) => { if (!list.contains(e.relatedTarget as Node)) menuAt.set(null); },
+    }, m.items.filter((x): x is NonNullable<MenuEntry> => !!x).map((x) => h("button", { type: "button", role: "menuitem", class: cx("m-dz-menuitem", x.danger && "is-danger"), disabled: !!x.disabled, onClick: () => { close(); x.run(); } }, x.label))) as HTMLElement;
+    setStyle(list, { translate: `${Math.round(m.x)}px ${Math.round(m.y)}px` });
+    queueMicrotask(() => list.querySelector<HTMLElement>("[role=menuitem]:not([disabled])")?.focus());
+    return list;
   };
 
   const devices = props.devices === false ? [] : props.devices ?? DEVICES;
@@ -395,7 +556,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
         class: "m-dz-view", tabindex: "0", role: "application",
         "aria-label": () => L("region", () => t`Design canvas: click to select, double click to edit a text, drag to move; Delete, Ctrl+D, arrows`),
         ref: (x: HTMLElement) => { view = x; },
-        onPointermove: onMove, onPointerleave: () => d.hover.set(null), onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey,
+        onPointermove: onMove, onPointerleave: () => { d.hover.set(null); hoverDataEl.set(null); }, onPointerdown: onDown, onDblclick: onDbl, onKeydown: onKey, onContextmenu: onMenu,
         onWheel: (e: WheelEvent) => {
           // the stage scrolls under the layer; Ctrl+wheel zooms a device
           if (e.ctrlKey && untrack(device).width !== "fill") { e.preventDefault(); const z = untrack(zoom), cur = z === "fit" ? untrack(scale) : z; zoom.set(Math.min(2, Math.max(0.25, Math.round((cur - Math.sign(e.deltaY) * 0.1) * 100) / 100))); return; }
@@ -409,7 +570,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
       () => { const x = dropBox(); if (!x) return null; const b = x.box; const el = h("div", { class: cx("m-dz-drop", `is-${x.place}`, `is-${x.axis}`) }, x.place === "inside" ? h("span", { class: "m-dz-tag" }, L("inside", () => t`inside`)) : null) as HTMLElement;
         const line = x.place === "before" ? (x.axis === "y" ? { x: b.x, y: b.y - 1, w: b.w, h: 2 } : { x: b.x - 1, y: b.y, w: 2, h: b.h }) : x.place === "after" ? (x.axis === "y" ? { x: b.x, y: b.y + b.h - 1, w: b.w, h: 2 } : { x: b.x + b.w - 1, y: b.y, w: 2, h: b.h }) : b;
         boxStyle(el, line); return el; },
+      () => { const b = dataBox(); return b && d.data.sel() ? boxEl("m-dz-box is-sel is-primary is-data", b, d.data.item()?.key || (d.data.item()?.array ? t`item` : t`text`)) : null; },
       quick,
+      menuEl,
       ),
     ),
   );

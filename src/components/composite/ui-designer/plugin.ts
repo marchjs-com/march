@@ -27,6 +27,9 @@ export interface DesignModeOptions {
   /** The element holding the running page: the compiled app with source marks (an iframe, or a box with one). It
    *  is asked for when the screen shows; give the same build and theme as the preview. */
   page: () => Element | null;
+  /** The project's other code files (src/data/*.ts…): a nav link, a footer link or a pricing row drawn from their
+   *  arrays is selected by its text on the page and edited in its own file. */
+  dataFiles?: (() => readonly AppFile[]) | undefined;
   /** Components and sections of the palette; a component's props for Özellikler. */
   palette?: (() => readonly PaletteItem[]) | readonly PaletteItem[] | undefined;
   props?: ((name: string) => readonly PropInfo[] | Promise<readonly PropInfo[]>) | undefined;
@@ -74,7 +77,8 @@ export function designModePlugin(o: DesignModeOptions): AppPlugin {
         if (!f || !/\.[jt]sx$/.test(f.path)) return null;
         let d = designers.get(f.path);
         if (!d) {
-          d = untrack(() => createDesigner({ file: { path: f.path, text: f.text, set: f.set }, palette: o.palette, props: o.props, storageKey: o.storageKey }));
+          d = untrack(() => createDesigner({ file: { path: f.path, text: f.text, set: f.set }, palette: o.palette, props: o.props, storageKey: o.storageKey,
+            dataFiles: () => (o.dataFiles?.() ?? []).filter((x) => x.path !== f.path).map((x) => ({ path: x.path, text: x.text, set: x.set })) }));
           designers.set(f.path, d);
         }
         return d;

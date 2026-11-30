@@ -10,7 +10,8 @@ import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { attrOf, literalOf, isTextOnly, textOf, pathOf, atPath, type JsxNode } from "../../../designer/jsx.ts";
 import type { PropInfo } from "../../../designer/props.ts";
 import { PropertyGrid, type PropertySpec } from "../property-grid/index.ts";
-import { Textarea } from "../../../forms/inputs.ts";
+import { Textarea, TextInput } from "../../../forms/inputs.ts";
+import { Button } from "../../actions/button/index.ts";
 import { Empty } from "../../feedback/empty/index.ts";
 import { Badge } from "../../data/badge/index.ts";
 import { IconButton } from "../../actions/icon-button/index.ts";
@@ -142,8 +143,41 @@ export function DesignInspector(props: DesignInspectorProps): Element {
     );
   };
 
+  // a data item (a nav link, a pricing row…): its text and fields, and the actions on its list
+  const dataKey = computed(() => { const it = d.data.item(); return it ? `${it.path}:${it.array?.start ?? -1}:${it.index}` : ""; });
+  const dataPanel = (): unknown => {
+    const it0 = untrack(d.data.item)!;
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    onCleanup(() => { for (const x of timers.values()) clearTimeout(x); });
+    const later = (k: string, fn: () => void): void => { clearTimeout(timers.get(k)); timers.set(k, setTimeout(fn, 450)); };
+    const field = (label: string, value: () => string, write: (v: string) => void, k: string): unknown => {
+      const v = signal(untrack(value));
+      effect(() => { const x = value(); untrack(() => { if (!timers.has(k)) v.set(x); }); });
+      return h(TextInput, { label, size: "sm", value: v, disabled: d.readonly, onInput: (e: Event) => { const x = (e.target as HTMLInputElement).value; later(k, () => { timers.delete(k); write(x); }); } });
+    };
+    const src = (n: { start: number; end: number }): string => d.data.docs.get(it0.path)?.file.text().slice(n.start, n.end) ?? "";
+    const many = !!it0.array;
+    return h("div", { class: "m-dzi-panel" },
+      h("header", { class: "m-dzi-head" },
+        h("span", { class: "m-dzi-titles" },
+          h("strong", { class: "m-dzi-title" }, many ? t`List item` : t`Text`),
+          h("code", { class: "m-dzi-name" }, `${it0.path.replace(/^\/+/, "")}${many ? ` · ${it0.index + 1}/${it0.array!.items.length}` : ""}`))),
+      it0.fields.length
+        ? it0.fields.map((f) => field(f.key, () => { const it = d.data.item(); const g = it?.fields.find((x) => x.key === f.key); return g ? (g.node.kind === "string" ? g.node.value ?? "" : src(g.node)) : ""; }, (x) => d.data.setField(f.key, f.node.kind === "string" ? x : Number(x)), f.key))
+        : field(t`Text`, () => d.data.item()?.str.value ?? "", (x) => d.data.setText(x), "text"),
+      many ? h("div", { class: "m-dzi-actions" },
+        h(Button, { size: "sm", variant: "secondary", onClick: () => d.data.add("after") }, t`Add a new item after`),
+        h(Button, { size: "sm", variant: "ghost", onClick: () => d.data.add("before") }, t`Add an item before`),
+        h(Button, { size: "sm", variant: "ghost", onClick: () => d.data.duplicate() }, t`Duplicate`),
+        h(Button, { size: "sm", variant: "ghost", disabled: it0.index <= 0, onClick: () => d.data.move(-1) }, t`Move up`),
+        h(Button, { size: "sm", variant: "ghost", disabled: it0.index >= it0.array!.items.length - 1, onClick: () => d.data.move(1) }, t`Move down`),
+        h(Button, { size: "sm", variant: "danger", onClick: () => d.data.remove() }, t`Delete`)) : null,
+    );
+  };
+
   return h("div", { class: () => cx("m-dzi", val(props.class)), role: "region", "aria-label": () => L("region", () => t`Inspector`) },
     () => {
+      if (dataKey()) return untrack(dataPanel);
       const k = key(), n = count();
       if (!k) return h(Empty, { size: "sm", class: "m-dzi-empty", title: L("empty", () => t`Select an element on the page or in the layers.`) });
       const x = untrack(primary)!;
