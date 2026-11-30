@@ -2,7 +2,7 @@
 // folder through the File System Access API, …); declared here structurally so march/git never carries a file system of
 // its own. Paths are absolute POSIX paths ("/", "/src/a.ts").
 export type FsType = "file" | "dir" | "symlink";
-export interface FsStat { type: FsType; size: number; mtimeMs: number; mode?: number }
+export interface FsStat { type: FsType; size: number; mtimeMs: number; mode?: number | undefined }
 export interface FsEntry { name: string; type: FsType }
 export interface FileSystem {
   readonly kind: string;
@@ -11,7 +11,7 @@ export interface FileSystem {
   stat(path: string): Promise<FsStat | null>;
   readdir(path: string): Promise<FsEntry[]>;
   mkdir(path: string): Promise<void>;
-  rm(path: string, o?: { recursive?: boolean }): Promise<void>;
+  rm(path: string, o?: { recursive?: boolean | undefined }): Promise<void>;
   rename(from: string, to: string): Promise<void>;
   watch?(path: string, cb: (changes: { path: string; type: "add" | "change" | "remove" }[]) => void): () => void;
 }

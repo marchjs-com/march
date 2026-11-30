@@ -16,7 +16,7 @@ function toRegExp(p: string): RegExp {
     } else if (c === "?") r += "[^/]";
     else if (c === "[") { const j = p.indexOf("]", i + 1); if (j < 0) r += "\\["; else { r += "[" + p.slice(i + 1, j).replace(/^!/, "^").replace(/\\/g, "\\\\") + "]"; i = j; } }
     else if (c === "\\" && i + 1 < p.length) r += "\\" + p[++i];
-    else r += /[.+^${}()|\]\\]/.test(c) ? "\\" + c : c;
+    else r += /[.+^${}()|\]\\]/.test(c!) ? "\\" + c : c;
   }
   return new RegExp((anchored ? "^" : "^(?:.*/)?") + r + "(?:/.*)?$");
 }

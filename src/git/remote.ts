@@ -8,21 +8,21 @@ import { type Repo, initRepo, type RepoOptions } from "./repo.ts";
 import { type FileSystem, join } from "./fs.ts";
 
 export interface Credentials { username: string; password: string }
-export interface Progress { phase: "connecting" | "receiving" | "indexing" | "checking out" | "sending" | "done"; loaded?: number; total?: number; message?: string }
+export interface Progress { phase: "connecting" | "receiving" | "indexing" | "checking out" | "sending" | "done"; loaded?: number | undefined; total?: number | undefined; message?: string | undefined }
 export interface RemoteOptions {
   /** Credentials for a URL (asked when the remote wants them); return undefined to cancel. */
   auth?: (url: string, attempt: number) => Promise<Credentials | undefined> | Credentials | undefined;
   /** "https://proxy.example" → requests go to "https://proxy.example/github.com/owner/repo.git/…". */
-  corsProxy?: string;
+  corsProxy?: string | undefined;
   /** The HTTP client (defaults to fetch); tests and other transports plug in here. */
-  http?: (url: string, init: { method: string; headers: Record<string, string>; body?: Uint8Array }) => Promise<{ status: number; headers?: { get(n: string): string | null }; body: Uint8Array }>;
+  http?: (url: string, init: { method: string; headers: Record<string, string>; body?: Uint8Array | undefined }) => Promise<{ status: number; headers?: { get(n: string): string | null }; body: Uint8Array }>;
   onProgress?: (p: Progress) => void;
   /** Server messages ("Counting objects…", hook output). */
   onMessage?: (line: string) => void;
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
 }
-export interface RemoteRef { name: string; oid: string; peeled?: string }
-export interface RemoteInfo { refs: RemoteRef[]; head?: string; caps: Set<string> }
+export interface RemoteRef { name: string; oid: string; peeled?: string | undefined }
+export interface RemoteInfo { refs: RemoteRef[]; head?: string | undefined; caps: Set<string> }
 
 // ---------- pkt-line ----------
 export const pkt = (s: string | Uint8Array): Uint8Array => { const b = typeof s === "string" ? utf8(s) : s; return concat([utf8((b.length + 4).toString(16).padStart(4, "0")), b]); };
@@ -40,7 +40,7 @@ const line = (b: Uint8Array) => text(b).replace(/\n$/, "");
 const proxied = (url: string, proxy?: string) => (proxy ? proxy.replace(/\/$/, "") + "/" + url.replace(/^https?:\/\//, "") : url);
 async function request(o: RemoteOptions, url: string, method: string, headers: Record<string, string>, body?: Uint8Array) {
   const http = o.http ?? (async (u, init) => {
-    const r = await fetch(u, { method: init.method, headers: init.headers, body: init.body as BodyInit | undefined, signal: o.signal });
+    const r = await fetch(u, { method: init.method, headers: init.headers, ...(init.body ? { body: init.body as BodyInit } : {}), ...(o.signal ? { signal: o.signal } : {}) });
     return { status: r.status, headers: r.headers, body: new Uint8Array(await r.arrayBuffer()) };
   });
   const clean = url.replace(/\/\/[^@/]*@/, "//");
@@ -61,7 +61,7 @@ async function request(o: RemoteOptions, url: string, method: string, headers: R
 }
 async function credsFor(o: RemoteOptions, url: string, attempt: number): Promise<Credentials | undefined> {
   const m = /\/\/([^:@/]*)(?::([^@/]*))?@/.exec(url);
-  if (m && attempt === 0) return { username: decodeURIComponent(m[1]), password: decodeURIComponent(m[2] ?? "") };
+  if (m && attempt === 0) return { username: decodeURIComponent(m[1]!), password: decodeURIComponent(m[2] ?? "") };
   return o.auth?.(url.replace(/\/\/[^@/]*@/, "//"), attempt);
 }
 
@@ -82,8 +82,8 @@ export async function listRemote(url: string, o: RemoteOptions = {}, service = "
     }
     const [oid, name] = s.split(" ");
     if (name === "capabilities^{}") continue;
-    if (name.endsWith("^{}")) { const r = refs.find((x) => x.name === name.slice(0, -3)); if (r) r.peeled = oid; continue; }
-    refs.push({ name, oid });
+    if (name!.endsWith("^{}")) { const r = refs.find((x) => x.name === name!.slice(0, -3)); if (r) r.peeled = oid; continue; }
+    refs.push({ name: name!, oid: oid! });
   }
   if (!refs.length && !caps.size) throw new GitError("network", `${url} did not answer as a git server`);
   return { refs, head, caps };
@@ -116,10 +116,10 @@ async function haves(repo: Repo, limit = 256): Promise<string[]> {
   return out;
 }
 
-export interface FetchResult { updated: { ref: string; old?: string; oid: string }[]; objects: number; head?: string; defaultBranch?: string }
+export interface FetchResult { updated: { ref: string; old?: string | undefined; oid: string }[]; objects: number; head?: string | undefined; defaultBranch?: string | undefined }
 
 /** Downloads what a remote has (`git fetch`): new objects as a pack, remote-tracking refs and tags updated. */
-export async function fetchRemote(repo: Repo, o: RemoteOptions & { remote?: string; url?: string; depth?: number; tags?: boolean; prune?: boolean } = {}): Promise<FetchResult> {
+export async function fetchRemote(repo: Repo, o: RemoteOptions & { remote?: string | undefined; url?: string | undefined; depth?: number | undefined; tags?: boolean | undefined; prune?: boolean | undefined } = {}): Promise<FetchResult> {
   const remote = o.remote ?? "origin";
   const url = o.url ?? (await repo.getConfig(`remote.${remote}.url`));
   if (!url) throw new GitError("notfound", `No remote ${remote}`);
@@ -130,7 +130,7 @@ export async function fetchRemote(repo: Repo, o: RemoteOptions & { remote?: stri
   for (const r of [...heads, ...tags]) if (!(await repo.objects.has(r.oid))) want.add(r.oid);
   let objects = 0;
   if (want.size) {
-    const caps = ["side-band-64k", "ofs-delta", "agent=march-git/1"].filter((c) => info.caps.has(c.split("=")[0]) || c.startsWith("agent"));
+    const caps = ["side-band-64k", "ofs-delta", "agent=march-git/1"].filter((c) => info.caps.has(c.split("=")[0]!) || c.startsWith("agent"));
     if (o.depth && !info.caps.has("shallow")) throw new GitError("invalid", "This server does not support shallow clones");
     const parts: Uint8Array[] = [];
     [...want].forEach((oid, i) => parts.push(pkt(`want ${oid}${i ? "" : " " + caps.join(" ")}\n`)));
@@ -180,7 +180,7 @@ export async function fetchRemote(repo: Repo, o: RemoteOptions & { remote?: stri
 }
 
 /** Clones `url` into `dir`: init, add the remote, fetch, check out the default (or given) branch. */
-export async function clone(fs: FileSystem, url: string, o: RemoteOptions & RepoOptions & { branch?: string; depth?: number; remote?: string } = {}): Promise<Repo> {
+export async function clone(fs: FileSystem, url: string, o: RemoteOptions & RepoOptions & { branch?: string | undefined; depth?: number | undefined; remote?: string | undefined } = {}): Promise<Repo> {
   const remote = o.remote ?? "origin";
   const repo = await initRepo(fs, { ...o, defaultBranch: o.branch ?? "main" });
   await repo.addRemote(remote, url);
@@ -200,7 +200,7 @@ export async function clone(fs: FileSystem, url: string, o: RemoteOptions & Repo
 }
 
 /** fetch + merge (or rebase) the current branch's upstream. */
-export async function pull(repo: Repo, o: RemoteOptions & { rebase?: boolean } = {}) {
+export async function pull(repo: Repo, o: RemoteOptions & { rebase?: boolean | undefined } = {}) {
   const branch = await repo.currentBranch();
   if (!branch) throw new GitError("state", "You are not on a branch");
   const remote = (await repo.getConfig(`branch.${branch}.remote`)) ?? "origin";
@@ -242,13 +242,13 @@ async function objectsToSend(repo: Repo, tips: string[], known: string[]): Promi
   return out;
 }
 
-export interface PushResult { ok: boolean; refs: { ref: string; ok: boolean; reason?: string }[] }
+export interface PushResult { ok: boolean; refs: { ref: string; ok: boolean; reason?: string | undefined }[] }
 
 /**
  * Sends a branch (default: the current one) to a remote (`git push`). `force` overwrites what the remote has;
  * `setUpstream` remembers the remote branch for pull/push; `delete` removes the remote branch; `tags` pushes tags too.
  */
-export async function push(repo: Repo, o: RemoteOptions & { remote?: string; branch?: string; remoteBranch?: string; force?: boolean; setUpstream?: boolean; delete?: boolean; tags?: string[] } = {}): Promise<PushResult> {
+export async function push(repo: Repo, o: RemoteOptions & { remote?: string | undefined; branch?: string | undefined; remoteBranch?: string | undefined; force?: boolean | undefined; setUpstream?: boolean | undefined; delete?: boolean | undefined; tags?: string[] | undefined } = {}): Promise<PushResult> {
   const branch = o.branch ?? (await repo.currentBranch());
   if (!branch) throw new GitError("state", "You are not on a branch");
   const remote = o.remote ?? (await repo.getConfig(`branch.${branch}.remote`)) ?? "origin";
@@ -287,7 +287,7 @@ export async function push(repo: Repo, o: RemoteOptions & { remote?: string; bra
     const s = line(b);
     if (s.startsWith("unpack ") && s !== "unpack ok") throw new GitError("rejected", "The remote could not unpack: " + s.slice(7));
     if (s.startsWith("ok ")) res.refs.push({ ref: s.slice(3), ok: true });
-    if (s.startsWith("ng ")) { const [r, ...why] = s.slice(3).split(" "); res.refs.push({ ref: r, ok: false, reason: why.join(" ") }); res.ok = false; }
+    if (s.startsWith("ng ")) { const [r, ...why] = s.slice(3).split(" "); res.refs.push({ ref: r!, ok: false, reason: why.join(" ") }); res.ok = false; }
   }
   if (res.ok) {
     const who = await repo.who().catch(() => ({ name: "march", email: "", timestamp: Math.floor(repo.now() / 1000), timezoneOffset: 0 }));

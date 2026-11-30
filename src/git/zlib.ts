@@ -11,10 +11,10 @@ const CLORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 1
 interface Huff { count: Uint16Array; sym: Uint16Array }
 function build(lengths: Uint8Array | number[], n: number): Huff {
   const count = new Uint16Array(16), sym = new Uint16Array(n), offs = new Uint16Array(16);
-  for (let i = 0; i < n; i++) count[lengths[i]]++;
+  for (let i = 0; i < n; i++) count[lengths[i]!]!++;
   count[0] = 0;
-  for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
-  for (let i = 0; i < n; i++) if (lengths[i]) sym[offs[lengths[i]]++] = i;
+  for (let i = 1; i < 16; i++) offs[i] = offs[i - 1]! + count[i - 1]!;
+  for (let i = 0; i < n; i++) if (lengths[i]) sym[offs[lengths[i]!]!++] = i;
   return { count, sym };
 }
 let FIXED_L: Huff | undefined, FIXED_D: Huff | undefined;
@@ -35,7 +35,7 @@ export function inflate(src: Uint8Array, start = 0, sizeHint = 0): { data: Uint8
   const need = (n: number) => {
     while (bits < n) {
       if (pos >= src.length) throw new Error("git: truncated zlib stream");
-      bit |= src[pos++] << bits; bits += 8;
+      bit |= src[pos++]! << bits; bits += 8;
     }
   };
   const take = (n: number) => { need(n); const v = bit & ((1 << n) - 1); bit >>>= n; bits -= n; return v; };
@@ -49,8 +49,8 @@ export function inflate(src: Uint8Array, start = 0, sizeHint = 0): { data: Uint8
     for (let l = 1; l < 16; l++) {
       code |= take(1);
       const c = h.count[l];
-      if (code - c < first) return h.sym[index + (code - first)];
-      index += c; first += c; first <<= 1; code <<= 1;
+      if (code - c! < first) return h.sym[index + (code - first)]!;
+      index += c!; first += c!; first <<= 1; code <<= 1;
     }
     throw new Error("git: bad zlib code");
   };
@@ -60,7 +60,7 @@ export function inflate(src: Uint8Array, start = 0, sizeHint = 0): { data: Uint8
     const type = take(2);
     if (type === 0) {
       bit = 0; bits = 0;                                    // stored block: byte aligned
-      const n = src[pos] | (src[pos + 1] << 8); pos += 4;
+      const n = src[pos]! | (src[pos + 1]! << 8); pos += 4;
       grow(n); out.set(src.subarray(pos, pos + n), len); len += n; pos += n;
       continue;
     }
@@ -69,14 +69,14 @@ export function inflate(src: Uint8Array, start = 0, sizeHint = 0): { data: Uint8
     else if (type === 2) {
       const hl = take(5) + 257, hd = take(5) + 1, hc = take(4) + 4;
       const cl = new Uint8Array(19);
-      for (let i = 0; i < hc; i++) cl[CLORDER[i]] = take(3);
+      for (let i = 0; i < hc; i++) cl[CLORDER[i]!] = take(3);
       const ch = build(cl, 19), lengths = new Uint8Array(hl + hd);
       for (let i = 0; i < hl + hd;) {
         const s = decode(ch);
         if (s < 16) lengths[i++] = s;
         else {
           let rep = 0, v = 0;
-          if (s === 16) { v = lengths[i - 1]; rep = 3 + take(2); } else if (s === 17) rep = 3 + take(3); else rep = 11 + take(7);
+          if (s === 16) { v = lengths[i - 1]!; rep = 3 + take(2); } else if (s === 17) rep = 3 + take(3); else rep = 11 + take(7);
           while (rep--) lengths[i++] = v;
         }
       }
@@ -86,10 +86,10 @@ export function inflate(src: Uint8Array, start = 0, sizeHint = 0): { data: Uint8
       const s = decode(lh);
       if (s < 256) { grow(1); out[len++] = s; continue; }
       if (s === 256) break;
-      const li = s - 257, n = LBASE[li] + take(LEXT[li]);
-      const di = decode(dh), d = DBASE[di] + take(DEXT[di]);
+      const li = s! - 257, n = LBASE[li]! + take(LEXT[li]!);
+      const di = decode(dh), d = DBASE[di!]! + take(DEXT[di!]!);
       grow(n);
-      for (let i = 0; i < n; i++) { out[len] = out[len - d]; len++; }
+      for (let i = 0; i < n; i++) { out[len] = out[len - d]!; len++; }
     }
   } while (!final);
   // the unread bits belong to the current byte; then a 4-byte adler32

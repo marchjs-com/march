@@ -8,8 +8,8 @@ export type ObjectType = "blob" | "tree" | "commit" | "tag";
 export interface GitObject { type: ObjectType; data: Uint8Array }
 export interface TreeEntry { mode: string; name: string; oid: string }
 export interface Person { name: string; email: string; timestamp: number; timezoneOffset: number }
-export interface Commit { tree: string; parents: string[]; author: Person; committer: Person; message: string; gpgsig?: string }
-export interface Tag { object: string; type: ObjectType; tag: string; tagger?: Person; message: string }
+export interface Commit { tree: string; parents: string[]; author: Person; committer: Person; message: string; gpgsig?: string | undefined }
+export interface Tag { object: string; type: ObjectType; tag: string; tagger?: Person | undefined; message: string }
 
 // ---------- encoding ----------
 export const objectBytes = (type: ObjectType, data: Uint8Array): Uint8Array => concat([utf8(`${type} ${data.length}\0`), data]);
@@ -35,7 +35,7 @@ export function parsePerson(s: string): Person {
   const m = /^(.*?) <(.*?)> (\d+) ([+-])(\d\d)(\d\d)$/.exec(s);
   if (!m) return { name: s, email: "", timestamp: 0, timezoneOffset: 0 };
   const off = Number(m[5]) * 60 + Number(m[6]);
-  return { name: m[1], email: m[2], timestamp: Number(m[3]), timezoneOffset: m[4] === "+" ? -off : off };
+  return { name: m[1]!, email: m[2]!, timestamp: Number(m[3]), timezoneOffset: m[4] === "+" ? -off : off };
 }
 export function encodeCommit(c: Commit): Uint8Array {
   let s = `tree ${c.tree}\n`;
@@ -47,7 +47,7 @@ export function encodeCommit(c: Commit): Uint8Array {
 function headers(b: Uint8Array): { h: [string, string][]; message: string } {
   const s = text(b), end = s.indexOf("\n\n"), head = end < 0 ? s : s.slice(0, end), h: [string, string][] = [];
   for (const line of head.split("\n")) {
-    if (line.startsWith(" ") && h.length) h[h.length - 1][1] += "\n" + line.slice(1);
+    if (line.startsWith(" ") && h.length) h[h.length - 1]![1] += "\n" + line.slice(1);
     else { const i = line.indexOf(" "); h.push([line.slice(0, i), line.slice(i + 1)]); }
   }
   return { h, message: end < 0 ? "" : s.slice(end + 2) };
@@ -85,22 +85,22 @@ let CRC: Uint32Array | undefined;
 export function crc32(b: Uint8Array): number {
   if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
   let c = 0xffffffff;
-  for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8);
+  for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]!) & 0xff]! ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
 /** Applies a git delta to its base. */
 export function applyDelta(base: Uint8Array, delta: Uint8Array): Uint8Array {
   let p = 0;
-  const varint = () => { let v = 0, s = 0, c; do { c = delta[p++]; v |= (c & 0x7f) << s; s += 7; } while (c & 0x80); return v; };
+  const varint = () => { let v = 0, s = 0, c; do { c = delta[p++]; v |= (c! & 0x7f) << s; s += 7; } while (c! & 0x80); return v; };
   varint(); const size = varint();
   const out = new Uint8Array(size); let o = 0;
   while (p < delta.length) {
     const op = delta[p++];
-    if (op & 0x80) {
+    if (op! & 0x80) {
       let off = 0, n = 0;
-      if (op & 1) off |= delta[p++]; if (op & 2) off |= delta[p++] << 8; if (op & 4) off |= delta[p++] << 16; if (op & 8) off |= delta[p++] << 24;
-      if (op & 16) n |= delta[p++]; if (op & 32) n |= delta[p++] << 8; if (op & 64) n |= delta[p++] << 16;
+      if (op! & 1) off |= delta[p++]!; if (op! & 2) off |= delta[p++]! << 8; if (op! & 4) off |= delta[p++]! << 16; if (op! & 8) off |= delta[p++]! << 24;
+      if (op! & 16) n |= delta[p++]!; if (op! & 32) n |= delta[p++]! << 8; if (op! & 64) n |= delta[p++]! << 16;
       if (n === 0) n = 0x10000;
       out.set(base.subarray(off >>> 0, (off >>> 0) + n), o); o += n;
     } else if (op) { out.set(delta.subarray(p, p + op), o); o += op; p += op; }
@@ -109,13 +109,13 @@ export function applyDelta(base: Uint8Array, delta: Uint8Array): Uint8Array {
   return out;
 }
 
-interface PackEntryHead { type: number; size: number; dataStart: number; baseOffset?: number; baseOid?: string }
+interface PackEntryHead { type: number; size: number; dataStart: number; baseOffset?: number | undefined; baseOid?: string | undefined }
 function entryHead(pack: Uint8Array, off: number): PackEntryHead {
-  let c = pack[off++], type = (c >> 4) & 7, size = c & 15, s = 4;
-  while (c & 0x80) { c = pack[off++]; size |= (c & 0x7f) << s; s += 7; }
+  let c = pack[off++], type = (c! >> 4) & 7, size = c! & 15, s = 4;
+  while (c! & 0x80) { c = pack[off++]; size |= (c! & 0x7f) << s; s += 7; }
   if (type === 6) {
-    c = pack[off++]; let n = c & 0x7f;
-    while (c & 0x80) { c = pack[off++]; n = ((n + 1) << 7) | (c & 0x7f); }
+    c = pack[off++]; let n = c! & 0x7f;
+    while (c! & 0x80) { c = pack[off++]; n = ((n + 1) << 7) | (c! & 0x7f); }
     return { type, size, dataStart: off, baseOffset: n };
   }
   if (type === 7) return { type, size, dataStart: off + 20, baseOid: toHex(pack.subarray(off, off + 20)) };
@@ -175,11 +175,11 @@ export class Pack {
     let guard = 0;
     while (pending.length && guard++ < 64) {
       for (let k = 0; k < pending.length;) {
-        const r = rows[pending[k]], h = entryHead(d, r.offset);
+        const r = rows[pending[k]!], h = entryHead(d, r!.offset);
         if (h.type === 7 && !this.offsets.has(h.baseOid!) && !(await this.external?.(h.baseOid!))) { k++; continue; }
-        const obj = await this.at(r.offset), oid = await hashObject(obj.type, obj.data);
-        this.offsets.set(oid, r.offset);
-        out.push({ oid, offset: r.offset, crc: crc32(d.subarray(r.offset, r.end)) });
+        const obj = await this.at(r!.offset), oid = await hashObject(obj.type, obj.data);
+        this.offsets.set(oid, r!.offset);
+        out.push({ oid, offset: r!.offset, crc: crc32(d.subarray(r!.offset, r!.end)) });
         pending.splice(k, 1);
         onProgress?.(out.length, count);
       }
@@ -195,8 +195,8 @@ export function buildIndex(rows: { oid: string; offset: number; crc: number }[],
   const big = s.filter((r) => r.offset >= 0x80000000);
   const buf = new Uint8Array(8 + 1024 + n * 28 + big.length * 8 + 40), v = new DataView(buf.buffer);
   buf.set([0xff, 0x74, 0x4f, 0x63, 0, 0, 0, 2]);
-  const fan = new Uint32Array(256); for (const r of s) fan[parseInt(r.oid.slice(0, 2), 16)]++;
-  let acc = 0; for (let i = 0; i < 256; i++) { acc += fan[i]; v.setUint32(8 + i * 4, acc); }
+  const fan = new Uint32Array(256); for (const r of s) fan[parseInt(r.oid.slice(0, 2), 16)]!++;
+  let acc = 0; for (let i = 0; i < 256; i++) { acc += fan[i]!; v.setUint32(8 + i * 4, acc); }
   let p = 8 + 1024;
   for (const r of s) { buf.set(fromHex(r.oid), p); p += 20; }
   for (const r of s) { v.setUint32(p, r.crc); p += 4; }
@@ -305,6 +305,6 @@ export type GitErrorCode = "notfound" | "type" | "conflict" | "dirty" | "exists"
 /** A git operation failed: `code` says why (a conflict to resolve, a push the remote rejected, a missing sign-in…). */
 export class GitError extends Error {
   code: GitErrorCode;
-  data?: unknown;
+  data?: unknown | undefined;
   constructor(code: GitErrorCode, message: string, data?: unknown) { super(message); this.name = "GitError"; this.code = code; this.data = data; }
 }

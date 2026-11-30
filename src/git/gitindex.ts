@@ -25,7 +25,7 @@ export function readIndex(b: Uint8Array | undefined): IndexEntry[] {
     let path: string;
     if (version === 4) {
       let strip = 0, c, s = 0;
-      do { c = b[q++]; strip |= (c & 0x7f) << s; s += 7; } while (c & 0x80);
+      do { c = b[q++]; strip |= (c! & 0x7f) << s; s += 7; } while (c! & 0x80);
       const end = b.indexOf(0, q); path = prev.slice(0, prev.length - strip) + text(b.subarray(q, end)); p = end + 1;
     } else {
       const end = b.indexOf(0, q); path = text(b.subarray(q, end));

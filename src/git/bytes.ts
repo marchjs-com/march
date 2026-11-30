@@ -5,7 +5,7 @@ export const text = (b: Uint8Array): string => dec.decode(b);
 
 const HEX: string[] = [];
 for (let i = 0; i < 256; i++) HEX.push((i < 16 ? "0" : "") + i.toString(16));
-export const toHex = (b: Uint8Array): string => { let s = ""; for (let i = 0; i < b.length; i++) s += HEX[b[i]]; return s; };
+export const toHex = (b: Uint8Array): string => { let s = ""; for (let i = 0; i < b.length; i++) s += HEX[b[i]!]; return s; };
 export function fromHex(h: string): Uint8Array {
   const b = new Uint8Array(h.length >> 1);
   for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16);

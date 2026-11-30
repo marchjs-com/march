@@ -25,7 +25,7 @@ export function diffLines(a: string[], b: string[]): Edit[] {
     for (let d = 0; d <= max && !found; d++) {
       trace.push(v.slice());
       for (let k = -d; k <= d; k += 2) {
-        let x = k === -d || (k !== d && v[off + k - 1] < v[off + k + 1]) ? v[off + k + 1] : v[off + k - 1] + 1;
+        let x: number = k === -d || (k !== d && v[off + k - 1]! < v[off + k + 1]!) ? v[off + k + 1]! : v[off + k - 1]! + 1;
         let y = x - k;
         while (x < n && y < m && ai[x] === bi[y]) { x++; y++; }
         v[off + k] = x;
@@ -36,18 +36,18 @@ export function diffLines(a: string[], b: string[]): Edit[] {
     let x = n, y = m;
     for (let d = trace.length - 1; d >= 0; d--) {
       const vv = trace[d], k = x - y;
-      const pk = k === -d || (k !== d && vv[off + k - 1] < vv[off + k + 1]) ? k + 1 : k - 1;
-      const px = vv[off + pk], py = px - pk;
-      while (x > px && y > py) { x--; y--; rev.push({ op: "=", a: pre + x, b: pre + y }); }
+      const pk = k === -d || (k !== d && vv![off + k - 1]! < vv![off + k + 1]!) ? k + 1 : k - 1;
+      const px = vv![off + pk], py = px! - pk;
+      while (x > px! && y > py) { x--; y--; rev.push({ op: "=", a: pre + x, b: pre + y }); }
       if (d > 0) { if (x === px) { y--; rev.push({ op: "+", a: pre + x, b: pre + y }); } else { x--; rev.push({ op: "-", a: pre + x, b: pre + y }); } }
     }
-    for (let i = rev.length - 1; i >= 0; i--) out.push(rev[i]);
+    for (let i = rev.length - 1; i >= 0; i--) out.push(rev[i]!);
   }
   for (let i = 0; i < suf; i++) out.push({ op: "=", a: a.length - suf + i, b: b.length - suf + i });
   return out;
 }
 
-export interface HunkLine { op: " " | "-" | "+"; text: string; a?: number; b?: number }
+export interface HunkLine { op: " " | "-" | "+"; text: string; a?: number | undefined; b?: number | undefined }
 /** A change block with its context: old start/count, new start/count (1-based, as in a unified diff), and its lines. */
 export interface Hunk { oldStart: number; oldLines: number; newStart: number; newLines: number; lines: HunkLine[] }
 
@@ -66,10 +66,10 @@ export function hunks(oldText: string, newText: string, context = 3): Hunk[] {
       end = Math.min(edits.length, end + context); break;
     }
     const lines: HunkLine[] = edits.slice(start, end).map((e) =>
-      e.op === "=" ? { op: " ", text: a[e.a], a: e.a, b: e.b } : e.op === "-" ? { op: "-", text: a[e.a], a: e.a } : { op: "+", text: b[e.b], b: e.b });
+      e.op === "=" ? { op: " ", text: a[e.a]!, a: e.a, b: e.b } : e.op === "-" ? { op: "-", text: a[e.a]!, a: e.a } : { op: "+", text: b[e.b]!, b: e.b });
     const first = edits[start];
     const oldLines = lines.filter((l) => l.op !== "+").length, newLines = lines.filter((l) => l.op !== "-").length;
-    out.push({ oldStart: oldLines ? first.a + 1 : first.a, oldLines, newStart: newLines ? first.b + 1 : first.b, newLines, lines });
+    out.push({ oldStart: oldLines ? first!.a + 1 : first!.a, oldLines, newStart: newLines ? first!.b + 1 : first!.b, newLines, lines });
     i = end;
   }
   return out;
@@ -97,10 +97,10 @@ export function applyHunks(oldText: string, newText: string, pick: (i: number) =
   hs.forEach((h, i) => {
     if (!pick(i)) return;
     const start = h.lines.find((l) => l.a !== undefined)?.a ?? h.oldStart;
-    while (pos < start) out.push(a[pos++]);
-    for (const l of h.lines) { if (l.op === " ") { out.push(a[pos++]); } else if (l.op === "-") pos++; else out.push(l.text); }
+    while (pos < start) out.push(a[pos++]!);
+    for (const l of h.lines) { if (l.op === " ") { out.push(a[pos++]!); } else if (l.op === "-") pos++; else out.push(l.text); }
   });
-  while (pos < a.length) out.push(a[pos++]);
+  while (pos < a.length) out.push(a[pos++]!);
   return out.join("");
 }
 
@@ -118,12 +118,12 @@ export function merge3(base: string, ours: string, theirs: string, labels = { ou
   const mapSide = (side: string[]) => { const m = new Int32Array(o.length + 1).fill(-1); for (const e of diffLines(o, side)) if (e.op === "=") m[e.a] = e.b; m[o.length] = side.length; return m; };
   const ma = mapSide(A), mb = mapSide(B);
   const out: string[] = []; let conflicts = 0, i = 0, ia = 0, ib = 0;
-  const nl = (s: string[]) => (s.length && !s[s.length - 1].endsWith("\n") ? "\n" : "");
+  const nl = (s: string[]) => (s.length && !s[s.length - 1]!.endsWith("\n") ? "\n" : "");
   while (i <= o.length) {
     // stable run: base line i kept on both sides at the expected positions
-    if (i < o.length && ma[i] === ia && mb[i] === ib) { out.push(o[i]); i++; ia++; ib++; continue; }
+    if (i < o.length && ma[i] === ia && mb[i] === ib) { out.push(o[i]!); i++; ia++; ib++; continue; }
     // find the next base line stable on both sides
-    let j = i; while (j < o.length && !(ma[j] >= ia && mb[j] >= ib)) j++;
+    let j = i; while (j < o.length && !(ma[j]! >= ia && mb[j]! >= ib)) j++;
     const ea = j < o.length ? ma[j] : A.length, eb = j < o.length ? mb[j] : B.length;
     const baseChunk = o.slice(i, j), aChunk = A.slice(ia, ea), bChunk = B.slice(ib, eb);
     const same = (x: string[], y: string[]) => x.length === y.length && x.every((l, k) => l === y[k]);
@@ -135,7 +135,7 @@ export function merge3(base: string, ours: string, theirs: string, labels = { ou
       out.push(`<<<<<<< ${labels.ours}\n`, ...aChunk, nl(aChunk), "=======\n", ...bChunk, nl(bChunk), `>>>>>>> ${labels.theirs}\n`);
     }
     if (j >= o.length) break;
-    i = j; ia = ea; ib = eb;
+    i = j; ia = ea!; ib = eb!;
   }
   return { text: out.join(""), conflicts };
 }

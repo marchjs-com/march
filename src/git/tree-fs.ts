@@ -4,7 +4,7 @@ import { GitError } from "./objects.ts";
 import type { Repo } from "./repo.ts";
 import type { FileSystem, FsEntry, FsStat } from "./fs.ts";
 
-const ro = (): never => { const e = new GitError("invalid", "A revision is read-only") as GitError & { code: string }; (e as { fsCode?: string }).fsCode = "EROFS"; throw e; };
+const ro = (): never => { const e = new GitError("invalid", "A revision is read-only") as GitError & { code: string }; (e as { fsCode?: string | undefined }).fsCode = "EROFS"; throw e; };
 
 /** A read-only view of `rev` (a commit, branch or tag) in `repo`. */
 export async function treeFs(repo: Repo, rev: string): Promise<FileSystem> {
@@ -12,7 +12,7 @@ export async function treeFs(repo: Repo, rev: string): Promise<FileSystem> {
   const files = await repo.flatTree(oid), dirs = new Set<string>([""]);
   for (const p of files.keys()) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join("/")); }
   const rel = (p: string) => p.replace(/^\/+|\/+$/g, "");
-  const notFound = (p: string): never => { const e = new GitError("notfound", `${p} is not in ${rev}`); (e as { fsCode?: string }).fsCode = "ENOENT"; throw e; };
+  const notFound = (p: string): never => { const e = new GitError("notfound", `${p} is not in ${rev}`); (e as { fsCode?: string | undefined }).fsCode = "ENOENT"; throw e; };
   return {
     kind: "git",
     async readFile(p) { const f = files.get(rel(p)); return f ? (await repo.objects.read(f.oid)).data : notFound(p); },

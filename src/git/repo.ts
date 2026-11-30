@@ -17,18 +17,18 @@ export type GitFileStatus = "modified" | "added" | "deleted" | "untracked" | "re
 /** One changed path: what the index has against HEAD (staged) and what the folder has against the index (unstaged). */
 export interface FileChange {
   path: string;
-  staged?: "added" | "modified" | "deleted";
-  unstaged?: "modified" | "deleted" | "untracked";
-  conflicted?: boolean;
+  staged?: "added" | "modified" | "deleted" | undefined;
+  unstaged?: "modified" | "deleted" | "untracked" | undefined;
+  conflicted?: boolean | undefined;
 }
 export interface Author { name: string; email: string }
 export interface LogEntry { oid: string; commit: Commit; refs: string[] }
-export interface BranchInfo { name: string; oid: string; current: boolean; remote?: string; upstream?: string; ahead?: number; behind?: number }
-export interface MergeOutcome { kind: "up-to-date" | "fast-forward" | "merged" | "conflicts"; oid?: string; conflicts?: string[] }
+export interface BranchInfo { name: string; oid: string; current: boolean; remote?: string | undefined; upstream?: string | undefined; ahead?: number | undefined; behind?: number | undefined }
+export interface MergeOutcome { kind: "up-to-date" | "fast-forward" | "merged" | "conflicts"; oid?: string | undefined; conflicts?: string[] | undefined }
 export interface BlameLine { line: number; text: string; oid: string; author: Person; summary: string; origLine: number }
 export interface StashEntry { index: number; oid: string; message: string }
-export interface RepoOptions { dir?: string; author?: Author; now?: () => number }
-export type OperationState = { kind: "merge" | "rebase" | "cherry-pick"; head?: string; onto?: string; todo?: string[]; message?: string } | null;
+export interface RepoOptions { dir?: string | undefined; author?: Author | undefined; now?: () => number }
+export type OperationState = { kind: "merge" | "rebase" | "cherry-pick"; head?: string | undefined; onto?: string | undefined; todo?: string[] | undefined; message?: string | undefined } | null;
 
 const MODE = { file: 0o100644, exec: 0o100755, link: 0o120000, gitlink: 0o160000, tree: 0o40000 } as const;
 const modeStr = (m: number) => m.toString(8);
@@ -56,7 +56,7 @@ export class Repo {
   readonly operation: Accessor<OperationState> = this._op;
   /** Bumps after every operation that changes refs, history or the index (a history view re-reads on it). */
   readonly version: Accessor<number> = this._version;
-  author?: Author;
+  author?: Author | undefined;
   now: () => number;
 
   readonly fs: FileSystem;
@@ -130,7 +130,7 @@ export class Repo {
     for (const e of entries) {
       const parts = e.path.split("/"); let node = root;
       for (let i = 0; i < parts.length - 1; i++) { let n = node.get(parts[i] + "/") as Map<string, unknown>; if (!n) node.set(parts[i] + "/", (n = new Map())); node = n; }
-      node.set(parts[parts.length - 1], e);
+      node.set(parts[parts.length - 1]!, e);
     }
     const write = async (node: Map<string, unknown>): Promise<string> => {
       const items: TreeEntry[] = [];
@@ -147,8 +147,8 @@ export class Repo {
   /** Resolves a revision: an oid (full or ≥4 chars), HEAD, a branch, a tag, a remote branch, `x~n`, `x^`. */
   async resolve(rev: string): Promise<string> {
     const m = /^(.*?)((?:[~^]\d*)*)$/.exec(rev)!;
-    let oid = await this.resolveName(m[1]);
-    for (const step of m[2].match(/[~^]\d*/g) ?? []) {
+    let oid = await this.resolveName(m[1]!);
+    for (const step of m[2]!.match(/[~^]\d*/g) ?? []) {
       const n = step.length > 1 ? Number(step.slice(1)) : 1;
       if (step[0] === "~") for (let i = 0; i < n; i++) oid = this.firstParent(await this.objects.readCommit(oid), rev);
       else { const c = await this.objects.readCommit(oid); oid = n === 0 ? oid : c.parents[n - 1] ?? this.fail(rev); }
@@ -172,7 +172,7 @@ export class Repo {
       const loose = join(this.gitdir, "objects", name.slice(0, 2));
       if (await this.fs.stat(loose)) for (const e of await this.fs.readdir(loose)) if ((name.slice(0, 2) + e.name).startsWith(name)) hits.add(name.slice(0, 2) + e.name);
       for (const p of await this.objects.loadPacks()) for (const o of p.offsets.keys()) if (o.startsWith(name)) hits.add(o);
-      if (hits.size === 1) return [...hits][0];
+      if (hits.size === 1) return [...hits][0]!;
       if (hits.size > 1) throw new GitError("invalid", `short id ${name} is ambiguous`);
     }
     return this.fail(name);
@@ -199,7 +199,7 @@ export class Repo {
     await go("");
     return out;
   }
-  private trackedDirs?: Set<string>;
+  private trackedDirs?: Set<string> | undefined;
   private async tracksUnder(dir: string) { return this.trackedDirs?.has(dir) ?? false; }
 
   private async hashFile(path: string): Promise<string> { return hashObject("blob", await this.fs.readFile(this.abs(path))); }
@@ -271,7 +271,7 @@ export class Repo {
     await this.refresh();
   }
   /** Removes paths from the index and the folder (`git rm`); `cached` keeps the files. */
-  async remove(paths: string[], o: { cached?: boolean } = {}): Promise<void> {
+  async remove(paths: string[], o: { cached?: boolean | undefined } = {}): Promise<void> {
     const set = new Set(paths);
     await this.writeIndex((await this.readIndex()).filter((e) => !set.has(e.path)));
     if (!o.cached) for (const p of paths) await this.fs.rm(this.abs(p));
@@ -326,7 +326,7 @@ export class Repo {
 
   // ---------- commit ----------
   /** Commits the index. `amend` replaces the last commit (same parents); `allowEmpty` commits with nothing staged. */
-  async commit(o: { message: string; amend?: boolean; allowEmpty?: boolean; author?: Author }): Promise<string> {
+  async commit(o: { message: string; amend?: boolean | undefined; allowEmpty?: boolean | undefined; author?: Author | undefined }): Promise<string> {
     if (!o.message.trim()) throw new GitError("invalid", "A commit needs a message");
     const index = await this.readIndex();
     if (index.some((e) => e.stage)) throw new GitError("conflict", "Resolve the conflicts first", index.filter((e) => e.stage).map((e) => e.path));
@@ -359,7 +359,7 @@ export class Repo {
 
   // ---------- history ----------
   /** Commits reachable from `ref` (default HEAD), newest first; `path` keeps those that changed it; `all` walks every branch. */
-  async log(o: { ref?: string; limit?: number; path?: string; all?: boolean } = {}): Promise<LogEntry[]> {
+  async log(o: { ref?: string | undefined; limit?: number | undefined; path?: string | undefined; all?: boolean | undefined } = {}): Promise<LogEntry[]> {
     const starts: string[] = [];
     if (o.all) { for (const pre of ["refs/heads/", "refs/remotes/", "refs/tags/"]) for (const v of (await this.refs.list(pre)).values()) starts.push(v); const h = await this.headOid(); if (h) starts.push(h); }
     else { const s = await this.resolve(o.ref ?? "HEAD").catch(() => undefined); if (s) starts.push(s); }
@@ -440,7 +440,7 @@ export class Repo {
     for (const [n, oid] of await this.refs.list("refs/remotes/")) if (!n.endsWith("/HEAD")) { const s = n.slice(13); out.push({ name: s, oid, current: false, remote: s.split("/")[0] }); }
     return out.sort((a, b) => Number(!!a.remote) - Number(!!b.remote) || (a.name < b.name ? -1 : 1));
   }
-  async createBranch(name: string, o: { start?: string; checkout?: boolean; force?: boolean } = {}): Promise<void> {
+  async createBranch(name: string, o: { start?: string | undefined; checkout?: boolean | undefined; force?: boolean | undefined } = {}): Promise<void> {
     if (!/^(?!\/|.*\/\/|.*\.\.|.*\.lock$|.*[ ~^:?*[\\])[^\0-\x1f\x7f]+(?<![/.])$/.test(name)) throw new GitError("invalid", `"${name}" is not a valid branch name`);
     if (!o.force && (await this.refs.raw(`refs/heads/${name}`))) throw new GitError("exists", `Branch ${name} already exists`);
     const oid = await this.resolve(o.start ?? "HEAD");
@@ -448,7 +448,7 @@ export class Repo {
     if (o.checkout) await this.checkout(name); else await this.refresh();
   }
   private anon(): Person { return { name: "march", email: "", timestamp: Math.floor(this.now() / 1000), timezoneOffset: 0 }; }
-  async deleteBranch(name: string, o: { force?: boolean } = {}): Promise<void> {
+  async deleteBranch(name: string, o: { force?: boolean | undefined } = {}): Promise<void> {
     if (name === (await this.currentBranch())) throw new GitError("invalid", "You cannot delete the branch you are on");
     const oid = await this.refs.resolve(`refs/heads/${name}`); if (!oid) throw new GitError("notfound", `No branch ${name}`);
     if (!o.force) { const head = await this.headOid(); if (head && !(await this.ancestors(head)).has(oid)) throw new GitError("state", `${name} is not merged; delete it anyway with force`); }
@@ -466,7 +466,7 @@ export class Repo {
   async setUpstream(branch: string, remote: string, remoteBranch = branch): Promise<void> {
     const c = await this.config(); c.set(`branch.${branch}.remote`, remote); c.set(`branch.${branch}.merge`, `refs/heads/${remoteBranch}`); await this.saveConfig(c);
   }
-  async tags(): Promise<{ name: string; oid: string; target: string; message?: string }[]> {
+  async tags(): Promise<{ name: string; oid: string; target: string; message?: string | undefined }[]> {
     const out = [];
     for (const [n, oid] of await this.refs.list("refs/tags/")) {
       const o = await this.objects.read(oid).catch(() => undefined);
@@ -476,7 +476,7 @@ export class Repo {
     return out.sort((a, b) => (a.name < b.name ? -1 : 1));
   }
   /** A lightweight tag, or an annotated one with `message`. */
-  async createTag(name: string, o: { ref?: string; message?: string; force?: boolean } = {}): Promise<void> {
+  async createTag(name: string, o: { ref?: string | undefined; message?: string | undefined; force?: boolean | undefined } = {}): Promise<void> {
     if (!o.force && (await this.refs.raw(`refs/tags/${name}`))) throw new GitError("exists", `Tag ${name} already exists`);
     let oid = await this.resolve(o.ref ?? "HEAD");
     if (o.message) oid = await this.objects.write("tag", encodeTag({ object: oid, type: "commit", tag: name, tagger: await this.who(), message: o.message.endsWith("\n") ? o.message : o.message + "\n" }));
@@ -491,7 +491,7 @@ export class Repo {
    * Moves the folder and index to another tree. Only files that differ are written. Local changes to files the move
    * touches stop it (GitError "dirty") unless `force`; other local changes are carried over.
    */
-  private async moveTo(target: string | undefined, o: { force?: boolean } = {}) {
+  private async moveTo(target: string | undefined, o: { force?: boolean | undefined } = {}) {
     const changes = await this.refresh();
     const cur = await this.flatTree(await this.headOid()), next = await this.flatTree(target);
     const touched = new Set<string>();
@@ -527,13 +527,13 @@ export class Repo {
     }
   }
   /** Switches to a branch, tag or commit (detached); `create` makes the branch first; a remote branch makes a tracking branch. */
-  async checkout(ref: string, o: { create?: boolean; force?: boolean } = {}): Promise<void> {
+  async checkout(ref: string, o: { create?: boolean | undefined; force?: boolean | undefined } = {}): Promise<void> {
     if (o.create) { await this.createBranch(ref); }
     let branch = (await this.refs.raw(`refs/heads/${ref}`)) ? ref : undefined;
     if (!branch && (await this.refs.raw(`refs/remotes/${ref}`)) && ref.includes("/")) {
       // "origin/feature" → a local "feature" tracking it
       const [remote, ...rest] = ref.split("/"), name = rest.join("/");
-      if (!(await this.refs.raw(`refs/heads/${name}`))) { await this.createBranch(name, { start: `refs/remotes/${ref}` }); await this.setUpstream(name, remote); }
+      if (!(await this.refs.raw(`refs/heads/${name}`))) { await this.createBranch(name, { start: `refs/remotes/${ref}` }); await this.setUpstream(name, remote!); }
       branch = name;
     }
     const target = await this.resolve(branch ? `refs/heads/${branch}` : ref);
@@ -598,7 +598,7 @@ export class Repo {
     return conflicts;
   }
   /** Merges a branch / ref into the current branch: fast-forward when possible, else a merge commit (or conflicts to resolve). */
-  async merge(ref: string, o: { message?: string; noFastForward?: boolean } = {}): Promise<MergeOutcome> {
+  async merge(ref: string, o: { message?: string | undefined; noFastForward?: boolean | undefined } = {}): Promise<MergeOutcome> {
     const theirs = await this.resolve(ref), ours = await this.headOid();
     if (!ours) { await this.moveTo(theirs); await this.moveHead(theirs, `merge ${ref}: Fast-forward`); await this.refresh(); return { kind: "fast-forward", oid: theirs }; }
     const changes = await this.refresh();
@@ -641,7 +641,7 @@ export class Repo {
     if (op.kind === "rebase" && op.head) {
       const [ref, oid] = op.head.split(" ");
       await this.moveTo(oid, { force: true });
-      if (ref.startsWith("refs/")) { await this.refs.write(ref, oid); await this.refs.writeSymbolic("HEAD", ref); } else await this.fs.writeFile(join(this.gitdir, "HEAD"), oid + "\n");
+      if (ref!.startsWith("refs/")) { await this.refs.write(ref!, oid!); await this.refs.writeSymbolic("HEAD", ref!); } else await this.fs.writeFile(join(this.gitdir, "HEAD"), oid + "\n");
     } else await this.moveTo(await this.headOid(), { force: true });
     await this.clearOperation();
     await this.refresh();
@@ -715,15 +715,15 @@ export class Repo {
       op.message = undefined;
     }
     while (op.todo?.length) {
-      const cur = op.todo[0], c = await this.objects.readCommit(cur);
-      const conflicts = await this.pickOnto(cur, (await this.headOid())!);
+      const cur = op.todo[0], c = await this.objects.readCommit(cur!);
+      const conflicts = await this.pickOnto(cur!, (await this.headOid())!);
       if (conflicts.length) { op.message = c.message; await this.saveOperation(op); await this.refresh(); return { kind: "conflicts", conflicts }; }
       op.todo.shift();
       await this.commitRaw(c, await this.writeTree(await this.readIndex()));
       await this.saveOperation(op);
     }
     const [ref] = op.head!.split(" "), last = (await this.headOid())!;
-    if (ref.startsWith("refs/")) { await this.refs.write(ref, last, { who: await this.who().catch(() => this.anon()), message: `rebase: finished onto ${op.onto}` }); await this.refs.writeSymbolic("HEAD", ref); }
+    if (ref!.startsWith("refs/")) { await this.refs.write(ref!, last, { who: await this.who().catch(() => this.anon()), message: `rebase: finished onto ${op.onto}` }); await this.refs.writeSymbolic("HEAD", ref!); }
     await this.clearOperation(); await this.refresh();
     return { kind: "merged", oid: last };
   }
@@ -736,7 +736,7 @@ export class Repo {
 
   // ---------- stash ----------
   /** Saves staged and unstaged changes (and untracked files with `includeUntracked`) and cleans the folder. */
-  async stash(o: { message?: string; includeUntracked?: boolean } = {}): Promise<string> {
+  async stash(o: { message?: string | undefined; includeUntracked?: boolean | undefined } = {}): Promise<string> {
     const head = await this.headOid(); if (!head) throw new GitError("state", "Stash needs a first commit");
     const changes = await this.refresh();
     const tracked = changes.filter((c) => c.staged || c.unstaged === "modified" || c.unstaged === "deleted");
@@ -768,7 +768,7 @@ export class Repo {
     return (await this.refs.readLog("refs/stash")).reverse().map((r, index) => ({ index, oid: r.oid, message: r.message }));
   }
   /** Applies a stash entry on top of the folder (a three-way merge, so it works after new commits too). */
-  async stashApply(i = 0, o: { index?: boolean } = {}): Promise<MergeOutcome> {
+  async stashApply(i = 0, o: { index?: boolean | undefined } = {}): Promise<MergeOutcome> {
     const e = (await this.stashList())[i]; if (!e) throw new GitError("notfound", `No stash entry ${i}`);
     const head = await this.headOid(); if (!head) throw new GitError("state", "Nothing to apply onto");
     const w = await this.objects.readCommit(e.oid);
@@ -795,7 +795,7 @@ export class Repo {
     if (!rows.length) { await this.refs.remove("refs/stash"); }
     else {
       await this.refs.writeLog("refs/stash", rows.map((line) => ({ old: "", oid: "", line })));
-      await this.refs.write("refs/stash", rows[rows.length - 1].split(" ")[1]);
+      await this.refs.write("refs/stash", rows[rows.length - 1]!.split(" ")[1]!);
     }
     this._version.update((v) => v + 1);
   }
@@ -803,7 +803,7 @@ export class Repo {
 
   // ---------- blame ----------
   /** Who last changed each line of a file (following the first parent; lines moved within the file keep their commit). */
-  async blame(path: string, o: { ref?: string } = {}): Promise<BlameLine[]> {
+  async blame(path: string, o: { ref?: string | undefined } = {}): Promise<BlameLine[]> {
     let oid = await this.resolve(o.ref ?? "HEAD");
     const blob = async (c: Commit) => { const e = (await this.flatTree(c.tree)).get(path); return e ? text((await this.objects.read(e.oid)).data) : undefined; };
     let c = await this.objects.readCommit(oid), cur = await blob(c);
@@ -815,15 +815,15 @@ export class Repo {
       const pc = parent ? await this.objects.readCommit(parent) : undefined, prev = pc ? await blob(pc) : undefined;
       const curLines = splitLines(cur!);
       const nextMap: number[] = [];
-      if (prev === undefined) { for (let i = 0; i < curLines.length; i++) if (map[i] >= 0) result[map[i]] ??= this.blameLine(map[i], lines[map[i]], oid, c, i); break; }
+      if (prev === undefined) { for (let i = 0; i < curLines.length; i++) if (map[i]! >= 0) result[map[i]!] ??= this.blameLine(map[i]!, lines[map[i]!]!, oid, c, i); break; }
       const pl = splitLines(prev), kept = new Set<number>();
-      for (const e of diffLines(pl, curLines)) if (e.op === "=") { nextMap[e.a] = map[e.b]; kept.add(e.b); }
-      for (let i = 0; i < curLines.length; i++) if (!kept.has(i) && map[i] >= 0) result[map[i]] ??= this.blameLine(map[i], lines[map[i]], oid, c, i);
+      for (const e of diffLines(pl, curLines)) if (e.op === "=") { nextMap[e.a] = map[e.b]!; kept.add(e.b); }
+      for (let i = 0; i < curLines.length; i++) if (!kept.has(i) && map[i]! >= 0) result[map[i]!] ??= this.blameLine(map[i]!, lines[map[i]!]!, oid, c, i);
       map = Array.from({ length: pl.length }, (_, i) => nextMap[i] ?? -1);
       if (!map.some((x) => x >= 0)) break;
       oid = parent!; c = pc!; cur = prev;
     }
-    return result.map((r, i) => r ?? this.blameLine(i, lines[i], oid, c, i));
+    return result.map((r, i) => r ?? this.blameLine(i, lines[i]!, oid, c, i));
   }
   private blameLine(line: number, t: string, oid: string, c: Commit, orig: number): BlameLine {
     return { line: line + 1, text: t.replace(/\n$/, ""), oid, author: c.author, summary: c.message.split("\n")[0], origLine: orig + 1 };
@@ -862,7 +862,7 @@ export class Repo {
 }
 
 /** Makes a new repository in `dir` (an empty .git with HEAD on `defaultBranch`). */
-export async function initRepo(fs: FileSystem, o: RepoOptions & { defaultBranch?: string } = {}): Promise<Repo> {
+export async function initRepo(fs: FileSystem, o: RepoOptions & { defaultBranch?: string | undefined } = {}): Promise<Repo> {
   const dir = o.dir ?? "/", gitdir = join(dir, ".git");
   if (await fs.stat(join(gitdir, "HEAD"))) throw new GitError("exists", "There is a repository here already");
   for (const d of ["objects/info", "objects/pack", "refs/heads", "refs/tags", "info"]) await fs.mkdir(join(gitdir, d));
