@@ -7,7 +7,7 @@ import "./language-picker.css";
 import { h } from "../../../dom/h.ts";
 import { t, locale, setLocale } from "../../../core/i18n.ts";
 import { knownLocales, languageName, saveLocale, startLocale, LOCALE_KEY } from "../../../i18n/locales.ts";
-import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { val, cx, icon as iconNode, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { Menu, type MenuItem } from "../../actions/menu/index.ts";
 import { Button, type ButtonSize } from "../../actions/button/index.ts";
 import { Select } from "../../forms/select/index.ts";
@@ -127,7 +127,7 @@ export function LanguagePicker(props: LanguagePickerProps = {}): unknown {
     ...(subOf(l) != null ? { sub: () => subOf(l) ?? undefined } : {}), ...(props.flags && l.flag != null ? { icon: flagOf(l) } : {}),
   }));
   const trigger = shown === "icon" && icon ? undefined : [
-    icon, shown === "name"
+    icon ? iconNode(icon) : null, shown === "name"
       ? h("span", { class: "m-langpick-name", lang: () => locale(), dir: "auto" }, () => { const c = current(); return c ? labelOf(c) : languageName(locale()); })
       : h("span", { class: "m-langpick-code", "aria-hidden": "true" }, () => short(locale())),
   ];

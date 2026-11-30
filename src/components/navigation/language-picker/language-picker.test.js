@@ -60,6 +60,8 @@ test("LanguagePicker menu: globe + code, radio entries in their own language, a 
   const btn = el.querySelector("button.m-langpick-btn");
   assert.equal(btn.getAttribute("aria-label"), "Language");
   assert.equal(btn.querySelector(".m-langpick-code").textContent, "TR");
+  assert.ok(btn.querySelector("svg"), "the globe is drawn as an icon");
+  assert.doesNotMatch(btn.textContent, /object/, "no object written as text");
   btn.click(); await tick();
   const items = [...document.querySelectorAll('.m-langpick-panel [role="menuitemradio"]')];
   assert.equal(items.length, 3);
