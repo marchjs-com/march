@@ -14,3 +14,5 @@ span.m-bc-item.is-current:hover { background: none; }
 .m-bc-item.is-current .m-bc-icon { color: var(--m-primary); }
 .m-bc-sep { display: inline-flex; color: var(--m-faint, var(--m-muted)); } .m-bc-sep .m-svg { width: .75rem; height: .75rem; }
 .m-bc-sep:dir(rtl) .m-svg { scale: -1 1; }
+.m-bc .m-bc-caret { flex: none; margin-inline-start: -.125rem; opacity: .6; }
+.m-bc .m-bc-item:hover .m-bc-caret, .m-bc .m-bc-item[aria-expanded="true"] .m-bc-caret { opacity: 1; }

@@ -179,7 +179,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Component | Status | What | Composed of |
 |---|---|---|---|
 | ActivityBar | experimental | Editor icon bar that switches the side view: a tablist with a gliding indicator, count badges, end items, collapse by choosing the active view again; vertical or horizontal, RTL aware. | [Tabs](#tabs), [Badge](#badge), [Tooltip](#tooltip) |
-| Breadcrumbs | experimental | Path bar: links, buttons or sibling menus per crumb; the middle collapses into a … menu when narrow; separators mirrored in RTL. | [Button](#button), [Menu](#menu), [OverflowText](#overflowtext) |
+| Breadcrumbs | experimental | Path bar: links, buttons or sibling menus per crumb; the middle collapses into a … menu when narrow; separators mirrored in RTL. | [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowText](#overflowtext) |
 | LinkCard | stable | A card that is one link: icon tile (or own lead), title, description, a small text at the end and an arrow on hover. | [IconTile](#icontile), [OverflowText](#overflowtext), Link |
 | NavMenu | stable | Sidebar navigation for apps: collapsible groups, pinned and recent items, a filter box, the active item from the router; a drawer on narrow screens. | [ListRow](#listrow), [IconButton](#iconbutton), [SearchBox](#searchbox), [Badge](#badge), [Chevron](#chevron), [SectionLabel](#sectionlabel), [Empty](#empty), [Drawer](#drawer) |
 | PageDots | experimental | One dot per page, the current one longer and coloured: buttons with arrow keys when it has onChange, a position sign otherwise; own names, colour, size and dot content. | — |
@@ -602,7 +602,7 @@ Full page: src/components/landing/branching-story/docs.md
 
 A path bar (folder › file › symbol). A crumb is a link (`href`), a button (`onSelect`) or, with `siblings`, a menu of the items beside it — jump to another file of the same folder. When the path does not fit, the middle crumbs collapse into a "…" menu; the first and the last always stay. Separators follow the reading direction.
 
-Composed of: [Button](#button), [Menu](#menu), [OverflowText](#overflowtext)
+Composed of: [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowText](#overflowtext)
 
 ```tsx
 <Breadcrumbs label="File path" items={[
