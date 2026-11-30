@@ -223,8 +223,10 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     if (f !== loadsOf) { offLoad(); offLoad = runWithOwner(null, () => on(f, "load", onLoad)); loadsOf = f; }
     const doc = pageDoc();
     if (doc === watched) return;
-    unwatch(); watched = doc;
-    if (!doc) return;
+    unwatch(); unwatch = () => {}; watched = null;
+    // a frame between two pages has a document with no root element yet: looked at again when it loads
+    if (!doc?.documentElement) return;
+    watched = doc;
     if (props.settle !== false) settle(doc, frame() ? doc.documentElement : props.content);
     const win = doc.defaultView;
     // the boxes follow the page: any scroll in it (the page's or an inner scroller's: capture), a resize, a change of
