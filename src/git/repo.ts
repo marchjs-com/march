@@ -826,7 +826,7 @@ export class Repo {
     return result.map((r, i) => r ?? this.blameLine(i, lines[i]!, oid, c, i));
   }
   private blameLine(line: number, t: string, oid: string, c: Commit, orig: number): BlameLine {
-    return { line: line + 1, text: t.replace(/\n$/, ""), oid, author: c.author, summary: c.message.split("\n")[0], origLine: orig + 1 };
+    return { line: line + 1, text: t.replace(/\n$/, ""), oid, author: c.author, summary: c.message.split("\n")[0] ?? "", origLine: orig + 1 };
   }
 
   // ---------- remotes ----------
