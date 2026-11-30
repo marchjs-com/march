@@ -22,7 +22,10 @@ export interface EmptyProps {
   /** The explanation. @tr Açıklama. */
   children?: unknown;
 }
-/** `<Empty icon="📭" title="No users yet" action={…}>Invite someone to get started.</Empty>`, `<Empty size="sm" title="No matches" />` */
+/**
+ * What an empty list, table or page shows: an icon in a tile, a title ("Nothing here yet" by default), a line of
+ * explanation and the next step as buttons, so an empty screen says what to do. `<Empty icon={inbox} title="No messages" />`
+ */
 export function Empty(props: EmptyProps): Element {
   return h("div", { class: () => cx("m-empty", props.size === "sm" && "m-empty-sm", val(props.class)) },
     // an icon or an emoji sits in a framed IconTile; your own node (an illustration) is placed as it is

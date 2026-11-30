@@ -68,7 +68,7 @@ export function postalCode(o: { country?: string | undefined } = {}): Mask {
   return pattern(POSTAL[c] ?? "*{3,10}", { name: c, autocomplete: "postal-code", hint: POSTAL[c]?.replace(/[[\]\\]/g, ""), locale: "en" });
 }
 
-/** E-mail address: no spaces, lower-case domain, the format checked. */
+/** E-mail address field: no spaces, at most 254 characters, the format checked when the text is finished. The case is left as typed. */
 export function email(): Mask {
   return text({
     name: "email", allow: /^[^\s]$/u, inputmode: "email", autocomplete: "email", max: 254,
@@ -78,7 +78,7 @@ export function email(): Mask {
   });
 }
 
-/** Web address (https by default when no scheme is typed is left to the app); the format checked. */
+/** Web address field: no spaces; the finished text must be an http(s) address with a real-looking host (`https: true` refuses http). No scheme is added for the user. */
 export function webUrl(o: { https?: boolean | undefined } = {}): Mask {
   return text({ name: "url", allow: /^[^\s]$/u, inputmode: "url", autocomplete: "url", check: (raw) => msg(urlOk(raw, o), () => t`Enter a valid web address`) });
 }
@@ -122,7 +122,7 @@ export function cardExpiry(o: { now?: (() => Date) | undefined } = {}): Mask {
   };
 }
 
-/** Card security code: 3 digits, or 4 (`length: 4`, or by the card type). */
+/** Card security code (CVC / CVV): 3 or 4 digits, or exactly 4 with `length: 4` (American Express). It does not read the card number. */
 export function cardCvc(o: { length?: 3 | 4 | undefined } = {}): Mask {
   return pattern(o.length === 4 ? "9999" : "999[9]", { name: "cvc", inputmode: "numeric", autocomplete: "cc-csc", hint: o.length === 4 ? "0000" : "000" });
 }
@@ -296,7 +296,7 @@ export function macAddress(): Mask {
   return pattern("HH:HH:HH:HH:HH:HH", { name: "mac", tokens: { H: HEX }, inputmode: "text", hint: "00:1A:2B:3C:4D:5E", prepare: (s) => s.replace(/[^0-9a-f]/gi, "") });
 }
 
-/** Hex color "#RRGGBB" (also "#RGB", "#RGBA" and "#RRGGBBAA"). */
+/** Hex color written "#RRGGBB"; 3 ("#RGB"), 4 ("#RGBA"), 6 and 8 digits ("#RRGGBBAA") are valid, other lengths are reported. */
 export function hexColor(): Mask {
   return pattern("#HHH[HHH][HH]", {
     name: "color", tokens: { H: HEX }, inputmode: "text", hint: "#FF8800",

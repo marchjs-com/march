@@ -62,9 +62,9 @@ export interface ConsentBannerProps extends ConsentTexts {
 const forced = signal(false);
 const NONE = {};
 const closedFor = signal<unknown>(NONE);
-/** Show the banner again, even when a decision is stored (a "cookie settings" link, demos). */
+/** Brings the banner back even when a decision is stored (a "Cookie settings" link, demos). It stays until a choice is made on it. */
 export function showConsentBanner(): void { closedFor.set(NONE); forced.set(true); }
-/** Close the banner; a choice made on it calls this. It comes back when the stored decision changes or goes away. */
+/** Closes the banner (a choice made on it calls this) without recording a decision. It comes back when the stored decision changes or goes away. */
 export function hideConsentBanner(): void { forced.set(false); closedFor.set(untrack(() => consent.record())); }
 
 const policyLink = (p: ConsentTexts): unknown => {
@@ -83,7 +83,10 @@ function choices(after: () => void, more?: (() => void) | null, l?: ConsentLabel
     h(Button, { variant: "primary", "on:click": () => { consent.acceptAll(); after(); } }, () => txt(l?.accept, "Accept all"))) as Element;
 }
 
-/** Bottom banner, shown while there is no valid decision for the current policy version. */
+/**
+ * The cookie and privacy notice: a bottom banner with Reject all / Customize / Accept all, shown while there is no valid decision for the
+ * current policy version. It writes the choice to the consent manager. Load it lazily from `march/managers/consent/ui`.
+ */
 export function ConsentBanner(props: ConsentBannerProps = {}): unknown {
   const body = (): Element => h("section", { class: () => cx("m-consent", val(props.class)), role: "region", "aria-label": () => txt(props.title, "Cookies and privacy") },
     h("div", { class: "m-consent-text" },
@@ -102,7 +105,10 @@ function categoryCard(c: CategoryInfo, value: () => boolean, set: (v: boolean) =
   }, h("p", { class: "m-consent-desc" }, () => t(c.description)), c.required ? h("p", { class: "m-consent-always" }, () => txt(l?.alwaysOn, "Always on")) : null);
 }
 
-/** The detailed panel. Resolves to true when the user saved a choice, false when dismissed. */
+/**
+ * Opens the detailed privacy-preferences panel (a Dialog, or a bottom Drawer on phones) with a toggle per category. Resolves to true when the
+ * person saved or withdrew a choice, and false when the panel was dismissed.
+ */
 export async function openConsentPreferences(p: ConsentTexts = {}): Promise<boolean> {
   // the viewport manager is asked only here (a bottom sheet on phones): loaded with the panel, not with the banner
   const { viewport } = await import("../../../managers/viewport/index.ts");
@@ -129,7 +135,7 @@ export async function openConsentPreferences(p: ConsentTexts = {}): Promise<bool
 export interface ConsentGateProps {
   /** The consent category the content needs (e.g. "thirdParty"); the children show once it is allowed. @tr İçeriğin gerektirdiği izin kategorisi (ör. "thirdParty"); izin verilince alt öğeler görünür. */
   category: string;
-  /** What the placeholder says (default: a generic "This content is blocked" text). @tr Yer tutucunun söylediği (varsayılan: genel bir "Bu içerik engellendi" metni). */
+  /** What the placeholder says (default: "This content is from another provider and stays off until you allow it."). @tr Yer tutucunun söylediği (varsayılan: "Bu içerik başka bir sağlayıcıdan geliyor ve izin verene kadar kapalı kalır." metni). */
   label?: Text;
   /** Own texts for the placeholder's buttons (`allow`, `preferences`) and for the panel it opens. @tr Yer tutucunun düğmeleri (`allow`, `preferences`) ve açtığı panel için kendi metinlerin. */
   labels?: ConsentLabels | undefined;
@@ -141,7 +147,10 @@ export interface ConsentGateProps {
   children?: unknown;
 }
 
-/** Renders its children only while `category` is granted; otherwise a placeholder that can grant it in place. */
+/**
+ * Keeps third-party content (a map, a video, a widget) off until `category` is allowed: it renders its children while the category is granted,
+ * and otherwise a placeholder with Allow and Preferences buttons.
+ */
 export function ConsentGate(props: ConsentGateProps): unknown {
   return () => (consent.has(props.category)
     ? props.children

@@ -59,7 +59,10 @@ export interface BreadcrumbsProps {
   class?: ClassProp;
 }
 
-/** `<Breadcrumbs items={[{ id: "src", label: "src", siblings: folders }, { id: "app", label: "app.ts", icon: fileText }]} />` */
+/**
+ * A path bar (folder › file): each crumb is a link, a button or a menu of the items beside it, the last one is the
+ * current place, and when the path does not fit the middle crumbs fold into a "…" menu.
+ */
 export function Breadcrumbs(props: BreadcrumbsProps): Element {
   const list = computed(() => val(props.items) ?? []);
   let ol: HTMLElement | undefined;

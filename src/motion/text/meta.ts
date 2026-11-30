@@ -20,7 +20,11 @@ const fam = (family: TextFamily, options: readonly TextOptionKey[], names: strin
   return { name, family, options, ...(sample ? { sample: sample.replace(/_/g, " ") } : {}) };
 });
 
-/** Every text animation with its family (enter, exit, loop, decorate, change, interactive), split mode and cost. */
+/**
+ * The catalog of all 56 text animations: `name`, `family` (enter, loop, decorate, content, interactive), the shared
+ * options it reads (`by`, `duration`, `stagger`, `easing`) and an optional sample text. For pickers and docs; the
+ * animations themselves do not import it.
+ */
 export const TEXT_ANIMATIONS: readonly TextAnimMeta[] = [
   ...fam("enter", ALL, "fade dissolve blurIn rise drop slideIn pop zoomIn flip rotateIn swing elastic bounceIn tilt perspective skewIn splitReveal maskReveal wipe cascade spin jelly trackIn implode explode inkBleed pixelate glitch shake"),
   ...fam("loop", ALL, "wave bounce jitter float pulse rainbow neon breathe glow shimmer"),

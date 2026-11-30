@@ -7,11 +7,12 @@ import { type ColorToken, withColor } from "../../../theme/colors.ts";
 import { StatusDot } from "../../feedback/status-dot/index.ts";
 import type { Handler } from "../../../core/util.ts";
 
-/** Format a count for badges: 120 → "99+". */
+/** The text a count badge shows: the number up to `max` (default 99), `max+` above it (120 → "99+"). Badge uses it;
+ *  call it to cap counts the same way in your own markup. */
 export const countLabel = (n: number, max = 99): string => (n > max ? `${max}+` : String(n));
 
 export interface BadgeProps {
-  /** Colour tone: neutral (default; danger for a count), info, success, warn or danger. @tr Renk tonu: neutral (varsayılan; sayaçta danger), info, success, warn ya da danger. */
+  /** Colour tone: neutral (default; danger for a count), primary, info, success, warn or danger. @tr Renk tonu: neutral (varsayılan; sayaçta danger), primary, info, success, warn ya da danger. */
   tone?: MaybeFn<Tone | undefined>;
   /** "soft" (default: a tinted fill) or "solid": the tone's full colour with the text on it (a count that must stand out). @tr "soft" (varsayılan: renkli hafif dolgu) ya da "solid": tonun tam rengi, metin üstünde (öne çıkması gereken sayaç). */
   variant?: "soft" | "solid" | undefined;
@@ -47,8 +48,8 @@ export interface BadgeProps {
   children?: unknown;
 }
 /**
- * `<Badge tone="success">Active</Badge>`, `<Badge count={n} />` (hidden at 0 unless showZero; 120 → "99+"),
- * `<Badge tone="primary" variant="solid" count={n} />` (a filled count), `<Badge pulse>Live</Badge>`, `<Badge size="xs" count={n} />`, `<Badge onClick={open}>v2</Badge>` (a button).
+ * A small inline label: a status in a colour tone, a dot badge, or a count badge that hides at 0 and caps at "99+".
+ * With `onClick` the same look is a real button (optionally a toggle with `pressed`): `<Badge count={n} label="unread" />`.
  */
 export function Badge(props: BadgeProps): unknown {
   // a clickable badge is a button; the look is the same element with one more class

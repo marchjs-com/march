@@ -50,9 +50,9 @@ export interface ComboboxProps<T = unknown> extends ControlProps<T | null | T[]>
 }
 
 /**
- * Props: options (static) or search(q) → Promise<options>; debounce (ms, 250); minChars (0 static / 1 async); limit (50);
- * placeholder; renderOption(o); labelOf(value) (label for a value not in options); allowCustom (typed text becomes the value);
- * multiple (array value, chips); onSelect(option). Options: [value] or [{ value, label, hint, disabled }].
+ * A text field with a list of matching options under it (the WAI-ARIA combobox pattern): static `options` filtered as
+ * you type, or an async `search(q)` that is debounced and ignores late answers. `multiple` makes the value an array
+ * shown as chips; `allowCustom` lets typed text become the value.
  */
 export function Combobox<T = unknown>(props: ComboboxProps<T>): unknown {
   const multi = !!props.multiple;

@@ -21,7 +21,11 @@ export interface ErrorBoxProps {
   /** Extra classes on the box. @tr Kutuya eklenen sınıflar. */
   class?: ClassProp;
 }
-/** `<ErrorBox error={err} retry={() => refetch()} title="Could not load" />` */
+/**
+ * An error shown in place of content that failed: the error's message as text (or a default sentence), an optional
+ * title and a Retry button when `retry` is given; a danger Alert with `role="alert"`.
+ * `<ErrorBox title="Could not load" error={err} retry={refetch} />`
+ */
 export function ErrorBox(props: ErrorBoxProps): Element {
   const msg = (): string => {
     const e = val(props.error) ?? val(props.message);

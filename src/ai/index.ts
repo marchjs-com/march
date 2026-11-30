@@ -78,7 +78,7 @@ export function endpointOf(base: string): { base: string; origin: string; local:
   if (u.username || u.password || u.search || u.hash) return null;
   return { base: u.href.replace(/\/+$/, ""), origin: u.origin, local };
 }
-/** The provider a custom entry describes. */
+/** Builds a full provider from `{ id, name, kind, base }` for your own endpoint (https, or http on localhost); throws an AiError "bad" for any other address. It does not register it: registerProvider does. */
 export function customProvider(c: CustomProvider): AiProvider {
   const e = endpointOf(c.base);
   if (!e) throw new AiError("bad", `march/ai: "${c.base}" is not an https address (or http on localhost)`);
@@ -116,7 +116,7 @@ export interface ChatRequest {
   onText?: Handler<[delta: string, text: string]> | undefined;
 }
 export interface ChatResult { text: string; usage: Usage; model: string; stop?: string }
-/** Why a request failed, in the user's terms: the key ("auth"), the limit ("rate"), the balance ("quota"), the network, the request ("bad"), the provider ("server"), stopped ("abort"). */
+/** The one error march/ai throws. `code` says why a request failed in the user's terms: "auth" (key), "rate" (limit), "quota" (balance), "network", "bad" (the request), "server" (the provider) or "abort" (stopped on purpose); `status` is the HTTP status. */
 export class AiError extends Error {
   /** Why it failed (the kinds above). */
   code: "auth" | "rate" | "quota" | "network" | "bad" | "server" | "abort";

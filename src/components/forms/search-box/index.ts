@@ -68,8 +68,9 @@ export interface SearchBoxProps {
 }
 const isSignal = (v: unknown): v is Signal<string> => typeof v === "function" && (v as Partial<Signal<string>>).signal === true;
 /**
- * Debounced search input with a clear button. `<SearchBox bind:value={$q} onSearch={(q) => …} debounce={250} shortcut />`
- * `shortcut`: pressing "/" anywhere focuses it. `size="sm"`, `icon={false}`, `clear={false}`, `debounce={0}`.
+ * The search field: icon, input, clear button and shortcut hint. The text is reported after a pause in typing
+ * (`debounce`), Enter searches at once, Escape clears, and `shortcut` focuses it from anywhere.
+ * `<SearchBox bind:value={$q} onSearch={(q) => load(q)} shortcut />`
  */
 export function SearchBox(props: SearchBoxProps): Element {
   let input: HTMLInputElement | undefined;

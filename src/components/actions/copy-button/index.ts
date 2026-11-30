@@ -43,7 +43,10 @@ export interface CopyButtonProps {
 // a live prop for h(Component, …): it becomes a getter
 const live = reactive as <T>(fn: () => T) => T;
 
-/** Copy text to the clipboard: `<CopyButton text={() => token} label="Copy" />` */
+/**
+ * A button that copies `text` to the clipboard, then says "Copied" (label, tick, success colour, announced) for a moment;
+ * a refused clipboard shows a toast or calls `onError`. `<CopyButton text={() => token} iconOnly label="Copy key" />`
+ */
 export function CopyButton(props: CopyButtonProps): Element {
   const copied = signal(false);
   // set up here, not after the await: the reset is cleared with the component (and a new copy restarts it)

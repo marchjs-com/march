@@ -24,7 +24,10 @@ export function keyframes(name: string, frames: Frames, defaults: Timing = {}, m
   REG.set(name, def);
   return def;
 }
-/** A preset: existing keyframes with other timing (`preset("modalIn", "zoomIn", { duration: 180, easing: "spring" })`). */
+/**
+ * Register a named variant of existing keyframes with other default timing, so `animate(el, "modalIn")` plays the
+ * frames of `use` with the new duration / easing: `preset("modalIn", "zoomIn", { duration: 180, easing: "spring" })`.
+ */
 export function preset(name: string, use: string, defaults: Timing = {}): void { REG.set(name, { name, use, defaults }); }
 
 /** Look up keyframes or a preset by name (presets resolve to their keyframes with merged timing). */

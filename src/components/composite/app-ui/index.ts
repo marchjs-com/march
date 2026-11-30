@@ -75,7 +75,10 @@ function fileView(kit: AppKit, file: AppFile): () => unknown {
   };
 }
 
-/** `<AppUI title="My IDE" panels={panels} presets={PRESETS} plugins={[codeEditorPlugin()]} persist="ide" />` */
+/**
+ * The shell of an IDE-style app: a top bar with the Layout menu, a dockable workspace of panels (DockLayout), a side
+ * and a status slot. Editors and tools come from plugins and panels. `<AppUI title="My IDE" panels={panels} plugins={[codeEditorPlugin()]} persist="ide" />`
+ */
 export function AppUI(props: AppUIProps): Element {
   let dock: DockApi | undefined;
   // title, description, layoutMenu and bar are read from props when drawn (live: a getter prop follows its value)

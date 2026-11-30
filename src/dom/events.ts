@@ -31,8 +31,8 @@ function dispatch(e: Event): void {
 
 
 /**
- * A plain event handler (`onClick={fn}`, no modifiers) on an element: kept on the element for the delegated events of a
- * render() tree, else a direct listener removed with its owner. Compiler helper; h() and _prop() use it too.
+ * Compiler output (not for direct use): attaches the handler of `onClick={fn}` (no modifiers). Click, input and key events
+ * of a render() tree are delegated to one document listener; others get a direct listener removed with its owner.
  */
 export function _on(el: Element, name: string, handler: unknown): void {
   if (handler == null || handler === false) return;

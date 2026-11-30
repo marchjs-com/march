@@ -45,7 +45,7 @@ export interface PeriodNavProps {
   nextIcon?: IconProp;
   /** `false`: no arrows (the title and the today button stay; keys of the host still move the period). @tr `false`: ok yok (başlık ve bugün düğmesi kalır; ana bileşenin tuşları dönemi yine değiştirir). */
   arrows?: boolean | undefined;
-  /** The previous / next button is off (the first / last period). @tr Önceki / sonraki düğmesi kapalı (ilk / son dönem). */
+  /** The previous button is off (the first period). @tr Önceki düğmesi kapalı (ilk dönem). */
   prevDisabled?: MaybeFn<boolean | undefined>;
   /** The next button is off (the last period). @tr Sonraki düğmesi kapalı (son dönem). */
   nextDisabled?: MaybeFn<boolean | undefined>;
@@ -61,7 +61,10 @@ export interface PeriodNavProps {
   class?: ClassProp;
 }
 
-/** `<PeriodNav onPrev={() => shift(-1)} onNext={() => shift(1)} onToday={() => go(today)} />`, `<PeriodNav title={$month} onPrev={back} onNext={on} />` */
+/**
+ * The previous · today · next group that steps a calendar-like view through time; it only calls your handlers. With
+ * a `title` the period's name sits between the arrows: `<PeriodNav title={$month} onPrev={back} onNext={forward} />`.
+ */
 export function PeriodNav(props: PeriodNavProps): Element {
   const rtl = (): boolean => val(props.rtl) ?? dir() === "rtl";
   const L = props.labels ?? {}, pc = props.partClass ?? {};

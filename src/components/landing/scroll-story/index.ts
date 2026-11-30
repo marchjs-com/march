@@ -41,7 +41,10 @@ export interface ScrollStoryProps {
   class?: ClassProp | undefined;
 }
 
-/** `<ScrollStory steps={[{ title: "Plan", body: "…", media: <Chart/>, color: "brand-blue" }, …]} />` */
+/**
+ * Scrollytelling: a picture stays pinned while text steps scroll past, and the step nearest the viewport middle decides which picture and colour show. Narrow sections stack each picture above its step.
+ * `<ScrollStory steps={[{ title: "Plan", body: "…", media: <Chart/>, color: "brand-blue" }, …]} />`
+ */
 export function ScrollStory(props: ScrollStoryProps): Element {
   const active = signal(0);
   const stacked = signal(false);

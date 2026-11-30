@@ -33,7 +33,7 @@ const notify = (): void => { for (const f of [...S.listeners]) f(); };
 
 /** Is any limit on? */
 export const throttled = (p: NetProfile = S.profile): boolean => !!(p.offline || p.down || p.up || p.latency);
-/** The network now. */
+/** The network the throttle is set to now, as a `NetProfile` (`{}`: no limit). Copy it before changing; use `setThrottle` to set. */
 export const getThrottle = (): NetProfile => S.profile;
 /** Set the network (`{}` or null: no limit). */
 export function setThrottle(p: NetProfile | null): void { S.profile = { ...(p ?? {}) }; notify(); }

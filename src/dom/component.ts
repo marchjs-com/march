@@ -9,7 +9,7 @@ type Props = Record<string, unknown>;
 interface ErrorWithComponent { marchComponent?: string }
 const CHILDREN = Symbol("m.children");
 
-/** Fragment: returns its children as an array. */
+/** Groups children without a wrapper element: it returns its children as they are (`<>…</>` compiles to it). */
 export const Fragment = (props: {
   /** The nodes rendered without a wrapper element. @tr Sarmalayıcı öğe olmadan çizilen düğümler. */
   children?: unknown;
@@ -96,10 +96,10 @@ function asyncRegion(promise: Promise<unknown>, Comp: Component<Props>): () => u
   };
 }
 
-/** Compiler helper (not for direct use): create a component whose props object the compiler wrote ready (getters). */
+/** Compiler output (not for direct use): creates the component of a JSX tag `<Comp a={x}>`, with the props object the compiler already wrote as getters. */
 export function _cp<P extends object>(Comp: Component<P>, props: P): unknown {
   return viaHook ? viaHook(Comp as unknown as Component<Props>, props as unknown as Props, [], true) : mount(Comp as unknown as Component<Props>, props as unknown as Props);
 }
 // generic like h(Comp, props): `march check` type-checks a component's props through this signature
-/** Compiler helper (not for direct use): create a component (`<Comp …>`), as h(Comp, props, …children) does. */
+/** Compiler output (not for direct use): creates the component of a JSX tag with a spread (`<Comp {...p}>`) or in type-check builds, as `h(Comp, props, ...children)` does. */
 export function _c<P extends object>(Comp: Component<P>, props: P | null, ...children: unknown[]): unknown { return createComponent(Comp as unknown as Component<Props>, (props ?? {}) as Props, children); }

@@ -80,12 +80,15 @@ export interface Db {
   /** Removes the database and its data. */
   destroy(): Promise<void>;
 }
-/** A store inside tx(): its reads and writes join that transaction. */
+/** A store inside tx(): reads see the stored data; writes are collected and applied together when the function ends. */
 export interface TxStore { get(key: DbKey): Promise<unknown>; put(value: unknown, key?: DbKey): Promise<DbKey>; delete(key: DbKey): Promise<void>; find(q?: DbQuery): Promise<unknown[]> }
 
 // ------------------------------------------------------------------------------------------------- keys and ranges
 const typeRank = (k: unknown): number => (typeof k === "number" ? 1 : k instanceof Date ? 2 : typeof k === "string" ? 3 : k instanceof ArrayBuffer || ArrayBuffer.isView(k) ? 4 : Array.isArray(k) ? 5 : 0);
-/** IndexedDB's order of keys: numbers < dates < strings < binary < arrays (each array item by item). */
+/**
+ * Compares two keys in IndexedDB's order (numbers < dates < strings < binary < arrays, arrays item by item) and returns
+ * a number for `sort`: negative if `a` is first, `0` if equal, positive if `b` is first.
+ */
 export function compareKeys(a: unknown, b: unknown): number {
   const ta = typeRank(a), tb = typeRank(b);
   if (ta !== tb) return ta - tb;
@@ -104,14 +107,20 @@ export function compareKeys(a: unknown, b: unknown): number {
   }
   return 0;
 }
-/** The value at a key path ("a.b") of a record; an array path gives an array key. */
+/**
+ * The value at a dotted key path (`"author.name"`) of a record, or `undefined` when a step is missing; an array of paths
+ * gives an array of values (a compound key).
+ */
 export function keyAt(value: unknown, path: string | string[]): unknown {
   if (Array.isArray(path)) return path.map((p) => keyAt(value, p));
   let v = value as Record<string, unknown> | undefined;
   for (const part of path.split(".")) { if (v == null) return undefined; v = v[part] as Record<string, unknown> | undefined; }
   return v;
 }
-/** A key is in the query's range. */
+/**
+ * True when the key meets the query's key conditions (`eq`, `gt`, `gte`, `lt`, `lte`, `prefix`); the other query fields
+ * (`index`, `order`, `limit`, `filter`) are ignored.
+ */
 export function inRange(k: unknown, q: DbQuery<never>): boolean {
   if (q.eq !== undefined && compareKeys(k, q.eq) !== 0) return false;
   if (q.gt !== undefined && compareKeys(k, q.gt) <= 0) return false;
@@ -289,7 +298,10 @@ function idbBackend(name: string, opts: DbOptions, factory: IDBFactory): Promise
 }
 
 // ------------------------------------------------------------------------------------------------- the database
-/** Opens (or makes) a database with its stores; it is usable at once (calls wait for it to open). */
+/**
+ * Opens (or creates) a browser database (IndexedDB, or memory when it is missing) with the stores and indexes you
+ * describe; usable at once, calls wait for it to open. Raise `version` whenever `stores` changes.
+ */
 export function openDb(name: string, opts: DbOptions): Db {
   const factory = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
   const backend: Promise<Backend> = opts.memory || !factory ? Promise.resolve(memoryBackend(opts)) : idbBackend(name, opts, factory).catch(() => memoryBackend(opts));

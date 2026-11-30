@@ -82,7 +82,10 @@ const bar = (ctx: Ctx, x: number, y: number, w: number, hgt: number, r: number):
   if (rr && ctx.roundRect) ctx.roundRect(x, y, w, hgt, rr); else ctx.rect(x, y, w, hgt);
 };
 
-/** `<Spectrum source={song} variant="mirror" colors="brand" />` */
+/**
+ * The live frequencies of a sound: bars on a log-frequency scale with falling peak caps, as bars, mirrored, around a
+ * circle or as a line, in one or several theme colours. `<Spectrum source={song} variant="mirror" colors="brand" />`
+ */
 export function Spectrum(props: SpectrumProps): Element {
   // the source as given now (another one later: the view follows it)
   const source = liveSource(() => props.source);

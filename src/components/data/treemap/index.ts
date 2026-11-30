@@ -130,7 +130,10 @@ const rekey = (n: HNode<unknown>): void => {
   });
 };
 
-/** Treemap: nested rectangles sized by value, with drill-in. See docs.md for props. */
+/**
+ * Treemap: a hierarchy drawn as nested rectangles whose area is the value; click a group to zoom into it. Tiles can be
+ * coloured by branch or by a number on each row.
+ */
 export function Treemap<D>(props: TreemapProps<D>): Element {
   const size = useSize(props, 640, 320);
   const hidden = signal(new Set<string>()), active = signal(-1);

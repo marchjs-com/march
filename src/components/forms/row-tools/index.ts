@@ -60,7 +60,7 @@ export interface RowToolsProps {
 const tools = (a: readonly RowAction[] | string | undefined): readonly RowAction[] =>
   typeof a === "string" ? a.split(/[\s,]+/).filter((x): x is RowAction => (ALL as readonly string[]).includes(x)) : a ?? DEFAULT;
 
-/** `<RowTools index={i} count={() => list().length} onUp={…} onDown={…} onRemove={…} />`, `<RowTools actions={["remove"]} onRemove={…} />`, `<RowTools index={i} count={$list.length} onReorder={(from, to) => move(from, to)} … />` (drag, up, down, remove) */
+/** The tools at the end of a row in an editable list (drag grip, move up, move down, remove): you handle the actions; with `index` and `count` the arrows switch off at the ends, with `onReorder` the grip drags a plain list. */
 export function RowTools(props: RowToolsProps): Element {
   const ICON: Record<RowAction, unknown> = { drag: null, up: arrowUp, down: arrowDown, remove: xIcon };
   const name = (a: RowAction): string => val(props.labels?.[a]) ?? (a === "drag" ? t`Drag to reorder` : a === "up" ? t`Move up` : a === "down" ? t`Move down` : t`Remove`);

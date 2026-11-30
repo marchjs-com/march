@@ -130,7 +130,11 @@ const describeWith = (undeclared: () => string) => (v: unknown): string | null =
   return null;
 };
 
-/** `<Debugger session={session} onStart={run} onReveal={(file, line) => open(file, line)} />` */
+/**
+ * The panel of a debugger: controls (Start, Continue, Step over / into / out / back, Stop), where and why the program
+ * stopped, a timeline of the recording and the sections Watch, Scope, Call stack, Breakpoints and Output. It shows and
+ * drives a DebugSession. `<Debugger session={session} onStart={run} onReveal={(file, line) => open(file, line)} />`
+ */
 export function Debugger(props: DebuggerProps): Element {
   const s = props.session ?? createDebugSession();
   const L = (k: keyof DebuggerLabels): string => props.labels?.[k] ?? t(LABELS[k]);

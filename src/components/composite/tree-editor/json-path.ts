@@ -28,7 +28,7 @@ export function updateAt(root: unknown, p: JsonPath, fn: (old: unknown) => unkno
   return o;
 }
 
-/** Remove the entry at `p`. */
+/** A copy of `root` without the entry at `p` (an object key, or an array element: later ones move up). */
 export function removeAt(root: unknown, p: JsonPath): unknown {
   if (!p.length) return root;
   const parent = p.slice(0, -1), k = p[p.length - 1]!;

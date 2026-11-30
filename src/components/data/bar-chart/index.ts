@@ -65,7 +65,10 @@ function glide(target: () => Present<Bar>, how: () => AnimateProp, hz: boolean, 
   return () => { const b = g(); return b.width < 0 || b.height < 0 ? { ...b, width: Math.max(0, b.width), height: Math.max(0, b.height) } : b; };
 }
 
-/** Bar chart. See docs/charts.md for props. */
+/**
+ * Compares amounts across categories with bars: one series, several grouped or `stacked`, vertical or `horizontal`.
+ * Bars glide to new data; legend, tooltip, value labels and a hidden data table are included.
+ */
 export function BarChart<D>(props: BarChartProps<D>): Element {
   const size = useSize(props, 640, 260);
   const hidden = signal(new Set<string>()), active = signal(-1);

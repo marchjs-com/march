@@ -62,7 +62,10 @@ export interface ProjectDetailProps {
 // a cover is a picture object or a ready node (Picture draws both); the main cover is on the first screen
 const coverNode = (c: ProjectCover | Node, eager = false): unknown => h(Picture, { source: c, loading: eager ? "eager" : undefined });
 
-/** `<ProjectDetail project={p} onBack={() => $open = null} next={{ project: n, onOpen }} />` */
+/**
+ * The page of one portfolio project: back button, title, facts, cover, story, a gallery that opens in the lightbox and a link to the next project. Its cover shares a transition name with the matching ProjectGrid card.
+ * `<ProjectDetail project={p} onBack={() => $open = null} next={{ project: n, onOpen }} />`
+ */
 export function ProjectDetail(props: ProjectDetailProps): Element {
   // the raw component (no project yet) draws an empty page instead of failing
   const p: ProjectDetails = props.project ?? { id: "project", title: "", cover: h("div") as Node };

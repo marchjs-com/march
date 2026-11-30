@@ -83,7 +83,10 @@ const anchorAt = (a: number): string => {
   return (s > 0) !== (dir() === "rtl") ? "start" : "end";
 };
 
-/** Radar (spider) chart. See docs.md for props. */
+/**
+ * Radar (spider) chart: one spoke per row and one filled polygon per series, to compare several measures of the same
+ * items on one picture.
+ */
 export function RadarChart<D>(props: RadarChartProps<D>): Element {
   const size = useSize(props, 360, 300);
   const hidden = signal(new Set<string>()), active = signal(-1);

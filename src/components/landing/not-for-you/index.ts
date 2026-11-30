@@ -62,7 +62,11 @@ export function notForYouVerdict(n: number, total: number): string {
   return t`${total - n} of ${total} still apply. Worth a closer look before you decide.`;
 }
 
-/** `<NotForYou check items={[{ text: "You need offline sync", detail: "…" }]} forYou={[…]} />` */
+/**
+ * The honest anti-landing block: who the product is not for (and optionally who it is for). With `check` every line is a
+ * card the visitor can strike out, and a verdict line sums up how many still apply.
+ * `<NotForYou check items={[{ text: "You need offline sync", detail: "…" }]} forYou={[…]} />`
+ */
 export function NotForYou(props: NotForYouProps): Element {
   const marked = signal<ReadonlySet<number>>(new Set());
   // no items yet (a raw component): the heading and an empty list, not an error

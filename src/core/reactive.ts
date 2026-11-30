@@ -21,7 +21,10 @@ declare global {
    */
   var __MARCH_DEV__: boolean | undefined;
 }
-/** Development switches: `enabled` turns on dev warnings, `warn` is where they go. */
+/**
+ * Development switches: `DEV.enabled` (default true) turns March's development warnings on or off, and `DEV.warn` is the
+ * function that receives them (default: `console.warn("[march]", …)`). A production build removes the checks entirely.
+ */
 export const DEV: { enabled: boolean; warn: (...a: unknown[]) => void } = { warn: (...a) => console.warn("[march]", ...a), enabled: true };
 
 class OwnerNode {
@@ -79,7 +82,8 @@ let batchEnd: Array<() => void> = [];
 /** Reads tracked so far (any computation): a template's one effect compares it around a part on its first run, and a
  * part that read nothing is not run again (as a part with its own effect, it would never run again). */
 let reads = 0;
-/** Compiler helper (not for direct use): the count of tracked reads. */
+/** Compiler output (not for direct use): how many tracked signal reads have happened so far. The compiler compares it
+ * around a template part to learn whether the part read any signal; a part that read none is not run again. */
 export const _rd = (): number => reads;
 function track(node: Source): void {
   const l = Listener;
@@ -240,13 +244,20 @@ function flush(): void {
 const REACTIVE = Symbol.for("m.reactive");
 /** True for signals, computeds and compiler thunks (functions that should be treated as live values). */
 export const isReactive = (v: unknown): v is (() => unknown) => typeof v === "function" && (v as unknown as Record<symbol, unknown>)[REACTIVE] === true;
-/** Tag a function as a reactive accessor (compiler output and h() users). */
+/**
+ * Mark a function as live, so March calls it again when the signals it reads change; returns the same function. The
+ * compiler wraps non-constant JSX expressions with it; it is for hand-written `h()` code, not for `.jsx` files.
+ */
 export function reactive<F extends (...a: never[]) => unknown>(fn: F): F {
   (fn as unknown as Record<symbol, unknown>)[REACTIVE] = true;
   return fn;
 }
 
-/** Create a signal. Read: `count()`. Write: `count.set(v)`, `count.update(fn)`. Read untracked: `count.peek()`. */
+/**
+ * Create a signal: a value holder that re-runs only the bindings, computeds and effects that read it when it is
+ * written. Read `count()`, write `count.set(v)` / `count.update(fn)`, read without subscribing `count.peek()`. In `.jsx`,
+ * `let $count = 0` compiles to this.
+ */
 export function signal<T>(value: T, opts?: { equals?: Equals<T>; name?: string }): Signal<T> {
   // a cell (accessor, node, shared peek) with the signal's own equality; update is shared too (it reads `this`), set is
   // a closure: it is passed around unbound
@@ -316,7 +327,10 @@ export function selector<T>(source: () => T, equals: (key: T, value: T) => boole
   };
 }
 
-/** Derived value, cached; recomputed lazily when a dependency changes. */
+/**
+ * Make a read-only value derived from other signals: cached, and recalculated only when a signal it read has changed
+ * and someone reads it again. `const $double = $count * 2` in a component compiles to one.
+ */
 export function computed<T>(fn: (prev: T | undefined) => T, opts?: { equals?: Equals<T> }): Accessor<T> {
   const c = new Computation(fn as (prev: unknown) => unknown, undefined, false, Owner);
   if (opts?.equals === false) c.equals = () => false;
@@ -332,7 +346,11 @@ export function computed<T>(fn: (prev: T | undefined) => T, opts?: { equals?: Eq
   return read;
 }
 
-/** Run `fn` now and again whenever a signal it read changes. Returns a disposer. */
+/**
+ * Run `fn` now, and again whenever a signal it read changes; use it for side effects (storage, timers, third-party
+ * widgets), not to derive values. Inside a component or another effect it is owned and stops with its owner; the
+ * returned function stops it earlier. `onCleanup` inside `fn` runs before each re-run and when it stops.
+ */
 export function effect(fn: () => void): Cleanup {
   const c = new Computation(fn as (prev: unknown) => unknown, undefined, true, Owner);
   adopt(c);
@@ -341,7 +359,10 @@ export function effect(fn: () => void): Cleanup {
   return () => disposeOwner(c);
 }
 
-/** Group writes; effects run once at the end. Returns `fn()`'s value. */
+/**
+ * Run `fn` and hold back every effect until it ends, so several signal writes cause one update. Event handlers already
+ * run inside a batch. Returns `fn()`'s value.
+ */
 export function batch<T>(fn: () => T): T {
   batchDepth++;
   try { return fn(); } finally {
@@ -356,21 +377,27 @@ export const isBatching = (): boolean => batchDepth > 0;
 /** Run `fn` when the outermost batch ends (immediately when not batching). */
 export function afterBatch(fn: () => void): void { if (batchDepth > 0) batchEnd.push(fn); else fn(); }
 
-/** Read signals without subscribing. */
+/** Run `fn` now and return its result; signals read inside do not become dependencies of the binding, computed or effect that is running. */
 export function untrack<T>(fn: () => T): T {
   const prev = Listener;
   Listener = null;
   try { return fn(); } finally { Listener = prev; }
 }
 
-/** Register a callback that runs when the current owner is disposed or re-runs. */
+/**
+ * Register `fn` to run when the current owner (a component, an effect, a list row) is disposed, or, for an effect, before
+ * it runs again: where you stop a timer or remove a listener. Does nothing outside an owner (a development warning says so).
+ */
 export function onCleanup(fn: Cleanup): Cleanup {
   if (Owner) (Owner.cleanups ??= []).push(fn);
   else if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn("onCleanup() outside a component or effect never runs.");
   return fn;
 }
 
-/** Create an independent ownership root. `fn(dispose)`. */
+/**
+ * Run `fn(dispose)` in a new ownership scope that owns the effects, computeds and components created inside; call
+ * `dispose` to stop them all. It is a child of the current owner unless `parent` is `null`. Returns `fn`'s value.
+ */
 export function createRoot<T>(fn: (dispose: Cleanup) => T, parent: Owner | null = Owner): T {
   const root = new OwnerNode(parent);
   const prevO = Owner, prevL = Listener;
@@ -386,7 +413,7 @@ export function _runIn<A, B, T>(owner: Owner | null, fn: (a: A, b: B) => T, a: A
   Owner = owner; Listener = null;
   try { return fn(a, b); } finally { Owner = prevO; Listener = prevL; }
 }
-/** Run `fn` with a previously captured owner (async continuations). */
+/** Run `fn` as if inside the component or effect that `owner` (from `getOwner()`) belongs to, so `onCleanup`, `useContext` and child components work after an `await`, in a timer or in a callback. */
 export function runWithOwner<T>(owner: Owner | null, fn: () => T): T {
   const prevO = Owner, prevL = Listener;
   Owner = owner; Listener = null;
@@ -397,8 +424,9 @@ export function runWithOwner<T>(owner: Owner | null, fn: () => T): T {
 // the component's owner again. The owner is reset when the continuation ends.
 // _leave does not touch the owner: when an async function is called without being awaited, the caller keeps running
 // synchronously after the inner `await` and must keep its own owner. The continuation restores its owner via _enter.
+/** Compiler output for async components (not for direct use): marks the awaited value in `await _leave(x)`; returns it unchanged. */
 export function _leave<T>(value: T): T { return value; }
-/** Compiler hook for async components: restores the owner after an `await` (not for direct use). */
+/** Compiler output for async components (not for direct use): `await x` becomes `_enter(owner, await _leave(x))`, which puts the component's owner back after the await so cleanups and child components still belong to it. */
 export function _enter<T>(owner: Owner | null, value: T): T {
   Owner = owner; Listener = null;
   queueMicrotask(() => { if (Owner === owner) Owner = null; });
@@ -418,7 +446,10 @@ function handleError(err: unknown, owner: OwnerNode | null): void {
   errorHook?.(err, false);
   queueMicrotask(() => { throw err; });
 }
-/** Catch errors thrown by computations created inside `fn`. */
+/**
+ * Run `fn` and send the errors of the effects, computeds and components created inside it (now or on a later re-run) to
+ * `handler` instead of crashing the page. `<Try>` is built on it. Returns `fn()`, or `undefined` if `fn` threw.
+ */
 export function catchError<T>(fn: () => T, handler: (e: unknown) => void): T | undefined {
   const o = new OwnerNode(Owner);
   adopt(o);
@@ -431,7 +462,10 @@ export { handleError as reportError };
 
 // ------------------------------------------------------------------ context
 export interface Context<T> { id: symbol; defaultValue: T; Provider: (props: { value: T; children?: unknown }) => unknown }
-/** Create a context: provide a value with `<Ctx.Provider value>` and read it below with useContext(Ctx). */
+/**
+ * Create a context: a way to pass a value down the component tree without props. Provide it with
+ * `<Ctx.Provider value={x}>` (or `provide(Ctx, x)`) and read the nearest one below with `useContext(Ctx)`.
+ */
 export function context<T>(defaultValue?: T): Context<T> {
   const id = Symbol("m.context");
   const ctx: Context<T> = {
@@ -455,7 +489,7 @@ export function useContext<T>(ctx: { id: symbol; defaultValue: T }): T {
   return ctx.defaultValue;
 }
 
-/** Read a value that may be a reactive accessor. */
+/** The current value of something that is either a plain value or a live accessor (signal, computed): calls it when live, otherwise returns it as is. */
 export const read = <T>(v: T | (() => T)): T => (isReactive(v) ? (v as () => T)() : (v as T));
 
 export const _internal = { Computation, disposeOwner };

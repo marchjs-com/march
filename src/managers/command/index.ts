@@ -97,7 +97,7 @@ export interface CommandRegistry {
   dispose(): void;
 }
 
-/** "mod+shift+k" → one canonical string for this platform. */
+/** Turns a shortcut into one canonical string so two spellings compare equal: "Shift+Ctrl+K" and "ctrl+shift+k" both give "ctrl+shift+k". `mod` is Ctrl on Windows and Linux and Meta on a Mac, so the result depends on the platform. */
 export const normalizeShortcut = (combo: string): string => {
   const k = parseKey(combo);
   return [k.ctrl && "ctrl", k.meta && "meta", k.alt && "alt", k.shift && "shift", k.key].filter(Boolean).join("+");
@@ -231,7 +231,7 @@ export const commands = {
 export const onCommandRun = (fn: (run: CommandRun) => void): (() => void) => manager.get().onRun(fn);
 /** Global options of the command manager. */
 export const configureCommands = (config: Partial<CommandConfig>): void => manager.configure(config);
-/** Shut the command manager down; the next use starts it again. */
+/** Shut the command manager down: running commands are aborted and every registered command is removed. */
 export const disposeCommands = (): void => manager.dispose();
 /** The command manager (get, configure, dispose). */
 export const commandManager = manager;

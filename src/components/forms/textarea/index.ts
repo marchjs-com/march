@@ -22,7 +22,7 @@ export interface TextareaProps extends ControlProps<string>, TextAttrProps {
   ref?: ((el: HTMLTextAreaElement) => void) | undefined;
 }
 
-/** Multi-line text that grows with its content (`autosize={false}` to disable). Props: rows, mono, tabIndent. */
+/** A multi-line text field that grows with its content (`autosize={false}` keeps it fixed); `mono` and `tabIndent` suit code-like text. */
 export function Textarea(props: TextareaProps): unknown {
   const [get, set] = model(props, "");
   // Escape lets the next Tab leave a field that indents with Tab

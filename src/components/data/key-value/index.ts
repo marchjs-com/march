@@ -19,7 +19,10 @@ export interface KeyValueProps {
   /** Extra CSS classes on the list. @tr Listeye eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** Definition list for detail views: `<KeyValue items={[{ label: "Email", value: user.email }]} columns={2} />` or an object. */
+/**
+ * A definition list (`<dl>`) of label / value pairs for the details of one record, in one to four columns; rows come
+ * from an array or a plain object, and empty values show a placeholder. `<KeyValue items={{ Plan: "Business" }} />`
+ */
 export function KeyValue(props: KeyValueProps): Element {
   const items = (): readonly KeyValueItem[] => { const v = val(props.items); return Array.isArray(v) ? v : Object.entries(v ?? {}).map(([label, value]) => ({ label, value })); };
   return h("dl", { class: () => cx("m-kv", (props.columns ?? 0) > 1 && `m-kv-cols-${Math.min(props.columns ?? 0, 4)}`, val(props.class)) },

@@ -27,7 +27,10 @@ export interface TooltipProps {
   /** The element the hint belongs to. @tr İpucunun ait olduğu öğe. */
   children?: unknown;
 }
-/** `<Tooltip text="Copy link" placement="top"><button>…</button></Tooltip>` — on hover and keyboard focus. */
+/**
+ * A short text hint next to the element it wraps, shown on hover (after `delay`) and on focus and linked with
+ * aria-describedby. For a hint without a wrapper use the common prop `m:tip`.
+ */
 export function Tooltip(props: TooltipProps): unknown[] {
   const show = signal(false);
   const id = uid("m-tip");

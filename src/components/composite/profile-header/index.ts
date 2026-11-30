@@ -85,7 +85,10 @@ export interface ProfileHeaderProps {
 
 const ALL: readonly Stat[] = ["posts", "followers", "following"];
 
-/** `<ProfileHeader user={u} follow={$f} onFollow={(s) => $f = s} onMessage={openChat} onStat={openList} />` */
+/**
+ * The top of a profile page: cover, avatar in a story ring, name, handle, bio, rolling stats and Follow / Message / Edit buttons. It only draws:
+ * you own the data and react to the callbacks. `<ProfileHeader user={u} follow={$f} onFollow={(s) => $f = s} />`
+ */
 export function ProfileHeader(props: ProfileHeaderProps): Element {
   const u = (): ProfileUser => val(props.user);
   const L = (): ProfileHeaderLabels => val(props.labels) ?? {};

@@ -9,13 +9,16 @@ export interface Keyframe { at: number; value: number; easing?: string }
 export interface TimelineTrack { id: string; target: string; prop: TimelineProp; color?: ColorToken; keys: Keyframe[] }
 export interface TimelineModel { duration: number; tracks: TimelineTrack[] }
 
-/** Unit shown after each animated property value. */
+/** The unit written after each animated property's value in the inspector: px for x and y, × for scale, ° for rotate and none for opacity. */
 export const PROP_UNIT: Record<TimelineProp, string> = { x: "px", y: "px", scale: "×", rotate: "°", opacity: "" };
-/** Editable range of each animated property (min, max, step). */
+/** The range the keyframe inspector accepts for each animated property, as `[min, max]` (x -200..200, y -120..120, scale 0..3, rotate -360..360, opacity 0..1). */
 export const PROP_RANGE: Record<TimelineProp, [number, number]> = { x: [-200, 200], y: [-120, 120], scale: [0, 3], rotate: [-360, 360], opacity: [0, 1] };
 
 const sorted = (keys: readonly Keyframe[]): Keyframe[] => [...keys].sort((a, b) => a.at - b.at);
-/** The value of a track at `t` ms. */
+/**
+ * The value of a track at time `t` (ms): the first key's value before it, the last key's value after it, and between two keys an
+ * interpolation along the later key's easing. A track without keys gives its neutral value (1 for scale and opacity, else 0).
+ */
 export function sampleTrack(track: TimelineTrack, t: number): number {
   const k = sorted(track.keys);
   if (!k.length) return track.prop === "scale" || track.prop === "opacity" ? 1 : 0;
@@ -26,19 +29,19 @@ export function sampleTrack(track: TimelineTrack, t: number): number {
   }
   return k[k.length - 1]!.value;
 }
-/** Every target's values at `t`: { logo: { x: 12, rotate: 30 }, … }. */
+/** Every target's values at time `t` (ms), grouped by target: `{ logo: { x: 12, rotate: 30 }, … }`. Only properties that have a track appear. */
 export function sample(model: TimelineModel, t: number): Record<string, Partial<Record<TimelineProp, number>>> {
   const out: Record<string, Partial<Record<TimelineProp, number>>> = {};
   for (const tr of model.tracks) (out[tr.target] ??= {})[tr.prop] = sampleTrack(tr, t);
   return out;
 }
-/** CSS variables for a target's sampled values (x/y px, scale, rotate deg, opacity). */
+/** The CSS variables (`--m-kt-x`, `-y`, `-s`, `-r`, `-o`) that style a preview element from one target's sampled values, with neutral defaults for missing ones. */
 export function targetVars(v: Partial<Record<TimelineProp, number>>): Record<string, string> {
   const n = (x: number | undefined, d: number): string => String(Math.round((x ?? d) * 1000) / 1000);
   return { "--m-kt-x": n(v.x, 0), "--m-kt-y": n(v.y, 0), "--m-kt-s": n(v.scale, 1), "--m-kt-r": n(v.rotate, 0), "--m-kt-o": n(v.opacity, 1) };
 }
 
-/** Engine timeline code for a model (what the editor plays), e.g. for the Code view. */
+/** The motion-engine code that plays a model, as a string: `timeline()` followed by one `.add(...)` per pair of neighbouring keyframes. Shown in a "Code" view. */
 export function timelineCode(model: TimelineModel): string {
   const css: Record<TimelineProp, (v: number) => string> = { x: (v) => `translate: "${v}px 0"`, y: (v) => `translate: "0 ${v}px"`, scale: (v) => `scale: ${v}`, rotate: (v) => `rotate: "${v}deg"`, opacity: (v) => `opacity: ${v}` };
   // a target moved on both axes: two `translate` animations would override each other, so each axis is a variable

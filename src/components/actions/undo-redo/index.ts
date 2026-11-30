@@ -63,7 +63,10 @@ export interface UndoRedoProps {
 
 const KEYS: Record<UndoRedoAction, string> = { undo: "mod+z", redo: "mod+shift+z" };
 
-/** `<UndoRedo history={stack} />`, `<UndoRedo canUndo={$past.length > 0} canRedo={$future.length > 0} onUndo={undo} onRedo={redo} size="sm" />` */
+/**
+ * The undo / redo button pair of an editor: fed by an undo history (or four props), disabled when there is nothing to
+ * do, named after the step with the shortcut in the tooltip ("Undo: Rename (Ctrl+Z)"). `<UndoRedo history={stack} />`
+ */
 export function UndoRedo(props: UndoRedoProps): Element {
   const hist = props.history;
   const can = (a: UndoRedoAction): boolean => !val(props.disabled) && !!(a === "undo" ? val(props.canUndo) ?? hist?.canUndo() : val(props.canRedo) ?? hist?.canRedo());

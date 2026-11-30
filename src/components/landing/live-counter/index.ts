@@ -59,7 +59,11 @@ export interface LiveCounterProps {
   class?: ClassProp | undefined;
 }
 
-/** `<LiveCounter value={$online} label="people online" />`, `<LiveCounter from={12840} rate={30} effect={splitFlap} dotColor="brand-orange" />` */
+/**
+ * A number that grows while you watch, with a live dot, rolling digits and a "+N" bubble on every increase. It follows
+ * a real `value`, or simulates growth from `from` at `rate` per minute while it is on screen.
+ * `<LiveCounter value={$online} label="people online" />`, `<LiveCounter from={12840} rate={30} effect={splitFlap} dotColor="brand-orange" />`
+ */
 export function LiveCounter(props: LiveCounterProps): Element {
   const n = signal(untrack(() => val(props.value)) ?? props.from ?? 0);
   if (props.value !== undefined) effect(() => { const v = val(props.value); if (v != null) n.set(v); });

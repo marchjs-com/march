@@ -17,8 +17,9 @@ export interface JsxProp {
 const MAX = 9;
 
 /**
- * `complete` for a `<Tag …>`: `jsxCompleter({ tag: "Button", props: [{ name: "variant", values: ["primary", "ghost"] }, { name: "icon", value: "={plus}" }] })`.
- * `props` may be an accessor (the list can change). Without `tag` any opening tag is completed.
+ * Builds the `complete` function of CodeEditor for one JSX tag: it offers the prop names you list, then a prop's `values`
+ * inside its quotes. `props` may be a function (the list can change); without `tag` any opening tag is completed.
+ * `jsxCompleter({ tag: "Button", props: [{ name: "variant", values: ["primary", "ghost"] }, { name: "icon", value: "={plus}" }] })`
  */
 export function jsxCompleter(o: { tag?: string | (() => string); props: readonly JsxProp[] | (() => readonly JsxProp[]) }): (ctx: CodeCompleteContext) => CodeCompletion | null {
   return (ctx) => {

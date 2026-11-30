@@ -85,8 +85,7 @@ export interface FormController<V = Values> {
   readonly?: (() => boolean) | undefined;
 }
 
-/** Context holding the nearest form (from <Form>, <Wizard>, <EditForm>). */
-/** The enclosing form's controller (from useForm). */
+/** The controller of the form this component is inside (from <Form>, <Wizard>, <EditForm>), or null outside a form. Call it in the component body. */
 export const useFormContext = <V = Values>(): FormController<V> | null => useContext(FormContext) as FormController<V> | null;
 
 /** Deep copy of plain objects / arrays (Files, Dates and class instances are kept by reference). */
@@ -374,10 +373,8 @@ export interface FormProps<V = Values> extends FieldsLayout {
 }
 
 /**
- * Form. Auto-renders every active schema field, or your children (reach the controller with useFormContext()).
- * Props: schema, initial, onSubmit, validateOn, form (an existing useForm), submitLabel, cancel (true = reset, or fn),
- * cancelLabel, layout ("stack" | "grid"), cols, sections [{ title, description, fields }], actions (false hides the bar),
- * confirmLeave, requireDirty, readonly, onReady(form), class.
+ * A schema-driven form: it renders every active field of the schema (or your children), validates, and calls
+ * `onSubmit` with the coerced values. Reach the controller inside with useFormContext().
  */
 export function Form<V = Values>(props: FormProps<V>): unknown;
 export function Form(props: FormProps): unknown {

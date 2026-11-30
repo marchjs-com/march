@@ -52,7 +52,8 @@ export interface AnalogClockProps {
 }
 
 const ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-/** `<AnalogClock timeZone="Europe/Istanbul" />` */
+/** A 12-hour clock face with hour, minute and second hands, built on Gauge. It shows the device's time, an IANA time
+ *  zone's or your own time source, and ticks only while on screen: `<AnalogClock timeZone="Europe/Istanbul" />`. */
 export function AnalogClock(props: AnalogClockProps): Element {
   // the clock's heartbeat: bumped every second (and every frame while a smooth hand sweeps)
   const tick = secondBeat();

@@ -188,5 +188,5 @@ export const permissions = (): Permissions => manager.get();
 export const configurePermissions = (config: Partial<PermissionConfig>): void => manager.configure(config);
 /** Stop the permission manager and remove its listeners; the next call starts it again. */
 export const disposePermissions = (): void => manager.dispose();
-/** The permission manager (get, configure, dispose). */
+/** The lifecycle handle behind `permissions()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Configuring drops cached states, which are queried again on next use. */
 export const permissionManager = manager;

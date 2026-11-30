@@ -37,7 +37,11 @@ export interface ParallaxProps {
   children?: unknown | undefined;
 }
 
-/** `<Parallax layers={[{ src: "/sky.jpg", speed: .5 }, { src: "/hills.png", speed: .25 }, { content: <Logo/>, speed: -.1 }]} pointer={1}>…</Parallax>` */
+/**
+ * Layered depth: each layer moves at its own speed while the section scrolls past and, with `pointer`, shifts with the
+ * mouse by its depth. Reduced motion keeps the layers still.
+ * `<Parallax layers={[{ src: "/sky.jpg", speed: .5 }, { src: "/hills.png", speed: .25 }, { content: <Logo/>, speed: -.1 }]} pointer={1}>…</Parallax>`
+ */
 export function Parallax(props: ParallaxProps): Element {
   const layers = props.layers ?? []; // the raw component (no layers yet) draws an empty stage
   const layerEls = layers.map((l, i) => h(Overlay, {

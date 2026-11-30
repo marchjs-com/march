@@ -76,7 +76,10 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
 const elOf = (x: SectionTimelineItem["target"] | undefined): Element | null =>
   !x ? null : typeof x === "string" ? globalThis.document?.querySelector(x) ?? null : typeof x === "function" ? x() ?? null : x;
 
-/** `<SectionTimeline items={sections} hash fixed />`, `<SectionTimeline items={steps} orientation="horizontal" root={() => box} />` */
+/**
+ * A dot per section of a long page that follows the reading (the current section coloured) and scrolls to a section
+ * when its dot is pressed; it magnifies like a dock near the pointer, and with `hash` keeps #slug in the address.
+ */
 export function SectionTimeline(props: SectionTimelineProps): unknown {
   const items = (): readonly SectionTimelineItem[] => val(props.items) ?? [];
   const vertical = (): boolean => val(props.orientation) !== "horizontal";

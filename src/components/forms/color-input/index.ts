@@ -20,7 +20,7 @@ export interface ColorInputProps extends ControlProps<string> {
   placeholder?: string | undefined;
 }
 
-/** Color: native swatch picker plus a #RRGGBB text field. */
+/** A form field for one colour as lower-case `#rrggbb`: a sample that opens the browser's colour picker and a hex text field, kept in sync. */
 export function ColorInput(props: ColorInputProps): unknown {
   const [get, set] = model(props, "");
   const both = props.swatch !== false && props.text !== false;

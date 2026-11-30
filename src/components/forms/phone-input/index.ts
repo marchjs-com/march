@@ -33,7 +33,7 @@ export interface PhoneInputProps extends ControlProps<string>, TextAttrProps, Af
   onMaskState?: TextInputProps["onMaskState"];
 }
 
-/** Phone number: `<PhoneInput bind:value={$tel} country="TR" />` → value "+905551234567", shown "(555) 123 45 67". */
+/** A phone number field that formats the digits in the country's style while typing and stores "+" and digits. `<PhoneInput bind:value={$tel} country="TR" />` → shown "(555) 123 45 67", value "+905551234567". */
 export function PhoneInput(props: PhoneInputProps): unknown {
   // the calling code of an ISO country comes with the formats
   const dial = signal<string | null>(null);

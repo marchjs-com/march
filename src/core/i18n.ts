@@ -77,14 +77,14 @@ const shown = (s: string): string => {
   const d = dicts.get(loc) ?? dicts.get(loc.split("-")[0] ?? loc);
   return d && s in d ? (d[s] as string) : s;
 };
-/** Compiler helper (not for direct use): a shown value in the active locale (a string looked up; a value getter followed; anything else as it is). */
+/** Compiler output (not for direct use): in builds with the `i18n` option, wraps every text people read; a string is looked up in the active locale's messages (shown as written when missing), a getter stays reactive. */
 export function _tr(v: unknown): unknown {
   if (typeof v === "string") return shown(v);
   // a getter child ({count}: a signal) is followed; a function with parameters (a render function) is not a value
   if (typeof v === "function" && (v as () => unknown).length === 0) return reactive(() => _tr((v as () => unknown)()));
   return v;
 }
-/** Compiler helper (not for direct use): a text with placeholders (`Gönder ({0})`) in the active locale, its values (nodes or getters) put where the translation says. */
+/** Compiler output (not for direct use): in `i18n` builds, translates a text with live values (`Send ({0})`) and puts the values where the translation says. */
 export function _trf(key: string, values: readonly unknown[]): () => unknown[] {
   return reactive(() => shown(key).split(/(\{\d+\})/).filter((x) => x).map((piece) => {
     const m = /^\{(\d+)\}$/.exec(piece);
@@ -128,8 +128,11 @@ function options(body: string): Map<string, string> {
   return out;
 }
 
-/** Format an ICU-style message with values. Apostrophes are literal (no ICU quoting: Turkish/English text uses them). Supports {x}, {n, plural, …} (with #, =N, offset-less), {s, select, …},
- *  {n, number[, percent|integer|currency/XXX]}, {d, date[, short|medium|long]}, {d, time}. */
+/**
+ * Fill an ICU-style message with values and return the text. Understands {x}, {n, plural, =0 {..} one {# ..} other {..}},
+ * {n, selectordinal, ...}, {s, select, a {..} other {..}}, {n, number[, percent|integer|currency/XXX]} and
+ * {d, date|time[, short|medium|long|full]}. Apostrophes are literal (no ICU quoting). `loc` defaults to the active locale.
+ */
 export function format(msg: string, vals: Record<string, unknown>, loc: string = untrack(locale)): string {
   let out = "";
   for (let i = 0; i < msg.length; i++) {

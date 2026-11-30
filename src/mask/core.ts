@@ -166,7 +166,11 @@ function compileSlots(src: string | readonly (string | RegExp)[], tokens: Record
   return out;
 }
 
-/** A pattern mask: `pattern("(999) 999 99 99")`, `pattern(["(", /\d/, /\d/, ")"])`, `pattern("AA-9{2,4}", { tokens })`. */
+/**
+ * Builds a mask from a template where `9` is a digit, `a` a letter, `A` a capital letter, `*` a letter or digit, `[ ]` an
+ * optional part and `{n,m}` a repeat; other characters are literals that appear as the person types.
+ * `pattern("(999) 999 99 99")`, `pattern("AA-9{2,4}", { tokens })`.
+ */
 export function pattern(src: string | readonly (string | RegExp)[], o: PatternOptions = {}): Mask {
   const slots = compileSlots(src, { ...TOKENS, ...o.tokens });
   const slotChar = o.slotChar ?? "_";
@@ -314,7 +318,11 @@ export interface DynamicEntry {
   name?: string | undefined;
 }
 
-/** A mask chosen by the value: `dynamic([{ match: /^3[47]/, mask: "9999 999999 99999", name: "amex" }, { mask: "9999 9999 9999 9999" }])` or `dynamic((raw) => …)`. */
+/**
+ * A mask whose layout is chosen by the value typed so far (card brands, phone formats by country). Give a list of
+ * `{ match, mask, name }` entries (the first match wins, an entry without `match` is the default) or a function of the raw
+ * value.
+ */
 export function dynamic(list: readonly DynamicEntry[] | ((raw: string) => MaskSpec), extra: Partial<Mask> = {}): Mask {
   const cache = new Map<unknown, Mask>();
   const of = (s: MaskSpec): Mask => { let m = cache.get(s); if (!m) cache.set(s, (m = compile(s))); return m; };

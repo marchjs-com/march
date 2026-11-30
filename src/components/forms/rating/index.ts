@@ -37,7 +37,7 @@ export interface RatingProps {
   /** Extra CSS classes on the root element. @tr Kök öğeye eklenen CSS sınıfları. */
   class?: ClassProp;
 }
-/** Star rating (radio group; ← → change): `<Rating bind:value={$stars} />`, `<Rating value={4.5} readonly />` */
+/** Stars (or other marks) to give a score with a click or the arrow keys, or to show one read-only, fractions included. It keeps no state: bind the value. `<Rating bind:value={$stars} />` */
 export function Rating(props: RatingProps): Element {
   const max = props.max ?? 5;
   const hover = signal<number | null>(null);

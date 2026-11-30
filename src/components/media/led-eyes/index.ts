@@ -41,7 +41,13 @@ export interface LedEyesProps extends LedLookProps {
   class?: ClassProp;
 }
 
-/** `<LedEyes expression="look-left" mouth="smile" follow />` */
+/**
+ * A pair of LED eyes that feel alive: thirteen expressions (look left, surprised, sleepy, love…), blinks and glances on
+ * their own, an optional mouth and pointer following, all animated on the motion engine.
+ * Example: `<LedEyes expression="look-left" mouth="smile" follow />`.
+ * @tr Canlı görünen bir çift LED göz: on üç ifade (sola bakan, şaşkın, uykulu, aşık…), kendiliğinden kırpma ve
+ * bakınma, isteğe bağlı ağız ve işaretçiyi izleme; hepsi hareket motorunda canlandırılır.
+ */
 export function LedEyes(props: LedEyesProps): Element {
   const cols = (): number => Math.max(8, Math.round(val(props.cols) ?? 32));
   const rows = (): number => Math.max(5, Math.round(val(props.rows) ?? ((val(props.mouth) ?? "none") === "none" ? 12 : 16)));

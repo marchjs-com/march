@@ -19,7 +19,7 @@ import { on } from "../../../core/util.ts";
 export interface CarouselProps {
   /** Accessible name of the carousel (default "Carousel", translated). @tr Atlıkarıncanın erişilebilir adı (varsayılan "Carousel", çevrilir). */
   label?: MaybeFn<string | undefined>;
-  /** Slides per view on wide screens. @tr Geniş ekranlarda görünümdeki slayt sayısı (varsayılan 1). */
+  /** Slides per view on wide screens (default 1). @tr Geniş ekranlarda görünümdeki slayt sayısı (varsayılan 1). */
   perView?: 1 | 2 | 3 | 4;
   /** Extra class on the carousel. @tr Atlıkarıncaya eklenen sınıf. */
   class?: ClassProp;
@@ -40,7 +40,10 @@ export interface CarouselProps {
   /** Swiping between slides: "touch" (default: a finger swipes, as the page scrolls), true (the mouse drags too) or false (only the buttons, dots and keys). @tr Slaytlar arasında kaydırma: "touch" (varsayılan: parmakla, sayfa kayar gibi), true (fare de sürükler) ya da false (yalnız düğmeler, noktalar ve tuşlar). */
   swipe?: boolean | "touch" | undefined;
 }
-/** Scroll-snap carousel with buttons and dots (swipe on touch): `<Carousel perView={3}>{slides}</Carousel>` */
+/**
+ * A row of slides that scrolls sideways and snaps to each slide, with previous / next buttons and position dots;
+ * one to four slides per view, swiped by touch (optionally by mouse). `<Carousel perView={3}>{slides}</Carousel>`
+ */
 export function Carousel(props: CarouselProps): Element {
   let track: HTMLElement | undefined;
   const index = signal(0), count = signal(0);

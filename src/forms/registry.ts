@@ -40,7 +40,10 @@ export const GROUP_CONTROLS: Set<InputComponent> = new Set<InputComponent>([Chec
 /** Controls that render their own label next to the box. */
 export const INLINE_LABEL: Set<InputComponent> = new Set<InputComponent>([Checkbox, Toggle]);
 
-/** Register (or replace) the input used for a field type or `control` name. */
+/**
+ * Register (or replace) the input component a schema form draws for a field `type` or `control` name, for example
+ * `registerInput("iban", IbanInput)`; `null` means "draw nothing". Call it before the forms that use it are drawn.
+ */
 export function registerInput(type: string, Component: InputComponent | null): void { registry.set(type, Component); }
 
 /** The component for a schema field (null for hidden fields). */

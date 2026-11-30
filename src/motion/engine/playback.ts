@@ -67,7 +67,7 @@ export function stagger(each = 40, o: { from?: "start" | "end" | "center" | "edg
 
 const finite = (n: number): number => (Number.isFinite(n) ? n : 0);
 
-/** One target × its tracks with timing: the unit both paths play. */
+/** One target animated by one set of keyframe tracks with one timing: the unit a Playback plays, on the native (WAAPI) or the JS path. `animate()` and `timeline()` create them; you rarely build one by hand. */
 export class Effect {
   /** The driver that reads and writes the animated target. */
   readonly driver: Driver;

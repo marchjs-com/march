@@ -33,7 +33,11 @@ export interface ChevronProps {
   [attr: string]: unknown;
 }
 
-/** `<Chevron open={$open} />`, `<button aria-expanded={$open}>Details <Chevron direction="down" /></button>` (follows the button). */
+/**
+ * The small arrow next to something that opens: it points to `direction` while closed and turns when open. Without `open`
+ * it follows the nearest `aria-expanded` ancestor (or a `<details>` summary). Decoration only (`aria-hidden`).
+ * `<button aria-expanded={$open}>Details <Chevron direction="down" /></button>`
+ */
 export function Chevron(props: ChevronProps): Element {
   const state = (): string => { const o = val(props.open); return o == null ? "is-auto" : o ? "is-open" : "is-closed"; };
   const motion = (): string | false => { const m = val(props.motion); return m === false ? "is-still" : m === "spring" && "is-spring"; };

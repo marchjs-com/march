@@ -100,7 +100,10 @@ interface Channel {
 
 const perf = (): number => globalThis.performance?.now?.() ?? Date.now();
 
-/** `<LevelMeter value={$level} />` · `<LevelMeter source={mic} scale="db" ticks />` (stereo) */
+/**
+ * A studio LED segment meter for a number or a live sound (march/audio): green / amber / red zones, a peak light that
+ * holds then falls, and a clip light that stays on until pressed; mono or stereo, linear or decibel scale.
+ */
 export function LevelMeter(props: LevelMeterProps): Element {
   // the channel count follows `channels`, the source and the value (the columns are built anew when it changes)
   const count = computed((): number => {

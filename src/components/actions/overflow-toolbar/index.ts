@@ -66,7 +66,10 @@ export interface OverflowToolbarProps {
   class?: ClassProp;
 }
 
-/** `<OverflowToolbar label="Editor" items={[{ id: "save", command: "doc.save", priority: 10 }, { id: "s", separator: true }, …]} />` */
+/**
+ * A one-line toolbar that fits its width: items that do not fit move into a "More" menu, lowest `priority` first, and
+ * come back when there is room. Items are plain buttons or command ids (label, icon, shortcut and state from the command).
+ */
 export function OverflowToolbar(props: OverflowToolbarProps): Element {
   const list = computed(() => val(props.items) ?? []);
   let row: HTMLElement | undefined, moreEl: HTMLElement | undefined;

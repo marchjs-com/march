@@ -125,5 +125,5 @@ export const presence = (): Presence => manager.get();
 export const configurePresence = (config: Partial<PresenceConfig>): void => manager.configure(config);
 /** Stop the presence manager and remove its listeners; the next call starts it again. */
 export const disposePresence = (): void => manager.dispose();
-/** The presence manager (get, configure, dispose). */
+/** The lifecycle handle behind `presence()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Configuring or disposing drops tracked peers and tab states. */
 export const presenceManager = manager;

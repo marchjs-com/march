@@ -51,7 +51,10 @@ export function sectionActions(actions: readonly (SectionAction | Node)[] | Node
   });
 }
 
-/** `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />` */
+/**
+ * The heading group of a page section: eyebrow, title, lead, action buttons and a small note, stacked and aligned as one block, with an optional entrance. Hero, SiteSection and other landing blocks open with it.
+ * `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />`
+ */
 export function SectionHead(props: SectionHeadProps): Element {
   const size = (): string => val(props.size) ?? "md";
   const cls = (): string => cx("m-section-head", `m-section-head-${size()}`, `m-section-head-${val(props.align) ?? "center"}`, val(props.width) === "full" && "m-section-head-full", val(props.class));

@@ -75,9 +75,9 @@ export interface WizardProps<V = Values> {
 }
 
 /**
- * Props: steps [{ title, description, fields?: [names], schema?: schema(), validate?(values) → {name: msg} | string | null,
- * render?(form) → node }], schema (optional when every step has its own), initial, onSubmit(values), submitLabel, layout,
- * cols, onStep(index), form (an existing useForm).
+ * One form split into steps: a stage list, a progress bar and Back / Next buttons. Next validates only the current step's fields (and its
+ * `validate`); the last step submits the whole form. The values stay when people go back.
+ * `<Wizard steps={[{ title: "Account", schema: account }, { title: "Profile", schema: profile }]} onSubmit={save} />`
  */
 export function Wizard<V = Values>(props: WizardProps<V>): unknown;
 export function Wizard(props: WizardProps): unknown {

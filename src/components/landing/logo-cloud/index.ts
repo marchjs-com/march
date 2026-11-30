@@ -22,7 +22,7 @@ export interface Logo {
   href?: string | undefined;
 }
 export interface LogoCloudProps {
-  /** The logos: `{ src, alt, width?, height?, href? }` or `{ node }`. @tr Logolar: `{ src, alt, width?, height?, href? }` ya da `{ node }`. */
+  /** The logos: `{ name, src?, width?, height?, href? }` or `{ name, node }`; `name` is the accessible name (and the text when there is no image). @tr Logolar: `{ name, src?, width?, height?, href? }` ya da `{ name, node }`; `name` erişilebilir addır (görsel yoksa yazılan metindir). */
   logos: readonly Logo[];
   /** grid (default): a row of cells · marquee: an endless scrolling strip. @tr grid (varsayılan): hücrelerden bir sıra · marquee: sonsuz kayan bir şerit. */
   variant?: "grid" | "marquee" | undefined;
@@ -46,7 +46,10 @@ function logoNode(l: Logo): Element {
   return l.href ? h("a", { class: "m-logo", href: l.href, "aria-label": l.node != null ? l.name : null }, inner) as Element : h("span", { class: "m-logo" }, inner) as Element;
 }
 
-/** `<LogoCloud title="Trusted by" logos={[{ name: "HADİ", src: "/hadi.svg", width: 120, height: 32 }]} variant="marquee" />` */
+/**
+ * A "trusted by" strip of logos, as a grid or an endless marquee, muted to one tone by default.
+ * `<LogoCloud title="Trusted by" logos={[{ name: "HADİ", src: "/hadi.svg", width: 120, height: 32 }]} variant="marquee" />`
+ */
 export function LogoCloud(props: LogoCloudProps): Element {
   const variant = props.variant ?? "grid";
   const logos = props.logos ?? []; // no logos yet (a raw component in the IDE): only the title, not an error

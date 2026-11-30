@@ -21,7 +21,11 @@ export type { ThemeEditorTab, ThemeEditorProps, ThemeEditorContext } from "./typ
 
 const Body = lazy<ThemeEditorProps>(() => import("./editor.ts"), { pick: "ThemeEditor", placeholder: "card", height: "44rem" });
 
-/** Theme editor: `<ThemeEditor />`, `<ThemeEditor bind:value={$draft} base="night" storageKey={false} />` (its body loads as a chunk). */
+/**
+ * Theme builder: start from a built-in theme or one accent color, edit colors (light and dark, with a WCAG contrast audit),
+ * type, shape, style and motion with a live preview, and take the theme out as code, CSS, JSON or a share link.
+ * Its body loads as a chunk. Example: `<ThemeEditor bind:value={$draft} base="night" />`.
+ */
 export function ThemeEditor(props: ThemeEditorProps): unknown {
   return h(Body, props);
 }

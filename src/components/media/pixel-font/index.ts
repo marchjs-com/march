@@ -34,7 +34,14 @@ export interface PixelFontProps extends LedLookProps {
   class?: ClassProp;
 }
 
-/** `<PixelFont text="HADİ :heart:" color="amber" />` */
+/**
+ * Still text in March's own pixel fonts ("5x7" with every Turkish letter, or the bolder "8x8") on a small LED screen
+ * as wide as the text; `:heart:` puts a pixel emoji in the line. For LED labels, badges and headings that do not move.
+ * Example: `<PixelFont text="HADİ :heart:" color="amber" />`.
+ * @tr March'ın kendi piksel yazı tipleriyle ("5x7", tüm Türkçe harflerle; ya da daha kalın "8x8") metin kadar geniş
+ * küçük bir LED ekranında duran yazı; `:heart:` satıra piksel emoji koyar. Hareket etmeyen LED etiket, rozet ve
+ * başlıklar için.
+ */
 export function PixelFont(props: PixelFontProps): Element {
   const text = (): string => String(val(props.text) ?? "");
   const frame = computed((): LedFrame => {

@@ -76,7 +76,10 @@ export function oklabToRgba(v: Float64Array | number[], i: number, out: Float32A
   out[j + 3] = clamp01(a);
 }
 
-/** Mix two CSS colors in OKLab (t = 0 → a, 1 → b). Returns an oklab() string, or b when either is not a color. */
+/**
+ * Mix two CSS colors in OKLab (t = 0 → a, 1 → b; not clamped) and return an `oklab()` string. When either is not a color
+ * `parseColor` knows (hsl(), names, var()), no mixing is possible: the result is `a` for t < 0.5, else `b`.
+ */
 export function mixColor(a: string, b: string, t: number): string {
   const x = [0, 0, 0, 0], y = [0, 0, 0, 0];
   if (!parseColor(a, x) || !parseColor(b, y)) return t < 0.5 ? a : b;

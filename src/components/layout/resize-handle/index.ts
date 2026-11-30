@@ -41,7 +41,11 @@ export interface ResizeHandleProps extends Partial<Omit<ResizeHandleOptions, "va
 const USED = ["edge", "label", "line", "grip", "color", "disabled", "onStep", "ref", "value", "set", "min", "max", "step", "bigStep", "scale", "axis", "invert", "reset", "onStart", "onEnd"] as const;
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
-/** `<ResizeHandle value={() => $w} set={(w) => $w = w} min={160} max={480} reset={() => $w = 240} label="Sidebar width" />` */
+/**
+ * The strip on an edge (or corner) of something that the user drags to resize it. With `value` + `set` it is a full
+ * separator (drag, arrow keys, Home / End, Enter resets, ARIA value); without them it is a bare grip for an owner that
+ * runs its own gesture. Example: `<ResizeHandle value={$w} set={(w) => $w = w} min={160} max={480} />`.
+ */
 export function ResizeHandle(props: ResizeHandleProps): Element {
   const edge = props.edge ?? "end";
   const corner = edge.includes("-");

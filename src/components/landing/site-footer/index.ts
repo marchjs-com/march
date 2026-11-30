@@ -41,7 +41,10 @@ export interface SiteFooterProps {
   class?: ClassProp | undefined;
 }
 
-/** `<SiteFooter brand={{ name: "HADİ" }} columns={[{ title: "Product", links: [{ label: "Pricing", href: "/pricing" }] }]} />` */
+/**
+ * The footer of a website: brand and a short line, link columns, social icons, an optional newsletter form, and a bottom row with copyright, legal links and a back-to-top button.
+ * `<SiteFooter brand={{ name: "HADİ" }} columns={[{ title: "Product", links: [{ label: "Pricing", href: "/pricing" }] }]} />`
+ */
 export function SiteFooter(props: SiteFooterProps): Element {
   // a bare string is the brand's name
   const brand = typeof props.brand === "string" ? { name: props.brand } : props.brand ?? { name: "" };

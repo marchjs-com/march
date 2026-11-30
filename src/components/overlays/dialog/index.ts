@@ -42,9 +42,15 @@ function installKeys(): void {
     if (top.dismissable()) top.close();
   });
 }
-/** Number of open dialogs. */
+/**
+ * Number of dialog frames open right now (Dialog, Drawer, openDialog, confirm, prompt, askReason). A plain read, not a
+ * signal: call it in handlers and checks (a shortcut that must stay quiet while a dialog is open), not in a binding.
+ */
 export const openDialogs = (): number => stack.length;
-/** Close every open dialog (dismiss). */
+/**
+ * Close every open dialog and drawer, topmost first, as if each were dismissed (also those with `dismissable: false`):
+ * imperative ones resolve their dismiss value, declarative ones get `onClose`. For sign-out or leaving an area of the app.
+ */
 export function closeAll(): void { for (const d of [...stack].reverse()) d.close(); }
 
 /** Options of the modal frame (overlay + panel). */
@@ -70,7 +76,10 @@ export interface FrameOptions {
   motion?: DialogMotion | undefined;
 }
 
-/** Build a modal frame (overlay + panel). Must run inside an owner; the frame unregisters and restores focus on cleanup. */
+/**
+ * The frame under every March dialog (scrim + panel): focus trap, Escape stack, scroll lock, focus restore. For component
+ * authors; it must run inside an owner and be put in a Portal. In apps use Dialog, Drawer or openDialog().
+ */
 export function frame(o: FrameOptions): HTMLElement {
   installKeys();
   const d = globalThis.document;
@@ -307,7 +316,7 @@ export interface DialogProps {
   title?: unknown;
   /** sm, md (default), lg or full. @tr sm, md (varsayılan), lg ya da full. */
   size?: MaybeFn<DialogSize>;
-  /** false: Escape, the overlay and × do not close it. @tr false: Escape, örtü ve × kapatmaz. */
+  /** false: Escape, the overlay and × do not close it (the × is hidden). Default true; a signal or accessor stays live. @tr false: Escape, örtü ve × kapatmaz (× gizlenir). Varsayılan true; sinyal ya da erişimci canlı kalır. */
   dismissable?: MaybeFn<boolean | undefined>;
   /** Extra classes on the panel. @tr Panele eklenen sınıflar. */
   class?: string;
@@ -329,7 +338,10 @@ export interface DialogProps {
   motion?: DialogMotion | undefined;
 }
 
-/** Declarative dialog: `<Dialog open={$open} onClose={() => $open = false} title="…" size="md" footer={…}>…</Dialog>` */
+/**
+ * A modal window over the page, shown while `open` is true; set it back to false in `onClose` (Escape, the scrim, ×).
+ * It traps focus, locks the page scroll and returns focus to the opener when it closes.
+ */
 export function Dialog(props: DialogProps): () => unknown {
   return () => {
     if (!val(props.open)) return null;

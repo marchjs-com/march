@@ -36,7 +36,10 @@ export interface ChipProps {
   /** The label. @tr Etiket. */
   children?: unknown;
 }
-/** `<Chip icon={tag}>Design</Chip>`, filter chips `<Chip selected={$on} onClick={…}>`, removable `<Chip onRemove={…}>`. */
+/**
+ * A small pill with a short label: a static tag, an on / off filter (`selected` + `onClick`: a button with `aria-pressed`),
+ * or a removable tag (`onRemove` adds a named × button). `<Chip selected={$on} onClick={toggle}>Open</Chip>`
+ */
 export function Chip(props: ChipProps): Element {
   const toggle = props.selected !== undefined || props.onClick != null;
   const cls = (): string => cx("m-chip2", `m-chip2-${val(props.tone) ?? "neutral"}`, props.size === "sm" && "m-chip2-sm", toggle && "m-chip2-btn", val(props.selected) && "is-selected", val(props.class));

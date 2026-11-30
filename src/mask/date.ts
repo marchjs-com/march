@@ -36,7 +36,10 @@ export function dateFormatOf(loc: string): string {
 
 const daysIn = (m: number, y: number | null): number => (m === 2 ? (y == null || (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31);
 
-/** A date / time mask: `date()` (the locale's order), `date({ format: "DD.MM.YYYY" })`, `date({ format: "HH:mm" })`. */
+/**
+ * A date or time mask that checks every field while it is typed (no month 13, no 31 February) and binds an ISO value.
+ * `date()` uses the locale's order; `date({ format: "DD.MM.YYYY" })`, `date({ format: "HH:mm" })`.
+ */
 export function date(o: DateMaskOptions = {}): Mask {
   const loc = o.locale ?? untrack(locale) ?? "en";
   const fmt = o.format ?? dateFormatOf(loc);

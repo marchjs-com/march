@@ -110,7 +110,10 @@ export interface PostCardProps {
 // an own icon (IconDef, text or node) or the built-in glyph, drawn bare
 const own = (x: unknown, def: Parameters<typeof ownIcon>[1]): unknown => ownIcon(x ?? undefined, def, null);
 
-/** `<PostCard post={p} onLike={(on) => like(p, on)} onComment={openComments} onOpenMedia={(i, el) => lightbox(p.media, i, el)} />` */
+/**
+ * One post of a social feed: author header, photo grid, like / comment / share row and a folding caption; a double tap on the photos likes it.
+ * It only draws: you own the post and update it from `onLike` and the other callbacks. `<PostCard post={p} onLike={(on) => like(p, on)} />`
+ */
 export function PostCard(props: PostCardProps): Element {
   const post = (): Post => val(props.post);
   const open = signal(false);

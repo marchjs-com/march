@@ -48,7 +48,10 @@ export interface TabProps extends Omit<TabSpec, "content"> {
   children?: unknown;
 }
 
-/** Tab descriptor for `<Tabs>` children. */
+/**
+ * One tab of a `<Tabs>` written in JSX (`<Tab id="general" label="General">…</Tab>`): it returns a descriptor that Tabs
+ * reads, and its children are the panel, rendered only while the tab is active.
+ */
 export function Tab(props: TabProps): TabDescriptor {
   const d = { __tab: true } as TabDescriptor;
   for (const k of ["id", "label", "badge", "disabled", "hidden", "icon", "title", "closable", "dirty"] as const) Object.defineProperty(d, k, { get: () => props[k], enumerable: true });
@@ -171,7 +174,10 @@ export interface TabsProps extends TabListLook {
 // a live prop for h(Component, …): it becomes a getter
 const live = reactive as <T>(fn: () => T) => T;
 
-/** `value` + `onChange` make it controlled (`bind:value` works). */
+/**
+ * Tabbed panels: a tab strip and the active tab's panel (only that panel exists). Tabs come from `tabs` data or
+ * `<Tab>` children; `bind:value` controls the active tab and `query="tab"` keeps it in the address.
+ */
 export function Tabs(props: TabsProps): Element {
   const base = uid("m-tabs");
   const list = computed(() => {

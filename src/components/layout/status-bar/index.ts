@@ -58,7 +58,10 @@ export interface StatusBarProps {
   class?: ClassProp;
 }
 
-/** `<StatusBar items={[{ id: "branch", icon: gitBranch, text: "main", onSelect: pick }, { id: "pos", side: "end", text: () => `Ln ${$line}` }]} />` */
+/**
+ * The strip at the bottom of an editor or app: status items at the start and the end, plain text or buttons (a handler
+ * or a command id), each with a tone dot. When the bar is too narrow, the lowest-priority items move to a "…" menu.
+ */
 export function StatusBar(props: StatusBarProps): Element {
   const list = computed(() => val(props.items) ?? []);
   const ordered = computed(() => [...list().filter((x) => x.side !== "end"), ...list().filter((x) => x.side === "end")]);

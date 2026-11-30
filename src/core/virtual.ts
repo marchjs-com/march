@@ -10,7 +10,7 @@ import { on, isRtl } from "./util.ts";
 export interface WindowRange { start: number; end: number; top: number; bottom: number }
 export interface WindowInput { count: number; scrollTop?: number; height: number; rowHeight: number; overscan?: number | undefined }
 
-/** Rows [start, end) to render and the spacer heights above/below them. */
+/** Which rows [start, end) of a list of equally tall rows to render for a scroll position, and the spacer heights above and below them. */
 export function windowRange({ count, scrollTop = 0, height, rowHeight, overscan = 6 }: WindowInput): WindowRange {
   const first = Math.min(count, Math.floor(Math.max(0, scrollTop) / rowHeight));
   const start = Math.max(0, first - overscan);
@@ -29,7 +29,7 @@ export interface Virtual {
 
 const sameRange = (a: WindowRange | undefined, b: WindowRange): boolean => !!a && a.start === b.start && a.end === b.end && a.top === b.top && a.bottom === b.bottom;
 
-/** Reactive window over `count()` rows. Call `onScroll(el)` from the scroll container's "scroll" event. */
+/** Reactive window (`range()`) over `count()` equally tall rows. Call `onScroll(el)` from the scroll container's "scroll" event. */
 export function createVirtual(o: VirtualOptions): Virtual {
   const scrollTop = signal(0);
   const viewport = signal(o.height);

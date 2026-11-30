@@ -35,7 +35,7 @@ export interface SlideProps {
   notes?: string | undefined;
   /** title (centred, large) · content (heading + body, default) · split (two columns) · center · image (full-bleed media). @tr title (ortalı, büyük) · content (başlık + gövde, varsayılan) · split (iki sütun) · center · image (kenardan kenara medya). */
   layout?: "title" | "content" | "split" | "center" | "image" | undefined;
-  /** plain · inverse · brand (gradient) @tr plain · inverse · brand (renk geçişli) */
+  /** plain (default, the page surface) · inverse (the theme's inverse colours) · brand (the brand gradient). @tr plain (varsayılan, sayfa yüzeyi) · inverse (temanın ters renkleri) · brand (marka renk geçişi). */
   tone?: "plain" | "inverse" | "brand" | undefined;
   /** A decorative layer behind the slide (an Overlay, a VideoBackground…). @tr Slaydın arkasındaki süs katmanı (bir Overlay, bir VideoBackground…). */
   background?: unknown;
@@ -44,14 +44,14 @@ export interface SlideProps {
   /** Slide content. @tr Slayt içeriği. */
   children?: unknown;
 }
-/** One slide: `<Slide layout="title" notes="Welcome everyone">…</Slide>` */
+/** One page of a `Presentation`, with a layout, a colour tone, an optional background and speaker notes. `<Slide layout="title" notes="Welcome everyone">…</Slide>` */
 export function Slide(props: SlideProps): Element {
   return h("section", { class: cx("m-slide", `m-slide-${props.layout ?? "content"}`, `m-slide-tone-${props.tone ?? "plain"}`, val(props.class)), "data-notes": props.notes ?? null },
     props.background != null ? h("div", { class: "m-slide-bg" }, props.background) : null,
     h("div", { class: "m-slide-body" }, props.children)) as Element;
 }
 
-/** Fragments: every child appears on its own step. `<Appear><li>One</li><li>Two</li></Appear>` (renders a list); `effect="none"` shows a step without movement. */
+/** A group of steps inside a `Slide`: every direct child appears on its own press of "next" (it renders a list by default). `<Appear><li>One</li><li>Two</li></Appear>` */
 export function Appear(props: {
   /** Tag of the wrapper: ul (default), ol, div… @tr Sarmalayıcının etiketi: ul (varsayılan), ol, div… */
   as?: string | undefined;
@@ -74,7 +74,7 @@ export interface PresentationProps {
   transition?: "slide" | "fade" | "zoom" | "none" | ((incoming: HTMLElement, outgoing: HTMLElement | undefined, direction: 1 | -1) => void) | undefined;
   /** Show the speaker view (current, next, notes, timer). @tr Konuşmacı görünümünü gösterir (geçerli, sıradaki, notlar, süre). */
   presenter?: boolean | undefined;
-  /** Keep windows of this deck in step (the speaker window and the audience). Default "deck". @tr Bu sunumun pencerelerini (konuşmacı penceresi ve izleyici) eşit adımda tutar. Varsayılan "deck". */
+  /** Name of the cross-tab channel that keeps the windows of this deck (speaker and audience) in step; default "deck", give each deck on a site its own name; false: no sync. @tr Bu sunumun pencerelerini (konuşmacı ve izleyici) eşit adımda tutan sekmeler arası kanalın adı; varsayılan "deck", bir sitedeki her sunuma ayrı ad verin; false: eşleme yok. */
   sync?: string | false | undefined;
   /** URL the speaker button opens in a new window (a page rendering this deck with `presenter`). @tr Konuşmacı düğmesinin yeni pencerede açtığı URL (bu sunumu `presenter` ile gösteren bir sayfa). */
   presenterUrl?: string | undefined;
@@ -113,7 +113,11 @@ export interface PresentationProps {
 
 interface Pos { i: number; s: number }
 
-/** `<Presentation bind:index={$slide} transition="slide"><Slide layout="title">…</Slide><Slide>…</Slide></Presentation>` */
+/**
+ * A slide deck in the browser: `Slide` children on a 16:9 stage with keyboard, swipe and button navigation, transitions,
+ * full screen, a speaker view with notes and a timer, and a print layout. Steps from `Appear` come before the next slide.
+ * `<Presentation bind:index={$slide} transition="slide"><Slide layout="title">…</Slide><Slide>…</Slide></Presentation>`
+ */
 export function Presentation(props: PresentationProps): Element {
   // a text slide (a string or number child: the slide titles as data) is drawn as a title Slide
   const kids = Array.isArray(props.children) ? props.children : [props.children];

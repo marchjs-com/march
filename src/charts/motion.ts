@@ -34,15 +34,20 @@ export interface AnimateOptions {
  */
 export type AnimateProp = boolean | string | AnimateOptions | ((ctx: MotionContext) => boolean | string | AnimateOptions | null | undefined) | null | undefined;
 
-/** Read an `animate` prop: a function of no arguments is a reactive accessor (a signal, a compiled `{$x}`), one that
- * takes the mark context is the per-mark form and is kept as it is. */
+/**
+ * Read a chart's `animate` prop. A function that takes no arguments (a signal, a compiled `{$x}`) is a reactive
+ * accessor and is called; a function that takes the mark context is the per-mark form and is returned as it is.
+ */
 export const animateOf = (p: AnimateProp | (() => AnimateProp)): AnimateProp => (typeof p === "function" && p.length === 0 ? (p as () => AnimateProp)() : (p as AnimateProp));
 
 /** The timing one mark's change plays with, or null (jump). */
 export interface MarkMotion { easing: string; duration?: number | undefined; delay: number }
 
 const DUR = 600;
-/** Resolve `animate` for one mark. `undefined` counts as on (charts animate by default); reduced motion → null. */
+/**
+ * Resolve an `animate` prop into the timing for one mark (`easing`, `duration`, `delay`), or null when that mark should
+ * jump. `undefined` counts as on (charts animate by default); reduced motion is handled by the callers (`tween`, `playMarks`).
+ */
 export function motionOf(prop: AnimateProp, ctx: MotionContext): MarkMotion | null {
   if (prop === false || prop === null || reducedMotion()) return null;
   let v = typeof prop === "function" ? prop(ctx) : prop;

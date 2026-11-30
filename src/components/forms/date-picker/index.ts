@@ -20,10 +20,10 @@ import type { MaskController } from "../../../mask/input.ts";
 
 const NUMERIC: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit" };
 
-/** Format an ISO date for typing (numeric, locale order). */
+/** Formats an ISO date as the numeric text DatePicker shows ("14.03.2026" in German, "03/14/2026" in English); "" for anything that is not "YYYY-MM-DD". */
 export const formatDate = (iso: unknown, loc?: string): string => (isIso(iso) ? dtf(loc, NUMERIC).format(utc(iso)) : "");
 
-/** Parse "2026-03-14" or a numeric date in the locale's order ("14.03.2026", "3/14/26"). null = empty, undefined = invalid. */
+/** Reads a typed date, ISO or numeric in the locale's order ("14.03.2026", "3/14/26"), as an ISO string; null when empty, undefined when it is not a real date. */
 export function parseDate(text: unknown, loc?: string): IsoDate | null | undefined {
   const s = String(text ?? "").trim();
   if (!s) return null;
@@ -71,7 +71,11 @@ export interface DatePickerProps extends ControlProps<IsoDate | null> {
   motion?: boolean | ((el: HTMLInputElement) => void) | undefined;
 }
 
-/** Date input with a calendar popover. Value: ISO date string or null. Props: min, max, firstDay, locale, placeholder. */
+/**
+ * A form field for one date: typed in the locale's order ("14.03.2026", "3/14/2026") or picked from a Calendar in a
+ * popover. The value is an ISO date string or null; impossible dates cannot be typed and dates outside `min` / `max`
+ * are marked, not stored.
+ */
 export function DatePicker(props: DatePickerProps): unknown {
   const [get, set] = model<IsoDate | null>(props, null);
   const loc = () => props.locale ?? locale();

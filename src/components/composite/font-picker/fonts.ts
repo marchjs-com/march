@@ -78,7 +78,7 @@ export function fontStack(font: Pick<FontFamily, "family" | "category"> & { stac
 
 const bits = (mask: number): number[] => { const out: number[] = []; for (let i = 0; i < 9; i++) if (mask & (1 << i)) out.push((i + 1) * 100); return out; };
 
-/** Decode the generated catalog text (google-catalog.gen.ts) into families, most used first. */
+/** Turn the compact catalog text of google-catalog.gen.ts (`FONTS` and `SUBSETS`) into FontFamily objects, most used first. Internal: use googleFonts() for the built-in catalog. */
 export function decodeCatalog(fonts: string, subsets: string): FontFamily[] {
   const names = subsets.split(" ");
   const subsOf = (codes: string): string[] => {
@@ -130,7 +130,7 @@ export function nearestWeight(font: Pick<FontFamily, "weights">, want = 400): nu
   return best;
 }
 
-/** The stylesheet address of a request at a source, or null (no source, a system font). `/css2` syntax of Google Fonts. */
+/** The stylesheet address that brings a family, its weights and italics from a font source (`/css2` syntax of Google Fonts), or null when there is nothing to load (`source: false`, or a function that returns nothing). */
 export function fontUrl(source: FontSource | undefined, req: FontRequest): string | null {
   if (source === false) return null;
   if (typeof source === "function") return source(req) ?? null;

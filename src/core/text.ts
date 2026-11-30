@@ -2,7 +2,7 @@
 // fold(): lower case, accents removed, Turkish dotted/dotless i unified ("İstanbul", "ıstanbul" → "istanbul").
 
 const NON_ASCII = /[^\u0000-\u007f]/;
-/** Fold text for matching. */
+/** Normalises text for search and comparison: lower case, accents removed, Turkish İ / ı treated as i ("İstanbul" and "istanbul" match). */
 export function fold(s: unknown): string {
   const t = String(s ?? "");
   // plain ASCII (most data): lower case is all there is to do; the replacements below only touch other characters

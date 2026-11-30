@@ -74,7 +74,10 @@ export interface PopoverProps {
 
 const isSignal = (v: unknown): v is Signal<boolean> => typeof v === "function" && (v as Partial<Signal<boolean>>).signal === true;
 
-/** `<Popover trigger={<Button>Filters</Button>} title="Filters" placement="bottom-end">{(close) => <FilterForm onDone={close} />}</Popover>` */
+/**
+ * A trigger with a floating panel next to it that does not block the page (filters, pickers, small forms). It closes
+ * on a press outside or Escape and moves focus in and back; the open state is its own or yours.
+ */
 export function Popover(props: PopoverProps): Element {
   const p = popover(props);
   const root = h("span", { class: () => cx("m-popover", p.trigger == null && "m-popover-bare", untrack(p.isOpen) && "is-open", val(props.class)) }, p.trigger, p.region) as HTMLElement;
