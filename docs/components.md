@@ -180,6 +180,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 |---|---|---|---|
 | ActivityBar | experimental | Editor icon bar that switches the side view: a tablist with a gliding indicator, count badges, end items, collapse by choosing the active view again; vertical or horizontal, RTL aware. | [Tabs](#tabs), [Badge](#badge), [Tooltip](#tooltip) |
 | Breadcrumbs | experimental | Path bar: links, buttons or sibling menus per crumb; the middle collapses into a … menu when narrow; separators mirrored in RTL. | [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowText](#overflowtext) |
+| LanguagePicker | experimental | The language switch of a site or app on March's i18n: lists the languages the app has (or yours) in their own names, applies a choice (lazy pack, <html lang dir>), remembers it and starts a first visit in the browser's language; a top-bar menu, a select or a footer row. | [Menu](#menu), [Select](#select), [Button](#button) |
 | LinkCard | stable | A card that is one link: icon tile (or own lead), title, description, a small text at the end and an arrow on hover. | [IconTile](#icontile), [OverflowText](#overflowtext), Link |
 | NavMenu | stable | Sidebar navigation for apps: collapsible groups, pinned and recent items, a filter box, the active item from the router; a drawer on narrow screens. | [ListRow](#listrow), [IconButton](#iconbutton), [SearchBox](#searchbox), [Badge](#badge), [Chevron](#chevron), [SectionLabel](#sectionlabel), [Empty](#empty), [Drawer](#drawer) |
 | PageDots | experimental | One dot per page, the current one longer and coloured: buttons with arrow keys when it has onChange, a position sign otherwise; own names, colour, size and dot content. | — |
@@ -1794,6 +1795,22 @@ Composed of: [EasingCurveEditor](#easingcurveeditor), [Card](#card), [TimeRuler]
 ```
 
 Full page: src/components/composite/keyframe-timeline/docs.md
+
+## LanguagePicker
+
+The language switch of a site or app, on March's own i18n. It lists the languages the app really has (every locale given `messages()` or a lazy pack with `loadLocale()`, plus the language the texts are written in) or your own list, names each in its own language ("Türkçe", "日本語", from the browser: no table of names ships), applies a choice with `setLocale` (the lazy pack loads, `<html lang dir>` follows, right-to-left included), remembers it, and on a first visit starts in the browser's language (`tr-TR` finds `tr`, `en` finds `en-GB`) or the default (English unless you say).
+
+Composed of: [Menu](#menu), [Select](#select), [Button](#button)
+
+```tsx
+<LanguagePicker />                                              // top bar: globe + "TR", the languages the app has
+<LanguagePicker languages={["en", "tr", "de", "ar"]} default="en" />
+<LanguagePicker variant="list" names="native" />                // footer: a row of links in their own language
+<LanguagePicker variant="select" persist="my-app-locale" />
+<LanguagePicker trigger="name" flags languages={[{ code: "tr", flag: "🇹🇷" }, { code: "en-GB", flag: "🇬🇧" }]} />
+```
+
+Full page: src/components/navigation/language-picker/docs.md
 
 ## Layout
 

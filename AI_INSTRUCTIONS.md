@@ -857,6 +857,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 |---|---|---|---|
 | ActivityBar | experimental | Editor icon bar that switches the side view: a tablist with a gliding indicator, count badges, end items, collapse by choosing the active view again; vertical or horizontal, RTL aware. | Tabs, Badge, Tooltip |
 | Breadcrumbs | experimental | Path bar: links, buttons or sibling menus per crumb; the middle collapses into a … menu when narrow; separators mirrored in RTL. | Button, Chevron, Menu, OverflowText |
+| LanguagePicker | experimental | The language switch of a site or app on March's i18n: lists the languages the app has (or yours) in their own names, applies a choice (lazy pack, <html lang dir>), remembers it and starts a first visit in the browser's language; a top-bar menu, a select or a footer row. | Menu, Select, Button |
 | LinkCard | stable | A card that is one link: icon tile (or own lead), title, description, a small text at the end and an arrow on hover. | IconTile, OverflowText, Link |
 | NavMenu | stable | Sidebar navigation for apps: collapsible groups, pinned and recent items, a filter box, the active item from the router; a drawer on narrow screens. | ListRow, IconButton, SearchBox, Badge, Chevron, SectionLabel, Empty, Drawer |
 | PageDots | experimental | One dot per page, the current one longer and coloured: buttons with arrow keys when it has onChange, a position sign otherwise; own names, colour, size and dot content. | — |

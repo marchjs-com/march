@@ -630,7 +630,9 @@
   "throttledLoad": "setLoadRunner ile March'ın tembel yüklemesine takılan bir yükleyici: her parça, belirtilen boyutta bir dosya kadar bekler; kapsam dışındaysa dokunulmaz, çevrimdışıyken başarısız olur.",
   "throttleBypass": "Verilen işlevi o çağrı için sınırlayıcı kapalıymış gibi çalıştırır; bir aracın kendi trafiğinin yavaşlamaması için. Yalnız eşzamanlı kısmı kapsar.",
   "throttleLabel": "Bir ağın kısa adını verir: eşleşen hazır ayarın etiketi ya da \"1.2 Mb/s · 300 ms\" gibi gelen hız ve gecikme özeti. Varsayılan şimdiki ağdır.",
-  "formatSpeed": "Kbit/s cinsinden bir bant genişliğini \"400 kb/s\", \"1.4 Mb/s\" ya da sınır yoksa \"∞\" gibi kısa metne çevirir; NetworkThrottle panelinin kullandığı biçimdir."
+  "formatSpeed": "Kbit/s cinsinden bir bant genişliğini \"400 kb/s\", \"1.4 Mb/s\" ya da sınır yoksa \"∞\" gibi kısa metne çevirir; NetworkThrottle panelinin kullandığı biçimdir.",
+  "LanguagePicker": "Site ya da uygulamanın dil seçicisi: uygulamanın sahip olduğu dilleri (ya da verdiğin listeyi) kendi adlarıyla gösterir, seçimi uygular ve hatırlar, ilk ziyarette tarayıcının dilini seçer; üst çubuk menüsü, seçim kutusu ya da altbilgi satırı.",
+  "_resetLanguagePicker": "Testler için: bir LanguagePicker'ın başlangıç dilini zaten uyguladığını unutturur; sonraki seçici yeniden algılar."
  },
  "march/table": {
   "CellEditor": "Hücre düzenleme sırasında çıkan satır içi düzenleyiciyi kurar: sütun türüne uygun girdi, doğrulama iletisi, Enter ile kaydet, Escape ile vazgeç. `<Table>` ve `DataGrid` bunu kendisi kullanır.",
@@ -1010,7 +1012,14 @@
   "loadLocale": "Bir dil için tembel paket kaydeder: iletiler yalnızca o dile ilk setLocale'de dinamik import ile indirilir, böylece kullanılmayan diller yüklenmez.",
   "tKey": "Etiketli şablonun sabit parçalarından ileti anahtarını üretir (\"Hello ${x}\" için \"Hello {0}\"). Derleyici ve testler kullanır; uygulama kodunda nadiren gerekir.",
   "typed": "Bir iletiler kataloğuna göre tip denetimli çeviri fonksiyonu verir: var olmayan anahtar ya da eksik değişken derleme hatası olur. Çalışma zamanında t() ile aynıdır.",
-  "unused": "Bir dilin iletilerinde olup kodun hiç istemediği (eskimiş) anahtarları listeler. Verdiğin kullanılan anahtar kümesiyle karşılaştırır; temizlik betikleri için."
+  "unused": "Bir dilin iletilerinde olup kodun hiç istemediği (eskimiş) anahtarları listeler. Verdiğin kullanılan anahtar kümesiyle karşılaştırır; temizlik betikleri için.",
+  "knownLocales": "Uygulamanın sahip olduğu diller: metinlerin yazıldığı yedek dil ve messages() ya da loadLocale() ile kaydedilen her dil; reaktiftir.",
+  "matchLocale": "İstenen diller (navigator.languages) için eldeki dillerden en uygununu bulur: aynı kod, ana dil (tr-TR → tr), aynı dilin başka bölgesi; yoksa null.",
+  "languageName": "Bir dilin adı: varsayılan olarak kendi dilinde (\"Türkçe\", \"日本語\") ya da başka bir dilde (\"Turkish\"); tarayıcının Intl.DisplayNames'inden.",
+  "LOCALE_KEY": "Seçilen dilin hatırlandığı localStorage anahtarı (\"march-locale\"); startLocale ve LanguagePicker kullanır.",
+  "savedLocale": "Hatırlanan dil kodu; yoksa ya da depolama kapalıysa (gizli pencere) null.",
+  "saveLocale": "Seçilen dili sonraki ziyaret için localStorage'a yazar; depolama kapalıysa sessizce hiçbir şey yapmaz.",
+  "startLocale": "Bu ziyaretin dilini seçip uygular: hatırlanan dil, yoksa tarayıcının dili, yoksa varsayılan; setLocale ile (tembel paket yüklenir, <html lang dir> güncellenir)."
  },
  "march/icons": {
   "defineIcon": "Kendi ikonunu oluşturur: 24x24 ızgarada bir ad ve şekiller (yol, daire, dikdörtgen). Logo ya da sette olmayan simgeler için; her icon prop'u ve Icon çizer.",

@@ -1,0 +1,13 @@
+/* LanguagePicker. Theme tokens only, logical properties; the menu and its motion are Menu's (Popover). */
+/* the menu button: the globe and a short code ("TR") or the name, compact enough for a top bar */
+.m-langpick-btn { gap: .35em; }
+.m-langpick-code { font-size: .8em; font-weight: var(--m-weight-semibold); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.m-langpick-name { max-inline-size: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-langpick-flag { display: inline-flex; font-size: 1.1em; line-height: 1; }
+/* the opened list: long lists scroll, the current language is checked (Menu's radio check) */
+.m-langpick-panel { max-block-size: min(60vh, 26rem); overflow-y: auto; min-inline-size: 12rem; }
+/* the footer row: links in their own language, separated by a quiet dot, the current one stronger */
+.m-langpick-list { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.m-langpick-list .m-langpick-link { color: var(--m-muted); }
+.m-langpick-list .m-langpick-link:hover { color: var(--m-text); }
+.m-langpick-list .m-langpick-link.is-current { color: var(--m-text); font-weight: var(--m-weight-semibold); text-decoration: none; cursor: default; }

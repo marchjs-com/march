@@ -378,7 +378,8 @@
     "./components/media/led-matrix": "./src/components/media/led-matrix/index.ts",
     "./components/media/pixel-font": "./src/components/media/pixel-font/index.ts",
     "./components/media/pixel-sprite": "./src/components/media/pixel-sprite/index.ts",
-    "./components/composite/ui-designer": "./src/components/composite/ui-designer/index.ts"
+    "./components/composite/ui-designer": "./src/components/composite/ui-designer/index.ts",
+    "./components/navigation/language-picker": "./src/components/navigation/language-picker/index.ts"
   },
   "bin": {
     "march": "./cli/march.js"

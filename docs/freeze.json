@@ -677,7 +677,7 @@
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "edfb0214845250a547f022938237cff5"
+   "hash": "6fdb14a5ae0ae20d1ffded51144778d3"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
@@ -5947,6 +5947,12 @@
   },
   {
    "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "MenuItemSpec.lang: an entry's label can carry its language (LanguagePicker)"
+  },
+  {
+   "at": "2026-11-30",
    "name": "Carousel",
    "what": "refresh",
    "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
@@ -5977,12 +5983,6 @@
   },
   {
    "at": "2026-11-30",
-   "name": "Reveal",
-   "what": "refresh",
-   "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
-  },
-  {
-   "at": "2026-11-30",
    "name": "ScrollStory",
    "what": "refresh",
    "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
@@ -5998,24 +5998,6 @@
    "name": "Testimonials",
    "what": "refresh",
    "reason": "Flat page (motion.flat): scroll-driven and moving parts lay out still and stacked for design mode"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "Reveal",
-   "what": "refresh",
-   "reason": "Flat rule moved to the lazy flat sheet: reveal.css is back to its earlier text"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "HorizontalScroll",
-   "what": "refresh",
-   "reason": "flatLayout now comes from the flat module (motion/engine/flat.ts), not prefs"
-  },
-  {
-   "at": "2026-11-30",
-   "name": "ScrollStory",
-   "what": "refresh",
-   "reason": "flatLayout now comes from the flat module (motion/engine/flat.ts), not prefs"
   }
  ]
 }
