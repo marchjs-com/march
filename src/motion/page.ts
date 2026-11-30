@@ -50,10 +50,13 @@ export function transitionFrames(type: PageTransitionType, side: "in" | "out", d
 
 const TYPES = new Set(["fade", "slide", "scale", "none"]);
 export interface ResolvedTransition { type: PageTransitionType; duration: number; easing: string; distance: number }
-/** The transition of a swap: the route shown decides going forward, the route left going back (so back reverses it). */
 /** One side of a swap: the route's meta (route + page module) and its params. */
 export interface TransitionSide { meta?: Record<string, unknown>; params?: Record<string, string> }
-/** `meta.transition` may also be a function of the route params (one route, several transitions). */
+/**
+ * Work out the transition of one page swap. Forward, the route shown decides; going back, the route left decides (so
+ * back reverses it); unset fields fall back to `base`, then to fade / the default duration / "out" / 32 px.
+ * `meta.transition` may also be a function of the route params (one route, several transitions).
+ */
 export function resolveTransition(base: PageTransitionSpec, to: TransitionSide | null | undefined, from: TransitionSide | null | undefined, dir: Dir): ResolvedTransition {
   const pick = (side: TransitionSide | null | undefined): PageTransitionSpec | null => {
     let v = side?.meta?.["transition"];

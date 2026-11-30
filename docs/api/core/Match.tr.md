@@ -14,15 +14,18 @@
 `when`'i sırayla değerlendirir ve **doğru olan ilkini** çizer; biri doğru olunca sonrakiler değerlendirilmez bile.
 Çocukları yalnız kazanan Match için oluşturulur ve başka bir Match kazandığında yok edilir.
 
-`when` değer, sinyal ya da fonksiyon olabilir. `children` bir `(value) => content` fonksiyonuysa `If`'teki gibi
-doğru `when` değerini alır.
+`when` değer, sinyal ya da fonksiyon olabilir. **Bu sürümde bilinen sorun:** `If`'in aksine, `(value) => content`
+biçimindeki bir fonksiyon çocuk doğru `when` değerini **almaz** (Match çocuklarını Switch'e argümanı düşüren bir
+sarmalayıcıyla verir), prop'un JSDoc'u bunu vaat etse de. Bunun yerine değeri içerikte yeniden oku; aşağıdaki örnekteki
+gibi.
 
 `Switch` içinde `Match` olmayan her şey yok sayılır.
 
 ## Prop'lar
 
 - `when` — koşul (değer, sinyal ya da fonksiyon). Zorunlu. `Switch` içindeki ilk doğru `Match` gösterilir.
-- `children` — içerik ya da doğru değeri alan `(value) => content`.
+- `children` — bu Match kazandığı sürece gösterilen içerik. (Fonksiyon biçiminin doğru değeri alması amaçlanır; yukarıdaki
+  bilinen soruna bak.)
 
 ## Örnek
 
@@ -33,9 +36,9 @@ function Status(props: { state: "loading" | "error" | "ready"; items: string[] }
   return <Switch fallback={<p>Unknown state</p>}>
     <Match when={props.state === "loading"}><p>Loading…</p></Match>
     <Match when={props.state === "error"}><p class="error">Something went wrong.</p></Match>
-    {/* the function form receives the truthy value: the array itself, only when non-empty */}
-    <Match when={props.items.length > 0 && props.items}>
-      {(items) => <ul>{items.map((i) => <li>{i}</li>)}</ul>}
+    {/* read the value again inside: the function form does not receive it in this version */}
+    <Match when={props.items.length > 0}>
+      <ul>{props.items.map((i) => <li>{i}</li>)}</ul>
     </Match>
   </Switch>;
 }

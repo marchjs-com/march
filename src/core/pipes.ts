@@ -6,7 +6,7 @@ import { locale } from "./i18n.ts";
 export type PipeFn = (value: never, ...args: never[]) => unknown;
 
 const registry = new Map<string, PipeFn>();
-/** Register a pipe. */
+/** Register a formatting pipe for JSX: after `pipe("initials", (v) => …)`, `{name | initials}` calls it with the value and any arguments. Registering an existing name replaces it. */
 export function pipe(name: string, fn: PipeFn): void {
   if (!/^[a-zA-Z_]\w*$/.test(name)) throw new Error(`March: invalid pipe name "${name}".`);
   registry.set(name, fn);

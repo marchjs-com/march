@@ -9,7 +9,7 @@ easing (`"spring"` dahil), küresel hız, "hepsini durdur" ve azaltılmış hare
 - Başka bir sinyali sürekli yumuşakça izlemesi gereken sinyal: motorun `track(() => $hedef)` yapısı bunu sizin yerinize
   sürdürür.
 - Bir öğenin CSS özellikleri: **animate**.
-- Durum alanları olan bir canvas ya da WebGL sahnesi: `animate`'in hedefi olarak **canvas2d** ya da `webgl`.
+- Durum alanları olan bir canvas ya da WebGL sahnesi: `timeline()`'ın hedefi olarak **canvas2d** ya da `webgl`.
 
 ## Nasıl çalışır
 

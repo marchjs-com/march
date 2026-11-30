@@ -100,7 +100,7 @@ function bindProp(el: Element, what: string, value: unknown): void {
 const TRANSITIONS: Record<string, string> = { fade: "m-t-fade", slide: "m-t-slide", scale: "m-t-scale" };
 export type TransitionFn = (el: Element, opts: unknown, dir: "in" | "out") => Promise<void> | void;
 const JS_TRANSITIONS = new Map<string, TransitionFn>();
-/** Register a JS transition (used by march/motion). */
+/** Register a named transition for the `transition:name` directive: `fn(el, options, "in" | "out")` runs when the element is added and removed (return a promise for "out"). `march/motion` uses it for blur, fly and more. */
 export function registerTransition(name: string, fn: TransitionFn): void { JS_TRANSITIONS.set(name, fn); }
 function transition(el: MarchEl, name: string, opts: unknown): void {
   const js = JS_TRANSITIONS.get(name);

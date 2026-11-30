@@ -43,19 +43,19 @@ export interface Requirement {
 const EMPTY: AccessState = Object.freeze({ user: null, roles: [], perms: [], methods: [], meta: {} });
 const state = signal<AccessState>(EMPTY, { name: "access" });
 
-/** Replace the access state (call after sign-in / sign-out / token refresh). */
+/** Replace the whole access state (call after sign-in, sign-out or a token refresh); null signs out. Not a merge. */
 export function setAccess(v: AccessInput | null | undefined): void {
   state.set(v ? Object.freeze({ ...EMPTY, ...v, roles: [...(v.roles ?? [])], perms: [...(v.perms ?? [])], methods: [...(v.methods ?? [])] }) : EMPTY);
 }
-/** Reactive access object. */
+/** The current access state (user, roles, perms, methods, meta; reactive): what `setAccess()` last set, or empty. */
 export const access = (): AccessState => state();
-/** Is a user signed in? */
+/** Is a user signed in (is `user` set in the access state)? Reactive. */
 export const signedIn = (): boolean => !!state().user;
-/** First (primary) role or null. */
+/** The first (primary) role of the signed-in person, or null. Reactive. */
 export const role = (): string | null => state().roles[0] ?? null;
-/** Does the user hold one of these roles? */
+/** Does the user hold the role (or any of the roles, when an array)? Reactive. */
 export const hasRole = (r: RoleName | readonly RoleName[]): boolean => ([] as string[]).concat(r).some((x) => state().roles.includes(x));
-/** Does the user hold one of these sign-in methods (password, otp, passkey …)? */
+/** Did the user sign in with the method (or any of the methods, when an array): password, otp, passkey …? Reactive. */
 export const hasMethod = (m: Method | readonly Method[]): boolean => ([] as string[]).concat(m).some((x) => state().methods.includes(x));
 
 /**
@@ -69,7 +69,10 @@ export function can(perm?: PermCheck): boolean {
   return a.perms.includes("*") || ([] as string[]).concat(perm).some((p) => a.perms.includes(p));
 }
 
-/** Why a requirement fails: null (allowed) | "auth" | "method" | "role" | "perm". */
+/**
+ * Why a requirement fails, checked in this order: "auth" (nobody signed in), "method", "role", "perm"; null when it is
+ * allowed. Any of method/role/perm implies sign-in unless `auth: false`.
+ */
 export function denied(req: Requirement = {}): Denial | null {
   const a = state();
   if (req.auth !== false && (req.method || req.role || req.perm || req.auth) && !a.user) return "auth";
@@ -92,7 +95,10 @@ export interface CanProps {
   /** Content shown when allowed. @tr İzin varken gösterilen içerik. */
   children?: unknown;
 }
-/** Render children only when allowed. Props: perm, role, method, fallback. */
+/**
+ * Render children only when the signed-in person meets every given requirement (perm, role, method); otherwise the
+ * `fallback`, or nothing. For parts of a screen; use `Gate` for whole screens.
+ */
 export function Can(props: CanProps): () => unknown {
   return () => (denied({ perm: props.perm, role: props.role, method: props.method }) ? val(props.fallback) ?? null : props.children);
 }

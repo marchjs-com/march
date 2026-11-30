@@ -244,13 +244,20 @@ function flush(): void {
 const REACTIVE = Symbol.for("m.reactive");
 /** True for signals, computeds and compiler thunks (functions that should be treated as live values). */
 export const isReactive = (v: unknown): v is (() => unknown) => typeof v === "function" && (v as unknown as Record<symbol, unknown>)[REACTIVE] === true;
-/** Tag a function as a reactive accessor (compiler output and h() users). */
+/**
+ * Mark a function as live, so March calls it again when the signals it reads change; returns the same function. The
+ * compiler wraps non-constant JSX expressions with it; it is for hand-written `h()` code, not for `.jsx` files.
+ */
 export function reactive<F extends (...a: never[]) => unknown>(fn: F): F {
   (fn as unknown as Record<symbol, unknown>)[REACTIVE] = true;
   return fn;
 }
 
-/** Create a signal. Read: `count()`. Write: `count.set(v)`, `count.update(fn)`. Read untracked: `count.peek()`. */
+/**
+ * Create a signal: a value holder that re-runs only the bindings, computeds and effects that read it when it is
+ * written. Read `count()`, write `count.set(v)` / `count.update(fn)`, read without subscribing `count.peek()`. In `.jsx`,
+ * `let $count = 0` compiles to this.
+ */
 export function signal<T>(value: T, opts?: { equals?: Equals<T>; name?: string }): Signal<T> {
   // a cell (accessor, node, shared peek) with the signal's own equality; update is shared too (it reads `this`), set is
   // a closure: it is passed around unbound
@@ -370,7 +377,7 @@ export const isBatching = (): boolean => batchDepth > 0;
 /** Run `fn` when the outermost batch ends (immediately when not batching). */
 export function afterBatch(fn: () => void): void { if (batchDepth > 0) batchEnd.push(fn); else fn(); }
 
-/** Read signals without subscribing. */
+/** Run `fn` now and return its result; signals read inside do not become dependencies of the binding, computed or effect that is running. */
 export function untrack<T>(fn: () => T): T {
   const prev = Listener;
   Listener = null;
@@ -406,7 +413,7 @@ export function _runIn<A, B, T>(owner: Owner | null, fn: (a: A, b: B) => T, a: A
   Owner = owner; Listener = null;
   try { return fn(a, b); } finally { Owner = prevO; Listener = prevL; }
 }
-/** Run `fn` with a previously captured owner (async continuations). */
+/** Run `fn` as if inside the component or effect that `owner` (from `getOwner()`) belongs to, so `onCleanup`, `useContext` and child components work after an `await`, in a timer or in a callback. */
 export function runWithOwner<T>(owner: Owner | null, fn: () => T): T {
   const prevO = Owner, prevL = Listener;
   Owner = owner; Listener = null;
@@ -482,7 +489,7 @@ export function useContext<T>(ctx: { id: symbol; defaultValue: T }): T {
   return ctx.defaultValue;
 }
 
-/** Read a value that may be a reactive accessor. */
+/** The current value of something that is either a plain value or a live accessor (signal, computed): calls it when live, otherwise returns it as is. */
 export const read = <T>(v: T | (() => T)): T => (isReactive(v) ? (v as () => T)() : (v as T));
 
 export const _internal = { Computation, disposeOwner };

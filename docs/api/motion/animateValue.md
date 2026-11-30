@@ -9,7 +9,7 @@ behave identically.
 - A number that counts up when data arrives (a price, a score) or any tween you drive by hand: **animateValue**.
 - A signal that should always follow another signal smoothly: the engine's `track(() => $target)` keeps this up for you.
 - An element's CSS properties: **animate**.
-- A canvas or WebGL scene with state fields: **canvas2d** or `webgl` as the target of `animate`.
+- A canvas or WebGL scene with state fields: **canvas2d** or `webgl` as the target of a `timeline()`.
 
 ## How it works
 

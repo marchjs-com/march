@@ -2,7 +2,10 @@
 // installPresets() is called, so apps that do not use them do not ship them.
 import { keyframes, type KeyframesDef } from "./keyframes.ts";
 
-/** Built-in keyframe presets (fadeIn, slideUp, pop …) with their default duration and easing. */
+/**
+ * The built-in keyframe presets as data: name → [frames, default timing] (fadeIn, fadeUp, pop, shake, spin …). Only
+ * transform, opacity and filter are animated. Nothing is registered until `installPresets()` runs.
+ */
 export const PRESETS = {
   fadeIn: [{ opacity: [0, 1] }, { duration: 220, easing: "out" }],
   fadeOut: [{ opacity: [1, 0] }, { duration: 180, easing: "in" }],

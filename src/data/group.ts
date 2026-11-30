@@ -12,7 +12,10 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Aggregate the values `value(row)` of `rows`. Numeric aggregates skip empty and non-numeric values; empty → null. */
+/**
+ * Reduce `rows` to one result: sum, avg, min, max (numbers), count (rows), distinct (different values) or your own
+ * `(values, rows) => result`. Numeric kinds skip empty and non-numeric values and return null when none are left.
+ */
 export function aggregate<R>(rows: readonly R[], value: (row: R) => unknown, kind: Aggregate<R>): unknown {
   if (typeof kind === "function") return kind(rows.map(value), rows);
   if (kind === "count") return rows.length;
@@ -55,7 +58,7 @@ export interface GroupOptions<R> {
   collapsed?: ((id: string) => boolean) | undefined;
 }
 
-/** Aggregates of a row set by key. */
+/** Several aggregates over the same rows at once: `{ key: result }` for each `{ key, value, aggregate }` of the list. */
 export function aggregates<R>(rows: readonly R[], list: readonly GroupAggregate<R>[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const a of list) out[a.key] = aggregate(rows, a.value, a.aggregate);

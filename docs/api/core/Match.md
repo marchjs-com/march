@@ -14,15 +14,18 @@ and `children` as lazy getters over the props. `Switch` collects these descripto
 in order and renders the **first one that is truthy**; later Matches are not even evaluated once one is true. Its `children`
 are created only for the Match that wins, and are disposed when another Match wins.
 
-`when` may be a value, a signal or a function. If `children` is a function `(value) => content`, it receives the truthy
-`when` value, as in `If`.
+`when` may be a value, a signal or a function. **Known issue in this version:** unlike `If`, a function child
+`(value) => content` does **not** receive the truthy `when` value (Match hands its children to Switch through a wrapper
+that drops the argument), although the prop's JSDoc promises it. Read the value again inside the content instead, as in
+the example below.
 
 Anything in a `Switch` that is not a `Match` is ignored.
 
 ## Props
 
 - `when` — the condition (value, signal or function). Required. The first truthy `Match` in the `Switch` is shown.
-- `children` — content, or `(value) => content` receiving the truthy value.
+- `children` — the content shown while this Match wins. (A function form is meant to receive the truthy value; see the
+  known issue above.)
 
 ## Example
 
@@ -33,9 +36,9 @@ function Status(props: { state: "loading" | "error" | "ready"; items: string[] }
   return <Switch fallback={<p>Unknown state</p>}>
     <Match when={props.state === "loading"}><p>Loading…</p></Match>
     <Match when={props.state === "error"}><p class="error">Something went wrong.</p></Match>
-    {/* the function form receives the truthy value: the array itself, only when non-empty */}
-    <Match when={props.items.length > 0 && props.items}>
-      {(items) => <ul>{items.map((i) => <li>{i}</li>)}</ul>}
+    {/* read the value again inside: the function form does not receive it in this version */}
+    <Match when={props.items.length > 0}>
+      <ul>{props.items.map((i) => <li>{i}</li>)}</ul>
     </Match>
   </Switch>;
 }

@@ -91,8 +91,7 @@ export const doc = (): Document => globalThis.document;
 /** `x` when it is an array, else an empty one (props that may be missing or a single value). */
 export const arr = <T>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
 
-/** `v` kept between `lo` and `hi` (`lo` wins when they cross): `Math.max(lo, Math.min(hi, v))`. */
-/** True when the element's text runs right to left (computed `direction`, else the nearest `dir` attribute). */
+/** True when the element's text runs right to left: its computed `direction`, else the nearest `dir` attribute. Text animations use it to mirror their movement, e.g. `isRtl(el)`. */
 export function isRtl(el: Element | null | undefined): boolean {
   if (!el) return false;
   try {
@@ -102,6 +101,7 @@ export function isRtl(el: Element | null | undefined): boolean {
   return el.closest?.("[dir]")?.getAttribute("dir") === "rtl";
 }
 
+/** `v` kept between `lo` and `hi` (`lo` wins when they cross): `Math.max(lo, Math.min(hi, v))`. */
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 /** Linear blend from `a` (t = 0) to `b` (t = 1). */
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;

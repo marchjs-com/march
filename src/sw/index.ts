@@ -15,11 +15,11 @@ export interface ServiceWorkerOptions {
   onReady?: Handler<[reg: ServiceWorkerRegistration]> | undefined;
 }
 
-/** "unsupported" | "installing" | "ready" | "update" (a new version waits) | "blocked" (CSP Trusted Types) | "error". */
+/** What the offline cache is doing, as a signal: "off" (not started), "unsupported", "installing", "ready", "update" (a new version waits: call applyUpdate()), "blocked" (CSP Trusted Types) or "error". */
 export const swState = signal<"off" | "unsupported" | "installing" | "ready" | "update" | "blocked" | "error">("off");
 let current: ServiceWorkerRegistration | null = null;
 
-/** Register the worker (no-op where unsupported, e.g. file:// or old browsers). Resolves the registration or null. */
+/** Register the offline-cache worker (needs `sw: true` in march.config.js). Does nothing where unsupported (file://, old browsers); never throws. Resolves the registration, or null. */
 export async function registerServiceWorker(o: ServiceWorkerOptions = {}): Promise<ServiceWorkerRegistration | null> {
   const nav = globalThis.navigator;
   if (!nav?.serviceWorker || !/^https?:$/.test(globalThis.location?.protocol ?? "")) { swState.set("unsupported"); return null; }
@@ -63,7 +63,7 @@ function scriptUrl(url: string): unknown {
 }
 
 let reloading = false;
-/** Activate the waiting version and reload the page once it takes over. */
+/** Switch to the new version that waits (see swState "update"): it activates and the page reloads once. Unsaved state is lost. */
 export function applyUpdate(): void {
   const w = current?.waiting;
   if (!w) return;
@@ -71,7 +71,7 @@ export function applyUpdate(): void {
   w.postMessage("march:skip-waiting");
 }
 
-/** Remove the worker and its caches (settings › "clear offline data"). */
+/** Remove the worker and the caches March made (names starting "march-"), e.g. for a "clear offline data" setting. */
 export async function unregisterServiceWorker(): Promise<void> {
   await current?.unregister();
   current = null;

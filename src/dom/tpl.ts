@@ -4,7 +4,7 @@ import { effect, DEV, isReactive } from "../core/reactive.ts";
 import { doc, insert, clearBetween, type MarchEl } from "./insert.ts";
 
 const URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href", "poster", "cite", "background"]);
-/** Allow only safe URL schemes (relative URLs are fine). */
+/** Return the URL if it is safe for an attribute such as `href` or `src` (relative, http(s), mailto, tel, sms; blob and image data URLs on media tags), otherwise `"about:blank"`. March applies it to URL attributes itself. */
 export function safeUrl(v: unknown, tag?: string): string {
   const s = String(v ?? "").trim();
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return s; // relative
