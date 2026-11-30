@@ -41,6 +41,7 @@
     "./fx/fx.css": "./src/fx/fx.css",
     "./store": "./src/store/index.ts",
     "./db": "./src/db/index.ts",
+    "./fs": "./src/fs/index.ts",
     "./vault": "./src/vault/index.ts",
     "./git": "./src/git/index.ts",
     "./ai": "./src/ai/index.ts",

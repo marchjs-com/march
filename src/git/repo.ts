@@ -10,7 +10,7 @@ import {
 } from "./objects.ts";
 import { readIndex, writeIndex, type IndexEntry } from "./gitindex.ts";
 import { Refs, Config } from "./refs.ts";
-import { gitignore } from "./ignore.ts";
+import { ignoreRules } from "../fs/index.ts";
 import { diffLines, splitLines, merge3, applyHunks } from "./diff.ts";
 
 export type GitFileStatus = "modified" | "added" | "deleted" | "untracked" | "renamed" | "conflicted" | "ignored";
@@ -88,7 +88,7 @@ export class Repo {
   // ---------- paths ----------
   private abs = (p: string) => join(this.dir, p);
   private async ignoreFor(dir: string) {
-    if (!this.ignores.has(dir)) { const b = await tryRead(this.fs, join(this.abs(dir), ".gitignore")); this.ignores.set(dir, b ? gitignore(text(b)) : () => undefined); }
+    if (!this.ignores.has(dir)) { const b = await tryRead(this.fs, join(this.abs(dir), ".gitignore")); this.ignores.set(dir, b ? ignoreRules(text(b)) : () => undefined); }
     return this.ignores.get(dir)!;
   }
   private ignoreCache = new Map<string, boolean>();
@@ -108,7 +108,7 @@ export class Repo {
     this.ignoreCache.set(path + (isDir ? "/" : ""), res);
     return res;
   }
-  private async readExclude() { const b = await tryRead(this.fs, join(this.gitdir, "info/exclude")); this.ignores.set(".git/info", b ? gitignore(text(b)) : () => undefined); }
+  private async readExclude() { const b = await tryRead(this.fs, join(this.gitdir, "info/exclude")); this.ignores.set(".git/info", b ? ignoreRules(text(b)) : () => undefined); }
 
   // ---------- index ----------
   async readIndex(): Promise<IndexEntry[]> { return readIndex(await tryRead(this.fs, join(this.gitdir, "index"))); }

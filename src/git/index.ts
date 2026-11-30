@@ -20,7 +20,6 @@ export { GitError, decodeCommit, decodeTree, encodeCommit, encodeTree, hashObjec
 export type { GitErrorCode, Commit, TreeEntry, Person, ObjectType, GitObject } from "./objects.ts";
 export { hunks, unifiedDiff, applyHunks, merge3, diffLines, splitLines } from "./diff.ts";
 export type { Hunk, HunkLine, MergeResult, Edit } from "./diff.ts";
-export { gitignore } from "./ignore.ts";
 export { inflate, deflate } from "./zlib.ts";
 export { treeFs } from "./tree-fs.ts";
 export type { FileSystem, FsStat, FsEntry, FsType } from "./fs.ts";

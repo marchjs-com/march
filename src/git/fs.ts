@@ -1,20 +1,8 @@
-// march/git — the file system shape git works on. It is march/fs's `FileSystem` (memory, IndexedDB/OPFS, a local-disk
-// folder through the File System Access API, …); declared here structurally so march/git never carries a file system of
-// its own. Paths are absolute POSIX paths ("/", "/src/a.ts").
-export type FsType = "file" | "dir" | "symlink";
-export interface FsStat { type: FsType; size: number; mtimeMs: number; mode?: number | undefined }
-export interface FsEntry { name: string; type: FsType }
-export interface FileSystem {
-  readonly kind: string;
-  readFile(path: string): Promise<Uint8Array>;
-  writeFile(path: string, data: Uint8Array | string): Promise<void>;
-  stat(path: string): Promise<FsStat | null>;
-  readdir(path: string): Promise<FsEntry[]>;
-  mkdir(path: string): Promise<void>;
-  rm(path: string, o?: { recursive?: boolean | undefined }): Promise<void>;
-  rename(from: string, to: string): Promise<void>;
-  watch?(path: string, cb: (changes: { path: string; type: "add" | "change" | "remove" }[]) => void): () => void;
-}
+// march/git — the file system git works on is march/fs's `FileSystem` (memory, IndexedDB/OPFS, a local-disk folder
+// through the File System Access API, …): march/git never carries a file system of its own. Paths are absolute POSIX
+// paths ("/", "/src/a.ts"). The small path helpers below are what the engine uses on hot paths.
+export type { FileSystem, FsStat, FsEntry, FsType } from "../fs/index.ts";
+import type { FileSystem } from "../fs/index.ts";
 
 export const join = (...p: string[]): string => {
   const s = p.filter(Boolean).join("/").replace(/\/+/g, "/");
