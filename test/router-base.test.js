@@ -196,3 +196,15 @@ test("memoryHistory: the router keeps its own address; the page's address, histo
   R._resetRouter();
   dom.cleanup();
 });
+
+test("_resetRouter clears the router's whole URL state (hash, modal path, named outlets)", async () => {
+  const a = await boot("http://h.test/motion#part");
+  assert.equal(a.R.hash(), "#part");
+  a.R._router.S.modalTo.set("/users/1");
+  a.R._router.slot("aside").set({ to: { path: "/users/2" } });
+  a.R._resetRouter();
+  assert.equal(a.R.hash(), "");
+  assert.equal(a.R._router.S.modalTo(), null);
+  assert.equal(a.R.outletRoute("aside"), null);
+  a.done();
+});

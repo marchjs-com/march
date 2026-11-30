@@ -87,6 +87,8 @@ test("components get lazy children; If/Else split", () => {
   const out = body("const e = <Card title='x'><p>a</p>{b}</Card>; const f = <If when={ok}>yes<Else>no</Else></If>", NOTPL);
   assert.match(out, /_\$cp\(Card, \{title: "x", get children\(\) \{ return \[_\$h\("p", null, "a"\), b\]; \}\}\)/, "children are a getter of the props object");
   assert.match(out, /_\$cp\(If, \{when: ok, else: \(\) => \["no"\], get children\(\) \{ return "yes"; \}\}\)/);
+
+  assert.throws(() => c("const g = <If when={ok}>yes<Else>no</Else><Else>never</Else></If>"), /one <Else>/, "a second <Else> is an error, not content of the true branch");
 });
 
 test("async functions keep their owner across await", () => {

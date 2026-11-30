@@ -299,7 +299,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "934f6838a1f9e889d9733c27ab94cc42"
+   "hash": "b967f48b1f54d9e1bb52bc347b2a1bda"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -4778,6 +4778,18 @@
   {
    "at": "2026-11-30",
    "name": "AppUI",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DataGrid",
    "what": "refresh",
    "reason": "changed by two fixes found by the API docs rewrite (merge)"
   }
