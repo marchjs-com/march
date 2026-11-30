@@ -173,8 +173,9 @@ export function OverflowText(props: OverflowTextProps): Element {
     const RO = globalThis.ResizeObserver;
     if (RO) { const ro = new RO(measure); ro.observe(root); ro.observe(item); offs.push(() => ro.disconnect()); }
     if (globalThis.MutationObserver) {
-      // content that changes inside the unit: its copies are made again
-      const mo = new MutationObserver((recs) => { if (unit && recs.some((r) => unit.contains(r.target))) { const n = twins.length; twin(0); twin(n); rev.set(rev.peek() + 1); } measure(); });
+      // content that changes (inside the unit, or the item without one): its copies are made again and a running loop
+      // starts over, so the loop's copy of the item never shows the old text (the copies live outside the unit / item)
+      const mo = new MutationObserver((recs) => { if (recs.some((r) => (unit ?? item).contains(r.target))) { if (unit) { const n = twins.length; twin(0); twin(n); } rev.set(rev.peek() + 1); } measure(); });
       mo.observe(item, { childList: true, characterData: true, subtree: true }); offs.push(() => mo.disconnect());
     }
     const IO = globalThis.IntersectionObserver;
