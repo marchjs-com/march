@@ -35,12 +35,12 @@
 .m-edf-items > .m-btn { justify-self: start; }
 /* shared bits of the built-in editors (march/editors/types) */
 .m-ed-hint { margin: var(--m-space-2) 0 0; color: var(--m-muted); font-size: var(--m-text-xs); }
-.m-ed-i18n, .m-ed-env, .m-ed-cues, .m-ed-api, .m-ed-mock { display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-2) var(--m-space-3) var(--m-space-4); min-inline-size: 0; }
+.m-ed-i18n, .m-ed-env, .m-ed-cues, .m-ed-api, .m-ed-mock { display: flex; min-block-size: min-content; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-2) var(--m-space-3) var(--m-space-4); min-inline-size: 0; }
 .m-ed-i18n-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2); }
 .m-ed-i18n-add { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2); padding-block-start: var(--m-space-2); border-block-start: 1px dashed var(--m-border); }
 .m-ed-i18n-add > .m-input, .m-ed-i18n-add > .m-field { inline-size: auto; flex: 1 1 10rem; max-inline-size: 18rem; }
 /* translations: a key column and one column per language; the header row sticks while the table scrolls */
-.m-ed-i18n-grid { display: grid; grid-template-columns: minmax(10rem, .8fr) repeat(var(--m-ed-cols, 1), minmax(12rem, 1fr)); border: 1px solid var(--m-border); border-radius: var(--m-radius-2, 8px); overflow: auto; }
+.m-ed-i18n-grid { flex: none; display: grid; grid-template-columns: minmax(10rem, .8fr) repeat(var(--m-ed-cols, 1), minmax(12rem, 1fr)); border: 1px solid var(--m-border); border-radius: var(--m-radius-2, 8px); overflow: auto; }
 .m-ed-i18n-row { display: contents; }
 .m-ed-i18n-row > * { display: flex; align-items: center; gap: var(--m-space-1); padding: var(--m-space-1) var(--m-space-2); border-block-end: 1px solid var(--m-border); min-inline-size: 0; }
 .m-ed-i18n-row.is-head > * { position: sticky; inset-block-start: 0; z-index: 1; background: var(--m-surface); font-size: var(--m-text-xs); color: var(--m-muted); }
