@@ -46,6 +46,7 @@ const tr: Record<string, string> = {
   "Feedback": "Geri bildirim",
   "Your message": "Mesajınız",
   "Thanks for your feedback!": "Geri bildiriminiz için teşekkürler!",
+  "Your feedback could not be sent.": "Geri bildiriminiz gönderilemedi.",
   "Panel": "Panel",
   "Layout regions": "Yerleşim bölgeleri",
   "Regions": "Bölgeler",

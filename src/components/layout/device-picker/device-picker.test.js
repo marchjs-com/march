@@ -41,6 +41,26 @@ test("DevicePicker: the landscape switch swaps the sizes; no fit, no search", ()
   dispose();
 });
 
+test("DevicePicker: landscape as a live value (bind:landscape) or a plain false; the Desktop tab has the screens", (t) => {
+  const land = signal(true);
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => h(DevicePicker, { value: signal("ipad"), get landscape() { return land(); }, setLandscape: (v) => land.set(v), search: false }), host);
+  t.after(dispose);
+  const ipad = () => items(host).find((r) => /820 × 1180|1180 × 820/.test(r.textContent));
+  assert.match(ipad().textContent, /1180 × 820/);
+  land.set(false);
+  assert.match(ipad().textContent, /820 × 1180/);
+  const portraitBtn = () => [...host.querySelectorAll("button, [role=radio]")].find((b) => /^(Yatay|Landscape)$/.test(b.textContent));
+  portraitBtn().click();
+  assert.equal(land(), true, "the switch writes back");
+  dispose();
+  const plain = document.createElement("div"); document.body.appendChild(plain);
+  const d2 = render(() => h(DevicePicker, { value: signal("ipad"), landscape: false, group: "desktop" }), plain);
+  assert.ok([...plain.querySelectorAll("button, [role=radio]")].some((b) => /^(Yatay|Landscape)$/.test(b.textContent)), "landscape={false} still shows the switch");
+  assert.ok(items(plain).some((r) => /kiosk/i.test(r.textContent)), "a screen is in the Desktop tab");
+  d2();
+});
+
 test("DevicePicker: your own device is saved, chosen and removable", () => {
   const value = signal("");
   const host = document.createElement("div"); document.body.appendChild(host);

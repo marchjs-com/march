@@ -7,8 +7,6 @@ import { t } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { clamp, setStyle, type Handler } from "../../../core/util.ts";
 import { ResizeHandle } from "../resize-handle/index.ts";
-import type { ColorToken } from "../../../theme/colors.ts";
-import { withColor } from "../../../theme/colors.ts";
 
 export interface SplitterProps {
   /** The first pane (start or top). @tr İlk bölme (baş ya da üst). */

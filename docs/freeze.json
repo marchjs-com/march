@@ -75,7 +75,7 @@
    "paths": [
     "src/components/layout/bottom-right-controls"
    ],
-   "hash": "b60227738a01b94e03d175ca0efa1e4b"
+   "hash": "92f00360a47325cb9375aae643be30f5"
   },
   "BranchingStory": {
    "frozen": "2026-11-20",
@@ -334,14 +334,14 @@
    "paths": [
     "src/components/layout/device-picker"
    ],
-   "hash": "d3c6e052e97df8a4beeed98d1118f5a5"
+   "hash": "e85b9ee6e7b5b3df6363f368bc87ff42"
   },
   "DevicePreview": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/device-preview"
    ],
-   "hash": "fa91f0f5e081db2a86a42fc1aef6904f"
+   "hash": "52eddb6d5b8516ccb0a4c354b4d3c551"
   },
   "Dialog": {
    "frozen": "2026-11-20",
@@ -355,7 +355,7 @@
    "paths": [
     "src/components/layout/disclosure"
    ],
-   "hash": "e76be90ee3ef1e4087581e8aa2f5c904"
+   "hash": "6f336099b2b1cfa810db19d18d2bcda4"
   },
   "DockLayout": {
    "frozen": "2026-11-20",
@@ -404,7 +404,7 @@
    "paths": [
     "src/components/layout/exploded-view"
    ],
-   "hash": "8605ea2c32d9e04cece1efe589fa1f1b"
+   "hash": "c08a06925bb8eba34a0eab78825b4e50"
   },
   "Faq": {
    "frozen": "2026-11-20",
@@ -467,7 +467,7 @@
    "paths": [
     "src/components/layout/grid"
    ],
-   "hash": "1e38bc4cd8995347ce31ece20a03aa6d"
+   "hash": "b57a2cdcfdaeaf3154931180f74998ed"
   },
   "Hero": {
    "frozen": "2026-11-20",
@@ -579,7 +579,7 @@
    "paths": [
     "src/components/layout/layout"
    ],
-   "hash": "8f082d5edc7fda7f9bec50cfd299902e"
+   "hash": "b3374cc5af22984db6579c97cd6b822d"
   },
   "LikeButton": {
    "frozen": "2026-11-20",
@@ -1083,14 +1083,14 @@
    "paths": [
     "src/components/layout/splitter"
    ],
-   "hash": "8b1fc7d5a014149a4807f98708db593a"
+   "hash": "4def3be63a511dab4235c4594fcbefdb"
   },
   "Stack": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/stack"
    ],
-   "hash": "0bb9eb6912b858f4f8c21ee31d0f461a"
+   "hash": "93fe17ff08f1dc5ffeac68aac964279e"
   },
   "StatsBand": {
    "frozen": "2026-11-20",
@@ -1111,7 +1111,7 @@
    "paths": [
     "src/components/layout/status-bar"
    ],
-   "hash": "c8cc62d8d20f4cf0f16911bcc583f503"
+   "hash": "a08b15a52126064497c4026f539380e6"
   },
   "StatusDot": {
    "frozen": "2026-11-20",
@@ -1321,7 +1321,7 @@
    "paths": [
     "src/components/layout/window"
    ],
-   "hash": "db1ad41a61be489b2b3c9d7f9764f8f8"
+   "hash": "c592de17eef0050b339e2fcb1c5f9902"
   },
   "Wizard": {
    "frozen": "2026-11-20",
@@ -4354,6 +4354,72 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Window",
+   "what": "refresh",
+   "reason": "Enter filled a window with maximizable={false}; a state prop overrode the persisted state"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatusBar",
+   "what": "refresh",
+   "reason": "hint decided once from the title at creation; command items ignored their permission (hidden)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BottomRightControls",
+   "what": "refresh",
+   "reason": "a second rendered corner took the first one's controls and removed it"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Layout",
+   "what": "refresh",
+   "reason": "unnamed features collided; set() on a slot not given at render was a no-op; detached main; inner scroll hid the header; reading progress without value; feedback rejection; config function mutated"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePreview",
+   "what": "refresh",
+   "reason": "landscape={$land} was read once"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePicker",
+   "what": "refresh",
+   "reason": "landscape had to be a signal (a value threw or hid the switch); Desktop tab hid kind screen"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Disclosure",
+   "what": "refresh",
+   "reason": "a plain open accessor counted as truthy"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ExplodedView",
+   "what": "refresh",
+   "reason": "a plain open accessor counted as truthy"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Stack",
+   "what": "refresh",
+   "reason": "align=between, justify=stretch/baseline had no CSS"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Grid",
+   "what": "refresh",
+   "reason": "orphan JSDoc above MIN_COLS removed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Splitter",
+   "what": "refresh",
+   "reason": "unused imports removed"
   }
  ]
 }
