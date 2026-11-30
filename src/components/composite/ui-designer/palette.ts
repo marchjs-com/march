@@ -112,7 +112,7 @@ export function DesignPalette(props: DesignPaletteProps): Element {
 
   return h("div", { class: () => cx("m-dzp", val(props.class)), role: "region", "aria-label": () => L("region", () => t`Components`) },
     () => (val(props.search) ?? true ? h(SearchBox, { value: q, debounce: 0, size: "sm" as const, placeholder: () => L("search", () => t`Search components`), label: () => L("search", () => t`Search components`) }) : null),
-    () => (val(props.tabs) === false ? null : h(Segmented, { size: "sm" as const, class: "m-dzp-tabs", label: t`Palette`, value: tab, onChange: (v: unknown) => tab.set(v as "components"), options: [
+    () => (val(props.tabs) === false ? null : h(Segmented, { size: "sm" as const, class: "m-dzp-tabs", "aria-label": t`Palette`, value: tab, onChange: (v: unknown) => tab.set(v as "components"), options: [
       { value: "components", label: L("components", () => t`Components`) },
       { value: "sections", label: L("sections", () => t`Sections`) },
       { value: "favorites", label: L("favorites", () => t`Favorites`) },

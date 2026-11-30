@@ -78,7 +78,8 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   let view!: HTMLElement, stage!: HTMLElement, dev!: HTMLElement;
 
   // ---------------------------------------------------------------------------------------------- the page's document
-  const frame = (): HTMLIFrameElement | null => (props.content?.tagName === "IFRAME" ? (props.content as HTMLIFrameElement) : null);
+  // the content is the iframe itself, or a box holding one (a host that swaps frames: the newest is used)
+  const frame = (): HTMLIFrameElement | null => (props.content?.tagName === "IFRAME" ? (props.content as HTMLIFrameElement) : props.content?.querySelector("iframe") ?? null);
   const pageDoc = (): Document | null => { const f = frame(); try { return f ? f.contentDocument : props.content?.ownerDocument ?? null; } catch { return null; } };
   /** A client rect of an element of the page, in the view's coordinates. */
   const toView = (r: DOMRect): Box => {
@@ -136,6 +137,7 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     measure(() => {
       queued = false;
       if (!view?.isConnected) return;
+      watch();
       const hv = untrack(d.hover), jd = untrack(d.doc);
       const hn = hv ? atPath(jd, hv) : null;
       const hb = hn && !untrack(d.drag) ? boxOf(elementsOf(hn)) : [];
@@ -148,8 +150,11 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
   effect(() => { d.hover(); d.selected(); d.doc(); tick(); val(props.outlines); device(); zoom(); untrack(redraw); });
 
   // the page changes on its own (a rebuild, an animation, a scroll): watch it
-  let watched: Document | null = null, unwatch = (): void => {};
+  let watched: Document | null = null, unwatch = (): void => {}, loadsOf: HTMLIFrameElement | null = null;
   const watch = (): void => {
+    // a new frame (the host reloaded it): listen to its loads
+    const f = frame();
+    if (f !== loadsOf) { loadsOf?.removeEventListener("load", onLoad); f?.addEventListener("load", onLoad); loadsOf = f; }
     const doc = pageDoc();
     if (doc === watched) return;
     unwatch(); watched = doc;
@@ -164,11 +169,9 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
     unwatch = () => { mo?.disconnect(); win?.removeEventListener("scroll", bump, { capture: true }); win?.removeEventListener("resize", bump); };
     redraw();
   };
-  const f0 = frame();
-  const onLoad = (): void => { watch(); tick.set(untrack(tick) + 1); };
-  f0?.addEventListener("load", onLoad);
+  function onLoad(): void { watch(); tick.set(untrack(tick) + 1); }
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { fit(); redraw(); }) : null;
-  onCleanup(() => { unwatch(); f0?.removeEventListener("load", onLoad); ro?.disconnect(); });
+  onCleanup(() => { unwatch(); loadsOf?.removeEventListener("load", onLoad); ro?.disconnect(); });
 
   // ---------------------------------------------------------------------------------------------- device and zoom
   const scale = signal(1);
@@ -330,8 +333,8 @@ export function DesignCanvas(props: DesignCanvasProps): Element {
 
   const devices = props.devices === false ? [] : props.devices ?? DEVICES;
   const toolbarEl = (): unknown => (val(props.toolbar) === false ? null : h("div", { class: "m-dz-bar" },
-    devices.length ? h(Segmented, { size: "sm" as const, label: t`Device`, value: () => device().id, onChange: (id: unknown) => { const x = devices.find((y) => y.id === id); if (x) device.set(x); }, options: devices.map((x) => ({ value: x.id, label: "", title: x.label, icon: x.icon })) }) : null,
-    () => (device().width === "fill" ? null : h(Segmented, { size: "sm" as const, label: t`Zoom`, value: zoom, onChange: (z: unknown) => zoom.set(z as number | "fit"), options: [{ value: "fit", label: t`Fit` }, { value: 0.5, label: "50%" }, { value: 0.75, label: "75%" }, { value: 1, label: "100%" }] })),
+    devices.length ? h(Segmented, { size: "sm" as const, "aria-label": t`Device`, value: () => device().id, onChange: (id: unknown) => { const x = devices.find((y) => y.id === id); if (x) device.set(x); }, options: devices.map((x) => ({ value: x.id, label: "", title: x.label, icon: x.icon })) }) : null,
+    () => (device().width === "fill" ? null : h(Segmented, { size: "sm" as const, "aria-label": t`Zoom`, value: zoom, onChange: (z: unknown) => zoom.set(z as number | "fit"), options: [{ value: "fit", label: t`Fit` }, { value: 0.5, label: "50%" }, { value: 0.75, label: "75%" }, { value: 1, label: "100%" }] })),
     h("span", { class: "m-dz-fill" }),
     h(IconButton, { icon: undoIcon, size: "sm" as const, variant: "ghost", label: t`Undo (Ctrl+Z)`, disabled: () => !d.canUndo(), onClick: () => d.undo() }),
     h(IconButton, { icon: redoIcon, size: "sm" as const, variant: "ghost", label: t`Redo (Ctrl+Shift+Z)`, disabled: () => !d.canRedo(), onClick: () => d.redo() }),

@@ -60,7 +60,7 @@ export function UiDesigner(props: UiDesignerProps): Element {
   const side = signal<"palette" | "layers">("palette");
   return h("div", { class: () => cx("m-uid", val(props.side) === false && "no-side", val(props.inspector) === false && "no-inspector", val(props.class)) },
     () => (val(props.side) === false ? null : h("aside", { class: "m-uid-side" },
-      h(Segmented, { size: "sm" as const, class: "m-uid-tabs", label: t`Side panel`, value: side, onChange: (v: unknown) => side.set(v as "palette"), options: [
+      h(Segmented, { size: "sm" as const, class: "m-uid-tabs", "aria-label": t`Side panel`, value: side, onChange: (v: unknown) => side.set(v as "palette"), options: [
         { value: "palette", label: props.labels?.components ?? t`Components` }, { value: "layers", label: props.labels?.layers ?? t`Layers` }] }),
       () => (side() === "palette" ? h(DesignPalette, { designer: d, categories: props.categories, motion: props.motion }) : h(DesignLayers, { designer: d })))),
     h(DesignCanvas, { designer: d, content: props.content, devices: props.devices, motion: props.motion }),
