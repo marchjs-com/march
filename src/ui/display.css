@@ -7,6 +7,8 @@
 .m-stack-wrap { flex-wrap: wrap; }
 .m-align-start { align-items: flex-start; } .m-align-center { align-items: center; } .m-align-end { align-items: flex-end; } .m-align-stretch { align-items: stretch; } .m-align-baseline { align-items: baseline; }
 .m-justify-start { justify-content: flex-start; } .m-justify-center { justify-content: center; } .m-justify-end { justify-content: flex-end; } .m-justify-between { justify-content: space-between; }
+/* between across the lines (wrapped rows); stretch along the main axis: the items grow; there is no main-axis baseline in CSS: start */
+.m-align-between { align-content: space-between; } .m-justify-stretch > * { flex-grow: 1; } .m-justify-baseline { justify-content: flex-start; }
 .m-grid { display: grid; }
 /* fixed columns: up to --m-cols, never narrower than --m-grid-col-min (fewer columns instead of crushed ones) */
 .m-grid-1 { --m-cols: 1; } .m-grid-2 { --m-cols: 2; } .m-grid-3 { --m-cols: 3; } .m-grid-4 { --m-cols: 4; } .m-grid-5 { --m-cols: 5; } .m-grid-6 { --m-cols: 6; }

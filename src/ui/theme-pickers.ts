@@ -17,6 +17,7 @@ import { OptionList } from "../components/forms/option-list/index.ts";
 import { OverflowText } from "../components/typography/overflow-text/index.ts";
 import { Alert } from "../components/feedback/alert/index.ts";
 import { trackLoad } from "../dom/loads.ts";
+import { appUrl } from "../base/index.ts";
 import type { Handler } from "../core/util.ts";
 import { theme, colorTheme, colorThemes, setColorTheme, ThemeSwatch, ThemePreview, type ThemeMode } from "./theme.ts";
 
@@ -84,17 +85,21 @@ export interface LocaleSelectProps {
   /** Extra CSS classes on the select. @tr Seçim kutusuna eklenen ek CSS sınıfları. */
   class?: ClassProp;
 }
-/** `<LocaleSelect options={[{ value: "en", label: "English" }, { value: "tr", label: "Türkçe" }]} />` (strings allowed) */
+/**
+ * A small select that switches the app's language: it lists the locales you give it and calls `setLocale` on a pick
+ * (text bound to `t` redraws; `<html lang dir>` follows). Options are `{ value, label }` or plain strings.
+ * `<LocaleSelect options={[{ value: "en", label: "English" }, { value: "tr", label: "Türkçe" }]} />`
+ */
 export function LocaleSelect(props: LocaleSelectProps): Element {
   const opts = (): LocaleOption[] => (val(props.options) ?? []).map((o) => (typeof o === "string" ? { value: o, label: o } : o));
   return h(Select<string>, {
     class: live(() => cx("m-select-sm", val(props.class))), ariaLabel: live(() => val(props.label) ?? t`Language`), placeholder: false,
-    options: live(opts), value: live(() => locale()), onChange: (v: string | null) => { if (v == null) return; void setLocale(v); props.onChange?.(v); },
+    options: live(opts), value: live(() => locale()), onChange: (v: string | null) => { if (v == null) return; void setLocale(v).then(() => props.onChange?.(v)); },
   }) as Element;
 }
 
 export interface UpdateBannerProps {
-  /** Build id URL (default "/build.txt"). @tr Derleme kimliğinin URL'si (varsayılan "/build.txt"). */
+  /** Build id URL (default "build.txt" at the app's root). @tr Derleme kimliğinin URL'si (varsayılan uygulamanın kökündeki "build.txt"). */
   url?: string;
   /** Poll interval in minutes (default 5). @tr Dakika cinsinden yoklama aralığı (varsayılan 5). */
   every?: number;
@@ -108,11 +113,12 @@ export interface UpdateBannerProps {
   class?: ClassProp;
 }
 /**
- * Shows "A new version is available · Reload" when the text at `url` changes (deploys write a build id there).
+ * Shows "A new version is available · Reload" when the text at `url` changes: your deploy writes a build id there (any
+ * text that changes with each deploy, e.g. the commit hash).
  * Polls every `every` minutes and when the tab becomes visible. `<UpdateBanner url="/build.txt" every={5} />`
  */
 export function UpdateBanner(props: UpdateBannerProps = {}): () => unknown {
-  const url = props.url ?? "/build.txt";
+  const url = props.url ?? appUrl("build.txt");
   const stale = signal(false), hidden = signal(false);
   let first: string | null = null, alive = true;
   const check = async (): Promise<void> => {

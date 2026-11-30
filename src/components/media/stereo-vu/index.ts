@@ -64,7 +64,10 @@ export interface StereoVuProps {
 /** A level 0–1 in VU dB against the 0 VU reference level (−∞ for silence). */
 export const vuDb = (level: number, reference = 0.5): number => (level > 0 ? 20 * Math.log10(level / reference) : -Infinity);
 
-/** `<StereoVu source={song} />` */
+/**
+ * A stereo pair of needle VU meters on one panel (left and right levels of a sound or two numbers, on a dB scale),
+ * each with a peak light that flashes on overload. `<StereoVu source={song} />`
+ */
 export function StereoVu(props: StereoVuProps): Element {
   const parts = (): StereoVuParts => val(props.parts) ?? {};
   const owner = getOwner();

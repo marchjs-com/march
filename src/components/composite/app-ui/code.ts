@@ -25,6 +25,7 @@ import type { GutterService } from "./debug.ts";
 import { hotkeys } from "../../../managers/hotkey/index.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { toast } from "../../overlays/toast/index.ts";
+import { formatterFor } from "./format.ts";
 
 /** What a language service plugin provides (service "language"). */
 export interface LanguageService {
@@ -38,7 +39,7 @@ export interface CodeEditorPluginOptions {
   /** Ctrl+S in a file (default: a short "Saved" note; the files are kept as they are typed). */
   save?: ((file: AppFile) => void) | undefined;
   /** The paths it opens (default: the code extensions above). */
-  match?: RegExp | undefined;
+  match?: RegExp | ((path: string) => boolean) | undefined;
   /** A file's errors and warnings changed (TypeScript's): `list` is empty when it has none or its editor closed. */
   problems?: ((path: string, list: readonly CodeProblem[], text: string) => void) | undefined;
   /** Pressing the problem count under a file's code (e.g. open a Problems panel). */
@@ -69,10 +70,11 @@ const lineCol = (text: string, at: number): string => { const before = text.slic
 // the suggestion sources (chips under the list), in the order rows are ranked; the choice is kept across visits
 messages("tr", { "method": "metot", "function": "fonksiyon", "constructor": "yapıcı", "property": "özellik", "getter": "getter (okunur)", "setter": "setter (yazılır)",
   "variable": "değişken", "constant": "sabit", "parameter": "parametre", "Class": "sınıf", "interface": "arayüz", "type": "tür", "enum": "enum", "enum member": "enum üyesi",
-  "module": "modül", "keyword": "anahtar sözcük", "attribute": "öznitelik", "Saved": "Kaydedildi", "App": "Uygulama", "Methods": "Metotlar", "Properties": "Özellikler", "Classes": "Sınıflar", "Types": "Türler", "Modules": "Modüller", "Other": "Diğer", "value": "değer" });
+  "module": "modül", "keyword": "anahtar sözcük", "attribute": "öznitelik", "Saved": "Kaydedildi", "App": "Uygulama", "Methods": "Metotlar", "Properties": "Özellikler", "Classes": "Sınıflar", "Types": "Türler", "Modules": "Modüller", "Other": "Diğer", "value": "değer", "File": "Dosya",
+  "{n, plural, one {# error} other {# errors}}": "{n} hata", "{n, plural, one {# warning} other {# warnings}}": "{n} uyarı" });
 
 // the file's own names (its variables, functions…) before March's, then TypeScript's and the JS / DOM API
-const SOURCES = [{ value: "file", label: "Dosya" }, { value: "march", label: "March" }, { value: "ts", label: "TS" }, { value: "js", label: "JS" }, { value: "all", label: "All" }];
+const SOURCES = [{ value: "file", get label() { return t`File`; } }, { value: "march", label: "March" }, { value: "ts", label: "TS" }, { value: "js", label: "JS" }, { value: "all", label: "All" }];
 // "all" at first: every row, March's first (the editor ranks by the chips' order); a chip narrows to its source
 const SOURCE_KEY = "march.code.source.v2";
 const readSource = (): string => { try { return localStorage.getItem(SOURCE_KEY) ?? "all"; } catch { return "all"; } };
@@ -102,7 +104,7 @@ const KIND_LABEL: Record<string, string> = {
 const kindLabel = (kind: string | undefined): string | undefined => (kind ? (KIND_LABEL[kind] ? t(KIND_LABEL[kind]!) : kind) : undefined);
 const sourceOf = (it: CodeSuggestion): string => (TS_KINDS.has(it.hint ?? "") || (it.hint === "keyword" && TS_WORDS.has(it.label)) ? "ts" : "js");
 
-/** `<AppUI plugins={[codeEditorPlugin()]} …>`: code files open in a code editor. */
+/** The plugin that opens code files (.ts, .tsx, .js, .css, .html, .json, .sh) of an AppUI in March's CodeEditor, with suggestions, problems, the debugger's gutter and Ctrl+S. `<AppUI plugins={[codeEditorPlugin()]} …>` */
 export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.code", title: "Code editor", version: "1.0.0",
@@ -186,6 +188,8 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
           return h(CodeEditor, {
             class: "m-app-code", get value() { return file.text(); }, onChange: (text: string) => file.set?.(text), readonly: !file.set,
             lang: codeLang(file.path), label: file.path, multiline: true, complete, suggest: "ghost", moreShortcuts: appKeys,
+            // CSS and JSON: their own formatters (Shift + Alt + F and the format button); scripts use TypeScript's below
+            ...((fmt) => (fmt ? { format: fmt } : {}))(formatterFor(file.path)),
             // the row picked out: TypeScript's definition (March's rows bring their own); in a call: its signature
             ...(ts ? {
               describe: async (it: CodeSuggestion, at: { value: string; at: number }): Promise<CodeDoc | null> => {
@@ -237,7 +241,7 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
                 if (!list.length) return "";
                 const first = list.find((p) => p.error) ?? list[0] as CodeProblem;
                 const w = list.length - errors();
-                return `${errors() ? `${errors()} hata` : ""}${errors() && w ? ", " : ""}${w ? `${w} uyarı` : ""} · ${lineCol(file.text(), first.from)} ${first.message}`;
+                return `${errors() ? t("{n, plural, one {# error} other {# errors}}", { n: errors() }) : ""}${errors() && w ? ", " : ""}${w ? t("{n, plural, one {# warning} other {# warnings}}", { n: w }) : ""} · ${lineCol(file.text(), first.from)} ${first.message}`;
               },
             } : {}),
           });

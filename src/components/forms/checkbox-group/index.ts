@@ -16,7 +16,7 @@ export interface CheckboxGroupProps<T = unknown> extends ControlProps<T[]>, Choi
   inline?: boolean | undefined;
 }
 
-/** Several checkboxes; value is an array of the checked option values. Props: options, inline, variant, colors… */
+/** A list of options drawn as checkboxes where any number can be ticked; the value is the array of the ticked option values (in click order). */
 export function CheckboxGroup<T = unknown>(props: CheckboxGroupProps<T>): unknown {
   const [get, set] = model<T[]>(props, []);
   const field = useField();

@@ -28,3 +28,12 @@ test("ErrorBox: own retry label (text or node) and message", () => {
   assert.equal(b.querySelector(".m-errorbox-retry .mine").textContent, "Again");
   m.dispose();
 });
+
+test("ErrorBox: a plain object error shows its JSON, an empty one the default text (never [object Object])", () => {
+  const a = mount(() => h(ErrorBox, { error: { code: 503, reason: "busy" } }));
+  assert.equal(a.querySelector(".m-errorbox-text").textContent, '{"code":503,"reason":"busy"}');
+  const b = mount(() => h(ErrorBox, { error: {} }));
+  assert.equal(b.querySelector(".m-errorbox-text").textContent, "Something went wrong.");
+  const c = mount(() => h(ErrorBox, { error: new Error("Offline") }));
+  assert.equal(c.querySelector(".m-errorbox-text").textContent, "Offline");
+});

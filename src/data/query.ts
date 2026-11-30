@@ -19,7 +19,11 @@ export interface DataDefaults {
   onError: ((e: unknown, vars?: unknown) => void) | null;
 }
 const defaults: DataDefaults = { retry: 2, retryDelay: 300, staleTime: 0, cacheTime: 5 * 60_000, refetchOnFocus: true, isRetryable: null, onError: null };
-/** Change global defaults: `configure({ retry: 1, onError: (e) => toast.error(e.message) })`. */
+/**
+ * Change the global defaults of queries and mutations (retry, retryDelay, staleTime, refetchOnFocus, isRetryable,
+ * onError, cacheTime); call it before the first query. `cacheTime` drops cached data that no mounted query uses once it is older than that.
+ *   configure({ retry: 1, onError: (e) => toast.error(e.message) })
+ */
 export function configure(o: Partial<DataDefaults>): void { Object.assign(defaults, o); }
 
 /** Cache key: a string or any JSON-serializable value (usually an array like `["users", page]`). */
@@ -40,6 +44,11 @@ function isRetryable(e: unknown): boolean {
   if (e instanceof TypeError) return true; // network
   const s = Number(x?.status);
   return s === 408 || s === 429 || s >= 500;
+}
+/** Drop cached data older than `cacheTime` that no mounted query uses (runs before each request). */
+function sweep(): void {
+  const now = Date.now(), used = new Set([...active].map((q) => q.key()));
+  for (const [k, e] of cache) if (!e.promise && e.at != null && now - e.at > defaults.cacheTime && !used.has(k)) cache.delete(k);
 }
 const sleep = (ms: number, signal?: AbortSignal): Promise<void> => new Promise((res, rej) => {
   const t = setTimeout(res, ms);
@@ -109,6 +118,8 @@ export function query<T>(input: string | QueryFn<T>, options: QueryOptions<T> = 
   async function run(force = false, first: Promise<T> | null = null, c: AbortController | null = null): Promise<void> {
     const k = hasKey ? untrack(keyOf) : null;
     const ks = k == null ? null : keyStr(k);
+    sweep(); // before currentKey: a query starting on a key does not count as using it yet
+    const moved = currentKey !== ks;
     currentKey = ks;
     const v = ++version;
     const entry = ks ? cache.get(ks) : null;
@@ -120,6 +131,8 @@ export function query<T>(input: string | QueryFn<T>, options: QueryOptions<T> = 
     if (!c) { ctl?.abort(); ctl = c = new AbortController(); }
     const ctlNow: AbortController = c;
     batch(() => {
+      // a new key: the old key's data is not this one's (keep: it stays, refreshing)
+      if (moved && !opts.keep && entry?.data === undefined) data.set(opts.initial);
       if (untrack(data) === undefined || (!opts.keep && !entry)) loading.set(true);
       else refreshing.set(true);
     });
@@ -182,7 +195,7 @@ export function query<T>(input: string | QueryFn<T>, options: QueryOptions<T> = 
   return self;
 }
 
-/** Refetch active queries whose key starts with `prefix` (string or array prefix). Clears matching cache entries. */
+/** Drop the cache entries whose key starts with `prefix` (string or array prefix) and refetch the active queries that match. */
 export function invalidate(prefix: QueryKey): void {
   const arr: unknown = Array.isArray(prefix) ? prefix : [prefix];
   const p = keyStr(arr).slice(0, -1); // '["users",1'
@@ -207,24 +220,30 @@ export interface Mutation<V, R> {
   result(): R | undefined;
 }
 
-/** A write operation. Returns an async function with `pending()` and `error()` signals. */
+/**
+ * Wrap a write operation (create, update, delete) in an async function with reactive `pending()`, `error()` and `result()`.
+ * After success it invalidates `invalidates` and runs `onSuccess`; on failure it undoes `optimistic` and rejects. Never retried.
+ */
 export function mutation<V = void, R = unknown>(fn: (vars: V) => R | PromiseLike<R>, opts: MutationOptions<V, R> = {}): Mutation<V, R> {
   const pending = signal(false), error = signal<unknown>(null), last = signal<R | undefined>(undefined);
+  let running = 0; // pending() stays true until every concurrent call has settled
   const run = (async (vars: V): Promise<R> => {
     const undo = opts.optimistic?.(vars);
-    batch(() => { pending.set(true); error.set(null); });
+    let saved = false;
+    batch(() => { pending.set(++running > 0); error.set(null); });
     try {
       const r = await fn(vars);
+      saved = true; // an error after this (invalidate, onSuccess) does not undo the change the server took
       last.set(r);
       for (const k of opts.invalidates ?? []) invalidate(k);
       await opts.onSuccess?.(r, vars);
       return r;
     } catch (e) {
-      if (typeof undo === "function") undo();
+      if (!saved && typeof undo === "function") undo();
       error.set(e);
       (opts.onError ?? defaults.onError)?.(e, vars);
       throw e;
-    } finally { pending.set(false); }
+    } finally { pending.set(--running > 0); }
   }) as Mutation<V, R>;
   run.pending = () => pending();
   run.error = () => error();
@@ -232,12 +251,12 @@ export function mutation<V = void, R = unknown>(fn: (vars: V) => R | PromiseLike
   return run;
 }
 
-/** Key-less query (no cache sharing). */
+/** A query without a cache key: never cached or shared, tied to its owner; re-runs when the signals it reads change. */
 export const resource = <T>(fn: QueryFn<T>, opts?: Omit<QueryOptions<T>, "key">): Query<T> => query(fn, { ...opts, key: undefined } as QueryOptions<T>);
 
 export interface FetchJsonOptions { method?: string; body?: unknown; headers?: Record<string, string>; signal?: AbortSignal | null }
 interface ErrorBody { message?: string; error?: { message?: string }; title?: string }
-/** fetch() wrapper: JSON in/out, errors carry `status` and the server's message. */
+/** fetch() wrapper: JSON in and out (null for an empty body); a failed status throws an Error with `status`, `body` and the server's message. */
 export async function fetchJson<T = unknown>(url: string | URL, { method = "GET", body, headers, signal }: FetchJsonOptions = {}): Promise<T> {
   const init = { method, signal, headers: { accept: "application/json", ...(body !== undefined ? { "content-type": "application/json" } : {}), ...headers }, body: body !== undefined ? JSON.stringify(body) : undefined } as RequestInit;
   // announced to the global load listener (onLoad) until the body is read
@@ -248,7 +267,7 @@ export async function fetchJson<T = unknown>(url: string | URL, { method = "GET"
   return j as T;
 }
 
-/** Drop all cached data (e.g. on sign-out). */
+/** Drop all cached query data (e.g. on sign-out); queries on screen keep what they show until they run again. */
 export function clearCache(): void { cache.clear(); }
 
 export { access, can, role, hasRole, hasMethod, denied, signedIn, Can, Gate, setAccess } from "../access/index.ts";

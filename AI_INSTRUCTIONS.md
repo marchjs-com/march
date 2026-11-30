@@ -65,7 +65,7 @@ $items.peek()                            // read without tracking (explicit API 
   (next, p) => … })` changes props (live), callbacks (`next` calls the original) and output (wrap or replace) of named
   components. Only inside a part of the page: `<Extensions use={[ext, [Button, ext2]]}>`; one instance opts out with
   `m:extend={false}` (or `={["name"]}`). Only where it stands: `inside(Card, Badge)` (any depth), `partOf(Button,
-  Spinner)` (Button's own part), as the target. Each returns a remover; a throwing extension is skipped, not fatal. Types:
+  Spinner)` (Button's own part), as the target. extend() / intercept() return a remover; a throwing extension is skipped, not fatal. Types:
   `declare module "march" { interface ExtensionProps extends ExtensionPropsOf<typeof ext> {} }`. Debug:
   `extensions.list()`, `extensions.of(el)`.
 - Async component: `async function Page() { const data = await api(); return <View data={data} /> }` — wrap in
@@ -393,7 +393,7 @@ second code block: use the point.
 ## 15. Motion and fx
 
 ```tsx
-import "march/motion";                    // registers blur/fly transitions and <For animate> FLIP
+import "march/motion/install";            // registers blur/fly transitions and <For animate> FLIP
 const $x = spring(() => $target, { stiffness: 200, damping: 20 });
 <div style={{ transform: `translateX(${$x}px)` }} use:drag={{ axis: "x" }} transition:blur />
 <For each={$items} key="id" animate>{(it) => <li use:reveal>{it().name}</li>}</For>

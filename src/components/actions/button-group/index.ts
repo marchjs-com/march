@@ -14,7 +14,10 @@ export interface ButtonGroupProps {
   /** The buttons. @tr Düğmeler. */
   children?: unknown;
 }
-/** Group related buttons: `<ButtonGroup label="View">…</ButtonGroup>` */
+/**
+ * Related buttons side by side, spaced or joined into one strip (`attached`), announced as one named group
+ * (`role="group"` + `label`). For a single choice among options use Segmented. `<ButtonGroup label="Export">…</ButtonGroup>`
+ */
 export function ButtonGroup(props: ButtonGroupProps): Element {
   return h("div", { class: () => cx("m-btn-group", props.attached && "m-btn-group-attached", val(props.class)), role: "group", "aria-label": () => val(props.label) ?? null }, props.children);
 }

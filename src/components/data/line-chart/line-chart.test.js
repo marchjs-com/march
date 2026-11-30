@@ -101,3 +101,11 @@ test("LineChart: animated by default; a hidden series stays drawn while it sinks
   assert.equal(el.querySelectorAll(".anim .m-chart-line").length, 2, "still sinking");
   dispose();
 });
+
+test("xKind: every x decides the axis, not only the first", async () => {
+  const { xKind } = await import("../../../charts/util.ts");
+  assert.equal(xKind([null, new Date(0), "2026-01-02"]), "time");
+  assert.equal(xKind([1, 2, 3]), "linear");
+  assert.equal(xKind(["2026-01-02", "later"]), "band", "a text among dates: a band axis, not a time axis with a gap");
+  assert.equal(xKind([1, "two", 3]), "band");
+});

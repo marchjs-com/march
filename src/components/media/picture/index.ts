@@ -51,7 +51,10 @@ export interface PictureProps {
   [attr: string]: unknown;
 }
 
-/** `<Picture source={project.cover} />`, `<Picture src="/hero.jpg" alt="…" width={1200} height={800} loading="eager" fit="cover" />` */
+/**
+ * The image element behind cover, logo and image slots: draws a picture object as a lazy `<img>` with its size
+ * reserved, and returns a ready node unchanged. `<Picture source={project.cover} fit="cover" />`
+ */
 export function Picture(props: PictureProps): Node | null {
   const s = props.source;
   if (s != null && !isPicture(s)) return s as Node;

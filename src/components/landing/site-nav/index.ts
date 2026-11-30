@@ -81,7 +81,10 @@ function toSection(e: Event, href: string): boolean {
   return true;
 }
 
-/** `<SiteNav brand={{ name: "HADİ", mark: logo, href: "/" }} links={[{ label: "Pricing", href: "#pricing" }]} actions={<Button>Start</Button>} mode="transparent" />` */
+/**
+ * The top bar of a website: brand, links with a sliding hover pill, actions and a drawer menu on narrow screens. It can start transparent over a hero, shrink, or hide while scrolling down.
+ * `<SiteNav brand={{ name: "HADİ", mark: logo, href: "/" }} links={[{ label: "Pricing", href: "#pricing" }]} actions={<Button>Start</Button>} mode="transparent" />`
+ */
 export function SiteNav(props: SiteNavProps): Element {
   const scrolled = signal(false), hidden = signal(false);
   const links = props.links ?? [];

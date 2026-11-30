@@ -22,7 +22,7 @@ export interface DrawContext {
   width: number; height: number; dpr: number;
   /** ms since the first frame (animate) */
   time: number;
-  /** theme colors as CSS strings: primary, accent, text, surface, bg, cat (8) */
+  /** theme colors as CSS strings: primary, text, surface, bg, cat (8) */
   theme: { primary: string; text: string; surface: string; bg: string; cat: string[] };
   /** pointer position over the container in CSS px (null when outside) */
   pointer: { x: number; y: number } | null;
@@ -93,8 +93,9 @@ export const quietMedia = (): boolean => {
 };
 
 /**
- * `<div class="card"><Overlay src="/bg.webm" poster="/bg.jpg" /><Overlay effect="glass" front />…content…</div>`
- * `<Overlay draw={(ctx, { width, height, time, theme }) => …} animate />`, `<Overlay svg={<Pattern />} opacity={0.3} />`
+ * A decorative layer inside its container, behind the content or in `front`: an image, a muted looping video, an SVG,
+ * a canvas drawn by a function or a CSS effect; it never takes input and is hidden from screen readers.
+ * `<div class="card"><Overlay src="/bg.webm" poster="/bg.jpg" />…content…</div>`
  */
 export function Overlay(props: OverlayProps): Element {
   const order = props.layer ?? ++seq;
@@ -105,7 +106,7 @@ export function Overlay(props: OverlayProps): Element {
   const physical = props.left != null || props.right != null;
   const root = h("div", {
     class: () => cx("m-ov", `m-ov-${kind}`, props.effect && `m-ov-fx-${props.effect}`, props.front ? "m-ov-front" : "m-ov-behind", physical && "m-ov-physical", props.interactive && "is-interactive", val(props.class)),
-    "aria-hidden": meaningful ? null : "true", inert: props.interactive ? null : "", }) as HTMLElement;
+    "aria-hidden": meaningful ? null : "true", inert: props.interactive || meaningful ? null : "", }) as HTMLElement;
   // geometry and order: CSS variables (CSSOM)
   const set = (k: string, v: string | null): void => { if (v == null) root.style.removeProperty(k); else root.style.setProperty(k, v); };
   // front / behind and the opacity follow their props (a live prop changes the stacking, not only the class)

@@ -54,3 +54,11 @@ test("PhoneInput: class goes on the field wrapper", async () => {
   assert.ok(!b.el.querySelector("input").className.includes("mine"));
   b.dispose();
 });
+
+test("normalizePhone: an ISO country adds its calling code (never the letters)", async () => {
+  const { loadPhoneFormats } = await import("../../../mask/phone.ts");
+  assert.equal(normalizePhone("532 111 22 33", "90"), "+905321112233");
+  await loadPhoneFormats();
+  assert.equal(normalizePhone("0532 111 22 33", "TR"), "+905321112233");
+  assert.equal(normalizePhone("5321112233", "ZZ"), "5321112233");
+});

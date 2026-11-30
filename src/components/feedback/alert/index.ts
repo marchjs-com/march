@@ -50,10 +50,17 @@ export interface AlertProps {
   children?: unknown;
 }
 const TONE_ICON: Record<string, IconDef> = { info, success: checkCircle, warn: alertTriangle, danger: alertCircle, neutral: info };
-/** The icon of a tone (info, success, warn, danger, neutral), shared by everything that shows a message in a tone (Alert, Toast). */
+/**
+ * The icon of a message tone (info, success, warn, danger, neutral; anything else gives the info icon): the table
+ * Alert, and through it toasts, use for their default icon. Use it in your own message-like parts to match them.
+ */
 export const toneIcon = (tone: string | null | undefined): IconDef => TONE_ICON[tone ?? "info"] ?? info;
 
-/** `<Alert tone="warn" title="Heads up" dismissable onDismiss={…}>Body</Alert>`, `<Alert tone="danger" action={<Button size="sm">Retry</Button>}>…</Alert>` (alias Notice). */
+/**
+ * A message that stays on the page in one of five tones (info, success, warn, danger, neutral), with the tone's icon,
+ * an optional bold title, a next step (`action`) and an optional × button that removes it. Danger and warn are
+ * announced at once (`role="alert"`), the others politely. `<Alert tone="warn" title="Heads up" dismissable>Body</Alert>`
+ */
 export function Alert(props: AlertProps): () => unknown {
   const shown = signal(true);
   return () => shown() && untrack(() => {
@@ -72,5 +79,5 @@ export function Alert(props: AlertProps): () => unknown {
       props.dismissable && h(IconButton, { size: "sm", class: cx("m-alert-x", part.dismiss), title: false, label: () => val(props.dismissLabel) ?? t`Dismiss`, onClick: () => { shown.set(false); props.onDismiss?.(); }, icon: ownIcon(props.dismissIcon, xIcon, "m-alert-x-icon") }));
   });
 }
-/** Alias of Alert. */
+/** Another name for Alert: the same function (`Notice === Alert`), with the same props, markup and behaviour. */
 export const Notice = Alert;

@@ -13,7 +13,10 @@ export interface AwaitProps<T> {
   children?: unknown;
 }
 type AwaitState<T> = { s: "pending" } | { s: "ok"; v: T } | { s: "err"; e: unknown };
-/** `<Await for={promise} loading={…} catch={(e) => …}>{(value) => …}</Await>` */
+/**
+ * Show the result of a promise: `loading` while it is pending, `children` (or `(value) => content`) when it resolves, `catch`
+ * when it rejects. `<Await for={promise} loading={...} catch={(e) => ...}>{(value) => ...}</Await>`
+ */
 export function Await<T>(props: AwaitProps<T>): () => unknown {
   const state = signal<AwaitState<T>>({ s: "pending" });
   const owner = getOwner();

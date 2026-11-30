@@ -42,7 +42,7 @@ export interface ReplyQuoteProps {
   [attr: string]: unknown;
 }
 
-/** `<ReplyQuote name="Deniz" text="See you at 8?" />`, `<ReplyQuote name="Replying to Deniz" text={m.text} lines={1} onClose={cancel} />` */
+/** The box that shows which message is being answered: who wrote it and a cut of the text, behind a coloured bar. In a bubble it is the quote over an answer; above a message field it is the "replying to" preview with a cancel button. */
 export function ReplyQuote(props: ReplyQuoteProps): Element {
   const body = [
     props.name != null ? h("b", { class: "m-reply-quote-name" }, () => val(props.name)) : null,

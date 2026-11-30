@@ -78,7 +78,7 @@ export function fontStack(font: Pick<FontFamily, "family" | "category"> & { stac
 
 const bits = (mask: number): number[] => { const out: number[] = []; for (let i = 0; i < 9; i++) if (mask & (1 << i)) out.push((i + 1) * 100); return out; };
 
-/** Decode the generated catalog text (google-catalog.gen.ts) into families, most used first. */
+/** Turn the compact catalog text of google-catalog.gen.ts (`FONTS` and `SUBSETS`) into FontFamily objects, most used first. Internal: use googleFonts() for the built-in catalog. */
 export function decodeCatalog(fonts: string, subsets: string): FontFamily[] {
   const names = subsets.split(" ");
   const subsOf = (codes: string): string[] => {
@@ -100,7 +100,8 @@ export function decodeCatalog(fonts: string, subsets: string): FontFamily[] {
 let google: Promise<FontFamily[]> | undefined;
 /** The built-in Google Fonts catalog (about 1,900 open-licensed families): its own lazy part, loaded once. */
 export function googleFonts(): Promise<FontFamily[]> {
-  return (google ??= import("./google-catalog.gen.ts").then((m) => decodeCatalog(m.FONTS, m.SUBSETS)));
+  // a failed load is not kept: the next call (FontPicker's "Try again") imports again
+  return (google ??= import("./google-catalog.gen.ts").then((m) => decodeCatalog(m.FONTS, m.SUBSETS)).catch((e: unknown) => { google = undefined; throw e; }));
 }
 
 /** What the list is narrowed by. */
@@ -129,7 +130,7 @@ export function nearestWeight(font: Pick<FontFamily, "weights">, want = 400): nu
   return best;
 }
 
-/** The stylesheet address of a request at a source, or null (no source, a system font). `/css2` syntax of Google Fonts. */
+/** The stylesheet address that brings a family, its weights and italics from a font source (`/css2` syntax of Google Fonts), or null when there is nothing to load (`source: false`, or a function that returns nothing). */
 export function fontUrl(source: FontSource | undefined, req: FontRequest): string | null {
   if (source === false) return null;
   if (typeof source === "function") return source(req) ?? null;

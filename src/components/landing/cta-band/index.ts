@@ -40,7 +40,11 @@ const BACKDROPS: Record<string, readonly BackdropLayer[]> = {
   plain: [["grid", 0.6]],
 };
 
-/** `<CtaBand title="Ready to build?" lead="…" actions={[{ label: "Start free", href: "/start" }]} variant="gradient" />` */
+/**
+ * The "ready to start?" band near the end of a page: a rounded panel with a title, a lead and action buttons over a
+ * gradient, mesh, glass, plain or video background.
+ * `<CtaBand title="Ready to build?" lead="…" actions={[{ label: "Start free", href: "/start" }]} variant="gradient" />`
+ */
 export function CtaBand(props: CtaBandProps): Element {
   const variant = props.variant ?? "gradient";
   const copy = h(SectionHead, {

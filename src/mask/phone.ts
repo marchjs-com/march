@@ -10,13 +10,22 @@ let rows: readonly Row[] | null = null;
 let loading: Promise<readonly Row[]> | null = null;
 /** Load the country formats (once); phone() masks use them as soon as they are there. */
 export function loadPhoneFormats(): Promise<readonly Row[]> {
-  return (loading ??= import("./phone-data.ts").then((m) => (rows = m.PHONES)));
+  // a failed load (offline) is not kept: the next call tries again
+  return (loading ??= import("./phone-data.ts").then((m) => (rows = m.PHONES), (e) => { loading = null; throw e; }));
 }
 const digits = (s: string): string => s.replace(/\D/g, "");
 /** The country row for an ISO code ("GB") or a calling code ("+44", "44"). */
 const rowOf = (c: string): Row | undefined => {
   const u = c.toUpperCase(), d = digits(c);
   return rows?.find((r) => r[0] === u) ?? (d ? rows?.find((r) => r[1] === d) : undefined);
+};
+/** The calling code ("+44") of a country given as an ISO code ("GB") or a calling code; undefined for an ISO code
+ * while the formats are not loaded yet (loadPhoneFormats) or one that is not listed. */
+export const dialCode = (country: string): string | undefined => {
+  const c = country.trim();
+  if (/^\+?\d+$/.test(c)) return `+${digits(c)}`;
+  const r = rowOf(c);
+  return r && `+${r[1]}`;
 };
 // the calling code at the start of international digits: the longest one listed
 const dialOf = (raw: string): Row | undefined => {

@@ -1,10 +1,10 @@
 // CopyButton (march/ui): copies text to the clipboard and says so. Folder: src/components/actions/copy-button/.
 import "./copy-button.css";
-import { signal, reactive } from "../../../core/reactive.ts";
+import { signal, reactive, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { toast } from "../../overlays/toast/index.ts";
-import { val, cx, later, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { val, cx, debounce, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { ownIcon } from "../../../ui/parts.ts";
 import { withColor, type ColorToken } from "../../../theme/colors.ts";
 import { Button } from "../button/index.ts";
@@ -43,14 +43,20 @@ export interface CopyButtonProps {
 // a live prop for h(Component, …): it becomes a getter
 const live = reactive as <T>(fn: () => T) => T;
 
-/** Copy text to the clipboard: `<CopyButton text={() => token} label="Copy" />` */
+/**
+ * A button that copies `text` to the clipboard, then says "Copied" (label, tick, success colour, announced) for a moment;
+ * a refused clipboard shows a toast or calls `onError`. `<CopyButton text={() => token} iconOnly label="Copy key" />`
+ */
 export function CopyButton(props: CopyButtonProps): Element {
   const copied = signal(false);
+  // set up here, not after the await: the reset is cleared with the component (and a new copy restarts it)
+  const reset = debounce(() => copied.set(false), props.duration ?? 1500);
+  onCleanup(reset.cancel);
   const copy = async (): Promise<void> => {
     try {
       await globalThis.navigator.clipboard.writeText(String(val(props.text) ?? ""));
       copied.set(true);
-      later(() => copied.set(false), props.duration ?? 1500);
+      reset();
       props.onCopy?.();
     } catch (e) {
       if (props.errorText !== false) toast(val(props.errorText) ?? t`Could not copy to the clipboard.`, { kind: "danger" });
@@ -66,6 +72,12 @@ export function CopyButton(props: CopyButtonProps): Element {
   const shared = {
     class: () => cx("m-copy", copied() && "is-copied", val(props.class)), onClick: copy, "aria-live": "polite", icon: mark,
   };
-  // the copied colour while the label says so (m:color on the button is the colour the rest of the time)
-  return withColor(props.iconOnly ? h(IconButton, { ...shared, label: text, title: false }) : h(Button, { ...shared, variant: "ghost", size: "sm" }, text), () => (copied() ? props.copiedColor : undefined)) as Element;
+  // the copied colour while the label says so (m:color on the button is the colour the rest of the time: kept and put back)
+  const el = (props.iconOnly ? h(IconButton, { ...shared, label: text, title: false }) : h(Button, { ...shared, variant: "ghost", size: "sm" }, text)) as Element;
+  let own: string | null | undefined; // undefined until the first copy: the colour the button has
+  return withColor(el, () => {
+    if (!copied()) return own === undefined ? el.getAttribute("data-m-color") : own;
+    own = el.getAttribute("data-m-color");
+    return props.copiedColor;
+  });
 }

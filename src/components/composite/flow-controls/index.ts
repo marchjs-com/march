@@ -64,7 +64,7 @@ export interface FlowControlsProps {
   class?: ClassProp;
 }
 
-/** `<FlowControls runner={runner} flow={flow} timeline />` — Space runs / pauses while the toolbar has focus. */
+/** The run bar of a flow: Run / Pause / Resume, Step, Reset, a speed switch, the state chip, a clock and a node counter. It drives a runner from `createFlowRunner`. */
 export function FlowControls(props: FlowControlsProps): Element {
   const r = props.runner;
   const busy = (): boolean => r.state() === "running";
@@ -120,7 +120,7 @@ export interface FlowTimelineProps {
   class?: ClassProp;
 }
 
-/** `<FlowTimeline runner={runner} flow={flow} />` — the run record: when each node started and how long it took. */
+/** The run record of a flow as bars on a time axis: when each node started and how long it took; clicking a row focuses the node on the canvas. */
 export function FlowTimeline(props: FlowTimelineProps): Element {
   const r = props.runner;
   const still = (): boolean => stillOf(props.motion);

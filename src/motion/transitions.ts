@@ -1,5 +1,5 @@
-// Enter/leave transitions for the `transition:` directive: fade, slide, scale, blur, fly. Registered when
-// march/motion is imported. Leaving elements stay in the DOM until their animation finished.
+// Enter/leave transitions for the `transition:` directive: fade, slide, scale, blur, fly. Registered by
+// installTransitions() (or import "march/motion/install"). Leaving elements stay in the DOM until their animation finished.
 import { registerTransition } from "../dom/h.ts";
 import { animate, type Frames } from "./animate.ts";
 
@@ -14,7 +14,10 @@ const MAKERS: Record<string, Maker> = {
   fly: (o) => [{ opacity: 0, transform: `translate(${o.x ?? 0}px, ${o.y ?? 24}px)` }, { opacity: 1, transform: "none" }],
 };
 
-/** Define a custom transition: `defineTransition("pop", (o) => [{ transform: "scale(.5)" }, { transform: "none" }])`. */
+/**
+ * Define a custom enter/leave effect for the `transition:` directive (`<div transition:pop />`). `make(options)` returns the
+ * keyframes of the entrance; the exit plays them in reverse.
+ */
 export function defineTransition(name: string, make: Maker): void {
   MAKERS[name] = make;
   registerTransition(name, (el: Element, raw: unknown, dir: "in" | "out") => {

@@ -1,4 +1,4 @@
-// AnalogClock (march/ui): a 12-hour dial with hour, minute and second hands, as on a wall clock or a fine watch. It is
+// AnalogClock (march/data): a 12-hour dial with hour, minute and second hands, as on a wall clock or a fine watch. It is
 // a Gauge (a 360° scale from 12 o'clock that wraps, three needles): the clock only turns the time into hand values,
 // keeps them continuous (a hand takes the short way round at 12 and when the time is set back) and ticks the time.
 // The second hand ticks once a second on a spring (a quartz tick) or sweeps smoothly; the time is the system clock, a
@@ -52,7 +52,8 @@ export interface AnalogClockProps {
 }
 
 const ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-/** `<AnalogClock timeZone="Europe/Istanbul" />` */
+/** A 12-hour clock face with hour, minute and second hands, built on Gauge. It shows the device's time, an IANA time
+ *  zone's or your own time source, and ticks only while on screen: `<AnalogClock timeZone="Europe/Istanbul" />`. */
 export function AnalogClock(props: AnalogClockProps): Element {
   // the clock's heartbeat: bumped every second (and every frame while a smooth hand sweeps)
   const tick = secondBeat();
@@ -89,13 +90,13 @@ export function AnalogClock(props: AnalogClockProps): Element {
     if (n === "quarters") return hr % 3 ? "" : String(hr || 12);
     return String(hr || 12);
   };
-  const p = props.parts ?? {};
+  const p = (): ClockParts => val(props.parts) ?? {};
   const gauge = h(Gauge, {
     min: 0, max: 60, sweep: 360, start: 0, wrap: true, get size() { return val(props.size); }, get motion() { return val(props.motion); }, needles,
-    ticks: () => ({ step: 5, minor: 4, labels: (val(props.numerals) ?? "arabic") === "none" || p.numbers === false ? false : numerals }),
+    ticks: () => ({ step: 5, minor: 4, labels: (val(props.numerals) ?? "arabic") === "none" || p().numbers === false ? false : numerals }),
     caption: () => val(props.caption) ?? false,
     get readout() { const r = props.readout; return typeof r === "function" ? h("span", { class: "m-clock-readout" }, () => r(date())) : false; },
-    parts: { face: p.face ?? true, ticks: p.ticks ?? true, labels: p.numbers ?? true, hub: p.hub ?? true, glass: p.glass ?? true, caption: p.caption ?? true, track: false, arc: false, needle: false, peak: false },
+    get parts() { const q = p(); return { face: q.face ?? true, ticks: q.ticks ?? true, labels: q.numbers ?? true, hub: q.hub ?? true, glass: q.glass ?? true, caption: q.caption ?? true, track: false, arc: false, needle: false, peak: false }; },
   }) as HTMLElement;
   gauge.setAttribute("aria-hidden", "true");
 

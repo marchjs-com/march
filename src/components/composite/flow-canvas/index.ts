@@ -95,7 +95,7 @@ export interface FlowCanvasProps {
 const ZOOM_MIN = 0.25, ZOOM_MAX = 2.5;
 const editable = (el: EventTarget | null): boolean => !!(el as Element | null)?.closest?.("input, select, textarea, [contenteditable=true], .m-flow-fields");
 
-/** `<FlowCanvas flow={createFlow({ types, doc })} snap={16} minimap />` */
+/** A node editor on an endless, zoomable canvas: place nodes, connect their ports, group, copy, undo and arrange them, with minimap and full keyboard use. It draws a store made by `createFlow`. */
 export function FlowCanvas(props: FlowCanvasProps): Element {
   const flow = props.flow;
   const vp = flow.viewport;
@@ -645,7 +645,7 @@ export function FlowCanvas(props: FlowCanvasProps): Element {
 }
 
 /** Localised label of a node run state ("running", "failed" …), as the canvas and FlowControls show it. */
-const statusText = (s: string): string => ({ queued: t`queued`, running: t`running`, done: t`done`, error: t`failed`, skipped: t`skipped` } as Record<string, string>)[s] ?? s;
+const statusText = (s: string): string => ({ idle: t`idle`, queued: t`queued`, running: t`running`, done: t`done`, error: t`failed`, skipped: t`skipped` } as Record<string, string>)[s] ?? s;
 export { statusText as flowStatusText };
 /** Node geometry in px (width, header height, port row height) for custom layouts. */
 export const FLOW_NODE = { width: NODE_W, head: NODE_HEAD, row: PORT_ROW };

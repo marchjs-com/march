@@ -2,7 +2,7 @@
 // The API reference data, published with each version on cdn.marchjs.com (tools/cdn-data.mjs → data/api/), which the
 // site's API page reads. Everything comes from the TypeScript sources through the compiler (signatures with types,
 // parameters, JSDoc, class members, value types and contents), the Turkish summaries from docs/api.tr.json and the
-// long-form docs from docs/api/<subpath>/<name>.md.
+// long-form docs from docs/api/<subpath>/<name>.md (English, `md`) and <name>.tr.md (Turkish, `mdTr`).
 //   api/index.<lang>.json   the search index: every export (name, kind, summary), one file per language
 //   api/docs-<n>.json       full docs of a group of subpaths (fetched when one is opened)
 //   node tools/api-docs.js [folder]   write them into <folder>/api (without a folder: only the summary)
@@ -21,32 +21,19 @@ export const PENDING = new Set([
   "march/base", "march/icons", "march/icons/packs", "march/landing", "march/motion",
   "march/router", "march/seo/hydrate", "march/ui", "march/led",
   "march/app-ui",
-  "march/db", "march/fs", "march/vault", "march/ai", "march/git",
+  "march/db", "march/fs", "march/vault", "march/ai", "march/git", "march/editors", "march/editors/form", "march/editors/types",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
 ]);
-/** Subpaths whose long-form docs (docs/api/<slug>/<name>.md) are still being written, in groups; the test fails for a
- *  missing doc of any other subpath, and when a listed subpath is already complete. */
+/** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
+ *  missing doc of any other subpath, and when a listed subpath is already complete. A new subpath gets its docs with its
+ *  code (list it here only while they are being written). */
 export const MD_PENDING = new Set([
-  "march", "march/app-ui", "march/base", "march/icons/packs", "march/landing", "march/seo/hydrate", "march/router", "march/data", "march/schema", "march/ui", "march/led",
-  "march/table", "march/charts", "march/crud",
-  "march/lazy", "march/sw", "march/motion", "march/motion/text", "march/motion/text/meta",
-  "march/fx", "march/store", "march/props", "march/channel", "march/behaviors/drag",
-  "march/behaviors/roving-focus", "march/behaviors/resize-handle", "march/behaviors/list-nav",
-  "march/behaviors/dropzone", "march/behaviors/swipe", "march/behaviors/dismiss", "march/i18n",
-  "march/behaviors/mask", "march/mask", "march/mask/presets", "march/mask/validators",
-  "march/icons", "march/icons/catalog", "march/theme", "march/net", "march/net/mock",
-  "march/errors", "march/managers", "march/managers/consent/ui", "march/managers/command/ui",
-  "march/managers/undo", "march/flow", "march/designer", "march/designer/core", "march/context-menu", "march/managers/undo/history",
-  "march/seo", "march/seo/hydrate", "march/managers/accessibility/ui",
-  "march/managers/shortcut-hint", "march/managers/shortcut-hint/ui", "march/dom/safe",
-  "march/dom/sanitize", "march/dom/to-markdown",
-  // the data layer (IndexedDB), the vault and the AI client: their pages come next
-  "march/db", "march/fs", "march/vault", "march/ai", "march/git",
-  // large components outside their category barrel (march/components/<category>/<name>)
-  "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
-  "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
+  // the form-editor modules: their pages come next
+  "march/editors", "march/editors/form", "march/editors/types",
+  // the page designer: its pages come next
+  "march/designer", "march/designer/core",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;
@@ -209,8 +196,21 @@ function componentMeta(root) {
   return out;
 }
 
-/** The long-form doc of an export (docs/api/<slug>/<name>.md), or "". */
-export const mdPath = (subpath, name) => `${DOCS}/${slugOf(subpath)}/${name}.md`;
+/**
+ * The long-form docs of an export: docs/api/<slug>/<name>.md (English) and <name>.tr.md (Turkish, what the Turkish site
+ * shows). On a case-insensitive disk `tabs` and `Tabs` would share a file: an export whose name has a twin in its
+ * subpath differing only in case, and starts lower-case, takes `<name>.lc.md` / `<name>.lc.tr.md`.
+ */
+export const mdPath = (subpath, name, lang = "en", twins = null) =>
+  `${DOCS}/${slugOf(subpath)}/${name}${twins?.has(`${subpath}#${name.toLowerCase()}`) && /^[a-z_$]/.test(name) ? ".lc" : ""}${lang === "tr" ? ".tr" : ""}.md`;
+/** The subpath#lower-case names that two exports share (see mdPath). */
+export const caseTwins = (recs) => {
+  const n = new Map();
+  for (const r of recs) { const k = `${r.subpath}#${r.name.toLowerCase()}`; n.set(k, (n.get(k) ?? 0) + 1); }
+  return new Set([...n].filter(([, c]) => c > 1).map(([k]) => k));
+};
+/** Words a long-form doc has at least (prose and code): one sentence does not teach an export. */
+export const MD_MIN_WORDS = 120;
 
 /**
  * The API reference files, from March's sources and docs only (a site adds its own links: the page that shows an
@@ -220,13 +220,15 @@ export function generate(root = ROOT) {
   const recs = collect(root);
   const tr = JSON.parse(readFileSync(join(root, "docs/api.tr.json"), "utf8"));
   const meta = componentMeta(root);
+  const twins = caseTwins(recs);
+  const readMd = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
   const files = {};
   // groups: subpaths in package order, packed to at least GROUP_BYTES
   const bySub = new Map();
   for (const r of recs) {
     const m = meta.get(r.name);
-    const md = existsSync(join(root, mdPath(r.subpath, r.name))) ? readFileSync(join(root, mdPath(r.subpath, r.name)), "utf8") : "";
-    const doc = { ...r, tr: tr[r.subpath]?.[r.name] ?? "", md, ...(r.props ? { props: r.props.map(({ src, ...p }) => (p.tr ? p : (({ tr, ...q }) => q)(p))) } : {}),
+    const md = readMd(mdPath(r.subpath, r.name, "en", twins)), mdTr = readMd(mdPath(r.subpath, r.name, "tr", twins));
+    const doc = { ...r, tr: tr[r.subpath]?.[r.name] ?? "", md, mdTr, ...(r.props ? { props: r.props.map(({ src, ...p }) => (p.tr ? p : (({ tr, ...q }) => q)(p))) } : {}),
       status: r.deprecated ? "deprecated" : r.experimental ? "experimental" : m?.status || "stable", since: r.since || m?.since || "0.1.0" };
     delete doc.file;
     if (!bySub.has(r.subpath)) bySub.set(r.subpath, []);
@@ -251,15 +253,19 @@ export function generate(root = ROOT) {
       // the common props' texts in this language: [name, text] (the playground's Properties)
       common: recs.common.map((c) => [c.name, (lang === "tr" && c.tr) || c.doc]) });
   }
-  const missingMd = recs.filter((r) => !existsSync(join(root, mdPath(r.subpath, r.name)))).map((r) => `${r.subpath} › ${r.name}`);
+  const hasMd = (r) => ["en", "tr"].every((l) => existsSync(join(root, mdPath(r.subpath, r.name, l, twins))));
+  const missingMd = recs.filter((r) => !hasMd(r)).map((r) => `${r.subpath} › ${r.name}`);
+  // a long-form doc teaches: at least MD_MIN_WORDS words in each language, and an example (a code block)
+  const thinMd = recs.flatMap((r) => ["en", "tr"].map((l) => mdPath(r.subpath, r.name, l, twins)).filter((p) => existsSync(join(root, p)))
+    .filter((p) => { const t = readMd(p); return t.split(/\s+/).filter(Boolean).length < MD_MIN_WORDS || !t.includes("```"); }));
   const undocMembers = recs.flatMap((r) => (r.members ?? []).filter((m) => !m.summary).map((m) => `${r.subpath} › ${r.name}.${m.name}`));
-  const mdDone = [...MD_PENDING].filter((sub) => recs.some((r) => r.subpath === sub) && recs.filter((r) => r.subpath === sub).every((r) => existsSync(join(root, mdPath(r.subpath, r.name)))));
+  const mdDone = [...MD_PENDING].filter((sub) => recs.some((r) => r.subpath === sub) && recs.filter((r) => r.subpath === sub).every(hasMd));
   // every component prop declared in March's sources: an English JSDoc and its `@tr` Turkish (the playground's
   // Properties and the API page show them), one row per declaration
   const undocProps = [...new Map(recs.flatMap((r) => (r.props ?? []).filter((p) => p.src.startsWith("src/") && (!p.doc || !p.tr))
     .map((p) => [`${p.src} ${p.name}`, `${p.src} ${r.name}.${p.name}${p.doc ? "" : " (English)"}${p.tr ? "" : " (@tr)"}`]))).values(),
     ...(recs.common.length ? recs.common.filter((c) => !c.doc || !c.tr).map((c) => `src/props/index.ts CommonProps.${c.name}`) : ["src/props/index.ts: the CommonProps interface is missing"])];
-  return { files, recs, missingMd: missingMd.filter((m) => !MD_PENDING.has(m.split(" › ")[0])), mdDone, undocMembers, undocProps };
+  return { files, recs, missingMd: missingMd.filter((m) => !MD_PENDING.has(m.split(" › ")[0])), thinMd, mdDone, undocMembers, undocProps };
 }
 
 /** The index keeps a short summary (the docs file has the full one). */

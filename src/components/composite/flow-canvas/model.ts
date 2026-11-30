@@ -19,7 +19,7 @@ const undoManager = () => import("../../../managers/undo/index.ts");
 export const FLOW_SCHEMA = "march.flow/v1";
 /** Node width in world units (ports sit on its inline edges). */
 export const NODE_W = 232;
-/** Header height and port row height: port positions are known without measuring. */
+/** Height of a node's header strip in world units; ports start right below it, so their positions are known without measuring. */
 export const NODE_HEAD = 44;
 /** Height of one port row on a node, in px. */
 export const PORT_ROW = 26;
@@ -187,6 +187,11 @@ export function validateFlow(doc: unknown, types?: readonly FlowNodeType[]): str
   for (const g of Array.isArray(d.groups) ? d.groups : []) {
     if (!Array.isArray(g?.nodes) || g.nodes.some((id) => !ids.has(id))) out.push(t`Group "${String(g?.label ?? g?.id)}" names a missing node.`);
   }
+  // a loop never runs (its nodes wait for each other) and has no layers; the editor never makes one (canConnect)
+  const next = new Map<string, string[]>(), mark = new Map<string, 1 | 2>();
+  for (const e of Array.isArray(d.edges) ? d.edges : []) if (typeof e?.from === "string" && typeof e?.to === "string") next.set(endOf(e.from)[0], [...(next.get(endOf(e.from)[0]) ?? []), endOf(e.to)[0]]);
+  const loops = (id: string): boolean => { if (mark.has(id)) return mark.get(id) === 1; mark.set(id, 1); const hit = (next.get(id) ?? []).some(loops); mark.set(id, 2); return hit; };
+  if ([...ids.keys()].some(loops)) out.push(t`The edges form a loop; a flow must run one way.`);
   return out;
 }
 
@@ -197,7 +202,7 @@ const freshId = (prefix: string, taken: (id: string) => boolean): string => {
   return id;
 };
 
-/** A flow store: `const flow = createFlow({ types, doc })`, then `<FlowCanvas flow={flow} />`. */
+/** Creates the store behind a node editor: nodes, edges, groups, view, selection, undo and JSON in one object that FlowCanvas draws, FlowPalette adds to and createFlowRunner executes. Throws when `doc` is invalid. */
 export function createFlow(o: FlowOptions): FlowStore {
   const types = o.types;
   const typeOf = (type: string): FlowNodeType | undefined => types.find((x) => x.type === type);
@@ -394,7 +399,8 @@ export function portPoint(store: FlowStore, ref: string, side: "in" | "out"): { 
   if (!n) return null;
   const ty = store.typeOf(n.type);
   const list = side === "in" ? ty?.inputs ?? [] : ty?.outputs ?? [];
-  const i = Math.max(0, list.findIndex((p) => p.id === port));
+  const i = ty ? list.findIndex((p) => p.id === port) : 0;
+  if (i < 0) return null;
   return { x: n.x() + (side === "out" ? NODE_W : 0), y: n.y() + NODE_HEAD + i * PORT_ROW + PORT_ROW / 2 };
 }
 /** Cubic bezier between two port points; the handles stretch with the distance (and bend back for a loop-around). */
@@ -444,7 +450,7 @@ export function layeredLayout(store: FlowStore, o: { gapX?: number; gapY?: numbe
   return out;
 }
 
-/** Bounds of nodes in world units. */
+/** The rectangle `{ x, y, w, h }` that contains all nodes (or the given ids) in world units; null when there is nothing to measure. Reads node signals, so it tracks inside an effect. */
 export function boundsOf(store: FlowStore, ids?: Iterable<string>): { x: number; y: number; w: number; h: number } | null {
   const set = ids ? new Set(ids) : null;
   const list = store.nodes().filter((n) => !set || set.has(n.id));

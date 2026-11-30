@@ -21,6 +21,21 @@ test("Dialog: open shows a labelled modal dialog; Escape calls onClose", async (
   assert.equal(closed, 1);
 });
 
+test("Dialog: dismissable as an accessor (false keeps Escape from closing; true lets it)", async () => {
+  const lock = signal(false), open = signal(true);
+  let closed = 0;
+  const host = mount(() => h(Dialog, { open, onClose: () => { closed++; open.set(false); }, dismissable: () => lock(), label: "Locked", class: "dl-acc" }, "x"));
+  await tick();
+  document.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(closed, 0, "dismissable() === false");
+  lock.set(true);
+  document.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(closed, 1);
+  await tick();
+  assert.equal(document.querySelector(".dl-acc"), null);
+  host.remove();
+});
+
 test("openDialog resolves with close(value); confirm resolves false on closeAll", async () => {
   const p = openDialog((close) => h("button", { class: "pick", onClick: () => close(42) }, "Pick"), { title: "Pick" });
   await tick();
@@ -82,7 +97,7 @@ test("prompt and askReason: every text is replaceable; the counter and the × ca
   const errors = () => [...rd.querySelectorAll(".m-field-error")].map((e) => e.textContent);
   assert.deepEqual(errors(), ["Pick a kind first.", ""]);
   const sel = rd.querySelector("select");
-  sel.value = "0"; sel.dispatchEvent(new globalThis.Event("change", { bubbles: true })); // <Select>: the option's index
+  sel.value = sel.querySelectorAll("option").map((o) => o.value).find(Boolean); sel.dispatchEvent(new globalThis.Event("change", { bubbles: true })); // <Select>: the first purpose's value
   rd.querySelector("[data-ok]").click();
   assert.deepEqual(errors(), ["", "Min 5."]);
   closeAll();

@@ -122,7 +122,10 @@ export function linearFit(pts: readonly (readonly [number, number])[]): LinearFi
   return { slope, intercept: my - slope * mx, r2: syy ? (sxy * sxy) / (sxx * syy) : 1, n };
 }
 
-/** Scatter / bubble chart. */
+/**
+ * Scatter chart: rows as points at (x, y), optionally sized into bubbles, grouped into coloured series and fitted with
+ * a least-squares trend line.
+ */
 export function ScatterChart<D>(props: ScatterChartProps<D>): Element {
   const size = useSize(props, 640, 300);
   const hidden = signal(new Set<string>()), active = signal<string | null>(null);

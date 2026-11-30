@@ -25,8 +25,12 @@ export interface Controls {
   seek(ms: number): void;
 }
 
-/** Animate an element (or any engine target). Returns a Playback; `finished` resolves when done or cancelled. */
-export function animate(el: Element, frames: Frames | string, opts: AnimateOptions & EngineOptions = {}): Playback {
+/**
+ * Play one animation on an element (or any engine target): `animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 })`.
+ * Runs natively (WAAPI) when it can, obeys the global speed, pause and reduced motion, and returns a Playback whose
+ * `finished` promise resolves when it ends or is cancelled.
+ */
+export function animate(el: Element | object, frames: Frames | string, opts: AnimateOptions & EngineOptions = {}): Playback {
   const p = engineAnimate(el, frames as never, opts);
   // as before: an element without WAAPI (no renderer, e.g. tests) gets its final state at once
   if (typeof (el as HTMLElement).animate !== "function" && !opts.js) p.finish();

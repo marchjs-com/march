@@ -65,9 +65,9 @@ export interface RecordListEditorProps extends ControlProps<Values[]> {
   max?: number | undefined;
   /** Text of the add button (default "Add row"). @tr Ekle düğmesinin metni (varsayılan "Add row"). */
   addLabel?: string | undefined;
-  /** Default true. @tr Satırların kaldırma düğmesi; varsayılan true. */
+  /** Show the remove button on each row (default true). @tr Her satırda kaldırma düğmesini gösterir (varsayılan true). */
   removable?: boolean | undefined;
-  /** Default true. @tr Satırların taşıma düğmeleri; varsayılan true. */
+  /** Show the move controls (grip, up, down) on each row (default true). @tr Her satırda taşıma denetimlerini (tutamaç, yukarı, aşağı) gösterir (varsayılan true). */
   sortable?: boolean | undefined;
   /** Fields per line (default: number of fields, max 6). @tr Satır başına alan sayısı (varsayılan: alan sayısı, en çok 6). */
   cols?: number | undefined;

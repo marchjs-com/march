@@ -10,7 +10,7 @@ import { badgeCheck } from "../../../icons/glyphs/badgeCheck.ts";
 import type { IconProp } from "../../../icons/types.ts";
 
 export interface VerifiedMarkProps {
-  /** Accessible name (default "Verified"); `false`: decorative (the text beside it says it). @tr Erişilebilir ad (varsayılan "Doğrulanmış"); `false`: süs amaçlı (yanındaki metin zaten söyler). */
+  /** Accessible name (default "Verified"); `false`: decorative (the text beside it says it). @tr Erişilebilir ad (varsayılan "Onaylı hesap"); `false`: süs amaçlı (yanındaki metin zaten söyler). */
   label?: MaybeFn<string | false | undefined>;
   /** Own icon (an icon of march/icons, text or a node). @tr Kendi ikonunuz (march/icons'tan bir ikon, metin ya da düğüm). */
   icon?: IconProp;
@@ -22,7 +22,7 @@ export interface VerifiedMarkProps {
   [attr: string]: unknown;
 }
 
-/** `<VerifiedMark />`, `<VerifiedMark size="md" label="Verified organiser" color="brand-green" icon={shieldCheck} />` */
+/** The "verified account" badge beside a name, an image named "Verified" for screen readers; the icon, size, name and colour (`m:color`) can be changed: `<VerifiedMark />`, `<VerifiedMark size="md" label="Verified organiser" />`. */
 export function VerifiedMark(props: VerifiedMarkProps): Element {
   const label = (): string | null => { const l = val(props.label); return l === false ? null : l || t`Verified`; };
   return h("span", {

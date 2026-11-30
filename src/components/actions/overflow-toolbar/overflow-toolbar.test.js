@@ -80,3 +80,26 @@ test("OverflowToolbar: More label and icon, tooltips off, colour token, your own
   if (had) Object.defineProperty(proto, "offsetWidth", had); else delete proto.offsetWidth;
   if (RO) globalThis.ResizeObserver = RO; else delete globalThis.ResizeObserver;
 });
+
+test("OverflowToolbar: a pressed item moved to More keeps its state (menuitemcheckbox, aria-checked)", async () => {
+  let resize = null;
+  const RO = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class { constructor(cb) { resize = cb; } observe() {} disconnect() {} };
+  const proto = document.createElement("div").constructor.prototype;
+  const had = Object.getOwnPropertyDescriptor(proto, "offsetWidth");
+  Object.defineProperty(proto, "offsetWidth", { get() { return 40; }, configurable: true });
+  const bold = signal(true);
+  const m = mount(() => h(OverflowToolbar, { label: "Editor", items: [{ id: "a", label: "A", icon: "a", priority: 2 }, { id: "b", label: "Bold", icon: "b", pressed: bold, onSelect: () => bold.set(!bold()) }] }));
+  await tick(); await tick();
+  resize([{ contentRect: { width: 20 } }]);
+  await tick();
+  m.el.querySelector(".m-otb-more button").click();
+  await tick();
+  const row = [...document.querySelectorAll('[role="menu"] [role]')].find((x) => x.textContent.includes("Bold"));
+  assert.ok(row, "Bold is in the More menu");
+  assert.equal(row.getAttribute("role"), "menuitemcheckbox");
+  assert.equal(row.getAttribute("aria-checked"), "true");
+  m.dispose();
+  if (had) Object.defineProperty(proto, "offsetWidth", had); else delete proto.offsetWidth;
+  if (RO) globalThis.ResizeObserver = RO; else delete globalThis.ResizeObserver;
+});

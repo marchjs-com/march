@@ -76,7 +76,10 @@ const TARGETS: readonly LoudnessTarget[] = [{ value: -14 }, { value: -23 }];
 const COLORS = { momentary: "info", shortTerm: "brand-purple", integrated: "success", correlation: "brand-gold" } as const;
 const num = (x: unknown): number | null => (x == null || x === "" || !isFinite(Number(x)) ? null : Number(x));
 
-/** `<LoudnessGraph source={song} />` */
+/**
+ * A broadcast / streaming loudness meter: momentary, short-term and integrated LUFS and the stereo correlation as
+ * readouts and a history graph with target lines (−14 and −23 LUFS by default). `<LoudnessGraph source={song} />`
+ */
 export function LoudnessGraph(props: LoudnessGraphProps): Element {
   const parts = (): LoudnessGraphParts => val(props.parts) ?? {};
   const labels = computed(() => ({ momentary: t`Momentary`, shortTerm: t`Short-term`, integrated: t`Integrated`, correlation: t`Correlation`, ...val(props.labels) }));

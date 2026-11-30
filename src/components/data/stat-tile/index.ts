@@ -45,7 +45,10 @@ export interface StatTileProps {
   [attr: string]: unknown;
 }
 
-/** `<StatTile value="128" label="Posts" />`, `<StatTile value={<Counter value={$n} />} label="Followers" variant="tile" onClick={open} />` */
+/**
+ * One figure with what it counts ("128 · Posts") and an optional hint line. It becomes a button with `onClick`, a link
+ * with `href`, or `<dt>` / `<dd>` inside a `<dl>` with `term`. `<StatTile value="128" label="Posts" />`
+ */
 export function StatTile(props: StatTileProps): Element {
   const kind = props.href != null ? "a" : props.onClick ? "button" : "div";
   const term = kind === "div" && !!props.term;

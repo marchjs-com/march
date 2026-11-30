@@ -3,6 +3,7 @@
 // so global speed and "pause all" apply; reduced motion shows the end state at once.
 import { run, ticker, type TextOptions, type TextAnimation, type SplitText } from "./core.ts";
 import { css, graphemes } from "./split.ts";
+import { separators } from "../../core/separators.ts";
 
 type El = HTMLElement;
 const vis = (p: HTMLElement, on: boolean): void => { p.style.visibility = on ? "" : "hidden"; };
@@ -38,7 +39,11 @@ export const typewriter = (el: El, o: TypeOptions = {}): TextAnimation => ticker
   };
 });
 
-export interface CycleOptions extends TextOptions {
+// the whole word changes at once: no split unit, no stagger between parts
+export interface CycleOptions extends Omit<TextOptions, "by" | "stagger" | "from" | "duration"> {
+  /** Change time (ms): one character typed or deleted (typeLoop, default 70); the roll / blend from one word to the
+   *  next (wordCycle, morph, default 500). */
+  duration?: number;
   /** The words to cycle through (default: the element's text split at "|"). */
   words?: string[];
   /** Time each word stays (ms). */
@@ -48,7 +53,7 @@ const wordsOf = (s: SplitText, o: CycleOptions): string[] => (o.words?.length ? 
 
 /** Types a word, deletes it, types the next one: forever. */
 export const typeLoop = (el: El, o: CycleOptions = {}): TextAnimation => {
-  const hold = o.hold ?? 1200, speed = 70;
+  const hold = o.hold ?? 1200, speed = Math.max(1, o.duration ?? 70);
   return run(el, { ...o, by: "word" }, { iterations: Infinity, keep: true }, (s, tl) => {
     const words = wordsOf(s, o).map(graphemes);
     srOf(s).textContent = words.map((w) => w.join("")).join(", ");
@@ -98,7 +103,7 @@ function scrambler(el: El, o: ScrambleOptions, chars: string, mode: "scramble" |
 export const scramble = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?", "scramble", { duration: 1400 });
 /** Characters appear as flickering binary in random order, then decode. */
 export const decode = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "01", "decode", { duration: 1600, from: "random" });
-/** Green glyphs rain into place and turn into the text. */
+/** Characters appear in random order as glowing green glyphs (katakana and digits), then turn into the real text. */
 export const matrix = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789", "matrix", { duration: 1800, from: "random" });
 /** A split-flap board: each character flips through the alphabet to its letter. */
 export const splitFlap = (el: El, o: ScrambleOptions = {}): TextAnimation => scrambler(el, o, " ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789", "flap", { duration: 2000 });
@@ -114,27 +119,38 @@ export interface CounterOptions extends TextOptions {
   locale?: string;
 }
 const NUMBER = /-?\d[\d.,   ]*\d|\d/;
-/** Parse the first number in a text: "₺12.500,75" → 12500.75, "1,250.5" → 1250.5. */
-export function parseNumber(t: string): { value: number; decimals: number; before: string; after: string } | null {
+/**
+ * Parse the first number in a text: "₺12.500,75" → 12500.75, "1,250.5" → 1250.5. With a `locale` its decimal mark decides
+ * ("3.141": en 3.141, tr 3141; "3,14": tr 3.14). Without one (or when the text does not fit the locale) the last "." or ","
+ * is the decimal mark unless exactly three digits follow it: then it groups thousands ("3.141" → 3141).
+ */
+export function parseNumber(t: string, locale?: string): { value: number; decimals: number; before: string; after: string } | null {
   const m = NUMBER.exec(t);
   if (!m) return null;
   const raw = m[0].replace(/[   ]/g, "");
-  const last = Math.max(raw.lastIndexOf("."), raw.lastIndexOf(","));
-  const frac = last >= 0 && raw.length - last - 1 !== 3 ? raw.slice(last + 1) : "";
+  const { dec, grp } = locale ? separators(locale) : { dec: "", grp: "" };
+  const at = dec === "." || dec === "," ? raw.lastIndexOf(dec) : -2;
+  // the locale's marks fit when no other mark follows its decimal mark (no decimal mark: every mark is its group mark);
+  // "12.500,75" read as English does not fit: then the guess
+  const own = at !== -2 && (at >= 0 ? !/[.,]/.test(raw.slice(at + 1)) : [...raw].every((c) => (c !== "." && c !== ",") || c === grp));
+  const last = own ? at : Math.max(raw.lastIndexOf("."), raw.lastIndexOf(","));
+  const frac = last >= 0 && (own || raw.length - last - 1 !== 3) ? raw.slice(last + 1) : "";
   const int = (frac ? raw.slice(0, last) : raw).replace(/[.,]/g, "");
   return { value: Number(`${int}${frac ? `.${frac}` : ""}`), decimals: frac.length, before: t.slice(0, m.index), after: t.slice(m.index + m[0].length) };
 }
 /** Counts up to the number in the text, formatted for the locale. */
 export const counter = (el: El, o: CounterOptions = {}): TextAnimation => ticker(el, { ...o, by: "word" }, { duration: 1600, easing: "expo" }, (s) => {
-  const n = parseNumber(s.text) ?? { value: 0, decimals: 0, before: s.text, after: "" };
+  // the text is read in the locale it is written in
+  const loc = o.locale ?? (s.el.closest?.("[lang]")?.getAttribute("lang") || undefined);
+  const n = parseNumber(s.text, loc) ?? { value: 0, decimals: 0, before: s.text, after: "" };
   const end = o.end ?? n.value, start = o.start ?? 0, dec = o.decimals ?? n.decimals;
-  const fmt = new Intl.NumberFormat(o.locale ?? (s.el.closest?.("[lang]")?.getAttribute("lang") || undefined), { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmt = new Intl.NumberFormat(loc, { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const node = s.el.ownerDocument.createTextNode("");
   s.visual.replaceChildren(node);
   return (p) => { node.data = n.before + fmt.format(start + (end - start) * p) + n.after; };
 });
 
-/** Each digit rolls like a mechanical counter wheel. */
+/** Each digit rolls like a mechanical counter wheel, from 0 to its value; other characters stay. */
 export const odometer = (el: El, o: TextOptions = {}): TextAnimation => run(el, { ...o, by: "char" }, { duration: 1800, easing: "expo", stagger: 90, from: "end" }, (s, tl, r) => {
   const doc = s.el.ownerDocument;
   s.parts.forEach((p, i) => {
@@ -161,10 +177,10 @@ function stack(s: SplitText, words: string[]): HTMLElement[] {
 function cycle(el: El, o: CycleOptions, show: (spans: HTMLElement[], i: number, t: number, w: number) => void): TextAnimation {
   return run(el, { ...o, by: "word" }, { iterations: Infinity, keep: true }, (s, tl) => {
     const spans = stack(s, wordsOf(s, o));
-    const each = (o.hold ?? 1600) + 500, total = each * spans.length;
+    const change = Math.max(1, o.duration ?? 500), each = (o.hold ?? 1600) + change, total = each * spans.length;
     const st = { t: 0 };
     tl.add(st, { t: [0, total] }, { at: 0, duration: total, easing: "linear", iterations: o.iterations ?? Infinity });
-    const draw = (): void => { const i = Math.min(spans.length - 1, Math.floor(st.t / each)); show(spans, i, (st.t - i * each) / each, 500 / each); };
+    const draw = (): void => { const i = Math.min(spans.length - 1, Math.floor(st.t / each)); show(spans, i, (st.t - i * each) / each, change / each); };
     tl.onUpdate = draw;
     draw();
   });

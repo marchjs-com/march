@@ -1,8 +1,8 @@
 // Component-level code splitting: `const Chart = lazy(() => import("./SalesChart.tsx"), { placeholder: "chart", height: "16rem" })`.
 // The component's place is reserved at its final size (no layout shift), a themed skeleton of its kind shows only if
 // loading takes longer than 100 ms (a cached chunk appears without any flicker), a thin progress line after 300 ms; when
-// it arrives it fades in and its children stagger in. `when` decides the moment: idle (default, after the first paint),
-// visible (near the viewport), interaction (hover / focus / touch) or immediate. A failed load is tried again on its
+// it arrives it fades in and its children stagger in. `when` decides the moment: immediate (default), idle (after the first paint),
+// visible (near the viewport) or interaction (hover / focus / touch). A failed load is tried again on its
 // own (after 0.4 s, 1.2 s, 3.6 s) while the skeleton stays; if it still fails (often a chunk of an older build that a new
 // deploy removed) the page reloads once (not again within 30 s), and only then does the part show a retry in place.
 // Motion is transform / opacity only and honours prefers-reduced-motion.

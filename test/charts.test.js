@@ -58,6 +58,22 @@ test("lttb keeps first and last points and returns the threshold length", () => 
   assert.equal(lttb([{ x: 0, y: 0 }, { x: 1, y: 5 }, { x: 2, y: 1 }, { x: 3, y: 2 }], 3).length, 3);
 });
 
+test("arcLine draws a full turn as a closed ring; linePath connect skips non-finite points too", () => {
+  const ring = C.arcLine(50, 50, 40, 0, Math.PI * 2);
+  assert.equal(ring, "M50,10A40,40 0 1 1 50,90A40,40 0 1 1 50,10Z", "two half arcs, closed: no gap, never a zero-length arc");
+  assert.equal(C.arcLine(50, 50, 40, 0, Math.PI), "M50,10A40,40 0 0 1 50,90");
+  const pts = [[0, 0], null, [1, NaN], [2, 2], [3, Infinity], [4, 4]];
+  assert.equal(C.linePath(pts, "linear", true), "M0,0L2,2L4,4");
+  assert.equal(C.linePath(pts), "M0,0M2,2M4,4");
+});
+
+test("motionOf answers null under reduced motion (every caller gets it from one place)", () => {
+  const ctx = { index: 0, key: "", phase: "update" };
+  assert.equal(C.motionOf(true, ctx), null, "reduced motion is on in this file");
+  setReducedMotion(false);
+  try { assert.equal(C.motionOf(true, ctx).easing, "spring"); } finally { setReducedMotion(true); }
+});
+
 test("LineChart renders one path per series and updates only the changed path", () => {
   const data = signal(sales());
   const { el } = mount(() => h(C.LineChart, { data, x: "day", y: ["income", "expense"], width: 400, height: 200, title: "Sales", description: "Daily" }));

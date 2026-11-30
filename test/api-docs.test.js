@@ -21,7 +21,11 @@ test("every component prop has an English JSDoc and a Turkish `@tr` text", () =>
   assert.deepEqual(g.undocProps, [], "write /** English. @tr Türkçe. */ above these props");
 });
 
-test("every export of a finished subpath has its long-form doc (docs/api/<subpath>/<name>.md)", () => {
-  assert.deepEqual(g.missingMd, [], "write docs/api/<subpath>/<name>.md (subpaths still being written: MD_PENDING in tools/api-docs.js)");
+test("every export of a finished subpath has its long-form docs (docs/api/<subpath>/<name>.md and <name>.tr.md)", () => {
+  assert.deepEqual(g.missingMd, [], "write docs/api/<subpath>/<name>.md and <name>.tr.md (subpaths still being written: MD_PENDING in tools/api-docs.js)");
   assert.deepEqual(g.mdDone, [], "these subpaths have every doc now: remove them from MD_PENDING");
+});
+
+test("a long-form doc teaches: enough words in each language and an example", () => {
+  assert.deepEqual(g.thinMd, [], "these docs are too short or have no code example: explain what it is, when to use it, how it works, every option, an example and the common mistakes");
 });

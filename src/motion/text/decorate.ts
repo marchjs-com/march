@@ -40,21 +40,22 @@ export const gradientSweep = (el: El, o: MarkOptions = {}): TextAnimation => {
 };
 
 const NS = "http://www.w3.org/2000/svg";
-/** The letter outlines are drawn with a pen (SVG stroke), then filled. */
-export const strokeDraw = (el: El, o: MarkOptions = {}): TextAnimation => run(el, o, { by: "line", duration: 2200, easing: "in-out" }, (s, tl, r) => {
-  const doc = el.ownerDocument, rtl = isRtl(el);
-  const box = s.visual.getBoundingClientRect?.();
-  const w = Math.max(1, Math.ceil(box?.width || s.text.length * 12)), h = Math.max(1, Math.ceil(box?.height || 24));
+/** The letter outlines are drawn with a pen (SVG stroke), then filled. Each line is its own drawing (an SVG text
+ *  does not wrap), so wrapped text keeps its lines. */
+export const strokeDraw = (el: El, o: MarkOptions = {}): TextAnimation => run(el, o, { by: "line", duration: 2200, easing: "in-out" }, (s, tl, r) => s.parts.forEach((p, i) => {
+  const doc = el.ownerDocument, rtl = isRtl(el), text = p.textContent ?? "";
+  const box = p.getBoundingClientRect?.();
+  const w = Math.max(1, Math.ceil(box?.width || text.length * 12)), h = Math.max(1, Math.ceil(box?.height || 24));
   const svg = doc.createElementNS(NS, "svg");
   for (const [k, v] of [["width", w], ["height", h], ["viewBox", `0 0 ${w} ${h}`]] as const) svg.setAttribute(k, String(v));
   css(svg, { overflow: "visible", "vertical-align": "bottom" });
   const t = doc.createElementNS(NS, "text");
   for (const [k, v] of [["x", rtl ? w : 0], ["y", Math.round(h * 0.8)], ["direction", rtl ? "rtl" : "ltr"], ["fill", o.color ?? "currentColor"], ["stroke", o.color ?? "currentColor"], ["stroke-width", 1]] as const) t.setAttribute(k, String(v));
-  t.textContent = s.text;
+  t.textContent = text;
   const len = Math.ceil(w * 6);
   css(t, { "stroke-dasharray": `${len}px ${len}px` });
   svg.appendChild(t);
-  s.visual.replaceChildren(svg);
+  p.replaceChildren(svg);
   tl.add(t, [{ strokeDashoffset: `${len}px`, fillOpacity: 0 }, { strokeDashoffset: "0px", fillOpacity: 0, offset: 0.7 }, { strokeDashoffset: "0px", fillOpacity: 1 }],
-    { at: 0, delay: o.delay ?? 0, duration: r.duration, easing: r.easing, direction: r.direction, fill: "both" });
-});
+    { at: 0, delay: r.at(i), duration: r.duration, easing: r.easing, direction: r.direction, fill: "both" });
+}));

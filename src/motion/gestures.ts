@@ -22,13 +22,13 @@ function settle(el: Element, slot: Slot, from: string, to: string | null, opts: 
 const stop = (slot: Slot): void => { slot.a?.cancel(); slot.a = null; };
 
 export interface DragOptions {
-  axis: "x" | "y" | "both";
-  bounds: { left?: number; right?: number; top?: number; bottom?: number };
-  onStart: (p: { x: number; y: number }) => void;
-  onMove: (p: { x: number; y: number; dx: number; dy: number }) => void;
-  onEnd: (p: { x: number; y: number; vx: number; vy: number }) => void;
+  axis?: "x" | "y" | "both";
+  bounds?: { left?: number; right?: number; top?: number; bottom?: number };
+  onStart?: (p: { x: number; y: number }) => void;
+  onMove?: (p: { x: number; y: number; dx: number; dy: number }) => void;
+  onEnd?: (p: { x: number; y: number; vx: number; vy: number }) => void;
   /** Spring back to the origin on release. */
-  snapBack: boolean;
+  snapBack?: boolean;
 }
 
 /**
@@ -54,7 +54,10 @@ function lift(el: Element): () => void {
   return () => { for (const [e, cls] of done) e.classList.remove(...cls); };
 }
 
-/** Action: drag the element with the pointer (keyboard: arrow keys move by 10px when focused). */
+/**
+ * Action `use:drag={{ axis, bounds, snapBack, onStart, onMove, onEnd }}`: move the element with the pointer through an
+ * inline transform. Arrow keys move it by 10 px (50 with Shift) when it has focus: give it a tabindex.
+ */
 export function drag(el: Element, raw?: unknown): () => void {
   const o = obj<DragOptions>(raw);
   const h = el as HTMLElement;
@@ -109,22 +112,29 @@ export function drag(el: Element, raw?: unknown): () => void {
   };
   const off = listen(h, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key });
   setStyle(el, { touchAction: o.axis === "x" ? "pan-y" : o.axis === "y" ? "pan-x" : "none" });
-  return () => { stop(release); unlift(); off(); };
+  // the arrow keys need focus: a plain element joins the tab order
+  const focusable = h.hasAttribute("tabindex") || h.tabIndex >= 0;
+  if (!focusable) h.setAttribute("tabindex", "0");
+  return () => { stop(release); unlift(); off(); if (!focusable) h.removeAttribute("tabindex"); };
 }
 
-/** Action: detect a swipe (left/right/up/down) with distance and velocity thresholds. */
+/** Action: report a quick flick over the element as `"left"`, `"right"`, `"up"` or `"down"` through `{ onSwipe, threshold = 40 }` (a longer or faster move counts). It reports after release and moves nothing; give the element a matching `touch-action`. */
 export function swipe(el: Element, raw?: unknown): () => void {
   const o = obj<{ onSwipe: (dir: "left" | "right" | "up" | "down") => void; threshold: number }>(raw);
   const h = el as HTMLElement;
-  let sx = 0, sy = 0, st = 0;
-  const down = (e: PointerEvent): void => { sx = e.clientX; sy = e.clientY; st = e.timeStamp; };
+  let sx = 0, sy = 0, st = 0, active = false;
+  // a touch swipe sideways is ours (pan-y: the page still scrolls); the pointer is captured so the release reaches us
+  if (!h.style?.getPropertyValue?.("touch-action")) setStyle(el, { touchAction: "pan-y" });
+  const down = (e: PointerEvent): void => { sx = e.clientX; sy = e.clientY; st = e.timeStamp; active = true; h.setPointerCapture?.(e.pointerId); };
   const up = (e: PointerEvent): void => {
+    if (!active) return;
+    active = false;
     const dx = e.clientX - sx, dy = e.clientY - sy, dt = Math.max(1, e.timeStamp - st);
     const min = o.threshold ?? 40;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < min && Math.hypot(dx, dy) / dt < 0.5) return;
     o.onSwipe?.(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
   };
-  return listen(h, { pointerdown: down, pointerup: up });
+  return listen(h, { pointerdown: down, pointerup: up, pointercancel: () => { active = false; } });
 }
 
 /** Action: subtle press-down scale; `{ scale, easing }` for a springy release (`easing: "spring-wobbly"`). */
@@ -150,7 +160,7 @@ export function press(el: Element, raw?: Opts<number | { scale?: number; easing?
   return () => { stop(held); stop(release); off(); };
 }
 
-/** Action: the element is pulled toward the pointer while hovered. */
+/** Action: the element is pulled toward the pointer while hovered and springs back when it leaves. `strength` (default 0.25) is the fraction of the pointer's offset from the centre that it follows. */
 export function magnet(el: Element, raw?: unknown): () => void {
   const o = obj<{ strength: number }>(raw);
   const k = o.strength ?? 0.25;

@@ -69,6 +69,25 @@ test("every animation plays on the engine and leaves readable text", async () =>
   }
 });
 
+test("strokeDraw draws each line on its own (wrapped text keeps its lines); skewIn comes from the inline start", () => {
+  const proto = Object.getPrototypeOf(document.createElement("span"));
+  const own = Object.getOwnPropertyDescriptor(proto, "offsetTop");
+  Object.defineProperty(proto, "offsetTop", { configurable: true, get() { return this.textContent === "three" ? 20 : 0; } });
+  try {
+    const el = make("one two three");
+    const a = T.strokeDraw(el);
+    const texts = [...a.split.visual.querySelectorAll("text")].map((t) => t.textContent);
+    assert.deepEqual(texts, ["one two", "three"]);
+    a.stop();
+  } finally { if (own) Object.defineProperty(proto, "offsetTop", own); else delete proto.offsetTop; }
+  const ltr = T.skewIn(make("ab"));
+  assert.match(ltr.split.parts[0].style.getPropertyValue("transform"), /^translateX\(-1em\)/, "LTR: from the left, like slideIn");
+  ltr.stop();
+  const rtl = T.skewIn(make("אב", { dir: "rtl" }));
+  assert.match(rtl.split.parts[0].style.getPropertyValue("transform"), /^translateX\(1em\)/, "RTL: from the right");
+  rtl.stop();
+});
+
 test("entrances end on the plain text; exits keep the parts hidden; out: true reverses", async () => {
   const el = make("Merhaba");
   const a = T.rise(el, { duration: 100, stagger: 10 });
@@ -145,6 +164,18 @@ test("content effects: typewriter, scramble, counter, typeLoop, wordCycle", asyn
   run(100);
   assert.equal(tl.split.visual.firstChild.data, "a");
   tl.stop();
+  // duration is the change time: a character per 200 ms here, a 1 s roll between words
+  const slow = T.typeLoop(make("abc|d"), { duration: 200 });
+  run(300);
+  assert.equal(slow.split.visual.firstChild.data, "a", "one character after 300 ms at 200 ms each");
+  slow.stop();
+  const roll = make("x|y");
+  const wr = T.wordCycle(roll, { hold: 100, duration: 1000 });
+  run(1050);
+  const [x, y] = wr.split.visual.children;
+  assert.ok(Number(x.style.opacity) > 0 && Number(x.style.opacity) < 1, "still leaving after 1050 ms: the roll takes 1 s");
+  assert.equal(y.style.visibility, "hidden");
+  wr.stop();
 });
 
 test("size: one text animation import stays small, each further one adds little", async () => {
@@ -164,4 +195,14 @@ test("march/motion/text is a side-effect free package entry", () => {
 test("the docs name every exported animation", () => {
   const docs = readFileSync(new URL("../src/motion/text/docs.md", import.meta.url), "utf8");
   for (const name of ANIMS) assert.match(docs, new RegExp(`[^A-Za-z]${name}[^A-Za-z]`), `docs mention ${name}`);
+});
+
+test("parseNumber: a locale's separators decide an ambiguous number; without one the three-digit guess", () => {
+  assert.equal(T.parseNumber("3.141", "en").value, 3.141);
+  assert.equal(T.parseNumber("3.141", "tr").value, 3141);
+  assert.equal(T.parseNumber("3,14", "tr").value, 3.14);
+  assert.equal(T.parseNumber("1.234.567,5", "tr").value, 1234567.5);
+  assert.equal(T.parseNumber("1,234", "en").value, 1234);
+  assert.equal(T.parseNumber("₺12.500,75", "en").value, 12500.75, "text that does not fit the locale: the guess");
+  assert.equal(T.parseNumber("3.141").value, 3141, "no locale: three digits after the mark group thousands");
 });

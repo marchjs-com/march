@@ -1,4 +1,4 @@
-// Altimeter (march/ui): an aircraft's altitude dial with three hands on one 0–9 scale: the long hand counts hundreds
+// Altimeter (march/data): an aircraft's altitude dial with three hands on one 0–9 scale: the long hand counts hundreds
 // (one turn per 1,000), the short wide hand thousands (one turn per 10,000), the thin hand with a wedge tip ten
 // thousands (one turn per 100,000), and a pressure window (the Kollsman window) whose digits roll. It is a Gauge with
 // a wrapping 0–1000 scale and three needles: a climb of 5,000 ft spins the long hand five times, as on the real
@@ -45,7 +45,9 @@ export interface AltimeterProps {
   class?: ClassProp;
 }
 
-/** `<Altimeter value={$altitude} pressure={1013} />` */
+/** An aircraft's three-pointer altimeter: hundreds, thousands and ten-thousands hands on one 0–9 dial and a pressure
+ *  window with rolling digits, built on Gauge. For showing an altitude as pilots know it:
+ *  `<Altimeter value={$alt} pressure={1013} />`. */
 export function Altimeter(props: AltimeterProps): Element {
   const p = props.parts ?? {};
   const alt = computed(() => Number(val(props.value) ?? 0) || 0);

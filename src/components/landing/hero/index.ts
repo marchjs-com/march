@@ -97,7 +97,11 @@ export const actionButtons = (actions: readonly (HeroAction | Node)[] | undefine
 // hero media is on the first screen: it loads eagerly, with its size reserved
 const mediaNode = (m: HeroImage | Node | undefined, cls: string): unknown => (m ? h("div", { class: cls }, h(Picture, { source: m, loading: "eager", class: "m-hero-img" })) : null);
 
-/** `<Hero variant="mesh" eyebrow="New" title="Build faster" highlight="faster" lead="…" actions={[{ label: "Start", href: "/start" }]} />` */
+/**
+ * The first screen of a website: an eyebrow pill, a large title, a lead, action buttons and a note, over one of seven
+ * stages chosen with `variant` (centered, split, video, mesh, aurora, product, parallax).
+ * `<Hero variant="mesh" eyebrow="New" title="Build faster" highlight="faster" lead="…" actions={[{ label: "Start", href: "/start" }]} />`
+ */
 export function Hero(props: HeroProps): Element {
   const variant = props.variant ?? "centered";
   const align = props.align ?? (variant === "split" ? "start" : "center");

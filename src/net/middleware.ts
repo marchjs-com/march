@@ -90,15 +90,17 @@ export const log = (o: { out?: (line: string, ctx: Ctx) => void; filter?: (ctx: 
   const out = o.out ?? ((l: string) => console.debug(l));
   const t0 = Date.now();
   try { await next(); if (!o.filter || o.filter(ctx)) out(`${ctx.req.method} ${ctx.req.url} → ${ctx.res?.status} ${ctx.res?.from ?? ""} ${Date.now() - t0}ms`, ctx); }
-  catch (e) { if (!o.filter || o.filter(ctx)) out(`${ctx.req.method} ${ctx.req.url} ✖ ${(e as Error).message} ${Date.now() - t0}ms`, ctx); throw e; }
+  catch (e) { ctx.error = AppError.from(e, { source: "net" }); if (!o.filter || o.filter(ctx)) out(`${ctx.req.method} ${ctx.req.url} ✖ ${(e as Error).message} ${Date.now() - t0}ms`, ctx); throw e; }
 });
 
 /** A recording: request key → response (JSON-safe, so it can be saved to a file and replayed in tests). */
 export type Recording = Record<string, { status: number; headers: Record<string, string>; data: unknown }>;
 /** Record every response into `into` (keyed by method + url + query). */
 export const record = (into: Recording): Middleware => named("record", async (ctx, next) => {
-  await next();
-  if (ctx.res) into[ctx.req.key] = { status: ctx.res.status, headers: ctx.res.headers, data: ctx.res.data };
+  // error responses (404, 422…) are recorded too: replay answers them with the same error
+  try { await next(); } finally {
+    if (ctx.res) into[ctx.req.key] = { status: ctx.res.status, headers: ctx.res.headers, data: ctx.res.data };
+  }
 });
 /** Answer from a recording; unknown requests go on to the network (or fail with `strict`). */
 export const replay = (from: Recording, o: { strict?: boolean } = {}): Middleware => named("replay", (ctx, next) => {

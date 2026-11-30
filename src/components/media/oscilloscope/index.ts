@@ -69,7 +69,10 @@ export interface OscilloscopeProps {
 
 const fit = (x: number): number => (x < -1 ? -1 : x > 1 ? 1 : x);
 
-/** `<Oscilloscope source={song} look="crt" />` */
+/**
+ * The live waveform of a sound: a triggered trace over a graticule with a phosphor afterglow, or left against right
+ * in XY mode, in a modern or a retro CRT look. `<Oscilloscope source={song} look="crt" />`
+ */
 export function Oscilloscope(props: OscilloscopeProps): Element {
   // the source as given now (another one later: the view follows it)
   const source = liveSource(() => props.source);

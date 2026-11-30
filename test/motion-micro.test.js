@@ -75,12 +75,18 @@ test("stateMorph: loading is busy and round, success sets the state for the toke
   b.textContent = "Kaydet";
   document.body.append(b);
   M.stateMorph(b, "loading").finish();
+  let clicks = 0;
+  b.addEventListener("click", () => { clicks++; }); // (a browser runs the capture listener on the target first anyway)
+  b.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(clicks, 0, "aria-disabled while loading: a click does nothing");
   assert.equal(b.getAttribute("data-m-state"), "loading");
   assert.equal(b.getAttribute("aria-busy"), "");
   assert.equal(b.style.getPropertyValue("width"), "40px");
   assert.ok(b.querySelector(".m-state-icon circle"), "spinner");
   assert.ok(b.querySelector("[aria-live]").textContent.length > 0, "announced");
   M.stateMorph(b, "success").finish();
+  b.dispatchEvent(new Event("click", { bubbles: true, cancelable: true }));
+  assert.equal(clicks, 1, "clicks again once it is no longer loading");
   assert.equal(b.getAttribute("data-m-state"), "success");
   assert.equal(b.hasAttribute("aria-busy"), false);
   assert.ok(b.querySelector(".m-state-icon path"), "check");

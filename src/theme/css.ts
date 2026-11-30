@@ -89,14 +89,15 @@ export interface ThemeDef {
   style?: ThemeStyle | undefined;
 }
 
-/** Validate and freeze a theme definition. */
+/** Validate a theme definition (kebab-case id, 8 categorical and 4 glow colors per mode) and return it frozen; the entry point for your own theme. `themeCss(def)` turns it into CSS. */
 export function defineTheme(def: ThemeDef): ThemeDef {
   if (!/^[a-z][a-z0-9-]*$/.test(def.id)) throw new Error(`March: theme id "${def.id}" must be kebab-case.`);
   for (const m of ["light", "dark"] as const) {
     const c = def[m];
     if (!c || c.cat?.length !== 8 || c.glow?.length !== 4) throw new Error(`March: theme "${def.id}" ${m} needs 8 cat colors and 4 glow colors.`);
   }
-  return Object.freeze({ ...def, swatches: def.swatches ?? [def.light.solid, def.light.primary, ...def.light.cat.slice(0, 3)] });
+  const shown = def.alwaysDark ? def.dark : def.light;   // the colors the theme is seen in
+  return Object.freeze({ ...def, swatches: def.swatches ?? [shown.solid, shown.primary, ...shown.cat.slice(0, 3)] });
 }
 
 // ---- contrast helpers (WCAG relative luminance)

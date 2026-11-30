@@ -17,7 +17,7 @@ export interface CropState {
   w: number;
   h: number;
 }
-/** Starting crop: the whole image, no rotation or flip. */
+/** Starting crop of an ImageCropper: no zoom, rotation or mirror, the image centered under a free frame of 84% of the view. */
 export const DEFAULT_CROP: CropState = { zoom: 1, rotate: 0, flip: false, x: 0, y: 0, aspect: null, w: 0.84, h: 0.84 };
 
 const rad = (d: number): number => (d * Math.PI) / 180;

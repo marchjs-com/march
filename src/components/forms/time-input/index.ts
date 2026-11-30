@@ -23,9 +23,9 @@ export interface TimeInputProps extends ControlProps<string> {
   min?: string | null | undefined;
   /** Latest allowed time ("HH:MM"). @tr İzin verilen en geç saat ("HH:MM"). */
   max?: string | null | undefined;
-  /** Seconds. @tr Adım, saniye. */
+  /** Step in seconds, as on a native time input: under 60 adds seconds to the format; whole minutes (900 = 15 min) snap the clock dial. @tr Saniye cinsinden adım, yerel saat girdisindeki gibi: 60'ın altı biçime saniye ekler; tam dakikalar (900 = 15 dk) saat kadranını o adıma oturtur. */
   step?: number | null | undefined;
-  /** "native" (default): the browser's time field; "clock": the field and a clock button that opens a clock dial (hour, then minutes). @tr "native" (varsayılan): tarayıcının saat alanı; "clock": alan ve saat kadranı açan bir saat düğmesi (önce saat, sonra dakika). */
+  /** "native" (default): the typed time field alone (a masked text input, not the browser's time widget); "clock": the field and a clock button that opens a clock dial (hour, then minutes). @tr "native" (varsayılan): yalnız yazılan saat alanı (maskeli bir metin girdisi, tarayıcının saat aracı değil); "clock": alan ve saat kadranı açan bir saat düğmesi (önce saat, sonra dakika). */
   picker?: "native" | "clock" | undefined;
   /** The dial as a 12-hour clock with AM / PM (default: from the locale). @tr Kadranı ÖÖ / ÖS ile 12 saatlik gösterir (varsayılan: dile göre). */
   hour12?: boolean | undefined;
@@ -50,7 +50,7 @@ const periods = (loc: string): [string, string] => {
   return [at(9), at(21)];
 };
 
-/** Time field; value "HH:MM" ("HH:MM:SS" with a step under a minute). Props: min, max, step (seconds); picker="clock" adds a clock dial. */
+/** A typed time-of-day field (24-hour mask) whose value is "HH:MM" ("HH:MM:SS" with a step under a minute); `picker="clock"` adds a clock dial. */
 export function TimeInput(props: TimeInputProps): unknown {
   const [get, set] = model(props, "");
   const base = ctl(props);

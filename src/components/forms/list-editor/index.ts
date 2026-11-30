@@ -35,8 +35,8 @@ export interface ListEditorProps extends ControlProps<string[]> {
 }
 
 /**
- * Edit an array of strings: add, remove, move up/down (or drag a row by its grip); pasting several lines adds one item per line.
- * Props: placeholder, max (items), unique (default true), addLabel.
+ * Edits an array of strings in place: each item is an editable row that can be moved (buttons or drag) and removed, and
+ * a field under the list adds items; pasting several lines adds one item per line, duplicates are skipped by default.
  */
 export function ListEditor(props: ListEditorProps): unknown {
   const [get, set] = model<string[]>(props, []);

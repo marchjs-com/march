@@ -3,9 +3,7 @@
 // this group; here it is one component: alignment, title level and scale, colour, an optional entrance (Reveal).
 import "./section-head.css";
 import { h } from "../../../dom/h.ts";
-import { untrack } from "../../../core/reactive.ts";
 import { cx, val, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import { Button, type ButtonVariant } from "../../actions/button/index.ts";
 import { Reveal, type RevealOptions } from "../reveal/index.ts";
 
@@ -44,7 +42,7 @@ export interface SectionHeadProps {
 }
 
 /** Buttons for a list of actions; nodes pass through. `size` follows the head (lg for lg / xl heads). */
-export function sectionActions(actions: readonly (SectionAction | Node)[] | Node | undefined, size: "sm" | "md" | "lg" = "md"): unknown[] {
+export function sectionActions(actions: readonly (SectionAction | Node)[] | Node | undefined, size: MaybeFn<"sm" | "md" | "lg"> = "md"): unknown[] {
   const list = actions == null ? [] : Array.isArray(actions) ? actions as readonly (SectionAction | Node)[] : [actions as Node];
   return list.map((a, i) => {
     if ((a as Node).nodeType) return a;
@@ -53,7 +51,10 @@ export function sectionActions(actions: readonly (SectionAction | Node)[] | Node
   });
 }
 
-/** `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />` */
+/**
+ * The heading group of a page section: eyebrow, title, lead, action buttons and a small note, stacked and aligned as one block, with an optional entrance. Hero, SiteSection and other landing blocks open with it.
+ * `<SectionHead eyebrow="Features" title="Everything you need" lead="…" actions={[{ label: "Start", href: "/start" }]} note="No card needed" />`
+ */
 export function SectionHead(props: SectionHeadProps): Element {
   const size = (): string => val(props.size) ?? "md";
   const cls = (): string => cx("m-section-head", `m-section-head-${size()}`, `m-section-head-${val(props.align) ?? "center"}`, val(props.width) === "full" && "m-section-head-full", val(props.class));
@@ -61,8 +62,8 @@ export function SectionHead(props: SectionHeadProps): Element {
     const e = val(props.eyebrow);
     return typeof e === "string" || typeof e === "number" ? h("span", { class: "m-section-head-caps" }, e) : e;
   };
-  const s0 = untrack(size); // buttons are built once, for the size the head starts with
-  const acts = sectionActions(props.actions, s0 === "lg" || s0 === "xl" ? "lg" : s0 === "sm" ? "sm" : "md");
+  // the buttons follow the head's size (lg for lg / xl heads)
+  const acts = sectionActions(props.actions, () => { const s = size(); return s === "lg" || s === "xl" ? "lg" : s === "sm" ? "sm" : "md"; });
   const parts = [
     props.eyebrow != null ? h(props.eyebrowHref ? "a" : "p", { class: "m-section-head-eyebrow", href: props.eyebrowHref ?? null }, eyebrow) : null,
     props.title != null ? h(props.as ?? "h2", { class: "m-section-head-title", id: props.titleId }, () => val(props.title)) : null,

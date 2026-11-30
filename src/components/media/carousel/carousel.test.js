@@ -22,6 +22,22 @@ test("Carousel: labelled region, per-view class, labelled buttons; previous disa
   assert.equal(root.querySelectorAll(".m-carousel-dots .m-page-dot").length, 3);
 });
 
+test("Carousel: the slide in view is measured from the slides, whatever the gap", async () => {
+  const el = mount(() => h(Carousel, { label: "Wide gap" }, [1, 2, 3, 4, 5].map((n) => h("article", null, String(n)))));
+  await tick();
+  const track = el.querySelector(".m-carousel-track");
+  // 100px slides 60px apart (an own gap, not the default 1rem)
+  [...track.children].forEach((s, i) => { Object.defineProperty(s, "offsetWidth", { value: 100 }); Object.defineProperty(s, "offsetLeft", { value: i * 160 }); });
+  track.scrollLeft = 480;
+  track.dispatchEvent(new Event("scroll"));
+  await tick();
+  assert.equal(el.querySelector(".m-carousel-next").disabled, false);
+  track.scrollLeft = 640;
+  track.dispatchEvent(new Event("scroll"));
+  await tick();
+  assert.equal(el.querySelector(".m-carousel-next").disabled, true, "the last slide (4 × 160px) is in view");
+});
+
 test("Carousel: own labels, icons, dots and colour; arrows and dots can be left out", async () => {
   const slides = () => [1, 2, 3].map((n) => h("article", null, String(n)));
   const m = mountD(() => [

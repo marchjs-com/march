@@ -93,7 +93,10 @@ function ribbonPath(cx: number, cy: number, r: number, s0: number, s1: number, t
   return `${d}Q${c} ${pt(cx, cy, r, s0)}Z`;
 }
 
-/** Chord diagram: groups on a ring, ribbons for the flows between them. See docs.md for props. */
+/**
+ * Chord diagram: the members of a group are arcs on a ring and ribbons through the middle join the ones that exchange
+ * something, as wide as the amount. Give a square `matrix` or flow rows `{ source, target, value }`.
+ */
 export function ChordChart<D>(props: ChordChartProps<D>): Element {
   const size = useSize(props, 420, 360);
   const hidden = signal(new Set<string>()), active = signal(-1), lit = signal<number | null>(null);

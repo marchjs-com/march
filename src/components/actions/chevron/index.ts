@@ -1,4 +1,4 @@
-// Chevron (march/actions): the small arrow that turns when something opens (accordion, disclosure, tree row,
+// Chevron (march/ui): the small arrow that turns when something opens (accordion, disclosure, tree row,
 // grouped table row, select). It points to `direction` while closed and turns when `open`: end → down, start → down,
 // down → up, up → down; right-to-left pages mirror end / start. Without `open` it follows the nearest ancestor that
 // carries the state (`aria-expanded`, or the `<summary>` of an open `<details>`), so a trigger button needs no wiring.
@@ -33,7 +33,11 @@ export interface ChevronProps {
   [attr: string]: unknown;
 }
 
-/** `<Chevron open={$open} />`, `<button aria-expanded={$open}>Details <Chevron direction="down" /></button>` (follows the button). */
+/**
+ * The small arrow next to something that opens: it points to `direction` while closed and turns when open. Without `open`
+ * it follows the nearest `aria-expanded` ancestor (or a `<details>` summary). Decoration only (`aria-hidden`).
+ * `<button aria-expanded={$open}>Details <Chevron direction="down" /></button>`
+ */
 export function Chevron(props: ChevronProps): Element {
   const state = (): string => { const o = val(props.open); return o == null ? "is-auto" : o ? "is-open" : "is-closed"; };
   const motion = (): string | false => { const m = val(props.motion); return m === false ? "is-still" : m === "spring" && "is-spring"; };

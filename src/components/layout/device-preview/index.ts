@@ -120,7 +120,8 @@ const isSignal = <T>(v: unknown): v is Signal<T> => typeof v === "function" && t
 const isField = (el: Element | null | undefined): el is HTMLInputElement | HTMLTextAreaElement =>
   !!el && ((el.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test((el as HTMLInputElement).type)) || el.tagName === "TEXTAREA");
 
-/** A same-origin page in a frame (h() never creates <iframe>: only pages of this site, never another origin). */
+/** Create an <iframe> that shows only pages of this site: `src` (reactive) of another origin becomes about:blank.
+ *  DevicePreview draws its `src` with it; h() and JSX never create an <iframe> themselves. */
 export function previewFrame(src: MaybeFn<string | undefined>, title: MaybeFn<string>, cls: string): HTMLIFrameElement {
   const f = document.createElement("iframe");
   f.className = cls;
@@ -147,9 +148,10 @@ export function DevicePreview(props: DevicePreviewProps): Element {
   const spec = (): DeviceSpec => { const d = val(props.device); return (typeof d === "object" ? d : deviceById(d ?? "iphone-15")) ?? DEVICES["iphone-15"]!; };
   const kind = (): string => spec().kind ?? "phone";
   const desk = (): boolean => kind() === "desktop";
-  const landRaw = props.landscape;
+  // a signal is kept as it is; any other value is read live from the prop (landscape={$land} is a getter)
+  const landRaw = untrack(() => props.landscape);
   const landSig: Signal<boolean> = isSignal<boolean>(landRaw) ? landRaw : signal(!!untrack(() => val(landRaw as MaybeFn<boolean | undefined>)));
-  if (!isSignal(landRaw)) effect(() => landSig.set(!!val(landRaw as MaybeFn<boolean | undefined>)));
+  if (!isSignal(landRaw)) effect(() => landSig.set(!!val(props.landscape as MaybeFn<boolean | undefined>)));
   const land = (): boolean => landSig();
   const touchOn = (): boolean => val(props.touch) ?? isTouch(spec());
   const fingers = props.fingers ?? signal(1);

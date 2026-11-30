@@ -16,7 +16,7 @@ export type { LedShape, LedColor, LedPicture, LedLookProps } from "./screen.ts";
 export interface LedMatrixProps extends LedLookProps {
   /** The picture: an LedFrame (from ledFrame / ledArt) or pixel art as text, one string per row ("." off). A function is followed live. @tr Resim: bir LedFrame (ledFrame / ledArt ile) ya da satır başına bir dize olan piksel çizimi ("." sönük). Fonksiyon verilirse canlı izlenir. */
   frame?: MaybeFn<LedPicture>;
-  /** Colors of the art's characters: `{ r: "#f33", y: "#fc0" }`. @tr Çizimdeki karakterlerin renkleri: `{ r: "#f33", y: "#fc0" }`. */
+  /** Colors of the art's characters: `{ r: "#f33", y: "#fc0" }`; used only when `frame` is text rows (an LedFrame carries its own colors). @tr Çizimdeki karakterlerin renkleri: `{ r: "#f33", y: "#fc0" }`; yalnız `frame` metin satırlarıysa kullanılır (LedFrame kendi renklerini taşır). */
   palette?: MaybeFn<Record<string, string> | undefined>;
   /** LEDs across; default the picture's width (32 without one). @tr Yatayda LED sayısı; varsayılan resmin genişliği (resim yoksa 32). */
   cols?: MaybeFn<number | undefined>;
@@ -28,7 +28,14 @@ export interface LedMatrixProps extends LedLookProps {
   class?: ClassProp;
 }
 
-/** `<LedMatrix frame={[".#.#.", "#####", ".###.", "..#.."]} color="red" />` */
+/**
+ * A dot-matrix LED screen drawn on a canvas: it shows a picture (an LedFrame or pixel art as text rows) and repaints
+ * only the LEDs that change. The look (LED shape, color, bloom, panel) is set by props; every LED part draws on it.
+ * Example: `<LedMatrix frame={[".#.#.", "#####", ".###.", "..#.."]} color="red" />`.
+ * @tr Canvas üzerine çizilen noktalı LED ekranı: bir resmi (LedFrame ya da satır satır metin olarak piksel çizimi)
+ * gösterir ve yalnız değişen LED'leri yeniden boyar. Görünüm (LED biçimi, renk, ışıma, panel) prop'larla seçilir;
+ * tüm LED parçaları bunun üzerine çizer.
+ */
 export function LedMatrix(props: LedMatrixProps): Element {
   const pic = pictureOf(() => val(props.frame), () => val(props.palette));
   const cols = (): number => Math.max(1, Math.round(val(props.cols) ?? (pic().cols || 32)));

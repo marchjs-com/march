@@ -80,12 +80,15 @@ export interface Db {
   /** Removes the database and its data. */
   destroy(): Promise<void>;
 }
-/** A store inside tx(): its reads and writes join that transaction. */
+/** A store inside tx(): reads see the stored data; writes are collected and applied together when the function ends. */
 export interface TxStore { get(key: DbKey): Promise<unknown>; put(value: unknown, key?: DbKey): Promise<DbKey>; delete(key: DbKey): Promise<void>; find(q?: DbQuery): Promise<unknown[]> }
 
 // ------------------------------------------------------------------------------------------------- keys and ranges
 const typeRank = (k: unknown): number => (typeof k === "number" ? 1 : k instanceof Date ? 2 : typeof k === "string" ? 3 : k instanceof ArrayBuffer || ArrayBuffer.isView(k) ? 4 : Array.isArray(k) ? 5 : 0);
-/** IndexedDB's order of keys: numbers < dates < strings < binary < arrays (each array item by item). */
+/**
+ * Compares two keys in IndexedDB's order (numbers < dates < strings < binary < arrays, arrays item by item) and returns
+ * a number for `sort`: negative if `a` is first, `0` if equal, positive if `b` is first.
+ */
 export function compareKeys(a: unknown, b: unknown): number {
   const ta = typeRank(a), tb = typeRank(b);
   if (ta !== tb) return ta - tb;
@@ -104,14 +107,20 @@ export function compareKeys(a: unknown, b: unknown): number {
   }
   return 0;
 }
-/** The value at a key path ("a.b") of a record; an array path gives an array key. */
+/**
+ * The value at a dotted key path (`"author.name"`) of a record, or `undefined` when a step is missing; an array of paths
+ * gives an array of values (a compound key).
+ */
 export function keyAt(value: unknown, path: string | string[]): unknown {
   if (Array.isArray(path)) return path.map((p) => keyAt(value, p));
   let v = value as Record<string, unknown> | undefined;
   for (const part of path.split(".")) { if (v == null) return undefined; v = v[part] as Record<string, unknown> | undefined; }
   return v;
 }
-/** A key is in the query's range. */
+/**
+ * True when the key meets the query's key conditions (`eq`, `gt`, `gte`, `lt`, `lte`, `prefix`); the other query fields
+ * (`index`, `order`, `limit`, `filter`) are ignored.
+ */
 export function inRange(k: unknown, q: DbQuery<never>): boolean {
   if (q.eq !== undefined && compareKeys(k, q.eq) !== 0) return false;
   if (q.gt !== undefined && compareKeys(k, q.gt) <= 0) return false;
@@ -147,6 +156,7 @@ interface Backend {
   destroy(): Promise<void>;
 }
 
+const clone = <V>(v: V): V => (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v)) as V);
 /** The records in memory (a store: key → record, kept ordered by key); indexes are read by scanning. */
 function memoryBackend(opts: DbOptions): Backend {
   const data = new Map<string, { key: DbKey; value: unknown }[]>(), seq = new Map<string, number>();
@@ -165,7 +175,6 @@ function memoryBackend(opts: DbOptions): Backend {
     if (typeof key === "number") seq.set(s, Math.max(seq.get(s) ?? 0, key));
     return key;
   };
-  const clone = <V>(v: V): V => (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v)) as V);
   const select = (s: string, q: DbQuery): { key: DbKey; value: unknown }[] => {
     const spec = opts.stores[s]!;
     let list: { key: DbKey; value: unknown; ik: unknown }[];
@@ -192,13 +201,17 @@ function memoryBackend(opts: DbOptions): Backend {
     async query(s, q) { return select(s, q); },
     async write(ops) {
       const keys: DbKey[] = [];
+      // several writes land together or not at all (a failed add undoes the ones before it)
+      const before = ops.length > 1 ? [...new Set(ops.map((o) => o.store))].map((st) => [rows(st), rows(st).slice()] as const) : [], seqBefore = new Map(seq);
+      try {
       for (const o of ops) {
-        if (o.op === "clear") { rows(o.store).length = 0; continue; }
+        if (o.op === "clear") { rows(o.store).length = 0; keys.push(undefined as never); continue; }
         if (o.op === "delete") { const r = rows(o.store), i = r.findIndex((x) => compareKeys(x.key, o.key) === 0); if (i >= 0) r.splice(i, 1); keys.push(o.key!); continue; }
         const v = clone(o.value), k = keyOf(o.store, v, o.key);
         place(o.store, k, v, o.op === "add");
         keys.push(k);
       }
+      } catch (e) { for (const [r, old] of before) r.splice(0, r.length, ...old); seq.clear(); for (const [k, v] of seqBefore) seq.set(k, v); throw e; }
       return keys;
     },
     async update(s, key, fn) {
@@ -261,10 +274,11 @@ function idbBackend(name: string, opts: DbOptions, factory: IDBFactory): Promise
         async write(ops) {
           const stores = [...new Set(ops.map((o) => o.store))], t = db.transaction(stores, "readwrite"), keys: DbKey[] = [];
           for (const o of ops) {
-            const os = t.objectStore(o.store);
+            // one key per op, in the ops' order (a put's key is known when it succeeds)
+            const os = t.objectStore(o.store), at = keys.push(o.key!) - 1;
             if (o.op === "clear") os.clear();
-            else if (o.op === "delete") { os.delete(o.key as IDBValidKey); keys.push(o.key!); }
-            else { const r = o.op === "add" ? os.add(o.value, o.key as IDBValidKey | undefined) : os.put(o.value, o.key as IDBValidKey | undefined); r.onsuccess = () => keys.push(r.result as DbKey); }
+            else if (o.op === "delete") os.delete(o.key as IDBValidKey);
+            else { const r = o.op === "add" ? os.add(o.value, o.key as IDBValidKey | undefined) : os.put(o.value, o.key as IDBValidKey | undefined); r.onsuccess = () => { keys[at] = r.result as DbKey; }; }
           }
           await done(t);
           return keys;
@@ -284,7 +298,10 @@ function idbBackend(name: string, opts: DbOptions, factory: IDBFactory): Promise
 }
 
 // ------------------------------------------------------------------------------------------------- the database
-/** Opens (or makes) a database with its stores; it is usable at once (calls wait for it to open). */
+/**
+ * Opens (or creates) a browser database (IndexedDB, or memory when it is missing) with the stores and indexes you
+ * describe; usable at once, calls wait for it to open. Raise `version` whenever `stores` changes.
+ */
 export function openDb(name: string, opts: DbOptions): Db {
   const factory = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
   const backend: Promise<Backend> = opts.memory || !factory ? Promise.resolve(memoryBackend(opts)) : idbBackend(name, opts, factory).catch(() => memoryBackend(opts));
@@ -363,13 +380,35 @@ export function openDb(name: string, opts: DbOptions): Db {
     persistent: async () => (await backend).persistent,
     store: <T>(s: string) => { let st = stores.get(s); if (!st) stores.set(s, (st = storeOf<unknown>(s))); return st as unknown as Store<T>; },
     async tx(names, fn) {
-      // a transaction's writes are gathered and written together (one IndexedDB transaction); reads see the store
+      // An IndexedDB transaction ends at the first await that is not its own, and fn may await anything: so its writes
+      // are gathered and written together after it (one IndexedDB transaction: all land or none). Its reads see them:
+      // a store fn wrote to is read from a copy with those writes applied.
       const ops: Parameters<Backend["write"]>[0] = [], b = await backend;
+      const src = async (s: string): Promise<Backend> => {
+        if (!ops.some((o) => o.store === s)) return b;
+        const m = memoryBackend({ ...opts, stores: { [s]: opts.stores[s]! } });
+        await m.write((await b.query(s, {})).map((r) => ({ store: s, op: "put", value: r.value, key: r.key })));
+        await m.write(ops.filter((o) => o.store === s));
+        return m;
+      };
       const t = Object.fromEntries(names.map((s) => [s, {
-        get: (key: DbKey) => b.get(s, key),
-        put: async (value: unknown, key?: DbKey) => { ops.push({ store: s, op: "put", value, ...(key !== undefined ? { key } : {}) }); return key ?? (opts.stores[s]?.key ? keyAt(value, opts.stores[s]!.key!) as DbKey : -1); },
+        get: async (key: DbKey) => (await src(s)).get(s, key),
+        async put(value: unknown, key?: DbKey) {
+          const spec = opts.stores[s]!, v = clone(value);
+          let k = spec.key ? keyAt(v, spec.key) as DbKey | undefined : key, op: "put" | "add" = "put";
+          if (k === undefined && spec.autoIncrement && !Array.isArray(spec.key)) {
+            // the key IndexedDB would make is known only after the write: take the next number now, written with add
+            // (a record another tab put there meanwhile makes the transaction fail; it is never overwritten)
+            const last = (await (await src(s)).query(s, { lte: Infinity, order: "desc", limit: 1 }, true))[0]?.key as number | undefined;
+            k = Math.max(0, Math.floor(last ?? 0)) + 1; op = "add";
+            if (spec.key) (v as Record<string, unknown>)[spec.key] = k;
+          }
+          if (k === undefined) throw new Error(`march/db: the record has no key (store "${s}")`);
+          ops.push({ store: s, op, value: v, ...(spec.key ? {} : { key: k }) });
+          return k;
+        },
         delete: async (key: DbKey) => { ops.push({ store: s, op: "delete", key }); },
-        find: async (q: DbQuery = {}) => (await b.query(s, q)).map((r) => r.value),
+        find: async (q: DbQuery = {}) => (await (await src(s)).query(s, q)).map((r) => r.value),
       } satisfies TxStore]));
       const r = await fn(t);
       if (ops.length) await write(ops);

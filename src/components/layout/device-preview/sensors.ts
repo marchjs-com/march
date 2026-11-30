@@ -40,7 +40,9 @@ export interface SensorOptions {
   state?: Partial<Pick<DeviceSensors, "online" | "battery" | "hidden" | "tilt">>;
 }
 
-/** Device events and values for the code shown in `win` (see the module comment). */
+/** Make `win` behave like a phone: it overrides navigator.onLine, getBattery(), document.hidden, devicePixelRatio and
+ *  the orientation values, and fires the matching events when the returned signals change or shake() / orient() run.
+ *  The engine behind DevicePreview's control rail; call dispose() to restore the window. */
 export function deviceSensors(win: Window & typeof globalThis, o: SensorOptions = {}): DeviceSensors {
   return createRoot((disposeRoot) => sensorsIn(win, o, disposeRoot));
 }

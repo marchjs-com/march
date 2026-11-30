@@ -193,11 +193,14 @@ function create(cfg: SyncConfig): Sync {
 }
 
 const manager = defineManager<Sync, SyncConfig>("sync", create, DEFAULTS);
-/** The sync manager (created on first call; sends what an earlier visit left in the queue). */
+/**
+ * The offline write queue (created on first call; it also sends what an earlier visit left in the queue). Queue a write
+ * with `sync().enqueue({ url, method, body })`; it is sent in order, with retries, as soon as the app is online.
+ */
 export const sync = (): Sync => manager.get();
 /** Set the sync manager's options (merged into the current config). */
 export const configureSync = (config: Partial<SyncConfig>): void => manager.configure(config);
 /** Stop the sync manager and remove its listeners; the next call starts it again. */
 export const disposeSync = (): void => manager.dispose();
-/** The sync manager (get, configure, dispose). */
+/** The sync manager itself: get() the queue, configure() the options, alive(), config(), dispose(). */
 export const syncManager = manager;

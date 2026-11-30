@@ -108,6 +108,24 @@ test("ThreadNav: by keyboard: arrows on the rail, Right into the capsule, Right 
   dispose();
 });
 
+test("ThreadNav: Ctrl / Cmd-click on an href row is left to the browser (new tab); the path's name is in labels", () => {
+  const tree = [{ id: "s", label: "Docs", children: [{ id: "s1", label: "Guide", href: "/guide" }, { id: "s2", label: "API", children: [{ id: "s2x", label: "Core", href: "/core" }] }] }];
+  const seen = [];
+  const [el, dispose] = mount(() => h(ThreadNav, { items: tree, value: "s2x", onNavigate: (it) => seen.push(it.id), labels: { here: "Path" } }));
+  assert.equal(el.querySelector(".m-thn-crumbs").getAttribute("aria-label"), "Path");
+  el.querySelector(".m-thn-bead").click();
+  const click = (node, init) => { const e = new MouseEvent("click", { bubbles: true, cancelable: true, ...init }); node.dispatchEvent(e); return e; };
+  const page = el.querySelector(".m-thn-page-link");
+  assert.equal(page.getAttribute("href"), "/core");
+  assert.equal(click(page, { ctrlKey: true }).defaultPrevented, false, "page row: Ctrl-click opens a new tab");
+  const cat = el.querySelector(".m-thn-cat-link");
+  assert.equal(click(cat, { metaKey: true }).defaultPrevented, false, "category row: Cmd-click opens a new tab");
+  assert.deepEqual(seen, [], "no in-app navigation for a new-tab click");
+  assert.equal(click(cat, {}).defaultPrevented, true);
+  assert.deepEqual(seen, ["s1"]);
+  dispose();
+});
+
 test("ThreadNav: while closed the path shows in a small capsule; its section bead opens the capsule there", () => {
   const value = signal("b2x");
   const [el, dispose] = mount(() => h(ThreadNav, { items: TREE, value }));

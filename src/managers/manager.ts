@@ -67,7 +67,10 @@ export interface Manager<T, C> {
   dispose(): void;
 }
 
-/** Define a manager: `create(config)` runs on first get(); its `dispose()` runs on configure/dispose. */
+/**
+ * Define an app-wide service that exists once: `create(config)` runs on the first `get()`, `configure()` merges config and
+ * re-creates it, and `dispose()` shuts it down. The instance's own `dispose()` must undo everything `create` started.
+ */
 export function defineManager<T extends Disposable, C extends object>(name: string, create: (config: C) => T, defaults: C): Manager<T, C> {
   let cfg: C = { ...defaults };
   let inst: T | null = null;

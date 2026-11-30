@@ -6,6 +6,7 @@ import { locale } from "../core/i18n.ts";
 import { cx, uid, on, debounce } from "../ui/util.ts";
 import type { Field } from "../schema/index.ts";
 import { BRAND_COLORS } from "../theme/colors.ts";
+import { h } from "../dom/h.ts";
 
 export { cx, uid, on, debounce };
 
@@ -159,19 +160,9 @@ export const useField = (): FieldCtx | null => useContext(FieldContext);
 export const labelledBy = (props: CommonProps): string | null => props.labelledby ?? useField()?.labelId ?? null;
 
 // ------------------------------------------------------------------ numbers
-const sepCache = new Map<string | undefined, { dec: string; grp: string }>();
-/** Decimal and group separators for a locale. */
-export function separators(loc: string | undefined): { dec: string; grp: string } {
-  let s = sepCache.get(loc);
-  if (!s) {
-    let dec = ".", grp = ",";
-    try {
-      for (const p of new Intl.NumberFormat(loc).formatToParts(12345.6)) { if (p.type === "decimal") dec = p.value; if (p.type === "group") grp = p.value; }
-    } catch { /* unknown locale */ }
-    sepCache.set(loc, (s = { dec, grp }));
-  }
-  return s;
-}
+/** Decimal and group separators for a locale (core/separators.ts, shared with motion/text). */
+export { separators } from "../core/separators.ts";
+import { separators } from "../core/separators.ts";
 
 /**
  * Parse a number typed by a person. Accepts decimal comma and decimal point, grouping, spaces and a leading sign.
@@ -220,6 +211,12 @@ export { fold } from "../core/text.ts";
 
 /** Equality for option values (primitives, or objects by JSON). Truthy when equal. */
 export const same = (a: unknown, b: unknown): unknown => a === b || (a && b && typeof a === "object" && JSON.stringify(a) === JSON.stringify(b));
+
+/** The text a value submits in a native <form>: "" for none, primitives as text, objects by JSON (like `same`). */
+export const formText = (v: unknown): string => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
+/** A control with no native field of its own: a hidden input carries its value into a native form under `name` (none without a name). */
+export const formValue = (props: CommonProps, value: () => unknown): Node | null =>
+  props.name ? h("input", { type: "hidden", name: props.name, value: () => formText(value()), disabled: () => !!props.disabled }) as Node : null;
 
 /** Options prop: values or `{ value, label, hint, disabled }` objects (or a function returning the list), or a
  * comma-separated text (`"S, M, L"`: each part is its value and label). */

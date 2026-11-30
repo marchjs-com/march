@@ -155,5 +155,5 @@ export const session = (): Session => manager.get();
 export const configureSession = (config: Partial<SessionConfig>): void => manager.configure(config);
 /** Stop the session manager and remove its listeners; the next call starts it again. */
 export const disposeSession = (): void => manager.dispose();
-/** The session manager (get, configure, dispose). */
+/** The lifecycle handle behind `session()`: `get()`, `alive()`, `config()`, `configure(opts)` and `dispose()`. Disposing stops the timer here but does not end the session in other tabs; call `session().end()` for that. */
 export const sessionManager = manager;

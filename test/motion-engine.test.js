@@ -37,6 +37,10 @@ test("easing: tokens, cubic-bezier, steps, spring → CSS linear(), bounce, line
   assert.ok(near(cb(0.5), 0.5) && cb(0.25) < 0.25 && cb(0.75) > 0.75);
   const st = E.steps(4, "end");
   assert.deepEqual([0, 0.24, 0.25, 0.99, 1].map(st), [0, 0, 0.25, 0.75, 1]);
+  const none1 = E.steps(1, "jump-none"); // CSS needs 2 steps for jump-none: no 0/0
+  assert.deepEqual([0, 0.4, 0.6, 1].map(none1), [0, 0, 1, 1]);
+  assert.equal(none1.css, "steps(2, jump-none)");
+  assert.deepEqual([0, 0.5, 1].map(E.steps(0)), [0, 0, 1], "0 steps act as 1");
   const sp = E.springEase({ stiffness: 180, damping: 9 });
   assert.ok(sp.duration > 500 && sp.duration < 5000, `spring duration ${sp.duration}`);
   assert.match(sp.css, /^linear\(0, .* 1\)$/);
@@ -235,6 +239,20 @@ test("keyframes(), presets and keyframesCss(): one CSS file from the registratio
   assert.throws(() => E.animate({}, "noSuchKeyframes"), /unknown keyframes/);
 });
 
+test("slideInStart / slideInEnd follow the text direction (RTL plays the mirror), in JS and in the CSS file", () => {
+  E.installPresets();
+  const x = (el) => el.style.getPropertyValue("transform");
+  const box = document.createElement("div"), ltr = document.createElement("p"), rtl = document.createElement("p");
+  box.setAttribute("dir", "rtl"); box.append(rtl); document.body.append(box, ltr);
+  E.animate(ltr, "slideInStart", { duration: 100, easing: "linear", js: true });
+  E.animate(rtl, "slideInStart", { duration: 100, easing: "linear", js: true });
+  run(16);
+  assert.match(x(ltr), /translateX\(-/, "LTR: from the left");
+  assert.match(x(rtl), /translateX\([\d.]+px/, "RTL: from the right");
+  assert.match(E.keyframesCss({ names: ["slideInStart"] }), /\.m-anim-slideInStart:dir\(rtl\) \{ animation-name: m-slideInEnd; \}/);
+  box.remove(); ltr.remove();
+});
+
 test("defineMotion and defineDriver extend the engine", () => {
   E.defineMotion({
     easings: { snappy: "cubic-bezier(.2,.9,.1,1)" },
@@ -306,4 +324,23 @@ test("frameMonitor counts frames and dropped frames on the clock", () => {
   E.step(16); E.step(16);
   assert.ok(m.frames() >= 2);
   m.stop();
+});
+
+test("viewTransition: an error in the update rejects, with and without View Transitions", async () => {
+  E.manualClock(false);
+  const boom = () => { throw new Error("boom"); };
+  await assert.rejects(E.viewTransition(boom), /boom/, "no View Transitions");
+  let used = 0;
+  document.startViewTransition = (cb) => {
+    used++;
+    const done = (async () => cb())();
+    return { ready: done, updateCallbackDone: done, finished: done };
+  };
+  try {
+    await assert.rejects(E.viewTransition(boom), /boom/, "inside a View Transition");
+    let ran = 0;
+    await E.viewTransition(() => { ran++; });
+    assert.equal(ran, 1);
+    assert.equal(used, 2, "the View Transition path ran");
+  } finally { delete document.startViewTransition; E.manualClock(true); }
 });

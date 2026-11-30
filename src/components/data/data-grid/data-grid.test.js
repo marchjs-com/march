@@ -54,6 +54,9 @@ test("data group: nested groups, aggregates, collapsed groups hide their rows", 
   const heads = out.filter((x) => x.kind === "group");
   assert.deepEqual(heads.map((g) => [g.id, g.count, g.aggregates.amount, g.open]), [["North", 2, 6, true], ["South", 2, 8, false], ["East", 2, 10, true], ["West", 2, 12, true]]);
   assert.equal(out.length, 4 + 6);
+  const named = groupRows(rows, [{ key: "region", value: (r) => r.region, label: (v) => `Region ${v}` }]).filter((x) => x.kind === "group");
+  assert.equal(named[0].label, "Region North", "a level's label names its headers");
+  assert.equal(heads[0].label, "North", "no label: the value");
 });
 
 test("DataGrid: 100k rows render only the window; sort, group, keyboard cursor, selection, edit", async () => {
@@ -141,5 +144,19 @@ test("DataGrid: own texts, single tools off, no column menu, empty state off or 
   assert.equal(c.querySelector(".m-dg-toolbar, .m-dg-empty"), null);
   assert.ok(d.querySelector(".m-dg-empty .own-empty"));
   assert.equal(e.querySelector(".m-dg-empty").textContent, "No orders");
+  m.dispose();
+});
+
+test("DataGrid: columns and rows given by getters stay live (labels, aggregates, row count)", () => {
+  const cols = signal([{ key: "name", label: "Name" }]), list = signal(big.slice(0, 3));
+  const m = mount(() => h(DataGrid, { get rows() { return list(); }, rowKey: "id", height: 300, get columns() { return cols(); } }));
+  const grid = m.el.querySelector("[role=grid]");
+  assert.equal(grid.getAttribute("aria-colcount"), "1");
+  cols.set([{ key: "name", label: "Title" }, { key: "amount", label: "Amount", type: "number", aggregate: "sum" }]);
+  assert.equal(grid.getAttribute("aria-colcount"), "2");
+  assert.match(m.el.querySelector(".m-dg-head").textContent, /Title/);
+  assert.match(m.el.querySelector(".m-dg-foot")?.textContent ?? "", /6/, "the new column's sum (1 + 2 + 3) in the footer");
+  list.set(big.slice(0, 5));
+  assert.equal(grid.getAttribute("aria-rowcount"), "6");
   m.dispose();
 });

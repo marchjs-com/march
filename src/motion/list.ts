@@ -39,7 +39,10 @@ export interface ListOptions {
 type Box = { x: number; y: number; w: number; h: number };
 const rtlOf = (el: Element): boolean => (el.closest?.("[dir]")?.getAttribute("dir") ?? globalThis.document?.documentElement?.getAttribute("dir")) === "rtl";
 
-/** Animate the children of `container` as they are added, removed and reordered. Returns a function that stops. */
+/**
+ * Animate the children of `container` as they are added, removed and reordered: new ones come in, removed ones leave
+ * through a ghost copy, the others glide to their new place. Returns a function that stops watching.
+ */
 export function animateList(container: HTMLElement, o: ListOptions = {}): () => void {
   // no DOM observer (server rendering, an old test DOM): nothing to watch
   if (typeof MutationObserver !== "function") return () => undefined;

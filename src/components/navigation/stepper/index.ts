@@ -51,7 +51,10 @@ export interface StepperProps {
   class?: ClassProp;
 }
 
-/** `<Stepper steps={[{ title: "Cart" }, …]} current={$i} onSelect={(i) => $i = i} panels={[<Cart/>, <Address/>, <Pay/>]} />` */
+/**
+ * Steps plus the content of the current step, Back / Next buttons and motion: a highlight that stretches from the old
+ * step to the new one and panels that slide in from the direction of travel. The current step is yours (`current`).
+ */
 export function Stepper(props: StepperProps): Element {
   const cur = (): number => val(props.current);
   const vertical = (): boolean => !!val(props.vertical);

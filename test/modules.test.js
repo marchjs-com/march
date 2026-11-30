@@ -5,7 +5,7 @@ installDom({ url: "http://localhost/" });
 const { signal, h, render, effect, createRoot } = await import("../src/index.ts");
 const R = await import("../src/router/index.ts");
 const D = await import("../src/data/index.ts");
-const { schema } = await import("../src/schema/index.ts");
+const { schema, fieldType } = await import("../src/schema/index.ts");
 const A = await import("../src/access/index.ts");
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -127,6 +127,64 @@ test("mutation: invalidates queries, optimistic undo on error", async () => {
   assert.equal(fail.error().message, "x");
 });
 
+test("query: cached data no mounted query uses expires after cacheTime", async () => {
+  D.configure({ cacheTime: 80 });
+  let n = 0, q;
+  const fetcher = async () => ++n;
+  const stop = createRoot((dispose) => { q = D.query(fetcher, { key: "ct" }); return dispose; });
+  await tick(2);
+  assert.equal(q(), 1);
+  stop();
+  createRoot(() => { q = D.query(fetcher, { key: "ct" }); });
+  assert.equal(q(), 1, "within cacheTime: shown from the cache at once");
+  await tick(2);
+  assert.equal(q(), 2);
+  q = null;
+  await tick(120);
+  createRoot(() => { q = D.query(fetcher, { key: "ct" }); });
+  assert.equal(q(), 2, "a mounted query still uses the key: kept");
+  const unused = createRoot((dispose) => { D.query(fetcher, { key: "gone" }); return dispose; });
+  await tick(2);
+  unused();
+  await tick(120);
+  createRoot(() => { q = D.query(fetcher, { key: "gone" }); });
+  assert.equal(q(), undefined, "older than cacheTime and unused: dropped");
+  assert.equal(q.loading(), true);
+  D.configure({ cacheTime: 5 * 60_000 });
+});
+
+test("query: a new key drops the old key's data unless keep is set", async () => {
+  const id = signal(1);
+  let q, k;
+  createRoot(() => {
+    q = D.query(async () => { await tick(1); return `u${id.peek()}`; }, { key: () => ["kd", id()] });
+    k = D.query(async () => { await tick(1); return `u${id.peek()}`; }, { key: () => ["kk", id()], keep: true });
+  });
+  await tick(15);
+  assert.equal(q(), "u1");
+  id.set(2);
+  assert.equal(q(), undefined, "another user's data is not shown while the new one loads");
+  assert.equal(q.loading(), true);
+  assert.equal(k(), "u1", "keep: the old data stays (refreshing)");
+  assert.equal(k.refreshing(), true);
+  await tick(15);
+  assert.equal(q(), "u2"); assert.equal(k(), "u2");
+});
+
+test("mutation: pending while any call runs; a throwing onSuccess does not undo a saved change", async () => {
+  const slow = D.mutation(async (ms) => { await tick(ms); return ms; });
+  const a = slow(5), b = slow(30);
+  assert.equal(slow.pending(), true);
+  await a;
+  assert.equal(slow.pending(), true, "the second call still runs");
+  await b;
+  assert.equal(slow.pending(), false);
+  let undone = 0;
+  const save = D.mutation(async () => "ok", { optimistic: () => () => { undone++; }, onSuccess: () => { throw new Error("after"); } });
+  await assert.rejects(save(), /after/);
+  assert.equal(undone, 0, "the write succeeded: the optimistic change stays");
+});
+
 test("schema: validate, coerce, defaults, columns, conditional fields", () => {
   const S = schema({
     title: { type: "text", required: true, max: 5 },
@@ -146,6 +204,10 @@ test("schema: validate, coerce, defaults, columns, conditional fields", () => {
   assert.deepEqual(cols.find((c) => c.key === "price").format, ["money", "EUR"]);
   assert.equal(cols.find((c) => c.key === "status").filter, "select");
   assert.equal(S.pick("title").fields.length, 1);
+  // a field type marked hidden (password, hidden, or a custom one) gets no column
+  fieldType("apiSecret", { hidden: true });
+  const keys = schema({ name: "text", pw: "password", id: "hidden", token: "apiSecret" }).columns().map((c) => c.key);
+  assert.deepEqual(keys, ["name"]);
   assert.throws(() => schema({ x: "nope" }), /unknown field type/);
 });
 

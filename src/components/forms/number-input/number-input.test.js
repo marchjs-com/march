@@ -65,3 +65,23 @@ test("NumberInput: class reaches the input without a prefix / suffix, the wrappe
   assert.ok(!b.el.querySelector("input").className.includes("mine"));
   b.dispose();
 });
+
+test("PercentInput: blur keeps the fraction, arrows step one percent (rounding in stored units)", () => {
+  const p = signal(0.125);
+  const pm = mount(() => h(PercentInput, { "bind:value": p, locale: "en" }));
+  const pi = pm.el.querySelector("input");
+  pi.focus(); pi.blur();
+  assert.equal(p(), 0.125);
+  p.set(0.5);
+  key(pi, "ArrowUp");
+  assert.equal(p(), 0.51);
+});
+
+test("MoneyInput: keeps the caller's minDecimals, prefix and suffix", () => {
+  const a = mount(() => h(MoneyInput, { value: 3, currency: "USD", locale: "en", minDecimals: 0 }));
+  assert.equal(a.el.querySelector("input").value, "3");
+  const b = mount(() => h(MoneyInput, { value: 3, currency: "USD", locale: "en", prefix: "US$" }));
+  assert.equal(b.el.querySelector(".m-affix-prefix").textContent, "US$");
+  const c = mount(() => h(MoneyInput, { value: 3, currency: "USD", locale: "en", suffix: "net" }));
+  assert.equal(c.el.querySelector(".m-affix-suffix").textContent, "net");
+});

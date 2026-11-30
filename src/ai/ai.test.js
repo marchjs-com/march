@@ -57,8 +57,9 @@ test("errors: auth, rate, network, abort, no key", async () => {
   globalThis.fetch = async () => { throw new TypeError("Failed to fetch"); };
   await assert.rejects(chat({ provider: "groq", key: "k", model: "m", messages: [] }), (e) => e.code === "network" && /connect-src/.test(e.message));
   globalThis.fetch = async () => { const e = new Error("x"); e.name = "AbortError"; throw e; };
-  await assert.rejects(chat({ provider: "groq", key: "k", model: "m", messages: [] }), (e) => e.code === "abort");
-  await assert.rejects(chat({ provider: "groq", key: "", model: "m", messages: [] }), (e) => e.code === "auth");
+  await assert.rejects(chat({ provider: "groq", key: "k", model: "m", messages: [] }), (e) => e.code === "abort" && e.message === "Stopped");
+  // the messages are English at the source (translated by the i18n tag)
+  await assert.rejects(chat({ provider: "groq", key: "", model: "m", messages: [] }), (e) => e.code === "auth" && /: no API key$/.test(e.message));
 });
 
 test("models: chat models only; key hints and masks", async () => {

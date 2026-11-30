@@ -1,4 +1,4 @@
-// Odometer (march/ui): a counter drawn as a row of number drums, as in a car's mileage counter, a water meter or a
+// Odometer (march/data): a counter drawn as a row of number drums, as in a car's mileage counter, a water meter or a
 // flip clock. It is CountRoll (the one rolling number) with the drum frame around it: a fixed count of integer drums
 // (leading zeros, it rolls over past the last one), fraction drums (the classic red one), a unit and three looks.
 //   <Odometer value={$km} digits={6} decimals={1} unit="km" />
@@ -27,7 +27,7 @@ export interface OdometerProps {
   variant?: MaybeFn<OdometerVariant | undefined>;
   /** Size: "sm", "md" (default), "lg", or the digit height in px. @tr Boyut: "sm", "md" (varsayılan), "lg" ya da px cinsinden rakam yüksekliği. */
   size?: MaybeFn<"sm" | "md" | "lg" | number | undefined>;
-  /** Theme color token of the lit digits ("digital") and the fraction drums. Default: the accent (the fraction drums stay red). @tr Işıklı rakamların ("digital") ve kesir çarklarının tema renk belirteci. Varsayılan: vurgu rengi (kesir çarkları kırmızı kalır). */
+  /** Theme color token of the lit digits of the "digital" look. Default: the accent. The fraction drums take it too (red without it). @tr "digital" görünümün ışıklı rakamlarının tema renk belirteci. Varsayılan: vurgu rengi. Kesir çarkları da onu alır (yoksa kırmızı). */
   color?: ColorToken | undefined;
   /** The drum frame (bezel); false: the bare drums. Default true. @tr Çark çerçevesi; false: çıplak çarklar. Varsayılan true. */
   frame?: MaybeFn<boolean | undefined>;
@@ -46,7 +46,8 @@ export interface OdometerProps {
 const DURATION: Record<OdometerVariant, number> = { mechanical: 600, digital: 260, flip: 420 };
 const count = (x: unknown, d: number, hi: number): number => { const n = Math.floor(Number(x)); return Number.isFinite(n) ? clamp(n, 0, hi) : d; };
 
-/** The locale's decimal mark ("." or ","). */
+/** The decimal mark of a language ("." or ","), read from Intl; default the page's language. For building number text
+ *  yourself, such as Odometer's drum text: `decimalMark("tr")` → ",". */
 export function decimalMark(lang = locale()): string {
   try { return new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? "."; } catch { return "."; }
 }
@@ -63,7 +64,9 @@ export function drumText(n: number, digits: number, decimals: number, mark = "."
   return decimals ? `${int}${mark}${String(scaled % p).padStart(decimals, "0")}` : int;
 }
 
-/** `<Odometer value={$km} digits={6} decimals={1} unit="km" />` */
+/** A number on rolling drums, like a mileage counter: zero-padded integer drums that roll over, red fraction drums,
+ *  a unit and mechanical, digital or flip looks; only changed drums roll.
+ *  `<Odometer value={$km} decimals={1} unit="km" />` */
 export function Odometer(props: OdometerProps): Element {
   const digits = (): number => count(val(props.digits), 6, 15);
   const decimals = (): number => count(val(props.decimals), 0, 6);

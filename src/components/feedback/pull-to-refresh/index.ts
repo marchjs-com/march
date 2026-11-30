@@ -44,7 +44,11 @@ export interface PullToRefreshProps {
 }
 
 
-/** `<PullToRefresh onRefresh={() => load()}>…long list…</PullToRefresh>` — the element itself is the scroll area. */
+/**
+ * A scroll area that runs `onRefresh` when its top is pulled down past a threshold (touch, pen or mouse); the
+ * indicator spins until the returned promise settles, and a Refresh button on focus serves the keyboard. The element
+ * itself scrolls, so give it a height. `<PullToRefresh onRefresh={() => feed.refetch()}>…</PullToRefresh>`
+ */
 export function PullToRefresh(props: PullToRefreshProps): Element {
   const threshold = Math.max(24, props.threshold ?? 72);
   const phase = signal<PullPhase>("idle");

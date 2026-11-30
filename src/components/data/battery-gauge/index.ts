@@ -1,4 +1,4 @@
-// BatteryGauge (march/ui): a battery's charge as the familiar battery shape: a body with a terminal cap, a fill (or lit
+// BatteryGauge (march/data): a battery's charge as the familiar battery shape: a body with a terminal cap, a fill (or lit
 // segments) that springs to the level, a bolt while charging, colours that turn amber when low and red when critical,
 // and a rolling percentage inside or beside it. Horizontal or vertical; the fill starts at the inline start (RTL too).
 //   <BatteryGauge value={$battery} charging={$plugged} />   <BatteryGauge value={18} variant="segments" segments={5} />
@@ -56,9 +56,11 @@ export interface BatteryGaugeProps {
 const FILL = { spring: { stiffness: 140, damping: 22 } };
 const STATE_COLOR: Record<BatteryState, ColorToken> = { ok: "success", low: "warning", critical: "danger" };
 
-/** `<BatteryGauge value={$battery} charging={$plugged} />` */
+/** A charge level in a battery shape: a fill or cells that spring to the level, amber when low and red when critical,
+ *  a bolt while charging and a rolling percentage; the meter says the state in words.
+ *  `<BatteryGauge value={$level} charging={$plugged} />` */
 export function BatteryGauge(props: BatteryGaugeProps): Element {
-  const p = props.parts ?? {};
+  const p = (): BatteryParts => val(props.parts) ?? {};
   const value = computed(() => clamp(Number(val(props.value) ?? 0) || 0, 0, 100));
   const charging = computed(() => !!val(props.charging));
   const state = computed((): BatteryState => {
@@ -79,7 +81,7 @@ export function BatteryGauge(props: BatteryGaugeProps): Element {
   const pct = (v: number): string => new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 0 }).format(v / 100);
   const readout = (where: "inside" | "outside"): unknown => () => {
     const r = val(props.readout) ?? "inside";
-    return r === where && p.readout !== false
+    return r === where && p().readout !== false
       ? h("span", { class: cx("m-battery-readout", `is-${where}`), "aria-hidden": "true" }, h(CountRoll, { value: () => Math.round(value()), formatter: pct, roll: () => !still(props.motion), duration: 240 }))
       : null;
   };
@@ -89,7 +91,7 @@ export function BatteryGauge(props: BatteryGaugeProps): Element {
       ? h("div", { class: "m-battery-cells" }, Array.from({ length: segs() }, (_, i) =>
         h("span", { class: "m-battery-cell", style: () => ({ "--m-battery-cell": String(clamp(level() * segs() - i, 0, 1)) }) })))
       : h("div", { class: "m-battery-fill" })),
-    () => (charging() && p.bolt !== false && props.chargeIcon !== false ? icon(props.chargeIcon ?? zap, "m-battery-bolt") : null),
+    () => (charging() && p().bolt !== false && props.chargeIcon !== false ? icon(props.chargeIcon ?? zap, "m-battery-bolt") : null),
     readout("inside"));
 
   const spoken = (): string => {
@@ -97,9 +99,9 @@ export function BatteryGauge(props: BatteryGaugeProps): Element {
     return [pct(value()), charging() ? t`charging` : "", s === "critical" ? t`critical` : s === "low" ? t`low` : ""].filter(Boolean).join(", ");
   };
   return h("div", {
-    class: () => cx("m-battery", vertical() ? "is-vertical" : "is-horizontal", `is-${state()}`, charging() && "is-charging", segs() && "is-segments", p.frame === false && "m-battery-bare", val(props.class)),
+    class: () => cx("m-battery", vertical() ? "is-vertical" : "is-horizontal", `is-${state()}`, charging() && "is-charging", segs() && "is-segments", p().frame === false && "m-battery-bare", val(props.class)),
     role: "meter", "aria-label": () => val(props.label) ?? t`Battery`,
     "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": () => Math.round(value()), "aria-valuetext": spoken,
     style: () => ({ "--m-battery-w": `${Number(val(props.size)) || 96}px`, "--m-battery-level": String(Math.round(level() * 1000) / 1000), "--m-battery-fill": fill() }),
-  }, h("div", { class: "m-battery-case" }, body, p.cap === false ? null : h("span", { class: "m-battery-cap", "aria-hidden": "true" })), readout("outside")) as HTMLElement;
+  }, h("div", { class: "m-battery-case" }, body, () => (p().cap === false ? null : h("span", { class: "m-battery-cap", "aria-hidden": "true" }))), readout("outside")) as HTMLElement;
 }

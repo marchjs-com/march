@@ -21,6 +21,15 @@ test("Overlay: an effect layer is decorative and inert; front and physical sides
   assert.equal(typeof quietMedia(), "boolean");
 });
 
+test("Overlay: an image with a meaningful alt stays readable (not inert, not hidden)", () => {
+  const el = mount(() => h("div", null, h(Overlay, { src: "/map.png", alt: "Route map" }), h(Overlay, { src: "/bg.png" })));
+  const [a, b] = el.querySelectorAll(".m-ov");
+  assert.equal(a.getAttribute("aria-hidden"), null);
+  assert.equal(a.hasAttribute("inert"), false);
+  assert.equal(b.getAttribute("aria-hidden"), "true");
+  assert.equal(b.hasAttribute("inert"), true);
+});
+
 test("Overlay: a live front / opacity prop restacks and refades the layer", async () => {
   const { signal, reactive } = await import("../../../index.ts");
   const front = signal(false), opacity = signal(1);

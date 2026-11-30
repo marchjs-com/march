@@ -38,8 +38,8 @@ export interface MediaProps {
 }
 
 /**
- * `<Media src kind alt poster controls autoplay loop muted size class />` (size: "sm" thumbnail, "md"). Video and audio show controls unless
- * `controls={false}`. When the element fails to load, `fallback` (default "Could not load media") is shown instead.
+ * Shows one media file as an image, video or audio element (the kind can be guessed from the extension), with native
+ * player controls, and a message instead when it fails to load or has no `src`. `<Media src={url} kind="auto" />`
  */
 export function Media(props: MediaProps): () => unknown {
   const failed = signal(false);
@@ -52,14 +52,14 @@ export function Media(props: MediaProps): () => unknown {
     const el = kind === "video"
       ? h("video", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, muted: !!props.muted, playsinline: true, poster: val(props.poster) ?? null, preload: "metadata" })
       : kind === "audio"
-        ? h("audio", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, preload: "auto" })
+        ? h("audio", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, muted: !!props.muted, preload: "auto" })
         : h("img", { ...common, alt: val(props.alt) ?? "", loading: "lazy", decoding: "async" });
     return h("div", { class: "m-media-wrap" }, () => (failed() ? h("p", { class: "m-media-fallback", role: "status" }, val(props.fallback) ?? t`Could not load media`) : el));
   };
 }
 
 export interface OpenMediaOptions { title?: string; kind?: MediaKind | "auto"; alt?: string; poster?: string | undefined; size?: DialogSize; autoplay?: boolean; /** Shown when loading fails (text or a node). */ fallback?: unknown }
-/** Open media in a dialog. Options: `title`, `kind` ("auto" by default), `alt`, `poster`, `size` ("lg"), `autoplay`, `fallback`. */
+/** Opens an image, video or audio file in a modal preview dialog; the promise settles when the dialog closes. */
 export function openMedia(src: string, o: OpenMediaOptions = {}): Promise<unknown> {
   return openDialog(() => h(Media, { src, kind: o.kind ?? "auto", alt: o.alt, poster: o.poster, autoplay: o.autoplay, fallback: o.fallback }), { title: o.title ?? t`Preview`, size: o.size ?? "lg" });
 }

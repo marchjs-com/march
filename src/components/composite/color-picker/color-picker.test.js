@@ -8,6 +8,18 @@ locale.set("en");
 const C = await import("./color.ts");
 const { ColorPicker } = await import("./index.ts");
 
+test("color math: CSS color names through the browser's canvas (first, before anything caches the probe)", () => {
+  const make = document.createElement.bind(document);
+  const NAMES = { red: "#ff0000", rebeccapurple: "#663399" };
+  document.createElement = (tag) => tag !== "canvas" ? make(tag) : { getContext: () => { let v = "#000000"; return { get fillStyle() { return v; }, set fillStyle(x) { const n = String(x).toLowerCase(); if (n[0] === "#") v = n; else if (NAMES[n]) v = NAMES[n]; } }; } };
+  try {
+    assert.equal(C.format(C.parse("red")), "#ff0000");
+    assert.equal(C.format(C.parse("RebeccaPurple")), "#663399");
+    assert.equal(C.parse("primary"), null, "not a name");
+    assert.equal(C.parse("currentcolor"), null, "currentColor has no value of its own");
+  } finally { document.createElement = make; }
+});
+
 test("color math: parse any CSS color, HSV round trip, formats, contrast", () => {
   const near = (a, b) => Math.abs(a - b) < 1;
   const o = C.parse("#F2801F");

@@ -165,3 +165,82 @@ test("Layout: its own texts and parts — labels, skip link off, aside button of
   q.dispose();
   if (desc) Object.defineProperty(nav, "onLine", desc); else delete nav.onLine;
 });
+
+test("Layout API: unnamed features never stop each other; a function in a config is not changed", () => {
+  let api, stopped = 0;
+  const m = mount(() => h(Layout, { features: [] }, () => { api = useLayout(); return "x"; }));
+  const off1 = api.use(() => () => {});
+  api.use(() => () => { stopped++; });
+  off1();
+  api.use(() => () => {});
+  assert.equal(stopped, 0, "the second unnamed feature keeps running");
+  assert.equal(api.features().length, 2);
+  m.dispose();
+  const mine = () => {};
+  L.resolveFeatures(undefined, { mine });
+  assert.equal(mine.featureName, undefined);
+});
+
+test("Page: features={{ name: false }} turns a layout feature off while the page is shown", async () => {
+  const { Page } = await import("../../../ui/layout.ts");
+  let runs = 0, stops = 0;
+  defineLayoutFeature("pageOff", () => () => { runs++; return () => { stops++; }; });
+  const show = signal(true);
+  let api;
+  const Base = defineLayout({ features: { pageOff: true } });
+  const m = mount(() => h(Base, {}, () => { api = useLayout(); return show() ? h(Page, { title: "P", features: { pageOff: false } }, "b") : "none"; }));
+  assert.ok(!api.features().includes("pageOff"));
+  assert.equal(stops, 1);
+  show.set(false);
+  assert.ok(api.features().includes("pageOff"), "back on when the page leaves");
+  assert.equal(runs, 2);
+  m.dispose();
+});
+
+test("Layout: a slot not given at render can be set later; without regions there is no main to focus", async () => {
+  const show = signal(false);
+  let api;
+  const Part = () => { useLayout().set("aside", "FILTERS"); return "part"; };
+  const m = mount(() => h(Layout, { features: [], header: "H" }, () => { api = useLayout(); return show() ? h(Part, {}) : "none"; }));
+  assert.equal(m.host.querySelector(".m-layout-aside"), null);
+  assert.equal(api.region("aside"), null);
+  show.set(true);
+  assert.equal(m.host.querySelector(".m-layout-aside")?.textContent, "FILTERS");
+  assert.match(m.host.querySelector(".m-shell").getAttribute("class"), /m-layout-has-aside/);
+  show.set(false);
+  assert.equal(m.host.querySelector(".m-layout-aside"), null);
+  m.dispose();
+  const bare = mount(() => h(Layout, { features: [] }, () => { api = useLayout(); return "x"; }));
+  assert.equal(api.region("main"), null);
+  bare.dispose();
+});
+
+test("Layout features: autoHideHeader follows the page scroll only; reading progress has a value", async () => {
+  const { autoHideHeaderFeature: autoHide, readingProgressFeature: readingProgress } = L;
+  const m = mount(() => h(Layout, { features: [autoHide({ after: 10 }), readingProgress()], header: "H" }, h("div", { class: "box" }, "x")));
+  const box = m.host.querySelector(".box");
+  box.scrollTop = 500;
+  box.dispatchEvent(new Event("scroll"));
+  assert.equal(m.host.querySelector(".m-shell-header").hasAttribute("data-hidden"), false, "an inner box scrolled");
+  const pb = await until(() => document.querySelector(".m-reading-progress [role=progressbar]"));
+  assert.ok(await until(() => pb.getAttribute("aria-valuenow") != null), "role=progressbar carries its value");
+  m.dispose();
+});
+
+test("Layout features: a failing feedback onSubmit is told with a toast, not an unhandled rejection", async () => {
+  const unhandled = [];
+  const onRej = (e) => unhandled.push(e);
+  process.on("unhandledRejection", onRej);
+  const m = mount(() => h(Layout, { features: [L.feedbackFeature({ label: "Send", corner: "top-start", onSubmit: () => { throw new Error("down"); } })] }, "x"));
+  const btn = await until(() => [...cornerControls("top-start").querySelectorAll("button.m-layout-feedback")].find((b) => b.textContent === "Send"));
+  btn.click();
+  const field = await until(() => document.querySelector(".m-dialog textarea"));
+  field.value = "hello";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  document.querySelector(".m-dialog [data-ok]").click();
+  assert.ok(await until(() => [...document.querySelectorAll(".m-toast")].some((x) => /could not be sent/.test(x.textContent))));
+  await new Promise((r) => setTimeout(r, 10));
+  process.off("unhandledRejection", onRej);
+  assert.equal(unhandled.length, 0);
+  m.dispose();
+});

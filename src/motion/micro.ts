@@ -59,7 +59,7 @@ export interface HoverParallaxOptions {
   glare: boolean;
 }
 
-/** Action: children marked `data-depth="0.2…1"` shift with the pointer (deeper ones more); the container may tilt. `hold` keeps the pose when the pointer leaves, `layerTilt` turns every layer too, `glare` writes the pointer's place inside each layer. */
+/** Action: gives a container depth under the pointer. Children marked `data-depth` shift with the pointer (a larger depth moves more) and spring back when it leaves; options: `depth`, `selector`, `tilt`, `layerTilt`, `hold`, `glare`. */
 export function hoverParallax(el: Element, raw?: unknown): () => void {
   const o = obj<HoverParallaxOptions>(raw);
   const depth = o.depth ?? 14, tiltDeg = o.tilt ?? 0, layerTilt = o.layerTilt ?? 0, hold = !!o.hold, sel = o.selector ?? "[data-depth]";
@@ -161,8 +161,10 @@ export function stateMorph(el: Element, state: ButtonState, o: StateMorphOptions
     const svg = globalThis.document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "m-state-icon");
     h.append(live, svg);
-    s = { width: h.style.getPropertyValue("width"), radius: h.style.getPropertyValue("border-radius"), live, icon: svg, spin: null, fx: [], state: "idle" };
+    const st: Saved = s = { width: h.style.getPropertyValue("width"), radius: h.style.getPropertyValue("border-radius"), live, icon: svg, spin: null, fx: [], state: "idle" };
     saved.set(h, s);
+    // aria-disabled does not stop clicks by itself: while loading, a click does nothing (no second submit)
+    listen(h, { click: (e: Event) => { if (st.state === "loading") { e.preventDefault(); e.stopImmediatePropagation(); } } }, { capture: true });
   }
   const prev = s.state;
   s.state = state;

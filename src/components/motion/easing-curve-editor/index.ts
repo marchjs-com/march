@@ -1,4 +1,4 @@
-// EasingCurveEditor (march/ui): edit a cubic-bezier easing and see it move. Folder: src/components/composite/easing-curve-editor/.
+// EasingCurveEditor (march/ui): edit a cubic-bezier easing and see it move. Folder: src/components/motion/easing-curve-editor/.
 //   <EasingCurveEditor bind:value={$ease} name="hadi-pop" />   value: "cubic-bezier(.34, 1.56, .64, 1)"
 // Two handles on the curve (drag, or arrows on a focused handle), the motion engine's named curves as presets, a live
 // preview on the engine clock (global speed, Stop all and reduced motion apply) and, with `name`, the curve registered
@@ -27,7 +27,10 @@ messages("tr", tr);
 export type Bezier = [number, number, number, number];
 export interface EasingPreset { name: string; label?: string; value: Bezier }
 
-/** The engine's named cubic-bezier curves (registered in motion/engine/ease.ts). */
+/**
+ * The motion engine's named cubic-bezier curves (linear, ease, in, out, in-out, expo, easeOutQuart, back) as
+ * `{ name, value: [x1, y1, x2, y2] }`: EasingCurveEditor's default presets and a base for your own preset list.
+ */
 export const EASING_PRESETS: readonly EasingPreset[] = [
   { name: "linear", value: [0, 0, 1, 1] }, { name: "ease", value: [0.25, 0.1, 0.25, 1] }, { name: "in", value: [0.32, 0, 0.67, 0] },
   { name: "out", value: [0.33, 1, 0.68, 1] }, { name: "in-out", value: [0.65, 0, 0.35, 1] }, { name: "expo", value: [0.16, 1, 0.3, 1] },
@@ -36,15 +39,27 @@ export const EASING_PRESETS: readonly EasingPreset[] = [
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 const num = (n: number): string => String(r3(n)).replace(/^(-?)0\./, "$1.");
-/** "cubic-bezier(.34, 1.56, .64, 1)" */
+/**
+ * Writes the four numbers of a cubic-bezier easing as compact CSS (three decimals, no leading zero), the format
+ * EasingCurveEditor writes: `bezierCss([0.25, 0.1, 0.25, 1])` → `"cubic-bezier(.25, .1, .25, 1)"`.
+ */
 export const bezierCss = (b: Bezier): string => `cubic-bezier(${b.map(num).join(", ")})`;
-/** Parse cubic-bezier(…) or an engine easing name with a cubic-bezier CSS form; null otherwise. */
+/**
+ * Reads `cubic-bezier(…)` or a motion-engine easing name whose CSS form is a cubic-bezier into `[x1, y1, x2, y2]`
+ * (x clamped to 0–1); null for other forms such as `steps()` or `spring()`. A name the engine does not know resolves
+ * to its fallback curve ("out").
+ */
 export function parseBezier(v: string): Bezier | null {
-  const m = /^cubic-bezier\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/.exec(String(v ?? "").trim());
+  const m = /^cubic-bezier\(\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*\)$/.exec(String(v ?? "").trim());
   if (m) return [clamp(+m[1]!, 0, 1), +m[2]!, clamp(+m[3]!, 0, 1), +m[4]!];
+  // a malformed cubic-bezier (the engine would read numbers out of "1.2.3")
+  if (/^cubic-bezier\(/.test(String(v ?? "").trim())) return null;
   const p = EASING_PRESETS.find((x) => x.name === v);
   if (p) return [...p.value] as Bezier;
-  const css = ease(v)?.css;
+  // an unknown name: the engine falls back, so two fallbacks give two different curves
+  const e = ease(v);
+  if (e !== ease(v, "linear")) return null;
+  const css = e.css;
   return css && css !== v && /^cubic-bezier/.test(css) ? parseBezier(css) : css === "linear" ? [0, 0, 1, 1] : null;
 }
 
@@ -95,7 +110,10 @@ const rangeOf = (b: Bezier): { lo: number; hi: number } => ({ lo: Math.min(0, b[
 const dot = (cls: string, x: () => number, y: () => number, extra: Record<string, unknown> = {}): Element =>
   h("line", { class: cls, x1: x, y1: y, x2: x, y2: y, ...extra });
 
-/** Cubic-bezier easing editor: `<EasingCurveEditor bind:value={$easing} />`. */
+/**
+ * Edits a cubic-bezier easing by dragging two handles, with presets, number fields and a live preview on the motion
+ * engine clock; with `name` the curve is registered in the engine: `<EasingCurveEditor bind:value={$easing} />`.
+ */
 export function EasingCurveEditor(props: EasingCurveEditorProps): unknown {
   const [get, set] = model(props, "cubic-bezier(.34, 1.56, .64, 1)");
   const id = uid("m-ec");

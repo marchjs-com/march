@@ -58,3 +58,15 @@ test("Segmented: indicator=\"slide\" adds one decorative thumb that follows the 
   assert.equal(v(), "b");
   assert.match(thumb.getAttribute("class"), /is-on/);
 });
+
+test("Segmented: name puts the value into a native form through a hidden input", () => {
+  const v = signal("week");
+  const { el } = mount(() => h(Segmented, { "bind:value": v, name: "range", options: "day, week" }));
+  const hidden = el.querySelector("input[type=hidden]");
+  assert.equal(hidden.getAttribute("name"), "range");
+  assert.equal(hidden.value, "week");
+  v.set("day");
+  assert.equal(hidden.value, "day");
+  const none = mount(() => h(Segmented, { options: "a, b" }));
+  assert.equal(none.el.querySelector("input"), null);
+});

@@ -6,7 +6,7 @@ import { frame, setStyle, reducedMotion } from "./env.ts";
 
 export interface InViewOptions { once?: boolean; threshold?: number; rootMargin?: string; enter?: (el: Element) => void; leave?: (el: Element) => void; className?: string }
 
-/** Action: calls `enter` (and sets `className`, default "is-visible") when the element scrolls into view. */
+/** Action: adds a class (`className`, default "is-visible") and calls `enter` when the element scrolls into view. Fires once by default; `once: false` keeps watching and calls `leave` when it goes out of view. */
 export function inView(el: Element, raw?: unknown): () => void {
   const o: InViewOptions = raw && typeof raw === "object" ? (raw as InViewOptions) : {};
   const cls = o.className ?? "is-visible";
@@ -65,13 +65,15 @@ export function scrollProgress(target?: Element | (() => Element | null)): () =>
 /** Action: move the element at `speed` × scroll (negative = opposite). transform only. */
 export function parallax(el: Element, raw?: unknown): () => void {
   const speed = typeof raw === "number" ? raw : 0.2;
-  let pending = false;
+  let pending = false, y = 0;
   const update = (): void => {
     pending = false;
-    if (reducedMotion()) { setStyle(el, { transform: null }); return; }
+    if (reducedMotion()) { y = 0; setStyle(el, { transform: null }); return; }
+    // the rect includes the offset applied last time: take it out, or the speed becomes speed / (1 + speed)
     const r = el.getBoundingClientRect();
-    const center = r.top + r.height / 2 - (globalThis.innerHeight ?? 0) / 2;
-    setStyle(el, { transform: `translate3d(0, ${(-center * speed).toFixed(1)}px, 0)` });
+    const center = r.top - y + r.height / 2 - (globalThis.innerHeight ?? 0) / 2;
+    y = +(-center * speed).toFixed(1);
+    setStyle(el, { transform: `translate3d(0, ${y}px, 0)` });
   };
   const on = (): void => { if (!pending) { pending = true; frame(update); } };
   globalThis.addEventListener?.("scroll", on, { passive: true });

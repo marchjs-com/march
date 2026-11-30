@@ -11,7 +11,7 @@
 // (read phase), only while something uses them (`use(el)`) and that element is on screen; under reduced motion they
 // update twice a second (a meter that stands still would say nothing). One AudioContext is shared by every source.
 import { signal, onCleanup, type Accessor } from "../core/reactive.ts";
-import { val, type MaybeFn, clamp } from "../core/util.ts";
+import { val, type MaybeFn, clamp, on } from "../core/util.ts";
 import { onFrame } from "../motion/engine/clock.ts";
 import { watchVisibility } from "../motion/engine/visibility.ts";
 import { reducedMotion } from "../motion/engine/prefs.ts";
@@ -80,8 +80,19 @@ export const isAudioSource = (x: unknown): x is AudioSource => !!x && typeof x =
 export function toAudioSource(source: AudioSourceLike, o?: AudioSourceOptions): AudioSource {
   if (isAudioSource(source)) return source;
   const s = audioSource(source, o);
-  onCleanup(() => s.stop());
+  // made here, so nobody else can start it: a real input starts on the page's first gesture (browsers keep audio
+  // suspended until one; a microphone asks for permission then), at once when the page already had one
+  const off = s.active.peek() ? null : afterGesture(() => void s.start());
+  onCleanup(() => { off?.(); s.stop(); });
   return s;
+}
+
+/** Run `fn` once the page has had a user gesture: now when it already had one, else on the first one. Returns the cancel. */
+function afterGesture(fn: () => void): () => void {
+  if ((globalThis.navigator as { userActivation?: { hasBeenActive?: boolean } } | undefined)?.userActivation?.hasBeenActive) { fn(); return () => {}; }
+  const offs = ["pointerup", "keydown"].map((type) => on(globalThis.document, type, () => { cancel(); fn(); }, true));
+  const cancel = (): void => { for (const f of offs) f(); };
+  return cancel;
 }
 
 let shared: AudioContext | null = null;

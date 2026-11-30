@@ -7,8 +7,6 @@ import { t } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { clamp, setStyle, type Handler } from "../../../core/util.ts";
 import { ResizeHandle } from "../resize-handle/index.ts";
-import type { ColorToken } from "../../../theme/colors.ts";
-import { withColor } from "../../../theme/colors.ts";
 
 export interface SplitterProps {
   /** The first pane (start or top). @tr İlk bölme (baş ya da üst). */
@@ -32,7 +30,8 @@ export interface SplitterProps {
   /** Extra class on the root. @tr Köke eklenen sınıf. */
   class?: ClassProp;
 }
-/** Two resizable panes (drag the handle, or the arrow keys / Home / End on it; Enter resets). */
+/** Two panes side by side or stacked that share the box by a fraction; the user drags the handle between them (or uses
+ *  the arrow keys / Home / End on it, Enter resets) and each pane keeps at least `min`. */
 export function Splitter(props: SplitterProps): Element {
   const vertical = props.orientation === "vertical";
   const min = props.min ?? 0.15, axis = vertical ? "block" : "inline";

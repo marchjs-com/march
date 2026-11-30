@@ -64,12 +64,16 @@ let loading: Promise<void> | null = null;
 /** The panel's sections (one module for every ThemeMenu), loaded once. */
 const loadPanel = (): Promise<void> => (loading ??= import("./panel.ts").then((m) => { panelModule.set(m); }));
 
-/** One menu for appearance, color theme and accent: `<ThemeMenu />` (or `<ThemeMenu themes={false} accents={["primary", "brand-blue"]} />`). */
+/**
+ * One top-bar menu for the whole look: light / dark / system, the color theme and the accent color, applied to the page at once (or, with
+ * `value` and `onChange`, a theme of its own). `<ThemeMenu />` or `<ThemeMenu themes={false} accents={["primary", "brand-blue"]} />`.
+ */
 export function ThemeMenu(props: ThemeMenuProps = {}): unknown {
   void loadPanel();
   // current: the trigger is the swatch and the name of the theme in use
   const look = (): "light" | "dark" | null => { const m = val(props.mode); return m === "light" || m === "dark" ? m : null; };
-  const own = props.onChange ? { value: (): string => val(props.value) ?? colorTheme(), onPick: props.onChange, mode: look, page: props.page } : undefined;
+  // value or onChange: the menu's own theme (value alone: shown, a pick only reaches onChange when there is one)
+  const own = props.onChange || props.value !== undefined ? { value: (): string => val(props.value) ?? colorTheme(), onPick: (id: string): void => { props.onChange?.(id); }, mode: look, page: props.page } : undefined;
   // "" (Page theme): the page's
   const current = (): string => (own ? own.value() || colorTheme() : colorTheme());
   const name = (): string => { if (own && !own.value()) return t`Page theme`; const id = current(); return t(colorThemes().find((x) => x.id === id)?.name ?? id); };

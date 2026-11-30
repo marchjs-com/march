@@ -15,7 +15,7 @@ export interface DateRange { from: IsoDate | null; to: IsoDate | null }
 /** A preset of DateRangePicker. */
 export interface RangePreset { id: string; label: string; range: DateRange }
 
-/** Built-in range presets relative to `today` (ISO). */
+/** The built-in periods of DateRangePicker (today, last 7 / 30 / 90 days, this month), each ending on `today` (ISO, default the current date); a start for your own preset list. */
 export function rangePresets(today: IsoDate = todayIso()): RangePreset[] {
   return [
     { id: "today", label: t`Today`, range: { from: today, to: today } },
@@ -48,8 +48,8 @@ export interface DateRangePickerProps extends ControlProps<DateRange | null>, Co
 }
 
 /**
- * Date range { from, to } with presets (today, 7/30/90 days, this month) and a custom from/to pair.
- * Props: presets (array like rangePresets() or false), today, min, max.
+ * Picks a period `{ from, to }` (ISO dates, either end may be null): a row of presets (today, last 7 / 30 / 90 days,
+ * this month) and a "Custom" pair of DatePickers that keep each other in order. For report filters and dashboards.
  */
 export function DateRangePicker(props: DateRangePickerProps): unknown {
   const [get, set] = model<DateRange | null>(props, null);
@@ -71,8 +71,8 @@ export function DateRangePicker(props: DateRangePickerProps): unknown {
       setValue: (id: string | null) => { if (id === "custom") { custom.set(true); return; } custom.set(false); set({ ...presets.peek().find((p) => p.id === id)!.range }); },
     }) : null),
     () => (active() === "custom" || !presets().length ? h("div", { class: "m-daterange-custom" },
-      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.from ?? t`From`), value: live(() => get()?.from ?? null), setValue: (v) => range("from", v), min: live(() => props.min), max: live(() => get()?.to ?? props.max), disabled: live(() => props.disabled), firstDay: props.firstDay }),
+      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.from ?? t`From`), value: live(() => get()?.from ?? null), setValue: (v) => range("from", v), min: live(() => props.min), max: live(() => get()?.to ?? props.max), disabled: live(() => props.disabled), readonly: live(() => props.readonly), firstDay: props.firstDay }),
       // live: the sign can change (or go) while the pair is shown
       () => (props.separator === false || props.separator === null ? null : h("span", { class: "m-daterange-sep", "aria-hidden": "true" }, ownPart(props.separator, () => "–"))),
-      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.to ?? t`To`), value: live(() => get()?.to ?? null), setValue: (v) => range("to", v), min: live(() => get()?.from ?? props.min), max: live(() => props.max), disabled: live(() => props.disabled), firstDay: props.firstDay })) : null));
+      h(DatePicker, { ...props.picker, "aria-label": live(() => props.labels?.to ?? t`To`), value: live(() => get()?.to ?? null), setValue: (v) => range("to", v), min: live(() => get()?.from ?? props.min), max: live(() => props.max), disabled: live(() => props.disabled), readonly: live(() => props.readonly), firstDay: props.firstDay })) : null));
 }

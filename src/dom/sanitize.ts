@@ -16,7 +16,7 @@ const DROP = new Set(["script", "style", "template", "noscript", "iframe", "obje
 /** Elements whose content is raw text up to their end tag. */
 const RAW = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "iframe", "noembed", "noframes", "plaintext"]);
 const VOID = new Set(["br", "hr", "img", "input", "meta", "link", "wbr", "col", "area", "base", "embed", "source", "track", "param"]);
-/** Block-level elements (normalizeBlocks keeps them at the top level). */
+/** Block-level tag names: what normalizeBlocks does not wrap in a <p> (containers such as div are flattened, a stray li gets a ul). */
 export const BLOCKS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "ul", "ol", "pre", "hr", "div", "li", "table", "section", "article", "header", "footer", "figure"]);
 
 const NAMED: Record<string, string> = {

@@ -80,7 +80,7 @@ export function parseArgs(words: readonly string[], args: readonly ArgSpec[] = [
   return out;
 }
 
-/** "deploy <env> [tag] [--force]" from a spec. */
+/** The usage line of a command from its spec, for help and error messages: `deploy <env> [tag] [--force] [--level=low|high]`. */
 export function usageOf(name: string, args: readonly ArgSpec[] = [], options: Record<string, OptionSpec> = {}): string {
   const a = args.map((x) => (x.required ? `<${x.name}${x.rest ? "…" : ""}>` : `[${x.name}${x.rest ? "…" : ""}]`));
   const o = Object.entries(options).map(([k, v]) => `[--${k}${v.type && v.type !== "boolean" ? `=${v.choices ? v.choices.join("|") : v.type}` : ""}]`);

@@ -29,7 +29,9 @@ const P = (name: string, width: number, height: number, dpr: number, radius: num
 const T = (name: string, width: number, height: number, dpr: number, radius: number): DeviceSpec => ({ name, width, height, dpr, radius, kind: "tablet", camera: "none" });
 const D = (name: string, width: number, height: number, dpr = 1): DeviceSpec => ({ name, width, height, dpr, radius: 10, kind: "desktop", camera: "none", touch: false });
 
-/** Devices by id (screen sizes in CSS pixels). */
+/** The built-in device catalog of DevicePreview and DevicePicker, keyed by id ("iphone-15", "pixel-8", "desktop-1920"):
+ *  about 35 phones, tablets, desktop screens and a kiosk, each with its CSS pixel size (portrait), pixel ratio, corner
+ *  radius and camera. */
 export const DEVICES: Record<string, DeviceSpec> = {
   "iphone-se": P("iPhone SE", 375, 667, 2, 0, "none"),
   "iphone-13-mini": P("iPhone 13 mini", 375, 812, 3, 44, "notch"),
@@ -71,11 +73,13 @@ for (const [id, d] of Object.entries(DEVICES)) d.id = id;
 
 const KEY = "march:devices";
 const read = (): DeviceSpec[] => { const v = load<unknown>(KEY, []); return Array.isArray(v) ? v as DeviceSpec[] : []; };
-/** Your own devices (saved in this browser's storage). */
+/** The user's own devices (`own: true`, ids "my-…"): a signal kept in this browser's localStorage, written by
+ *  addDevice and removeDevice and read by allDevices, deviceById and DevicePicker. */
 export const customDevices = signal<DeviceSpec[]>(read());
 const save = (list: DeviceSpec[]): void => { customDevices.set(list); store(KEY, list); };
 
-/** Save a device of your own; returns its id ("my-<name>"). */
+/** Save a device of your own in this browser so DevicePreview and DevicePicker can use it; returns its new id
+ *  ("my-<name>", with "-2", "-3"… when taken). Width and height are rounded and at least 120 px. */
 export function addDevice(d: DeviceSpec): string {
   const base = `my-${d.name.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, "-").replace(/^-|-$/g, "") || "cihaz"}`;
   let id = base, n = 2;
@@ -83,11 +87,13 @@ export function addDevice(d: DeviceSpec): string {
   save([...customDevices.peek(), { ...d, id, own: true, width: Math.max(120, Math.round(d.width)), height: Math.max(120, Math.round(d.height)) }]);
   return id;
 }
-/** Remove one of your devices. */
+/** Remove one of the user's own devices by id, from customDevices and from this browser's storage. Built-in devices
+ *  cannot be removed. */
 export function removeDevice(id: string): void { save(customDevices.peek().filter((x) => x.id !== id)); }
-/** Every device: the catalog, then yours. */
+/** Every device: the built-in catalog first, then the user's own devices (reads the customDevices signal, so it is
+ *  tracked inside JSX, computeds and effects). */
 export const allDevices = (): DeviceSpec[] => [...Object.values(DEVICES), ...customDevices()];
-/** A device by id (catalog or yours). */
+/** The device with this id, from the catalog or the user's own devices; undefined for an unknown or empty id. */
 export const deviceById = (id: string | null | undefined): DeviceSpec | undefined => (id ? DEVICES[id] ?? customDevices().find((x) => x.id === id) : undefined);
 /** Is it a touch screen? */
 export const isTouch = (d: DeviceSpec): boolean => d.touch ?? (d.kind === "phone" || d.kind === "tablet" || d.kind == null);

@@ -73,7 +73,8 @@ function panAxes(el: Element | null, stop: Element): { x: boolean; y: boolean } 
   return { x, y };
 }
 
-/** Make the mouse a finger on `surface` (see the module comment). */
+/** Turn the mouse into one to three fingers on `surface`: the code there gets real TouchEvents and touch
+ *  PointerEvents, drags scroll and fling, and play() performs a gesture. The finger engine of DevicePreview. */
 export function touchSim(o: TouchSimOptions): TouchSim {
   const doc = (o.surface as Document).nodeType === 9 ? (o.surface as Document) : (o.surface as HTMLElement).ownerDocument;
   const win = doc.defaultView as Window & typeof globalThis;

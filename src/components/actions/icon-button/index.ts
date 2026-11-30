@@ -39,8 +39,8 @@ export interface IconButtonProps {
   [attr: string]: unknown;
 }
 /**
- * Icon-only button. `label` is required (aria-label + tooltip title). `<IconButton icon="✕" label="Close" onClick={…}/>`
- * size: xs | sm | md | lg. variant: danger | solid | raised. `shape="round"`, `pressed` (toggle), `inverse` (on dark media), `href` (a link).
+ * A button that shows only an icon. `label` is required: it becomes the accessible name and the tooltip, so the control
+ * is never unnamed (a missing name throws). `<IconButton icon={x} label="Close" on:click={close} />`
  */
 export function IconButton(props: IconButtonProps): Element {
   if (props.label == null && props["aria-label"] == null) throw new Error("March: <IconButton> needs a label (accessible name).");

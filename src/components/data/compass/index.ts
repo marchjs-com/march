@@ -1,4 +1,4 @@
-// Compass (march/ui): a heading on a compass rose. Two ways to read it: the rose turns under a fixed lubber line (as
+// Compass (march/data): a heading on a compass rose. Two ways to read it: the rose turns under a fixed lubber line (as
 // in a ship's or an aircraft's compass, "rose", default), or a two-tone needle turns on a fixed rose ("needle", as on
 // a hiking compass or a wind dial). Cardinal letters come in the page's language, a bearing marker shows a course to
 // steer, and the digital readout rolls ("045° NE"). It is a Gauge: a wrapping 0–360° scale from north, `turn` for the
@@ -47,9 +47,11 @@ export interface CompassProps {
 /** A heading within one turn, 0–359.9…: `normHeading(-90)` → 270. */
 export const normHeading = (deg: number): number => ((deg % 360) + 360) % 360;
 
-/** `<Compass heading={$heading} bearing={120} />` */
+/** A heading on a compass rose, built on Gauge: the rose turns under a fixed lubber line, or a needle turns on a fixed
+ *  rose; translated point letters, a bearing marker and a rolling "045° NE" readout.
+ *  `<Compass heading={$heading} />` */
 export function Compass(props: CompassProps): Element {
-  const p = props.parts ?? {};
+  const p = (): CompassParts => val(props.parts) ?? {};
   const mode = computed(() => val(props.mode) ?? "rose");
   const rose = (): boolean => mode() === "rose";
   // the heading made continuous: 350° → 10° turns 20° forward, not 340° back
@@ -77,7 +79,7 @@ export function Compass(props: CompassProps): Element {
   // the readout (a new `readout` draws it anew): rolling "045° NE", your own node, or none
   const readout = (): Node | false => {
     const ro = props.readout ?? true;
-    return !ro || p.readout === false ? false
+    return !ro || p().readout === false ? false
       : typeof ro === "function" ? h("span", { class: "m-compass-readout" }, () => ro(normHeading(heading())))
       : h("span", { class: "m-compass-readout" }, h(CountRoll, { value: () => Math.round(normHeading(heading())) % 360, formatter: fmt, spoken: fmt, roll: () => !still(props.motion), duration: 240 }));
   };
@@ -85,14 +87,14 @@ export function Compass(props: CompassProps): Element {
   const gauge = h(Gauge, {
     value: heading, min: 0, max: 360, sweep: 360, start: 0, wrap: true, get size() { return val(props.size); }, get motion() { return val(props.motion); }, get color() { return props.color; },
     turn: () => (rose() ? -heading() : 0), needles, format: fmt, get readout() { return readout(); },
-    peak: () => (p.bearing === false ? false : val(props.bearing) ?? false),
-    ticks: () => ({ step: points() === 8 ? 45 : 30, minor: points() === 8 ? 8 : 5, labels: p.labels === false ? false : label }),
+    peak: () => (p().bearing === false ? false : val(props.bearing) ?? false),
+    ticks: () => ({ step: points() === 8 ? 45 : 30, minor: points() === 8 ? 8 : 5, labels: p().labels === false ? false : label }),
     // the bearing is part of the name (it changes rarely); the heading is the meter's value
-    label: () => { const b = val(props.bearing), name = val(props.label) ?? t`Compass`; return b == null || p.bearing === false ? name : `${name}, ${t`bearing`} ${fmt(b)}`; },
-    parts: { face: p.face ?? true, ticks: p.ticks ?? true, labels: p.labels ?? true, hub: p.hub ?? true, glass: p.glass ?? true, peak: p.bearing ?? true,
-      track: false, arc: false, needle: false, caption: false },
+    label: () => { const b = val(props.bearing), name = val(props.label) ?? t`Compass`; return b == null || p().bearing === false ? name : `${name}, ${t`bearing`} ${fmt(b)}`; },
+    get parts() { const q = p(); return { face: q.face ?? true, ticks: q.ticks ?? true, labels: q.labels ?? true, hub: q.hub ?? true, glass: q.glass ?? true, peak: q.bearing ?? true,
+      track: false, arc: false, needle: false, caption: false }; },
     class: () => cx("m-compass-dial", `m-compass-${mode()}`),
   });
   return h("div", { class: () => cx("m-compass", `m-compass-${mode()}`, val(props.class)), "data-m-color": () => props.color ?? null },
-    gauge, () => (rose() && p.lubber !== false ? h("span", { class: "m-compass-lubber", "aria-hidden": "true" }) : null)) as HTMLElement;
+    gauge, () => (rose() && p().lubber !== false ? h("span", { class: "m-compass-lubber", "aria-hidden": "true" }) : null)) as HTMLElement;
 }

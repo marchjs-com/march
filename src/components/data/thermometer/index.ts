@@ -1,4 +1,4 @@
-// Thermometer (march/ui): a glass tube with a bulb and a liquid column that rises and falls on a spring, a scale in °C
+// Thermometer (march/data): a glass tube with a bulb and a liquid column that rises and falls on a spring, a scale in °C
 // or °F (or both, one on each side), coloured zones (freezing, comfortable, hot) and a rolling readout. Values are
 // always given in °C; `unit="F"` shows the scale and the readout in Fahrenheit with round Fahrenheit ticks.
 //   <Thermometer value={$temp} />   <Thermometer value={$t} unit="F" secondary zones={[{ from: 30, to: 50, color: "danger" }]} />
@@ -51,16 +51,19 @@ export interface ThermometerProps {
   class?: ClassProp;
 }
 
-/** °C → °F. */
+/** Converts degrees Celsius to degrees Fahrenheit (`c × 9 / 5 + 32`), for °F figures in your own text. */
 export const toFahrenheit = (c: number): number => (c * 9) / 5 + 32;
-/** °F → °C. */
+/** Converts degrees Fahrenheit to degrees Celsius (`(f − 32) × 5 / 9`), for feeding °F readings to a Thermometer. */
 export const toCelsius = (f: number): number => ((f - 32) * 5) / 9;
 const f1 = (v: number): number => Math.round(v * 10) / 10;
 const COLUMN = { spring: { stiffness: 110, damping: 20 } };
 // the tube in viewBox units (100 × 240): the top of the column, its bottom (the bulb), the tube's centre line
 const TOP = 16, BOTTOM = 196, X = 50;
 
-/** `<Thermometer value={$temp} unit="C" />` */
+/**
+ * A glass thermometer: a liquid column that rises on a spring, a °C or °F scale (or both), coloured zones that tint
+ * the liquid and a rolling readout. `value` is always in °C; `unit="F"` only changes what is shown.
+ */
 export function Thermometer(props: ThermometerProps): Element {
   const p = props.parts ?? {};
   const lo = computed(() => Number(val(props.min) ?? -30));

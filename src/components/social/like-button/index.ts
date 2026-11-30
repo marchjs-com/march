@@ -12,7 +12,7 @@ import { heart } from "../../../icons/glyphs/heart.ts";
 import type { ColorToken } from "../../../theme/colors.ts";
 import { Button } from "../../actions/button/index.ts";
 import { heartBurst, heartPop, type BurstOptions } from "../../../motion/burst.ts";
-import { CountRoll } from "../count-roll/index.ts";
+import { CountRoll, formatCount } from "../count-roll/index.ts";
 import "./like-button.css";
 
 export { heartBurst, heartPop, type BurstOptions } from "../../../motion/burst.ts";
@@ -44,7 +44,7 @@ export interface LikeButtonProps {
   class?: ClassProp;
 }
 
-/** `<LikeButton liked={$liked} count={$likes} onToggle={(on) => { $liked = on; $likes += on ? 1 : -1 }} />` */
+/** A heart toggle with a rolling like count. It is controlled: a press calls `onToggle` with the next state, and liking pops the heart and throws a burst of particles (motion engine): `<LikeButton liked={$liked} count={$likes} onToggle={toggle} />`. */
 export function LikeButton(props: LikeButtonProps): Element {
   let icon!: HTMLElement, hit!: HTMLElement;
   const toggle = (): void => {
@@ -61,7 +61,8 @@ export function LikeButton(props: LikeButtonProps): Element {
     // brand pink unless m:color gives another (the common prop is applied after, on this root)
     "data-m-color": "brand-pink",
     class: () => cx("m-like", `m-like-${val(props.size) ?? "md"}`, val(props.liked) && "is-liked", val(props.class)),
-    "aria-label": () => val(props.label) ?? t`Like`,
+    // the name carries the count (an aria-label hides the button's content, the count's spoken text with it)
+    "aria-label": () => { const l = val(props.label) ?? t`Like`, n = val(props.count); return n ? `${l}, ${formatCount(n, "full")}` : l; },
     onClick: toggle,
     icon: h("span", { class: "m-like-hit", ref: (x: HTMLElement) => { hit = x; } },
       h("span", { class: "m-like-heart", ref: (x: HTMLElement) => { icon = x; } }, typeof own === "function" ? () => (own as (liked: boolean) => unknown)(!!val(props.liked)) : own != null ? iconOf(own, "m-like-icon") : glyph(heart))),

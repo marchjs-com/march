@@ -6,7 +6,6 @@ import { signal, effect, untrack, onCleanup, getOwner } from "../../../core/reac
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, uid, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import { Button } from "../../actions/button/index.ts";
 import tr from "./tr.ts";
 import type { Handler } from "../../../core/util.ts";
@@ -39,7 +38,10 @@ export interface ClampTextProps {
   children?: unknown;
 }
 
-/** `<ClampText lines={3}>{post.text}</ClampText>`, `<ClampText text={bio} lines={2} open={$open} onOpenChange={(v) => $open = v} labels={{ more: "read on" }} />` */
+/**
+ * Text folded to a number of lines (default 3) with a "more" switch that appears only when the text is really cut,
+ * and "less" to fold it again. For posts, bios and descriptions: `<ClampText lines={3}>{post.text}</ClampText>`.
+ */
 export function ClampText(props: ClampTextProps): Element {
   const own = signal(!!props.defaultOpen);
   const open = (): boolean => val(props.open) ?? own();

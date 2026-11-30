@@ -1,10 +1,10 @@
-// MadeWithMarch (march/ui): an optional "Developed with MarchJS and 💗" line. Folder: src/components/made-with-march/.
+// MadeWithMarch (march/ui): an optional "Developed with MarchJS and 💗" line. Folder: src/components/actions/made-with-march/.
 import "./made-with-march.css";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 
-messages("tr", { "Developed with {0}": "{0} ile geliştirildi" });
+messages("tr", { "Developed with {0}": "{0} ile geliştirildi", "Developed with {0} and {1}": "{0} ve {1} ile geliştirildi", "Love": "Sevgi" });
 
 import { MARCH_URL } from "../../../brand.js";
 /** Where "MarchJS" links point: one constant in src/brand.js (shared with the console banner). */
@@ -29,7 +29,10 @@ export interface MadeWithMarchProps {
 
 const LINK = "\u0001", HEART = "\u0002";
 
-/** `<MadeWithMarch />`, `<MadeWithMarch variant="badge" />`. The sentence is one i18n message, so word order follows the language. */
+/**
+ * An optional credit line, "Developed with MarchJS and 💗", with MarchJS as a link. The sentence is one translatable
+ * message, so word order follows the language. `<MadeWithMarch variant="small" />`
+ */
 export function MadeWithMarch(props: MadeWithMarchProps): Element {
   const link = (): Element => h("a", { class: "m-madewith-link", href: props.href ?? MARCH_URL, target: "_blank", rel: "noopener" }, props.link ?? "MarchJS") as Element;
   const heart = (): Element | null => (props.heart === false ? null

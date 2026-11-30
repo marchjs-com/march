@@ -6,6 +6,7 @@ import { LoadingContext } from "./component.ts";
 import { doc } from "./insert.ts";
 import { _on } from "./events.ts";
 import { val, call, type MaybeFn } from "./val.ts";
+import { t } from "../core/i18n.ts";
 export { val, call, type MaybeFn };
 
 export interface IfProps<T = unknown> {
@@ -18,7 +19,10 @@ export interface IfProps<T = unknown> {
   /** Content, or `(value) => content` receiving the truthy value. @tr İçerik ya da doğru (truthy) değeri alan `(value) => content`. */
   children?: unknown;
 }
-/** `<If when={cond} else={…}>…<Else>…</Else></If>` — children may be `(value) => …` to receive the truthy value. */
+/**
+ * Show its children only while `when` is truthy, and `else` (or `fallback`) otherwise; the branch that goes away is removed
+ * and cleaned up. `children` may be `(value) => content` to receive the truthy value. `<Else>` as a child sets `else`.
+ */
 export function If<T>(props: IfProps<T>): () => unknown {
   const cond = computed(() => val(props.when));
   const on = computed(() => !!cond());
@@ -66,7 +70,7 @@ function defaultError(e: unknown, reset: () => unknown): Element {
   p.textContent = String((e as { message?: unknown } | null)?.message ?? e);
   b.type = "button";
   b.className = "m-btn";
-  b.textContent = "Retry";
+  b.textContent = t`Retry`;
   _on(b, "click", reset);
   box.append(p, b);
   return box;

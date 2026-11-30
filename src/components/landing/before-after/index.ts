@@ -50,7 +50,11 @@ export interface BeforeAfterProps {
   class?: ClassProp | undefined;
 }
 
-/** `<BeforeAfter before={<img …/>} after={<img …/>} beforeLabel="Önce" afterLabel="Sonra" />` */
+/**
+ * Two layers on top of each other with a draggable divider that wipes from one to the other: a before / after
+ * comparison. Works with mouse, touch and keyboard; horizontal or vertical.
+ * `<BeforeAfter before={<img …/>} after={<img …/>} beforeLabel="Before" afterLabel="After" />`
+ */
 export function BeforeAfter(props: BeforeAfterProps): Element {
   const pos = signal(clamp(untrack(() => val(props.value)) ?? 50, 0, 100));
   const vertical = (): boolean => props.orientation === "vertical";

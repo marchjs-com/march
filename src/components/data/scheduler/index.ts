@@ -132,7 +132,10 @@ interface Seg { n: Norm; from: number; to: number; lane: number; cutStart: boole
 const VIEWS: SchedulerView[] = ["month", "week", "day"];
 const LANES = 3;
 
-/** `<Scheduler events={$events} view="week" onChange={(ev, r) => save(ev.id, r)} onCreate={(r) => add(r)} />` */
+/**
+ * Calendar of events in month, week and day views. Events can be dragged, resized and created, and every date follows
+ * the current locale.
+ */
 export function Scheduler(props: SchedulerProps): Element {
   const id = uid("m-sch");
   const events = signal<readonly SchedulerEvent[]>(untrack(() => val(props.events)) ?? []);

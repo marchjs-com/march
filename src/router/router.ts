@@ -120,9 +120,15 @@ const leaveGuards = new Set<() => boolean | Promise<boolean>>();
 
 let navWrapper: ((apply: () => void, o: { pop: boolean }) => void | Promise<void>) | null = null;
 let headHandler: ((to: RouteTarget | null, head: unknown, title: string | undefined) => void) | null = null;
-/** Receive each route's head (march/seo installs it); `to` is null on "not found". */
+/**
+ * Register the one function the router calls after each navigation with `(to, head, title)`: the route, its `head`
+ * definition and its title (`to` is null on "not found"). march/seo installs it (`installSeo()`); null removes it.
+ */
 export function setHeadHandler(fn: typeof headHandler): void { headHandler = fn; }
-/** Wrap every page swap (march/motion uses it for View Transitions). */
+/**
+ * Hand the page swap to your function as `apply(), { pop }`: call `apply()` when the new page should appear (after an
+ * animation, inside a View Transition). march/motion installs it (`pageTransitions()`); null removes it.
+ */
 export function setNavigationWrapper(fn: typeof navWrapper): void { navWrapper = fn; }
 
 /** Current path (reactive). */
@@ -183,7 +189,7 @@ const matchTo = (r: RouterState, to: string): ReturnType<typeof matchRoute> => m
 const hist = (): History | MemoryHistory => S.router?.h ?? globalThis.history;
 const loc = (): { pathname: string; search: string; hash: string; href: string } => S.router?.h?.location ?? globalThis.location;
 
-/** Create the app router: routes (path → loader or { component, layouts, meta }), hash or history mode, outlets, title, guards. */
+/** Starts the app router: reads the address, loads the matching page and keeps path(), params() and query() live. Render the pages with <Router />. Takes the route table, mode, base, guard, redirects and outlets. */
 export function createRouter(opts: RouterOptions): { navigate: typeof navigate; back: typeof back; routes: CompiledRoute[]; dispose: () => void } {
   // Object form: a function value is a LOADER (`() => import("./page.jsx")`); use { component } for a direct component.
   // one router per page: a second createRouter() (HMR, tests) replaces the first and drops its listeners
@@ -391,7 +397,10 @@ let vtDepth = 0;
 const passThrough: Component = (p) => p["children"];
 const notFoundComp: Component = () => untrack(() => call(S.router?.opts.notFound ?? (() => h("p", { class: "m-empty" }, () => t`Not found`))));
 const forbiddenComp: Component = () => h("p", { class: "m-empty", role: "alert" }, () => t`Not allowed`);
-/** The default error view of a page that failed to load, with a retry button. */
+/**
+ * The default error view of a page that failed to load or threw: an alert with the message and a "Try again" button that
+ * calls `retry`. The router shows it itself; call it in your own error boundary to keep the same look.
+ */
 export function routeError(e: unknown, retry: () => void): Element {
   return h("div", { class: "m-error m-route-error", role: "alert" },
     h("p", {}, () => t`This page could not be loaded.`), h("p", { class: "m-muted" }, String((e as { message?: unknown } | null)?.message ?? e)),
@@ -437,7 +446,10 @@ export function preload(to: string): Promise<void> {
 }
 
 // ------------------------------------------------------------------ title and meta
-/** Set document.title and <meta name="description"> (DOM APIs only). */
+/**
+ * Set `document.title` (a non-empty string only) and the `<meta name="description">` tag (created when missing) with
+ * DOM calls. A one-shot write, not reactive. For Open Graph, canonical and JSON-LD use march/seo.
+ */
 export function setMeta({ title, description }: { title?: string; description?: string }): void {
   const doc = globalThis.document;
   if (!doc) return;
@@ -509,7 +521,10 @@ export function openOutlet(name: string, to: string | null, { replace = false }:
   return setQuery({ [`~${name}`]: to }, { replace });
 }
 
-/** Merge values into the query string (null/undefined/"" removes a key). Replaces history by default. */
+/**
+ * Merge values into the current query string without leaving the page: null, undefined, "" or [] removes a key, an array
+ * repeats it. Replaces the history entry unless `replace: false`; the #hash is dropped.
+ */
 export function setQuery(values: Record<string, unknown>, { replace = true }: { replace?: boolean } = {}): Promise<void> {
   const sp = new URLSearchParams(untrack(() => S.search()));
   for (const [k, v] of Object.entries(values)) {
@@ -610,10 +625,10 @@ export function Outlet(props: {
 }
 const NamedOutlet = lazy(() => import("./outlets.ts"), { pick: "NamedOutlet", placeholder: "none" });
 
-/** Internals for the outlets module and router/extras.ts (not public API). */
+/** The router's internal state, shared with its lazy modules (outlets, extras). Not public API: use route(), path(), params() and navigate() in apps. */
 export const _router = { S, slot, matchRoute, loadRoute, pageKey, notFoundComp, forbiddenComp, routeError, leaveGuards, stripBase, matchTo, depth: (): number => vtDepth };
 
-/** `<Link href="/users" exact prefetch="hover">Users</Link>` — client-side navigation, aria-current, preloading. */
+/** A link that navigates inside the app without a page reload, marks itself current (aria-current), downloads its target ahead of the click and shows a spinner when the navigation is slow. `<Link href="/users" exact>Users</Link>` */
 export function Link(props: {
   /** The target path (or a function returning it); navigates on the client and sets aria-current when active. @tr Hedef yol (ya da onu döndüren fonksiyon); istemcide gezinir, etkinken aria-current verir. */
   href: Href | (() => Href);
@@ -654,6 +669,8 @@ export function Link(props: {
   // when the browser is idle after it renders. All of them are skipped with Save-Data / 2G (prefetch() checks).
   const mode = props.prefetch ?? props.preload ?? "hover";
   const pre = (): void => prefetch(href());
+  // the caller's own handlers run first (its preventDefault() keeps the router out of a click)
+  const theirs = (k: string, e: Event): void => { const f = rest[k]; if (typeof f === "function") f(e); };
   const a = h("a", {
     ...rest,
     // relative to the current address, so re-read on every route change
@@ -663,8 +680,9 @@ export function Link(props: {
     // the link being opened shows a spinner while the navigation is slow (router.css)
     "aria-busy": () => (S.slow() && S.path() === target() ? "true" : null),
     "class:active": active,
-    ...(mode === "hover" ? { onPointerenter: pre, onFocus: pre } : {}),
+    ...(mode === "hover" ? { onPointerenter: (e: Event) => { theirs("onPointerenter", e); pre(); }, onFocus: (e: Event) => { theirs("onFocus", e); pre(); } } : {}),
     onClick: (e: MouseEvent) => {
+      theirs("onClick", e);
       if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || props.target === "_blank" || OUTSIDE.test(href())) return;
       e.preventDefault();
       if (props.outlet) void openOutlet(props.outlet, href(), { replace: !!props.replace });
@@ -685,5 +703,7 @@ export function _resetRouter(): void {
   S.router = null;
   leaveGuards.clear();
   moduleCache.clear();
-  batch(() => { S.path.set("/"); S.search.set(""); S.match.set(null); S.slow.set(false); });
+  S.ctl?.abort();
+  S.ctl = null;
+  batch(() => { S.path.set("/"); S.search.set(""); S.hash.set(""); S.match.set(null); S.slow.set(false); S.pending.set(false); S.pendingDepth.set(-1); S.modalTo.set(null); for (const x of S.slots.values()) x.set(null); });
 }

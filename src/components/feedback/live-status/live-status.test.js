@@ -53,3 +53,12 @@ test("LiveStatus: visible={false} is only read; help adds a hint line with an id
   assert.equal(status.textContent, "Build: 9 Nov – 13 Nov");
   dispose();
 });
+
+test("LiveStatus: a live text prop (JSX getter) updates the status", () => {
+  const moved = signal("Moved to 9:00");
+  const [el, dispose] = mount(() => h(LiveStatus, { get text() { return moved(); } }));
+  assert.equal(el.querySelector("[role=status]").textContent, "Moved to 9:00");
+  moved.set("Moved to 10:00");
+  assert.equal(el.querySelector("[role=status]").textContent, "Moved to 10:00");
+  dispose();
+});

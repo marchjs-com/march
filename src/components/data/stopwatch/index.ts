@@ -1,4 +1,4 @@
-// Stopwatch (march/ui): a chronograph dial: a sweeping seconds hand on a 60-second scale, a 30-minute sub-dial, a
+// Stopwatch (march/data): a chronograph dial: a sweeping seconds hand on a 60-second scale, a 30-minute sub-dial, a
 // digital readout, Start / Stop, Lap and Reset buttons and a lap list (best and worst lap marked). It measures real time
 // (performance.now), so the global motion speed never slows the time it shows; the hands only show it. On Reset the
 // hands fly back to zero on a spring, the short way round.
@@ -56,7 +56,10 @@ export interface StopwatchProps {
 
 const clock = (): number => globalThis.performance?.now?.() ?? Date.now();
 
-/** `<Stopwatch onLap={(l) => console.log(l.lap)} />` */
+/**
+ * A chronograph people operate: a sweeping seconds hand, a 30-minute sub-dial, a digital readout, Start / Stop, Lap
+ * and Reset buttons and a lap list. It measures real time, so motion speed or pauses never change the time shown.
+ */
 export function Stopwatch(props: StopwatchProps): Element {
   // the parts: read live where a part comes and goes (sub-dial, readout, controls, laps); the dial's own parts once
   const P = (): StopwatchParts => props.parts ?? {};

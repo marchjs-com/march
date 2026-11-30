@@ -118,7 +118,10 @@ export function countBins(values: readonly number[], bins: readonly Bin[]): numb
   return out;
 }
 
-/** Histogram. */
+/**
+ * Shows how raw values are spread: bins them on round thresholds (or a fixed `binWidth`), counts them and draws touching
+ * bars; optional running totals, density, a normal or KDE curve, and overlaid groups.
+ */
 export function Histogram<D>(props: HistogramProps<D>): Element {
   const size = useSize(props, 640, 260);
   const hidden = signal(new Set<string>()), active = signal(-1);
@@ -129,10 +132,11 @@ export function Histogram<D>(props: HistogramProps<D>): Element {
   const rows = computed(() => rowsOf(props.data));
   const groups = computed((): Group[] => {
     const gv = accessor<D>(props.value, (d) => (typeof d === "number" || typeof d === "string" ? d : (d as Record<string, unknown> | null)?.value));
-    const gg = props.group != null ? accessor<D>(props.group) : null, by = new Map<string, Group>();
+    const gg = props.group != null ? accessor<D>(props.group) : null, by = new Map<string, Group>(), dom = read(props.domain);
     rows().forEach((d, i) => {
       const v = num(gv(d, i));
-      if (v == null || !isFinite(v)) return;
+      // outside the domain: left out (the nice last bin may reach past its upper end)
+      if (v == null || !isFinite(v) || (dom && (v < dom[0] || v > dom[1]))) return;
       const k = gg ? String(gg(d, i) ?? "") : "";
       let g = by.get(k);
       if (!g) by.set(k, (g = { key: k, index: by.size, values: [] }));

@@ -34,7 +34,10 @@ export interface VideoBackgroundProps {
   children?: unknown | undefined;
 }
 
-/** `<VideoBackground src="/clip.webm" poster="/clip.jpg"><h1>…</h1></VideoBackground>` */
+/**
+ * A muted looping video behind content (a hero, a call-to-action band). The poster shows first and stays on save-data, 2G and reduced motion; a tint keeps text readable and a pause button stops the motion.
+ * `<VideoBackground src="/clip.webm" poster="/clip.jpg"><h1>…</h1></VideoBackground>`
+ */
 export function VideoBackground(props: VideoBackgroundProps): Element {
   const paused = signal(false);
   const tint = props.tint ?? "dark";

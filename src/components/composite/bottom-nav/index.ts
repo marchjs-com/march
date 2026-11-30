@@ -75,10 +75,14 @@ export interface BottomNavProps {
   class?: ClassProp;
 }
 
-/** The four HADİ colors: Heyecan, Aktivite, Dostluk, İletişim (a theme that defines its brand tokens wins). */
+/** Default colors of the ring around the Create button: the four HADİ brand colors (Heyecan orange, Aktivite blue, Dostluk green, İletişim purple), each as a CSS variable with a hex fallback, so a theme that defines its brand tokens recolors it. */
 export const HADI_RING: readonly string[] = ["var(--m-brand-orange, #F2801F)", "var(--m-brand-blue, #1D9AD6)", "var(--m-brand-green, #78BE3A)", "var(--m-brand-purple, #A3338C)"];
 
-/** `<BottomNav items={tabs} value={$tab} onChange={(id) => $tab = id} onCreate={compose} />` */
+/**
+ * The tab bar at the bottom of a mobile app: a coloured bubble slides to the active tab, tabs carry count or dot badges,
+ * and an optional raised Create button in the middle can open a menu of actions.
+ * `<BottomNav items={tabs} value={$tab} onChange={(id) => $tab = id} onCreate={compose} />`
+ */
 export function BottomNav(props: BottomNavProps): Element {
   const items = props.items;
   const create = props.onCreate != null || props.createActions != null;

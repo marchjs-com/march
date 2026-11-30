@@ -11,12 +11,26 @@ type Poly = { pts: number[]; closed: boolean };
 const CMD = /([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g;
 const NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
 const ARGS: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+// an arc's flags are one digit each and may touch the next number ("a10 10 0 1150 50" is 1, 1, 50, 50)
+const NUM_AT = /[\s,]*(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/iy, FLAG_AT = /[\s,]*([01])/y;
+const arcNums = (s: string): number[] => {
+  const out: number[] = [];
+  let i = 0;
+  for (;;) {
+    const re = out.length % 7 === 3 || out.length % 7 === 4 ? FLAG_AT : NUM_AT;
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m) return out;
+    out.push(+m[1]!);
+    i = re.lastIndex;
+  }
+};
 
 /** Split a `d` string into commands with their numbers (implicit repeats made explicit). */
 export function parsePath(d: string): Seg[] {
   const out: Seg[] = [];
   for (const m of d.matchAll(CMD)) {
-    const c = m[1]!, nums = (m[2]!.match(NUM) ?? []).map(Number), n = ARGS[c.toUpperCase()]!;
+    const c = m[1]!, nums = /a/i.test(c) ? arcNums(m[2]!) : (m[2]!.match(NUM) ?? []).map(Number), n = ARGS[c.toUpperCase()]!;
     if (!n) { out.push({ c, v: [] }); continue; }
     for (let i = 0; i < nums.length; i += n) {
       // repeated pairs after a moveto are linetos
@@ -95,10 +109,12 @@ export function pathLength(d: string): number {
   return flatten(d).reduce((s, p) => s + lengths(p.pts).at(-1)!, 0);
 }
 
-/** A sampler along the path: `at(p)` for p in 0..1 gives the point and the tangent angle (degrees). */
+/** A sampler along the path: `at(p)` for p in 0..1 gives the point and the tangent angle (degrees). Subpaths follow
+ *  one another without a line between them: the jump from one to the next has no length (same total as pathLength). */
 export function pathSampler(d: string): (p: number) => PathPoint {
-  const pts = flatten(d).flatMap((p) => p.pts);
-  const acc = lengths(pts), total = acc.at(-1) || 1;
+  const pts: number[] = [], acc: number[] = [];
+  for (const p of flatten(d)) { const base = acc.at(-1) ?? 0; for (const l of lengths(p.pts)) acc.push(base + l); pts.push(...p.pts); }
+  const total = acc.at(-1) || 1;
   return (p: number): PathPoint => {
     const target = Math.min(1, Math.max(0, p)) * total;
     let lo = 0, hi = acc.length - 1;
@@ -122,7 +138,7 @@ export function resample(d: string, n = 64): { pts: number[]; closed: boolean } 
 }
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
-/** Points → `d`. */
+/** Turns a flat coordinate list `[x0, y0, x1, y1, ...]` into an SVG path string (`M x y L x y ...`, with `Z` when `closed`); numbers are rounded to two decimals. */
 export const toD = (pts: ArrayLike<number>, closed: boolean): string => {
   let s = "";
   for (let i = 0; i < pts.length; i += 2) s += `${i ? "L" : "M"}${r2(pts[i]!)} ${r2(pts[i + 1]!)}`;

@@ -17,7 +17,7 @@ import { spriteOf, spriteFrames, spriteAt, type LedSprite } from "./sprites.ts";
 export { LED_SPRITE_NAMES, defineSprite, parseLedJson, type LedSprite } from "./sprites.ts";
 
 export interface PixelSpriteProps extends LedLookProps {
-  /** A built-in sprite's name ("heart", "fire", "rocket"…; LED_SPRITE_NAMES lists them) or your own sprite (`.led.json`). @tr Hazır bir çizimin adı ("heart", "fire", "rocket"…; LED_SPRITE_NAMES hepsini listeler) ya da kendi çiziminiz (`.led.json`). */
+  /** A built-in sprite's name ("heart", "fire", "rocket"…; LED_SPRITE_NAMES lists them), a name given to defineSprite, or your own sprite object (`.led.json`). An unknown name or nothing shows the heart. @tr Hazır bir çizimin adı ("heart", "fire", "rocket"…; LED_SPRITE_NAMES hepsini listeler), defineSprite ile verilmiş bir ad ya da kendi çizim nesnen (`.led.json`). Bilinmeyen ad ya da boş değer kalbi gösterir. */
   sprite?: MaybeFn<string | LedSprite | undefined>;
   /** Frames per second; default the sprite's own (4). @tr Saniyedeki kare sayısı; varsayılan çizimin kendi değeri (4). */
   fps?: MaybeFn<number | undefined>;
@@ -37,7 +37,13 @@ export interface PixelSpriteProps extends LedLookProps {
   class?: ClassProp;
 }
 
-/** `<PixelSprite sprite="fire" color="rgb" pitch={14} />` */
+/**
+ * A pixel drawing on an LED screen, still or animated frame by frame: a built-in emoji or icon by name ("heart",
+ * "fire", "rocket"…) or your own `.led.json` sprite. Frames run on the motion engine's clock and stop off screen.
+ * Example: `<PixelSprite sprite="fire" pitch={14} />`.
+ * @tr LED ekranında duran ya da kare kare oynayan piksel çizimi: adıyla hazır bir emoji veya simge ("heart", "fire",
+ * "rocket"…) ya da kendi `.led.json` çizimin. Kareler hareket motorunun saatiyle ilerler, ekran dışında durur.
+ */
 export function PixelSprite(props: PixelSpriteProps): Element {
   const sprite = computed(() => spriteOf(val(props.sprite)) ?? spriteOf("heart")!);
   const time = signal(0);
@@ -45,7 +51,7 @@ export function PixelSprite(props: PixelSpriteProps): Element {
     const s = sprite(), frames = spriteFrames(s);
     const play = val(props.playing) !== false && !still(props.motion) && frames.length > 1;
     const fps = val(props.fps);
-    const pic = play ? spriteAt(fps ? { ...s, fps } : s, time()) : frames[Math.max(0, Math.min(frames.length - 1, Math.round(val(props.frameIndex) ?? 0)))]!;
+    const pic = play ? spriteAt(s, time(), fps || undefined) : frames[Math.max(0, Math.min(frames.length - 1, Math.round(val(props.frameIndex) ?? 0)))]!;
     const cols = Math.max(1, Math.round(val(props.cols) ?? s.w ?? pic.cols)), rows = Math.max(1, Math.round(val(props.rows) ?? s.h ?? pic.rows));
     if (cols === pic.cols && rows === pic.rows) return pic;
     const f = ledFrame(cols, rows);

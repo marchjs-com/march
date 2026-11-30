@@ -32,6 +32,13 @@ test("Sprites: frames by time and fps, no-loop holds the last, .led.json parse, 
   assert.equal(spriteFrames(own)[0].rgb[0], 0x00ff00 + 1);
   defineSprite("blob", own);
   assert.equal(spriteOf("blob"), own);
+  // a sprite needs at least one frame; an own sprite joins the names
+  assert.equal(parseLedJson('{"frames":[]}'), null);
+  assert.equal(spriteOf({ frames: [] }), null);
+  assert.ok(LED_SPRITE_NAMES.includes("blob"));
+  // an fps given apart reads the cached frames
+  assert.equal(spriteAt(s, 600, 1), spriteFrames(s)[0]);
+  assert.equal(spriteAt(s, 1100, 1), spriteFrames(s)[1]);
 });
 
 test("PixelSprite: the screen takes the sprite's size and name; a bigger screen and its own name", () => {

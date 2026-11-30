@@ -34,17 +34,22 @@ export interface AnimateOptions {
  */
 export type AnimateProp = boolean | string | AnimateOptions | ((ctx: MotionContext) => boolean | string | AnimateOptions | null | undefined) | null | undefined;
 
-/** Read an `animate` prop: a function of no arguments is a reactive accessor (a signal, a compiled `{$x}`), one that
- * takes the mark context is the per-mark form and is kept as it is. */
+/**
+ * Read a chart's `animate` prop. A function that takes no arguments (a signal, a compiled `{$x}`) is a reactive
+ * accessor and is called; a function that takes the mark context is the per-mark form and is returned as it is.
+ */
 export const animateOf = (p: AnimateProp | (() => AnimateProp)): AnimateProp => (typeof p === "function" && p.length === 0 ? (p as () => AnimateProp)() : (p as AnimateProp));
 
 /** The timing one mark's change plays with, or null (jump). */
 export interface MarkMotion { easing: string; duration?: number | undefined; delay: number }
 
 const DUR = 600;
-/** Resolve `animate` for one mark. `undefined` counts as on (charts animate by default); reduced motion → null. */
+/**
+ * Resolve an `animate` prop into the timing for one mark (`easing`, `duration`, `delay`), or null when that mark should
+ * jump. `undefined` counts as on (charts animate by default); reduced motion is handled by the callers (`tween`, `playMarks`).
+ */
 export function motionOf(prop: AnimateProp, ctx: MotionContext): MarkMotion | null {
-  if (prop === false || prop === null) return null;
+  if (prop === false || prop === null || reducedMotion()) return null;
   let v = typeof prop === "function" ? prop(ctx) : prop;
   if (v === undefined) v = true;
   if (!v) return null;
@@ -89,7 +94,7 @@ export function tween<T extends object>(target: () => T, keys: readonly (keyof T
   let phase: MotionPhase = "enter";
   const initial = untrack(target);
   const m0 = first ? untrack(() => motionOf(how(), { index: opts.index?.() ?? 0, key: opts.key ?? "", phase: "enter" })) : null;
-  const shown = signal(m0 && !reducedMotion() ? first!(initial) : initial);
+  const shown = signal(m0 ? first!(initial) : initial);
   let run: { cancel(): void } | null = null;
   effect(() => {
     const to = target(), from = untrack(shown);
@@ -97,7 +102,7 @@ export function tween<T extends object>(target: () => T, keys: readonly (keyof T
     phase = "update";
     const m = untrack(() => motionOf(how(), { index: opts.index?.() ?? 0, key: opts.key ?? "", phase: ph }));
     run?.cancel(); run = null;
-    if (!m || reducedMotion() || keys.every((k) => same(from[k], to[k]))) { shown.set(to); return void (ph === "exit" && opts.onSettle?.()); }
+    if (!m || keys.every((k) => same(from[k], to[k]))) { shown.set(to); return void (ph === "exit" && opts.onSettle?.()); }
     run = untrack(() => animateValue(0, 1, { easing: m.easing, ...(m.duration != null ? { duration: m.duration } : {}), delay: m.delay, onUpdate: (t: number) => {
       const o = { ...to } as Record<keyof T, unknown>;
       for (const k of keys) o[k] = lerp(from[k], to[k], t);
@@ -144,7 +149,6 @@ export type { Lerpable };
  * `animate`), handed over once per frame as `progress(i)`. Returns null when nothing animates (then the caller jumps).
  */
 export function playMarks(n: number, how: AnimateProp, phase: MotionPhase, keyOf: (i: number) => string, onUpdate: (progress: (i: number) => number) => void): { cancel(): void } | null {
-  if (reducedMotion()) return null;
   const plan: ({ e: (t: number) => number; d: number; at: number } | null)[] = [];
   let total = 0;
   for (let i = 0; i < n; i++) {

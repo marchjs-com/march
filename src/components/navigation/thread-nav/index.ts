@@ -64,12 +64,12 @@ export interface ThreadNavProps {
   /** Close the capsule once a place is chosen (default true). @tr Bir yer seçilince kapsülü kapat (varsayılan true). */
   closeOnNavigate?: boolean | undefined;
   /** Own names: the navigation, the search, closing. @tr Kendi adların: gezinme, arama, kapatma. */
-  labels?: { group?: string | undefined; search?: string | undefined; close?: string | undefined; empty?: string | undefined } | undefined;
+  labels?: { group?: string | undefined; search?: string | undefined; close?: string | undefined; empty?: string | undefined; here?: string | undefined } | undefined;
   /** Extra class on the root. @tr Köke eklenen sınıf. */
   class?: ClassProp;
 }
 
-/** The path (section … item) to the item with this id, or []. */
+/** The chain of items from the top-level section down to the item with this id (depth-first, first match), or []. */
 export function threadPath(items: readonly ThreadNavItem[], id: string | null | undefined): ThreadNavItem[] {
   if (!id) return [];
   for (const it of items) {
@@ -82,7 +82,10 @@ export function threadPath(items: readonly ThreadNavItem[], id: string | null | 
 
 const fold = (s: string): string => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 
-/** `<ThreadNav items={sections} value={$page} onNavigate={(it) => go(it.href)} fixed />` */
+/**
+ * An app navigation drawn as a thread at the side of the screen: sections are beads, a bead opens a capsule with a
+ * search and its categories, a category's pages hang from it. It reports choices through `onNavigate`.
+ */
 export function ThreadNav(props: ThreadNavProps): unknown {
   const items = (): readonly ThreadNavItem[] => val(props.items) ?? [];
   const path = computed(() => threadPath(items(), val(props.value)));
@@ -218,10 +221,13 @@ export function ThreadNav(props: ThreadNavProps): unknown {
       onPointerEnter: say(it), onFocus: say(it),
     }, ...kids);
 
+  // a modified or middle click on a link row opens it in a new tab / window: the browser's, not ours
+  const newTab = (it: ThreadNavItem, e: MouseEvent): boolean => !!it.href && (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
   const pageRow = (p: ThreadNavItem): Element => h("li", { class: () => cx("m-thn-page", here(2)?.id === p.id && "is-on") },
     link(p, "m-thn-row m-thn-page-link", {
       "data-page": p.id, "aria-current": () => (here(2)?.id === p.id ? "page" : null),
-      onClick: (e: MouseEvent) => { e.preventDefault(); choose(p); },
+      onClick: (e: MouseEvent) => { if (newTab(p, e)) return; e.preventDefault(); choose(p); },
     }, h("span", { class: "m-thn-knot", "aria-hidden": "true" }), h("span", { class: "m-thn-text" }, p.label)));
 
   const catRow = (c: ThreadNavItem, q: string): Element | null => {
@@ -234,6 +240,7 @@ export function ThreadNav(props: ThreadNavProps): unknown {
         "data-cat": c.id, "aria-expanded": c.children?.length ? () => String(isOpen()) : null,
         "aria-current": () => (isHere() && !here(2) ? "page" : null),
         onClick: (e: MouseEvent) => {
+          if (newTab(c, e)) return;
           e.preventDefault();
           if (c.children?.length) expanded.set(untrack(expanded) === c.id ? null : c.id); else choose(c);
         },
@@ -285,7 +292,7 @@ export function ThreadNav(props: ThreadNavProps): unknown {
   const crumbs = (): Element | null => {
     const p = path();
     if (val(props.crumbs) === false || openAt() >= 0 || !p.length) return null;
-    return h("nav", { class: "m-thn-crumbs", "aria-label": () => t`You are here`, "data-m-color": colorAttr(p[0]?.color) },
+    return h("nav", { class: "m-thn-crumbs", "aria-label": () => props.labels?.here ?? t`You are here`, "data-m-color": colorAttr(p[0]?.color) },
       h("ol", {}, p.map((it, lvl) => h("li", { class: cx("m-thn-crumb", lvl === p.length - 1 && "is-here") },
         h("button", {
           type: "button", "aria-current": lvl === p.length - 1 ? "location" : null,

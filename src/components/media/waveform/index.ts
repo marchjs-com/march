@@ -94,7 +94,7 @@ export interface WaveformProps {
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
-/** Highest |value| per bucket: `n` bars from any number of peaks (fewer peaks repeat). */
+/** Fits peaks of any length to exactly `n` bars, keeping the highest absolute value per bucket (fewer peaks repeat). */
 export function resamplePeaks(src: ArrayLike<number>, n: number, out = new Float32Array(n)): Float32Array {
   const len = src.length;
   for (let i = 0; i < n; i++) {
@@ -108,8 +108,10 @@ export function resamplePeaks(src: ArrayLike<number>, n: number, out = new Float
 
 const decoded = new Map<string, Promise<WaveformData>>();
 /**
- * Fetch and decode an audio file into 1024 peaks (normalized to 0–1) and its duration; once per URL (cached).
- * @tr Bir ses dosyasını indirip 1024 tepeye (0–1'e oranlanmış) ve süresine çöz; adres başına bir kez (önbellekli).
+ * Fetch and decode an audio file into `count` peaks (default 1024, normalized to 0–1) and its duration in seconds,
+ * for drawing a waveform or storing its peaks; cached per URL and count.
+ * @tr Bir ses dosyasını indirip `count` tepeye (varsayılan 1024, 0–1'e oranlanmış) ve saniye cinsinden süresine çöz;
+ * adres ve sayı başına önbellekli.
  */
 export function decodePeaks(url: string, count = 1024): Promise<WaveformData> {
   const key = `${count} ${url}`;
@@ -141,7 +143,11 @@ export function decodePeaks(url: string, count = 1024): Promise<WaveformData> {
   return p;
 }
 
-/** `<Waveform peaks={voice.peaks} currentTime={$t} duration={voice.length} seekable onSeek={(p, s) => audio.currentTime = s} />` */
+/**
+ * The bars of a sound, as in a voice message or a podcast player: from given peaks, an audio file or a live source,
+ * with the played part coloured, optional chapters and, when `seekable`, a slider to jump in the recording.
+ * `<Waveform peaks={voice.peaks} currentTime={$t} duration={voice.length} seekable onSeek={(p, s) => (audio.currentTime = s)} />`
+ */
 export function Waveform(props: WaveformProps): Element {
   if (props.live && !props.source) return WaveformBars(props);
   // live bars from a source; the source as given now (another one later, or none: the view follows it)

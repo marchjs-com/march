@@ -22,7 +22,10 @@ export interface ContextMenuProps {
   children?: unknown;
 }
 
-/** `<ContextMenu items={(target) => [{ label: "Copy", onSelect: copy }, "-", remove]}>{area}</ContextMenu>` */
+/**
+ * Your own menu in place of the browser's right-click menu inside an area; Shift+F10 or the Menu key opens it on the
+ * focused element. `items(target)` builds the Menu entries for each opening from the element that was clicked.
+ */
 export function ContextMenu(props: ContextMenuProps): Element {
   const open = signal<{ x: number; y: number; target: Element } | null>(null);
   const id = uid("m-ctx");
@@ -51,6 +54,7 @@ export function ContextMenu(props: ContextMenuProps): Element {
     onKeyDown: (e: KeyboardEvent) => {
       if (!(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
       const tg = e.target as HTMLElement;
+      if (props.when && !props.when(tg)) return;
       const r = tg.getBoundingClientRect?.();
       e.preventDefault();
       show(r ? r.left + Math.min(24, r.width / 2) : 0, r ? r.top + Math.min(24, r.height / 2) : 0, tg);

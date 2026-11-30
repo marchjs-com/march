@@ -23,10 +23,23 @@ export function rgbToHsv({ r, g, b, a }: Rgba, hue = 0): Hsva {
   return { h: (h + 360) % 360, s: max ? d / max : 0, v: max, a };
 }
 
+let probe: { fillStyle: unknown } | null | undefined;
+/** A CSS color name ("rebeccapurple") → the hex the browser's canvas gives it; null without a canvas or for a non-name. */
+function named(s: string): string | null {
+  if (!/^[a-z]+$/i.test(s) || /^currentcolor$/i.test(s)) return null;
+  probe ??= (globalThis.document?.createElement("canvas") as HTMLCanvasElement | undefined)?.getContext?.("2d") ?? null;
+  if (!probe) return null;
+  probe.fillStyle = "#000"; probe.fillStyle = s; const a = String(probe.fillStyle);
+  probe.fillStyle = "#fff"; probe.fillStyle = s;
+  return a === String(probe.fillStyle) ? a : null;
+}
+
 /** Any CSS color → RGBA (null when it does not parse). `hue` is kept for greys (they have none of their own). */
 export function parse(input: string): Rgba | null {
   const lab = [0, 0, 0, 0], out = [0, 0, 0, 0];
   if (!parseColor(String(input ?? ""), lab)) {
+    const n = named(String(input ?? "").trim());
+    if (n) return parse(n);
     const m = /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:[\s,/]+([\d.]+%?))?\s*\)$/i.exec(String(input).trim());
     if (!m) return null;
     const hh = +m[1]!, ss = +m[2]! / 100, ll = +m[3]! / 100, aa = m[4] == null ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4];
@@ -38,7 +51,7 @@ export function parse(input: string): Rgba | null {
 }
 
 const hx = (n: number): string => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, "0");
-/** RGBA → "#rrggbb" or "#rrggbbaa", "rgb(r g b / a)" or "hsl(h s% l% / a)". */
+/** Writes an RGBA color as CSS text: hex (default), rgb() or hsl(); alpha only when below 1. `hue` is the hue written for greys in hsl. */
 export function format(c: Rgba, f: ColorFormat = "hex", hue?: number): string {
   const a = Math.round(c.a * 100) / 100;
   if (f === "hex") return `#${hx(c.r)}${hx(c.g)}${hx(c.b)}${a < 1 ? hx(a * 255) : ""}`;
@@ -55,7 +68,7 @@ export const mix = (a: Rgba, b: Rgba, t: number): Rgba => ({ r: a.r + (b.r - a.r
 
 /** A theme token ("brand-orange", "cat-3", "primary") → the color it has under `el` (a CSS color passes through). */
 export function resolveColor(token: string, el?: Element | null): string {
-  if (!/^[a-z]+(-[a-z0-9]+)*$/.test(token) || parse(token)) return token;
+  if (!/^[a-z]+(-[a-z0-9]+)*$/.test(token)) return token;
   const style = el ? globalThis.getComputedStyle?.(el) : null;
   if (!style) return token;
   for (const m of tokenColor(token).matchAll(/var\((--[\w-]+)/g)) { const v = style.getPropertyValue(m[1]!).trim(); if (v && parse(v)) return v; }

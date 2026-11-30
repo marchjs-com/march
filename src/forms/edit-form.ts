@@ -84,10 +84,8 @@ export function changedFields<V extends Values>(values: V, before: Values): Part
 }
 
 /**
- * Load → edit → save. Props: schema, load() → Promise<values>, save(values, { reason, changed }) → Promise<any>,
- * reason (min length number or { min, title, message, purposes, danger }), title, description, sections, layout, cols,
- * submitLabel, successMessage, onSaved(result, values), readonly, extra(form) → node, useResult, validateOn,
- * ask (reason prompt, default askReason), notify (default toast).
+ * A form for editing a saved record: it loads the record, shows a skeleton while waiting, renders the schema's fields,
+ * optionally asks for a reason, then saves and shows a success notice. `save` also receives which fields changed.
  */
 export function EditForm<V = Values>(props: EditFormProps<V>): unknown;
 export function EditForm(props: EditFormProps): unknown {

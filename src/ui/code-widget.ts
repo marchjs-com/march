@@ -50,5 +50,5 @@ const fullscreen: WidgetProvider<CodeViewInput> = {
   }, () => t`Fullscreen`),
 };
 
-/** The Code tab's widget point. */
+/** The widget point every Code tab draws: CodeViewer plus Copy and Fullscreen actions by default. A live editor replaces the viewer with `codeView.provide({ id: "editor", render })`. */
 export const codeView = widgetPoint<CodeViewInput>("code-view", { defaults: [viewer, copy, fullscreen] });

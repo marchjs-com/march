@@ -38,12 +38,16 @@ function filter(prims: SVGElement[]): { id: string; node: SVGFilterElement; use(
   };
 }
 
-/** Run an engine value and write it into a filter attribute; the filter is removed at the end unless `keep`. */
+/** Run an engine value and write it into a filter attribute; the filter is removed at the end unless `keep`, and
+ *  always when the run is cancelled (the element returns to its own look). */
 function drive(el: Element, f: ReturnType<typeof filter>, from: number, to: number, write: (v: number) => void, o: AnimateOptions & { keep?: boolean }): Playback {
-  const off = f.use(el);
+  let off: (() => void) | null = f.use(el);
+  const drop = (): void => { off?.(); off = null; };
   write(from);
   const { keep, ...timing } = o;
-  return animateValue(from, to, { duration: 800, easing: "out", ...timing, onUpdate: write, onComplete: () => { if (!keep && to === 0) off(); timing.onComplete?.(); } });
+  const p = animateValue(from, to, { duration: 800, easing: "out", ...timing, onUpdate: write, onComplete: () => { if (!keep && to === 0) drop(); timing.onComplete?.(); } });
+  void p.finished.then(() => { if (p.state === "idle") drop(); });
+  return p;
 }
 
 export interface BlurOptions extends AnimateOptions { from?: number; to?: number; /** One axis only: a motion blur. */ axis?: "x" | "y" | "both"; keep?: boolean }

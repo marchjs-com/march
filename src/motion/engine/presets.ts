@@ -2,7 +2,10 @@
 // installPresets() is called, so apps that do not use them do not ship them.
 import { keyframes, type KeyframesDef } from "./keyframes.ts";
 
-/** Built-in keyframe presets (fadeIn, slideUp, pop …) with their default duration and easing. */
+/**
+ * The built-in keyframe presets as data: name → [frames, default timing] (fadeIn, fadeUp, pop, shake, spin …). Only
+ * transform, opacity and filter are animated. Nothing is registered until `installPresets()` runs.
+ */
 export const PRESETS = {
   fadeIn: [{ opacity: [0, 1] }, { duration: 220, easing: "out" }],
   fadeOut: [{ opacity: [1, 0] }, { duration: 180, easing: "in" }],
@@ -28,6 +31,8 @@ export type PresetName = keyof typeof PRESETS;
 /** Register the built-in keyframes (fadeUp, pop, shake, spin…) so they can be played by name. */
 export function installPresets(): Record<PresetName, KeyframesDef> {
   const out = {} as Record<PresetName, KeyframesDef>;
-  for (const [name, [frames, defaults]] of Object.entries(PRESETS)) out[name as PresetName] = keyframes(name, frames as never, defaults as never);
+  // the inline slides swap in RTL (start is on the right)
+  const mirror: Partial<Record<PresetName, string>> = { slideInStart: "slideInEnd", slideInEnd: "slideInStart" };
+  for (const [name, [frames, defaults]] of Object.entries(PRESETS)) out[name as PresetName] = keyframes(name, frames as never, defaults as never, mirror[name as PresetName]);
   return out;
 }

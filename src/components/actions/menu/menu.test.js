@@ -43,6 +43,22 @@ test("Dropdown: dialog panel with a close function", async () => {
   m.dispose();
 });
 
+test("Dropdown: opening moves focus into the panel; a disabled href entry of a Menu is not a link", async () => {
+  const m = mount(() => h(Dropdown, { label: "Filters" }, () => h("input", { class: "dd-in" })));
+  m.el.querySelector("button").click();
+  await tick();
+  assert.equal(document.activeElement, document.querySelector(".dd-in"), "focus is in the dialog");
+  m.dispose();
+  const n = mount(() => h(Menu, { label: "Go", items: [{ label: "Docs", href: "/docs", disabled: true }, { label: "Home", href: "/" }] }));
+  n.el.querySelector("button").click();
+  await tick();
+  const [docs, home] = document.querySelectorAll('[role="menu"] [role=menuitem]');
+  assert.equal(docs.getAttribute("href"), null);
+  assert.equal(docs.getAttribute("aria-disabled"), "true");
+  assert.equal(home.getAttribute("href"), "/");
+  n.dispose();
+});
+
 test("Menu / Dropdown: the trigger takes a colour token, a class and its own content", () => {
   const m = mount(() => [
     mProps(h(Menu, { label: "Actions", variant: "primary", class: "mine", trigger: h("b", {}, "Me"), items: [] }), { color: "brand-purple" }),

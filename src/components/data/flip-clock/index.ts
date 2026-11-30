@@ -54,7 +54,8 @@ const habit12 = (lang: string): boolean => {
   try { return new Intl.DateTimeFormat(lang, { hour: "numeric" }).resolvedOptions().hour12 === true; } catch { return false; }
 };
 
-/** `<FlipClock timeZone="Europe/Istanbul" />` */
+/** A flip clock: hours, minutes and seconds on split cards (Odometer), blinking separators and a 12-hour AM / PM flap.
+ *  It shows the device's time, a time zone's or your own source. `<FlipClock timeZone="Europe/Istanbul" />` */
 export function FlipClock(props: FlipClockProps): Element {
   // the heartbeat: bumped once a second while the clock is on screen
   const tick = secondBeat();

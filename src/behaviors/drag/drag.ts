@@ -36,7 +36,11 @@ export interface PointerDragOptions {
   onClick?: Handler<[e: PointerEvent]> | undefined;
 }
 
-/** Start a drag from a pointerdown event. Returns `stop()` (ends it as cancelled). */
+/**
+ * Run one pointer drag from a `pointerdown` event: movement threshold (a click stays a click), pointer capture, Escape to
+ * cancel, optional edge auto-scroll, and `onStart` / `onMove` / `onEnd` with the distance moved. Returns `stop()`, which
+ * ends the drag as cancelled. Call it from your own `pointerdown` handler: `pointerDrag(e, { onMove })`.
+ */
 export function pointerDrag(down: PointerEvent, o: PointerDragOptions = {}): () => void {
   const x0 = down.clientX, y0 = down.clientY, sc = o.scroll ?? null;
   const sl0 = sc ? Math.abs(sc.scrollLeft) : 0, st0 = sc ? sc.scrollTop : 0;

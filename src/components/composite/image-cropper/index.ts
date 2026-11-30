@@ -73,7 +73,10 @@ export interface ImageCropperProps extends ControlProps<G.CropState> {
 
 const ASPECTS = (free?: string): AspectOption[] => [{ label: free ?? t`Free`, value: null }, { label: "1:1", value: 1 }, { label: "4:3", value: 4 / 3 }, { label: "16:9", value: 16 / 9 }, { label: "3:4", value: 3 / 4 }, { label: "9:16", value: 9 / 16 }];
 
-/** Image cropper: `<ImageCropper src={url} bind:value={$crop} />`. */
+/**
+ * Crops, rotates, zooms and mirrors an image under a fixed frame; the result is read with `api` (`toBlob`, `toCanvas`) and
+ * the crop is a plain `CropState` you can bind. `<ImageCropper src={url} bind:value={$crop} />`
+ */
 export function ImageCropper(props: ImageCropperProps): unknown {
   const [get, set] = model<G.CropState>(props, { ...G.DEFAULT_CROP });
   const id = uid("m-crop");

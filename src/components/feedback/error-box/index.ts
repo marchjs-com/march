@@ -3,6 +3,7 @@ import "./error-box.css";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
 import { val, cx, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { errorText } from "../../../ui/format.ts";
 import { Alert } from "../alert/index.ts";
 import { Button } from "../../actions/button/index.ts";
 
@@ -20,12 +21,15 @@ export interface ErrorBoxProps {
   /** Extra classes on the box. @tr Kutuya eklenen sınıflar. */
   class?: ClassProp;
 }
-/** `<ErrorBox error={err} retry={() => refetch()} title="Could not load" />` */
+/**
+ * An error shown in place of content that failed: the error's message as text (or a default sentence), an optional
+ * title and a Retry button when `retry` is given; a danger Alert with `role="alert"`.
+ * `<ErrorBox title="Could not load" error={err} retry={refetch} />`
+ */
 export function ErrorBox(props: ErrorBoxProps): Element {
   const msg = (): string => {
     const e = val(props.error) ?? val(props.message);
-    const m = e != null && typeof e === "object" ? (e as { message?: unknown }).message : undefined;
-    return (m as string | undefined) ?? (e != null ? String(e) : t`Something went wrong.`);
+    return (e != null && errorText(e)) || t`Something went wrong.`;
   };
   // an Alert in the danger tone without the icon: title, the message, Retry below; never dismissed, so the node is drawn once
   return (h(Alert, {

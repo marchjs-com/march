@@ -12,7 +12,10 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Aggregate the values `value(row)` of `rows`. Numeric aggregates skip empty and non-numeric values; empty → null. */
+/**
+ * Reduce `rows` to one result: sum, avg, min, max (numbers), count (rows), distinct (different values) or your own
+ * `(values, rows) => result`. Numeric kinds skip empty and non-numeric values and return null when none are left.
+ */
 export function aggregate<R>(rows: readonly R[], value: (row: R) => unknown, kind: Aggregate<R>): unknown {
   if (typeof kind === "function") return kind(rows.map(value), rows);
   if (kind === "count") return rows.length;
@@ -39,6 +42,8 @@ export interface GroupHeader<R> {
   level: string;
   depth: number;
   value: unknown;
+  /** The header's text: the level's `label(value)`, or the value. */
+  label: unknown;
   /** Rows in this group (all depths below). */
   rows: readonly R[];
   count: number;
@@ -55,7 +60,7 @@ export interface GroupOptions<R> {
   collapsed?: ((id: string) => boolean) | undefined;
 }
 
-/** Aggregates of a row set by key. */
+/** Several aggregates over the same rows at once: `{ key: result }` for each `{ key, value, aggregate }` of the list. */
 export function aggregates<R>(rows: readonly R[], list: readonly GroupAggregate<R>[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const a of list) out[a.key] = aggregate(rows, a.value, a.aggregate);
@@ -81,7 +86,8 @@ export function groupRows<R>(rows: readonly R[], levels: readonly GroupLevel<R>[
     for (const [k, b] of buckets) {
       const id = `${path}${path ? "/" : ""}${String(k ?? "")}`;
       const open = !o.collapsed?.(id);
-      out.push({ kind: "group", id, level: level.key, depth, value: level.value(b[0] as R), rows: b, count: b.length, aggregates: aggregates(b, o.aggregates), open });
+      const value = level.value(b[0] as R);
+      out.push({ kind: "group", id, level: level.key, depth, value, label: level.label ? level.label(value) : value, rows: b, count: b.length, aggregates: aggregates(b, o.aggregates), open });
       if (open) walk(b, depth + 1, id);
     }
   };

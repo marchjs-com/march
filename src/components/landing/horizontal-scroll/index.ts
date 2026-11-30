@@ -26,7 +26,11 @@ export interface HorizontalScrollProps {
   children?: unknown;
 }
 
-/** `<HorizontalScroll label="Case studies"><Card/><Card/><Card/></HorizontalScroll>` */
+/**
+ * A section that pins to the screen while the page scrolls down and moves its panels sideways; on touch screens and with
+ * reduced motion it is a native horizontal scroller with snap points.
+ * `<HorizontalScroll label="Case studies"><Card/><Card/><Card/></HorizontalScroll>`
+ */
 export function HorizontalScroll(props: HorizontalScrollProps): Element {
   // a text panel (a string or number child: the panel titles as data) is drawn as a plain card
   const kids = Array.isArray(props.children) ? props.children : [props.children];

@@ -75,7 +75,7 @@ export interface PixelTextPart { text: string; x: number; w: number; emoji: bool
 /** Laid-out text: the frame and its parts. @tr Yerleştirilmiş metin: resmi ve parçaları. */
 export interface PixelText { frame: LedFrame; parts: PixelTextPart[] }
 
-const TOKEN = /:([a-z0-9-]+):/g;
+const TOKEN = /:([\w-]+):/g;
 type Segmenter = { segment(s: string): Iterable<{ segment: string }> };
 const SEG = (Intl as { Segmenter?: new (l?: string, o?: { granularity: string }) => Segmenter }).Segmenter;
 const graphemes: Segmenter | null = SEG ? new SEG(undefined, { granularity: "grapheme" }) : null;
@@ -150,6 +150,7 @@ export function wrapText(text: string, cols: number, o: PixelTextOptions = {}): 
       // a word wider than the screen: cut it into pieces that fit
       while (line && textWidth(line, o) > cols) {
         const parts = textParts(line);
+        if (parts.length < 2) break; // one glyph wider than the screen: it gets a line of its own
         let k = parts.length - 1;
         while (k > 1 && textWidth(parts.slice(0, k).map((x) => x.text).join(""), o) > cols) k--;
         lines.push(parts.slice(0, k).map((x) => x.text).join(""));
@@ -162,4 +163,4 @@ export function wrapText(text: string, cols: number, o: PixelTextOptions = {}): 
 }
 
 /** What a screen reader hears for LED text: the text with `:name:` as "name". @tr Ekran okuyucunun LED metni için duyduğu: `:ad:` yerine "ad". */
-export const spokenText = (s: string): string => s.replace(/:([a-z0-9-]+):/g, (_, n: string) => n.replace(/-/g, " ")).replace(/\s+/g, " ").trim();
+export const spokenText = (s: string): string => s.replace(TOKEN, (m, n: string) => (spriteOf(n) ? n.replace(/[-_]/g, " ") : m)).replace(/\s+/g, " ").trim();

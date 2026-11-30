@@ -33,7 +33,7 @@ export interface AvatarGroupProps {
   /** Extra class on the root. @tr Köke eklenen sınıf. */
   class?: ClassProp;
 }
-/** Overlapping avatars with "+N": `<AvatarGroup names={["Ada", "Linus", …]} max={4} />` */
+/** The people of one thing (attendees, members, readers) as a row of overlapping avatars; those beyond `max` fold into one "+N" bubble: `<AvatarGroup names={["Ada", "Linus", "Grace"]} max={4} />`. */
 export function AvatarGroup(props: AvatarGroupProps): Element {
   const label = (): string => {
     const n = val(props.names).length, l = props.label;

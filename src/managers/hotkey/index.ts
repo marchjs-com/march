@@ -203,5 +203,5 @@ export const configureHotkeys = (config: Partial<HotkeyConfig>): void => manager
 export const disposeHotkeys = (): void => manager.dispose();
 /** The hotkey manager (get, configure, dispose). */
 export const hotkeyManager = manager;
-/** "g h" / "mod+k" → "G H" / "Ctrl+K" (or ⌘K). */
+/** The text to show for a shortcut in the UI: `"mod+k"` becomes `Ctrl+K` (or `⌘K` on a Mac), `"g h"` becomes `G H`. */
 export const hotkeyLabel = label;

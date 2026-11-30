@@ -24,7 +24,10 @@ export interface SkeletonProps {
   /** Accessible name of the lines (default "Loading", translated). @tr Satırların erişilebilir adı (varsayılan "Loading", çevrilir). */
   label?: string | undefined;
 }
-/** Placeholder while loading: `<Skeleton lines={3} />`, `<Skeleton block height="lg" />`, `<Skeleton shape="circle" />`. */
+/**
+ * Grey placeholder shapes (text lines, a block or a circle) in the place and size of content that is loading, so the
+ * layout does not jump when it arrives; a shimmer moves across them. `<Skeleton lines={3} />`
+ */
 export function Skeleton(props: SkeletonProps): Element {
   const tint = cx(props.colors === "single" ? "m-skel-single" : props.colors === "brand" ? "m-skel-brand" : null, props.shimmer === false && "is-still");
   if (props.shape === "circle") return h("div", { class: () => cx("m-skel", "m-skel-circle", props.height && props.height !== "md" && `m-skel-circle-${props.height}`, tint, val(props.class)), "aria-hidden": "true" });

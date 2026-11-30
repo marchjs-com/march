@@ -46,6 +46,27 @@ test("corners: a rendered corner takes over the controls added before, and a con
   dispose();
 });
 
+test("corners: a second rendered corner leaves the first one's controls where they are", () => {
+  const h1 = document.createElement("div"), h2 = document.createElement("div"); document.body.append(h1, h2);
+  const d1 = render(() => h(CornerControls, { corner: "bottom-start" }), h1);
+  const first = h1.querySelector(".m-corner-bottom-start");
+  const mine = btn("mine");
+  addCornerControl("bottom-start", mine);
+  assert.equal(mine.parentElement, first);
+  const d2 = render(() => h(CornerControls, { corner: "bottom-start" }), h2);
+  const second = h2.querySelector(".m-corner-bottom-start");
+  assert.equal(first.isConnected, true, "the first rendered corner stays in its place");
+  assert.equal(mine.parentElement, first);
+  const late = btn("late");
+  addCornerControl("bottom-start", late);
+  assert.equal(late.parentElement, second, "the newest rendered corner takes new controls");
+  d2();
+  const after = btn("after");
+  addCornerControl("bottom-start", after);
+  assert.equal(after.parentElement, first, "the first one is the corner again");
+  d1();
+});
+
 test("corners: a rendered corner takes its own label and class", () => {
   const host = document.createElement("div"); document.body.appendChild(host);
   const dispose = render(() => h(BottomRightControls, { label: "Quick actions", class: "mine" }), host);

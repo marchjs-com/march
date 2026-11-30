@@ -78,9 +78,9 @@ export interface ButtonProps {
 }
 
 /**
- * `<Button variant="primary" size="sm" loading={$saving} icon="+" href="/x" block>Save</Button>`
- * variant: primary | secondary (default) | ghost | danger | dark (ink fill: the text color, e.g. HADİ navy) | link (text that reads as a link, flows inline).
- * size: sm | md | lg (the icons follow it). weight: light | regular | medium | strong. `href` renders a router Link. `pressed` makes it a toggle (aria-pressed); `shape="pill"` rounds the ends.
+ * The button a person presses to start something: a native `<button>` (or a link with `href`) in six looks and three
+ * sizes, with icons, a busy state (`loading`: spinner, `aria-busy`, disabled), an on/off toggle state (`pressed`) and
+ * reactive props. `<Button variant="primary" loading={$saving} on:click={save}>Save</Button>`
  */
 export function Button(props: ButtonProps): unknown {
   const loading = (): boolean => !!val(props.loading);

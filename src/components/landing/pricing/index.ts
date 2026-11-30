@@ -75,11 +75,15 @@ const isFeature = (f: unknown): f is PricingFeature => !!f && typeof f === "obje
 const money = (currency: string): Intl.NumberFormatOptions => ({ ["style"]: "currency", currency, maximumFractionDigits: 0 });
 const priceOf = (p: PricingPlan, period: BillingPeriod): number | null => (p.price == null || typeof p.price === "number" ? p.price : p.price[period]);
 
-/** `<Pricing plans={[{ name: "Pro", price: { monthly: 29, yearly: 24 }, features: ["…"], cta: { label: "Start" }, featured: true }]} saving="2 months free" />` */
+/**
+ * Pricing plans side by side with a monthly / yearly switch. Changing the period rolls every price to its new amount; the featured plan is lifted and badged, and a plan without a price shows "Custom".
+ * `<Pricing plans={[{ name: "Pro", price: { monthly: 29, yearly: 24 }, features: ["…"], cta: { label: "Start" }, featured: true }]} saving="2 months free" />`
+ */
 export function Pricing(props: PricingProps): Element {
   const own = signal<BillingPeriod>(untrack(() => val(props.period)) ?? "monthly");
-  const period = (): BillingPeriod => (props.setPeriod ? val(props.period) ?? "monthly" : own());
-  const setPeriod = (p: BillingPeriod): void => { if (props.setPeriod) props.setPeriod(p); else own.set(p); };
+  // controlled with `period` + `setPeriod`; setPeriod alone is told of changes, the period stays the component's own
+  const period = (): BillingPeriod => (props.setPeriod ? val(props.period) ?? own() : own());
+  const setPeriod = (p: BillingPeriod): void => { own.set(p); props.setPeriod?.(p); };
   const cur = props.currency ?? "EUR";
   const L = props.labels ?? {};
   const mark = props.featureIcon;

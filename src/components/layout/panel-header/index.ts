@@ -63,7 +63,10 @@ export interface PanelHeaderProps {
 
 const USED = ["as", "lead", "icon", "title", "titleAs", "titleId", "subtitle", "meta", "actions", "onClose", "close", "closeLabel", "size", "sticky", "divider", "tone", "drag", "align", "color", "ref", "partClass"] as const;
 
-/** `<PanelHeader icon={cog} title="Settings" subtitle="Workspace" actions={<Button size="sm">Save</Button>} onClose={close} divider />` */
+/**
+ * The bar on top of a panel (dialog, drawer, card, board column, editor, window): lead, icon, title and subtitle, a
+ * count, free content, actions and a close button, every part optional. `as="footer"` draws the same bar under a panel.
+ */
 export function PanelHeader(props: PanelHeaderProps): Element {
   const foot = props.as === "footer";
   // a part given as false (`subtitle={cond && "…"}`) is left out, like null

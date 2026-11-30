@@ -8,6 +8,8 @@ const { configure } = await import("../../../motion/engine/config.ts");
 const { ledFrame, ledNoise } = await import("../led-matrix/frame.ts");
 const { LedBoard } = await import("./index.ts");
 const { contentOf, mixFrames, hueColor } = await import("./scenes.ts");
+const { messages } = await import("../../../core/i18n.ts");
+const { default: tr } = await import("../../../i18n/tr.ts");
 
 setLocale("en");
 E.manualClock(true);
@@ -128,4 +130,11 @@ test("LedBoard: text prop, no loop stays on the last scene, live off", () => {
   run(2000);
   assert.equal(el2.querySelector(".m-sr-only").textContent, "B");
   dispose2();
+});
+
+test("LedBoard countdown: the day unit in the reader's language", async () => {
+  const twoDays = Date.now() + 2 * 86400_000 + 60_000;
+  assert.match(contentOf({ countdown: twoDays }, ENV).spoken(), /^2d 00:0[01]$/);
+  messages("tr", tr); await setLocale("tr");
+  try { assert.match(contentOf({ countdown: twoDays }, ENV).spoken(), /^2g 00:0[01]$/); } finally { await setLocale("en"); }
 });

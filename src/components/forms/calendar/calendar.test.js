@@ -72,3 +72,25 @@ test("Calendar: the month buttons are IconButtons with their names", () => {
   assert.match(el.querySelector(".m-cal-title").textContent, /2026/);
   dispose();
 });
+
+test("Calendar: disabled and readonly pick nothing; isDisabled and renderDay stay live", () => {
+  const v = signal(null), ro = signal(true);
+  const { el } = mount(() => h(Calendar, { "bind:value": v, initial: "2026-03-10", get readonly() { return ro(); } }));
+  el.querySelector('[data-date="2026-03-12"]').click();
+  assert.equal(v(), null);
+  assert.equal(el.querySelector("[role=grid]").getAttribute("aria-readonly"), "true");
+  ro.set(false);
+  el.querySelector('[data-date="2026-03-12"]').click();
+  assert.equal(v(), "2026-03-12");
+  const d = mount(() => h(Calendar, { initial: "2026-03-10", disabled: true, onPick: () => assert.fail("picked") }));
+  key(d.el.querySelector("[role=grid]"), "Enter");
+  const closed = signal("2026-03-05");
+  const fn = signal((iso, day) => String(day));
+  const c = mount(() => h(Calendar, { initial: "2026-03-10", isDisabled: (iso) => iso === closed(), get renderDay() { return fn(); } }));
+  assert.equal(c.el.querySelector('[data-date="2026-03-05"]').getAttribute("aria-disabled"), "true");
+  closed.set("2026-03-06");
+  assert.equal(c.el.querySelector('[data-date="2026-03-05"]').getAttribute("aria-disabled"), null);
+  assert.equal(c.el.querySelector('[data-date="2026-03-06"]').getAttribute("aria-disabled"), "true");
+  fn.set((iso, day) => `d${day}`);
+  assert.equal(c.el.querySelector('[data-date="2026-03-06"]').textContent, "d6");
+});

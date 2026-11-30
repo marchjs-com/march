@@ -12,7 +12,7 @@
 let cached: URL | null | undefined;
 let custom: string | null = null;
 
-/** Set the root yourself ("/app/", or a full URL); null goes back to finding it. */
+/** Set the root yourself ("/app/" or a full URL); null goes back to detecting it. Call it before `createRouter()`. */
 export function setAppBase(base: string | null): void { custom = base; cached = undefined; }
 
 /** The app's root folder as a URL (ends with "/"), or null outside a browser. */
@@ -51,5 +51,5 @@ export function appUrl(path: string): string {
   return root ? new URL(rel, root).href : rel;
 }
 
-/** Forget the cached root (tests, or after the document changed its <base>). */
+/** Forget the cached root and any `setAppBase()` value, so the next call detects it again (tests, or a changed <base>). */
 export function _resetAppBase(): void { cached = undefined; custom = null; }

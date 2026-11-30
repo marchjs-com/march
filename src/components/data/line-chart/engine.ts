@@ -118,9 +118,12 @@ export interface AreaChartProps<D = unknown> extends XYChartProps<D> {
 }
 export type ComboChartProps<D = unknown> = AreaChartProps<D>;
 
-/** Line chart. See docs.md for props. */
+/**
+ * One or more lines from rows of objects: the x axis type (time, number, category) is read from the data, and axes,
+ * legend, tooltip and a hidden data table come with it; zoom, reference marks and a live window on request.
+ */
 export function LineChart<D>(props: LineChartProps<D>): Element { return xyChart(props, "line"); }
-/** Area chart (`stacked` stacks the visible series; `offset` picks the baseline). */
+/** A line chart filled down to the baseline; `stacked` piles the series up to show a total, `offset` picks the baseline ("expand" shows shares of 100 %). */
 export function AreaChart<D>(props: AreaChartProps<D>): Element { return xyChart(props, "area"); }
 /** Bars and lines on one x axis, often with a second value axis: give each series a `type` and an `axis`. */
 export function ComboChart<D>(props: ComboChartProps<D>): Element { return xyChart(props, "bar"); }

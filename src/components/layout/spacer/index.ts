@@ -2,7 +2,7 @@
 import "./spacer.css";
 import { h } from "../../../dom/h.ts";
 
-/** Flexible gap in a row (pushes the following items to the end). */
+/** An empty element that takes the free space of a flex row or column, pushing the items after it to the end. */
 export function Spacer(_props: Record<string, never> = {}): Element {
   return h("span", { class: "m-spacer", "aria-hidden": "true" });
 }

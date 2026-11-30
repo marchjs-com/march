@@ -27,7 +27,10 @@ export interface ScrollProgressProps {
   class?: ClassProp | undefined;
 }
 
-/** `<ScrollProgress />` (page), `<ScrollProgress target={() => article} position="inline" />` */
+/**
+ * A thin reading-progress bar that fills as the page, or one article, is scrolled. Fixed to the top or inline, with the percentage exposed as a progressbar.
+ * `<ScrollProgress />` (page), `<ScrollProgress target={() => article} position="inline" />`
+ */
 export function ScrollProgress(props: ScrollProgressProps): Element {
   const pct = signal(0);
   let fill!: HTMLElement;
