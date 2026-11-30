@@ -6,7 +6,7 @@
 .m-heat-3 { fill: var(--m-heat-3); }
 .m-heat-4 { fill: var(--m-heat-4); }
 /* a level count other than 5: the accent mixed with the surface in even steps (Heatmap sets --m-heat-k) */
-.m-heat-mix { fill: color-mix(in srgb, var(--m-chart-1) var(--m-heat-k), var(--m-surface, #fff)); }
+.m-heat-mix { fill: color-mix(in srgb, var(--m-chart-1) var(--m-heat-k), var(--m-surface)); }
 .m-heat-cell.is-leaving { pointer-events: none; }
 .m-heat-legend text { font-size: 11px; }
 /* animate: cells fade to their new level (Heatmap sets the easing and its length from `animate`) */
