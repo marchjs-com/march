@@ -144,3 +144,12 @@ test("fallback: a line that names no command runs there (a REPL); commands still
   assert.ok(!r.some((x) => /command not found/.test(x)));
   m.dispose();
 });
+
+test("the typing line has no focus ring: the input's own :focus-visible rule outranks the page's, focus shows on the terminal", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./terminal.css", import.meta.url), "utf8");
+  // the page's `:focus-visible { outline: … }` has the input's specificity and comes later: only a rule with the
+  // pseudo-class on the input itself beats it, whatever order the sheets load in
+  assert.match(css, /\.m-term-input:focus-visible[^{]*\{[^}]*outline:\s*0/);
+  assert.match(css, /\.m-term:has\(\.m-term-input:focus-visible\)\s*\{[^}]*box-shadow/);
+});
