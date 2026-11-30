@@ -13,14 +13,14 @@ export interface Timing {
   direction?: PlaybackDirection;
   fill?: FillMode;
 }
-export interface KeyframesDef { readonly name: string; readonly frames: Frames; readonly defaults: Timing; /** Keyframes played instead on a right-to-left element. */ readonly mirror?: string }
+export interface KeyframesDef { readonly name: string; readonly frames: Frames; readonly defaults: Timing; /** Keyframes played instead on a right-to-left element. */ readonly mirror?: string | undefined }
 
 const REG = new Map<string, KeyframesDef | { name: string; use: string; defaults: Timing }>();
 
 /** Register named keyframes with default timing (`mirror`: the keyframes an RTL element plays instead, e.g. a slide
  *  from the inline start). Returns the definition (usable directly with animate()). */
 export function keyframes(name: string, frames: Frames, defaults: Timing = {}, mirror?: string): KeyframesDef {
-  const def: KeyframesDef = mirror ? { name, frames, defaults, mirror } : { name, frames, defaults };
+  const def: KeyframesDef = { name, frames, defaults, mirror };
   REG.set(name, def);
   return def;
 }
