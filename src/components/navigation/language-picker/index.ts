@@ -6,6 +6,7 @@
 import "./language-picker.css";
 import { h } from "../../../dom/h.ts";
 import { t, locale, setLocale } from "../../../core/i18n.ts";
+import { computed, untrack } from "../../../core/reactive.ts";
 import { knownLocales, languageName, saveLocale, startLocale, LOCALE_KEY } from "../../../i18n/locales.ts";
 import { val, cx, icon as iconNode, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { Menu, type MenuItem } from "../../actions/menu/index.ts";
@@ -111,12 +112,15 @@ export function LanguagePicker(props: LanguagePickerProps = {}): unknown {
   const flagOf = (l: LanguageSpec): unknown => (!props.flags || l.flag == null ? undefined : h("span", { class: "m-langpick-flag", "aria-hidden": "true" }, l.flag));
   if (variant === "list") {
     // a footer row: each language a link-styled button in its own language; the current one is marked
-    return h("nav", { class: cx("m-langpick", "m-langpick-list", props.class), "aria-label": ariaLabel }, () => ordered().map((l) =>
+    // rows are rebuilt only when the order of codes changes (a sort by name reads the locale; the same order keeps the
+    // rows, so the link just pressed keeps its focus)
+    const codes = computed(() => ordered().map((l) => l.code).join("\n"));
+    return h("nav", { class: cx("m-langpick", "m-langpick-list", props.class), "aria-label": ariaLabel }, () => { codes(); return untrack(ordered).map((l) =>
       h(Button, {
         variant: "link", size: () => val(props.size), lang: l.code, dir: "auto", icon: flagOf(l),
         "aria-current": () => (locale() === l.code ? "true" : null), class: () => cx("m-langpick-link", locale() === l.code && "is-current"),
         onClick: () => pick(l.code), children: () => labelOf(l),
-      })));
+      })); });
   }
   // the menu: one radio entry per language; the button shows the globe and the code (or the name)
   const shown = props.trigger ?? "code";

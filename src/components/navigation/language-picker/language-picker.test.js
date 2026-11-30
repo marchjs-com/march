@@ -80,7 +80,7 @@ test("LanguagePicker menu: globe + code, radio entries in their own language, a 
 test("LanguagePicker: auto runs once per page, persist false remembers nothing, list variant marks the current", async () => {
   clearStore(); _resetLanguagePicker();
   setNavLanguages(["en-US"]);
-  const [el, dispose] = mount(() => [h(LanguagePicker, { languages: ["en", "tr"], persist: false }), h(LanguagePicker, { variant: "list", languages: ["en", "tr"], names: "native", persist: false })]);
+  const [el, dispose] = mount(() => [h(LanguagePicker, { languages: ["en", "tr"], persist: false }), h(LanguagePicker, { variant: "list", languages: ["en", "tr"], names: "native", order: "name", persist: false })]);
   await tick(); await tick();
   assert.equal(locale(), "en");
   const nav = el.querySelector("nav.m-langpick-list");
