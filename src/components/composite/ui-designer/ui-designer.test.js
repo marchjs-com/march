@@ -213,3 +213,42 @@ test("DesignCanvas: the page is settled (no transitions or scroll effects) and t
   dispose();
   assert.ok(!page.classList.contains("m-dz-settled"), "the mark goes with the canvas");
 });
+
+test("designModePlugin: leaving design mode (button, toggle, Escape with nothing selected) puts back the exact layout it saved", async () => {
+  const { createAppKit } = await import("../app-ui/kit.ts");
+  const { designModePlugin } = await import("../../../designer/index.ts");
+  const text = signal(SRC);
+  const file = { path: "/src/main.tsx", text, set: (t) => text.set(t) };
+  // a dock whose arrangement changes when design mode opens (a new tab, the other groups collapsed)
+  const BEFORE = { root: { t: "row", sizes: [0.2, 0.4, 0.4], kids: [{ t: "tabs", panels: ["explorer"], active: "explorer" }, { t: "tabs", panels: ["f:/src/main.tsx", "output"], active: "f:/src/main.tsx" }, { t: "tabs", panels: ["preview"], active: "preview" }] } };
+  let L = structuredClone(BEFORE);
+  const dock = {
+    layout: () => L,
+    open: (id) => { L = { ...L, root: { ...L.root, kids: [...L.root.kids, { t: "tabs", panels: [id], active: id }] } }; },
+    focusMode: () => { L = { ...L, root: { ...L.root, kids: L.root.kids.map((k) => ({ ...k, collapsed: !k.panels.includes("design") })) } }; },
+    unfocus: () => {},
+    load: (x) => { L = x; },
+  };
+  const kit = createAppKit([]);
+  kit.add(designModePlugin({ file: () => file, page: () => document.createElement("div"), dock: () => dock }));
+  const svc = kit.service("design");
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const dispose = render(() => kit.panels().find((p) => p.id === "design").content(), host);
+  // 1. the "Tasarımdan çık" button
+  svc.open();
+  assert.ok(svc.active());
+  assert.notDeepEqual(L, BEFORE, "design mode changed the arrangement");
+  [...host.querySelectorAll(".m-dzm-bar button")].at(-1).click();
+  assert.equal(svc.active(), false);
+  assert.deepEqual(L, BEFORE, "the exact arrangement is back");
+  // 2. the toggle (toolbar button / Ctrl+Shift+D)
+  svc.toggle(); svc.toggle();
+  assert.deepEqual(L, BEFORE);
+  // 3. Escape with nothing selected
+  svc.open();
+  svc.designer().select(null);
+  host.querySelector(".m-dzm").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(svc.active(), false);
+  assert.deepEqual(L, BEFORE);
+  dispose(); kit.dispose();
+});

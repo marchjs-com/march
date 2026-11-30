@@ -38,12 +38,12 @@ import * as ui from "march/ui";
 
 `designModePlugin` adds "Tasarım modu" to any AppUI layout (like `codeEditorPlugin`): a panel with the whole designer
 (palette and layers, the compiled page as the canvas, Özellikler), a command (Ctrl+Shift+D) and a `design` service
-(`open`, `close`, `designer`). The host names the designed file, gives the element holding its running page and
+(`open`, `close`, `toggle`, `active`, `designer`). Entering saves the dock's arrangement; leaving (the "Tasarımdan çık" button, the toggle, Escape with nothing selected) puts it back exactly. The host names the designed file, gives the element holding its running page and
 rebuilds after an edit:
 
 ```tsx
 designModePlugin({ file: () => activeFile(), page: () => designFrameBox, palette, props,
-  onEdit: () => build({ typed: true }), show: (id) => dock.focusMode(id), hide: () => dock.unfocus(),
+  onEdit: () => build({ typed: true }), dock: () => dockApi,
   reveal: (path, line) => openFile(path, { line }) })
 ```
 
