@@ -203,7 +203,7 @@ export function march(opts = {}) {
         const source = await readFile(a.path, "utf8");
         try {
           const tr = i18nFor(a.path);
-          const r = await compiled(source, a.path, () => compile(source, { filename: a.path, autoImports: auto, dev: opts.dev, ...(tr ? { i18n: true } : {}) }), tr);
+          const r = await compiled(source, a.path, () => compile(source, { filename: a.path, autoImports: auto, dev: opts.dev, ...(tr ? { i18n: true, i18nTemplates: true } : {}) }), tr);
           for (const k of r.keys) keys.add(k);
           if (tr) for (const k of r.texts ?? []) keys.add(k);
           let contents = fixDyn(deep(tagLoaders(r.code, a.path, cwd)), a.path);

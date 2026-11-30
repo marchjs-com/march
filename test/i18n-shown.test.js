@@ -81,10 +81,13 @@ test("march build with i18n: the app's files show texts in the active locale, i1
     assert.doesNotMatch(plain, /_tr/, "off by default: the code is as before");
     assert.deepEqual(JSON.parse(readFileSync(join(dir, "keys.json"), "utf8")), [], "off: no shown texts listed");
     const on = (await build({ exclude: ["bench/"] })).outputFiles[0].text;
-    assert.match(on, /_tr\w*\("Merhaba dünya"\)/, "a JSX text goes through _tr");
-    assert.match(on, /_tr\w*\("Vitrin"\)/, "a read attribute too");
-    assert.match(on, /"Ölçüm satırı"/);
-    assert.doesNotMatch(on, /_tr\w*\("Ölçüm satırı"\)/, "an excluded folder stays plain");
+    // a template's fixed texts stay template data, its clone handed to _trt (i18n templates); else each goes through _tr
+    const row = on.slice(on.indexOf("// bench/row.tsx"), on.indexOf("// main.tsx"));
+    const app = on.slice(on.indexOf("// main.tsx"));
+    assert.ok(/_trt\b/.test(app) || /_tr\w*\("Merhaba dünya"\)/.test(app), "the app's texts follow the locale");
+    assert.ok(/_trt\b/.test(app) || /_tr\w*\("Vitrin"\)/.test(app), "a read attribute too");
+    assert.match(row, /"Ölçüm satırı"/);
+    assert.doesNotMatch(row, /_tr/, "an excluded folder stays plain");
     const keys = JSON.parse(readFileSync(join(dir, "keys.json"), "utf8"));
     assert.ok(keys.includes("Merhaba dünya") && keys.includes("Vitrin"), `listed: ${keys}`);
     assert.ok(!keys.includes("Ölçüm satırı"), "an excluded file's texts are not listed");
