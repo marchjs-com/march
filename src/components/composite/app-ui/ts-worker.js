@@ -101,11 +101,48 @@ function start() {
     readFile: (p) => (p === ENV ? envText() : files.get(p)?.text ?? typeFile(p) ?? (/lib\.[\w.]*d\.ts$/.test(p) ? readLib(p) : undefined)),
     // inside node_modules only march's folders are there (other packages: none)
     directoryExists: (p) => !p.startsWith("/node_modules") || (typed() && (dirs.has(p.replace(/\/$/, "")) || /^\/node_modules\/march\/src\/icons\/packs\/[\w-]+$/.test(p))),
-    getDirectories: () => [],
+    // the workspace's own folders and files (a project's src/, data/…): what `from "./` completes and where an
+    // import's path is looked for; node_modules has only march's types (above), never listed
+    getDirectories: (p) => {
+      const dir = p.replace(/\/?$/, "/"), out = new Set();
+      if (dir.startsWith("/node_modules/")) return [];
+      for (const f of files.keys()) if (f.startsWith(dir)) { const rest = f.slice(dir.length), i = rest.indexOf("/"); if (i > 0) out.add(rest.slice(0, i)); }
+      return [...out];
+    },
+    readDirectory: (p, extensions, _exclude, _include, depth) => {
+      const dir = p.replace(/\/?$/, "/");
+      return [...files.keys()].filter((f) => f.startsWith(dir) && (!extensions?.length || extensions.some((x) => f.endsWith(x)))
+        && (depth === undefined || f.slice(dir.length).split("/").length <= depth + 1));
+    },
   };
   LS = ts.createLanguageService(host, ts.createDocumentRegistry());
 }
 
+// suggestions also offer what other files export (the workspace's own and march's): picking one writes its import
+const PATH_KINDS = new Set(["directory", "script", "external module name"]);
+const COMPLETE_PREFS = { includeCompletionsWithInsertText: true, includeCompletionsForModuleExports: true, includeCompletionsForImportStatements: true, importModuleSpecifierPreference: "relative", importModuleSpecifierEnding: "js" };
+/** A relative import's path from a file ("/src/main.tsx" + "./data/x" → "/src/data/x"). */
+const resolvePath = (from, rel) => { const parts = from.split("/").slice(0, -1); for (const s of rel.split("/")) { if (s === "..") parts.pop(); else if (s && s !== ".") parts.push(s); } return parts.join("/"); };
+/** A file of the workspace for a module TypeScript names ("/src/data/faq" → "/src/data/faq.ts"). */
+const fileOf = (mod) => (files.has(mod) ? mod : [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"].map((x) => mod + x).find((x) => files.has(x)));
+/** The import a suggestion from another module needs (CodeEditor writes it at the top with the pick): a workspace file
+ * as a relative path with its extension (the build resolves files by their full name), march's by its entry. */
+function importHead(p, e) {
+  const spec0 = e.data?.moduleSpecifier ?? e.source;
+  if (!spec0 || !e.hasAction) return {};
+  let spec = spec0;
+  // a workspace file: named by its path ("/src/data/faq") or already relative to this file ("./data/faq.js")
+  const abs = spec0.startsWith("/") ? spec0 : spec0.startsWith(".") ? resolvePath(p, spec0) : null;
+  const own = abs ? fileOf(abs.replace(/\.(d\.ts|tsx?|jsx?|mjs)$/, "")) : null;
+  if (own) {
+    const from = p.split("/").slice(0, -1), to = own.split("/");
+    let i = 0; while (i < from.length && i < to.length - 1 && from[i] === to[i]) i++;
+    const rel = [...from.slice(i).map(() => ".."), ...to.slice(i)].join("/");
+    spec = rel.startsWith(".") ? rel : `./${rel}`;
+  } else if (/^\/node_modules\/march\/src\//.test(spec0)) return {}; // a march file TypeScript could not name by its entry: none
+  const isDefault = e.data?.exportName === "default";
+  return { head: isDefault ? `import ${e.name} from "${spec}"` : `import { ${e.name} } from "${spec}"`, source: own ? "file" : "march" };
+}
 const flat = (parts) => (parts ?? []).map((x) => x.text).join("");
 
 // The JavaScript and DOM API's documentation in the page's language: a JSON dictionary beside the messages
@@ -281,7 +318,7 @@ const handlers = {
     const text = files.get(p)?.text ?? "";
     const where = sf ? whereAt(sf, pos) : "code";
     if (where === "comment" || where === "text") return { where, from: pos, to: pos, items: [] };
-    let r = LS.getCompletionsAtPosition(p, pos, { includeCompletionsWithInsertText: true });
+    let r = LS.getCompletionsAtPosition(p, pos, COMPLETE_PREFS);
     let from = pos;
     if (where === "string") while (from > 0 && !`"'\``.includes(text[from - 1])) from--;
     else while (from > 0 && /[\w$]/.test(text[from - 1])) from--;
@@ -291,12 +328,15 @@ const handlers = {
     const f = files.get(p), lineStart = text.lastIndexOf("\n", from - 1) + 1;
     if ((!r || !r.entries.length) && where === "code" && f && /^\s*$/.test(text.slice(lineStart, from))) {
       f.text = `${text.slice(0, lineStart)};${text.slice(lineStart)}`; f.version++;
-      try { r = LS.getCompletionsAtPosition(p, pos + 1, { includeCompletionsWithInsertText: true }); } finally { f.text = text; f.version++; }
+      try { r = LS.getCompletionsAtPosition(p, pos + 1, COMPLETE_PREFS); } finally { f.text = text; f.version++; }
     }
     if (!r) return { where, from, to: pos, items: [] };
+    // an import's path: the word is the part after its last "/" (TypeScript lists that folder's files and folders)
+    if (where === "string" && r.entries.some((e) => PATH_KINDS.has(e.kind))) { const slash = text.lastIndexOf("/", pos - 1); if (slash >= from) from = slash + 1; }
     const word = text.slice(from, pos).toLowerCase();
     const fits = sf ? fitter(sf, from, pos) : () => 0;
-    const entries = r.entries.filter((e) => (where !== "string" || e.kind === "string") && (!word || e.name.toLowerCase().startsWith(word)));
+    // in a string: the type's words, and in an import's path the folders and files (kinds "directory", "script"…)
+    const entries = r.entries.filter((e) => (where !== "string" || e.kind === "string" || PATH_KINDS.has(e.kind)) && (!word || e.name.toLowerCase().startsWith(word)));
     // in code, the type's literal values first (const v: "a" | "b" = → "a", "b")
     if (where === "code") for (const lit of fits.literals ?? []) if ((!word || lit.replace(/^"/, "").toLowerCase().startsWith(word)) && !entries.some((e) => e.name === lit)) entries.unshift({ name: lit, kind: "string", sortText: "0", insertText: lit });
     const scored = entries.map((e) => ({ e, prio: where === "string" ? 3 : fits(e) }));
@@ -304,7 +344,7 @@ const handlers = {
       .sort((a, b) => b.prio - a.prio || (a.e.sortText < b.e.sortText ? -1 : a.e.sortText > b.e.sortText ? 1 : a.e.name.localeCompare(b.e.name)))
       .slice(0, 80)
       // the page translates the kind; `local`: a name of the file itself (not declared by a library, not imported, no keyword)
-      .map(({ e, prio }) => ({ label: e.name, hint: e.kind, insert: e.insertText ?? e.name, ...(prio ? { priority: prio } : {}), ...(LOCAL_KINDS.has(e.kind) && !/declare/.test(e.kindModifiers ?? "") && !e.source ? { local: true } : {}) }));
+      .map(({ e, prio }) => ({ label: e.name, hint: e.kind, insert: e.insertText ?? e.name, ...(prio ? { priority: prio } : {}), ...importHead(p, e), ...(LOCAL_KINDS.has(e.kind) && !/declare/.test(e.kindModifiers ?? "") && !e.source ? { local: true } : {}) }));
     return { where, from, to: pos, items };
   },
   diagnostics({ path }) {

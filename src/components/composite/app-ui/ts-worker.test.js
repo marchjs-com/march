@@ -96,3 +96,37 @@ test("ts-worker: with libs.json beside them the lib files come from it, one requ
   assert.equal(asked.filter((u) => u === "libs.json").length, 1);
   assert.deepEqual(asked.filter((u) => /^lib\./.test(u)), [], "no lib file asked on its own");
 });
+
+test("ts-worker: a project's files: `from \"./` completes its folders and files, an export of another file is offered with its import", () => {
+  call("update", { path: "src/data/faq.ts", text: "export const FAQ = [1, 2]\nexport function faqCount() { return 2 }\n" });
+  call("update", { path: "src/data/stats.ts", text: "export const STATS = 3\n" });
+  call("update", { path: "src/main.tsx", text: 'import { FAQ } from "./data/"\n' });
+  // the folder's files after "./data/"
+  let r = call("complete", { path: "src/main.tsx", pos: 'import { FAQ } from "./data/'.length });
+  const names = r.items.map((i) => i.label);
+  assert.ok(names.some((n) => /^faq/.test(n)) && names.some((n) => /^stats/.test(n)), names.join(", "));
+  // the folders after "./"
+  call("update", { path: "src/main.tsx", text: 'import { FAQ } from "./"\n' });
+  r = call("complete", { path: "src/main.tsx", pos: 'import { FAQ } from "./'.length });
+  assert.ok(r.items.some((i) => i.label === "data"), r.items.map((i) => i.label).join(", "));
+  // a name another file exports: offered, with the import line (a relative path with its extension)
+  call("update", { path: "src/main.tsx", text: "const n = faqCou" });
+  r = call("complete", { path: "src/main.tsx", pos: "const n = faqCou".length });
+  const it = r.items.find((i) => i.label === "faqCount");
+  assert.ok(it, r.items.map((i) => i.label).join(", "));
+  assert.equal(it.head, 'import { faqCount } from "./data/faq.ts"');
+  assert.equal(it.source, "file");
+  // Ctrl+. on a name nobody imported: the quick fix adds the import of the project file that exports it
+  const text = "const n = faqCount()\n";
+  call("update", { path: "src/main.tsx", text });
+  const fixes = call("fixes", { path: "src/main.tsx", from: text.indexOf("faqCount"), to: text.indexOf("faqCount") + 8, codes: [2304] });
+  const add = fixes.find((f) => /faq/.test(f.title));
+  assert.ok(add, fixes.map((f) => f.title).join(" | "));
+  assert.ok(add.edits.some((e) => /import \{ faqCount \} from "\.\/data\/faq(\.ts)?"/.test(e.text)), JSON.stringify(add.edits));
+  // organize imports: the unused import of a project file goes, the used one stays
+  call("update", { path: "src/main.tsx", text: 'import { STATS } from "./data/stats.ts"\nimport { FAQ } from "./data/faq.ts"\nconsole.log(FAQ)\n' });
+  const org = call("organize", { path: "src/main.tsx" });
+  const after = org.map((e) => e.text).join("");
+  assert.doesNotMatch(after, /STATS/);
+  assert.match(after, /FAQ/);
+});
