@@ -32,6 +32,16 @@ test("Pricing: cards, featured badge, custom price, not-included feature, radio 
   dispose();
 });
 
+test("Pricing: setPeriod without period is a callback; the switch keeps its own period", () => {
+  const got = [];
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const dispose = render(() => h(Pricing, { plans, setPeriod: (p) => got.push(p) }), el);
+  el.querySelectorAll('.m-price-seg [role="radio"]')[1].click();
+  assert.deepEqual(got, ["yearly"]);
+  assert.equal(el.querySelector(".m-price-billed").textContent, "billed yearly");
+  dispose();
+});
+
 test("Pricing: own texts, colour, own feature mark, no per line, plain price, no reveal", () => {
   const el = document.createElement("div"); document.body.appendChild(el);
   const dispose = render(() => [

@@ -411,7 +411,7 @@
    "paths": [
     "src/components/landing/faq"
    ],
-   "hash": "6c64f981f1222a650acf69f9242e1d85"
+   "hash": "d6c662bc371feff848412dad883ca6f9"
   },
   "FeatureGrid": {
    "frozen": "2026-11-20",
@@ -446,7 +446,7 @@
    "paths": [
     "src/components/composite/font-picker"
    ],
-   "hash": "bc5d40c6f92ef7e91f5c28b43e80b8f2"
+   "hash": "4a4221b495aff334f7fdcde8fce7efd3"
   },
   "FormatToolbar": {
    "frozen": "2026-11-20",
@@ -558,7 +558,7 @@
    "paths": [
     "src/components/composite/keyframe-timeline"
    ],
-   "hash": "87a74b89035b2d23cf18574be199b059"
+   "hash": "9a9e3e167857635148ef5e725ee3fb91"
   },
   "KeyValue": {
    "frozen": "2026-11-20",
@@ -838,14 +838,14 @@
    "paths": [
     "src/components/landing/presentation"
    ],
-   "hash": "8e33acfee46d0b12d222e5a9f45b9a71"
+   "hash": "7f61405050feab0d7ed6009327e83f7f"
   },
   "Pricing": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/pricing"
    ],
-   "hash": "26bc0f7b470e234acdcd9e9aa10d4f44"
+   "hash": "af22cd1d99149b5a6022e8e038ff58ab"
   },
   "ProfileHeader": {
    "frozen": "2026-11-20",
@@ -999,7 +999,7 @@
    "paths": [
     "src/components/landing/section-head"
    ],
-   "hash": "627ba735a1420c3bfa2e4c37eadaee57"
+   "hash": "1f533e54054343763471cdd7afab60b3"
   },
   "SectionLabel": {
    "frozen": "2026-11-20",
@@ -1048,7 +1048,7 @@
    "paths": [
     "src/components/landing/site-section"
    ],
-   "hash": "6f6724e3aaa9d53a5eb0e142266defef"
+   "hash": "3f144b3974e0ef56cf883db2e40cec7f"
   },
   "Skeleton": {
    "frozen": "2026-11-20",
@@ -1209,7 +1209,7 @@
    "paths": [
     "src/components/composite/theme-menu"
    ],
-   "hash": "b288ecc2e6f9fb301072d9cea35e36c6"
+   "hash": "ac780e9c21e5fc4a332df7368cf19858"
   },
   "ThreadNav": {
    "frozen": "2026-11-20",
@@ -1230,14 +1230,14 @@
    "paths": [
     "src/components/data/timeline"
    ],
-   "hash": "925b1a627c8b9da4aa29176c55b77e71"
+   "hash": "c25dc366599f07774e69bb3796d9d7c8"
   },
   "TimeRuler": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/time-ruler"
    ],
-   "hash": "4e437023018933ac8ed3cc172423ffc8"
+   "hash": "6bff64063964319386d4f99984273f4c"
   },
   "Toast": {
    "frozen": "2026-11-20",
@@ -1265,7 +1265,7 @@
    "paths": [
     "src/components/data/tree"
    ],
-   "hash": "887ca1b4c655a04f0abd38571c648560"
+   "hash": "bfce99723ad50996f8a3eeb9254abfc7"
   },
   "TreeEditor": {
    "frozen": "2026-11-20",
@@ -1314,7 +1314,7 @@
    "paths": [
     "src/components/data/virtual-list"
    ],
-   "hash": "dcadd83c5e2cdb6785cbbf5da67ecfab"
+   "hash": "9b467403a0f5b9e82dd973f80505c304"
   },
   "Window": {
    "frozen": "2026-11-20",
@@ -4790,6 +4790,84 @@
   {
    "at": "2026-11-30",
    "name": "DataGrid",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionHead",
+   "what": "refresh",
+   "reason": "action buttons kept the starting size; unused imports"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteSection",
+   "what": "refresh",
+   "reason": "tone, width and space were read once; unused import"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "KeyframeTimeline",
+   "what": "refresh",
+   "reason": "timelineCode: x and y tracks of one target emitted two translate animations that override each other"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Tree",
+   "what": "refresh",
+   "reason": "nodes and label were read once"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FontPicker",
+   "what": "refresh",
+   "reason": "a failed Google Fonts catalog import stayed cached, so Try again never loaded"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TimeRuler",
+   "what": "refresh",
+   "reason": "unused ColorToken import"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pricing",
+   "what": "refresh",
+   "reason": "setPeriod without period pinned the period to monthly"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "the per-row index signal was never passed to render (index not live)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeMenu",
+   "what": "refresh",
+   "reason": "value without onChange was ignored and picks changed the page theme"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Timeline",
+   "what": "refresh",
+   "reason": "free text such as Step 1 or 2026 was parsed and formatted as a date"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
    "what": "refresh",
    "reason": "changed by two fixes found by the API docs rewrite (merge)"
   }

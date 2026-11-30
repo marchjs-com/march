@@ -54,7 +54,7 @@ export function Frame<R>(props: ChartBaseProps, o: FrameOptions<R>): Element {
     h("title", { id: `${id}-t` }, () => read(props.title) ?? "Chart"),
     h("desc", { id: `${id}-d` }, () => read(props.description) ?? ""),
     ...o.body,
-    () => (o.empty?.() ? h("text", { class: "m-chart-empty", x: () => width() / 2, y: () => height() / 2, "text-anchor": "middle", "dominant-baseline": "middle" }, () => read(props.empty) ?? "No data") : null)),
+    () => (o.empty?.() ? h("text", { class: "m-chart-empty", x: () => width() / 2, y: () => height() / 2, "text-anchor": "middle", "dominant-baseline": "middle" }, () => read(props.empty) ?? t`No data`) : null)),
     ...(o.extra ?? []),
     () => { if (!read(props.export)) return null; const T = tools(); if (!T) { loadTools(); return null; } return untrack(() => T.fn({ root: () => root, spec: () => read(props.export), title: () => read(props.title) })); },
     o.tip ? Tooltip(o.tip) : null,
