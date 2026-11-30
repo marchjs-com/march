@@ -1,10 +1,12 @@
 // The flat page (motion.flat): its own module, so the many components that only read the reduced-motion preference
-// (./prefs.ts) do not carry it. While flat, reduced motion is forced on; the override the app had comes back after.
+// (./prefs.ts, kept as small as it was) do not carry it. While flat, reduced motion is forced on; after, the page gets
+// back what it had: the system setting when that matched, else the value the app had forced.
 import { signal } from "../../core/reactive.ts";
-import { override, setReducedOverride } from "./prefs.ts";
+import { reducedNow, setReducedOverride } from "./prefs.ts";
 
 const flat = signal(false);
 let before: boolean | null = null;
+const system = (): boolean => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /**
  * True while the page is flat (`motion.flat(true)`): no animation, transition or scroll effect runs, and components
@@ -18,7 +20,7 @@ export const flatNow = (): boolean => flat.peek();
  *  the flat style sheet loads the first time. */
 export function setFlat(on: boolean): void {
   if (on === flat.peek()) return;
-  if (on) before = override.peek();
+  if (on) { const r = reducedNow(); before = r === system() ? null : r; }
   flat.set(on);
   setReducedOverride(on ? true : before);
   globalThis.document?.documentElement?.toggleAttribute?.("data-m-flat", on);

@@ -4,8 +4,7 @@ import { signal } from "../../core/reactive.ts";
 
 const mq = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia("(prefers-reduced-motion: reduce)") : null;
 const system = signal<boolean>(mq?.matches ?? false);
-// the app/user override (exported for ./flat.ts: a flat page forces reduced motion, then gives the override back)
-export const override = signal<boolean | null>(null);
+const override = signal<boolean | null>(null);
 mq?.addEventListener?.("change", (e: MediaQueryListEvent) => { system.set(e.matches); mark(); });
 
 /** True when animations should be reduced: the user/app override if set, else the system preference (live). */
