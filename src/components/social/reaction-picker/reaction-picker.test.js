@@ -25,6 +25,22 @@ test("ReactionPicker: toolbar of pressed buttons, one tab stop, arrow keys, pick
   m.dispose();
 });
 
+test("ReactionPicker: a new selection keeps the buttons (and the focus), only their pressed state changes", () => {
+  const sel = signal("😂");
+  const m = mount(() => h(ReactionPicker, { get selected() { return sel(); }, onPick: (e) => sel.set(e) }));
+  const btns = [...m.el.querySelectorAll("button.m-react-e")];
+  btns[2].focus();
+  btns[2].click();
+  const now = [...m.el.querySelectorAll("button.m-react-e")];
+  assert.equal(now[2], btns[2], "the same button");
+  assert.equal(document.activeElement, btns[2], "focus stays");
+  assert.equal(btns[2].getAttribute("aria-pressed"), "true");
+  assert.ok(btns[2].classList.contains("is-on"));
+  assert.equal(btns[1].getAttribute("aria-pressed"), "false");
+  assert.ok(!btns[1].classList.contains("is-on"));
+  m.dispose();
+});
+
 test("ReactionPicker: grid layout lists the emoji set", () => {
   const m = mount(() => h(ReactionPicker, { layout: "grid", onPick: () => {} }));
   assert.ok(m.el.querySelectorAll(".m-react-grid button").length > 20);

@@ -45,7 +45,7 @@ export function PixelSprite(props: PixelSpriteProps): Element {
     const s = sprite(), frames = spriteFrames(s);
     const play = val(props.playing) !== false && !still(props.motion) && frames.length > 1;
     const fps = val(props.fps);
-    const pic = play ? spriteAt(fps ? { ...s, fps } : s, time()) : frames[Math.max(0, Math.min(frames.length - 1, Math.round(val(props.frameIndex) ?? 0)))]!;
+    const pic = play ? spriteAt(s, time(), fps || undefined) : frames[Math.max(0, Math.min(frames.length - 1, Math.round(val(props.frameIndex) ?? 0)))]!;
     const cols = Math.max(1, Math.round(val(props.cols) ?? s.w ?? pic.cols)), rows = Math.max(1, Math.round(val(props.rows) ?? s.h ?? pic.rows));
     if (cols === pic.cols && rows === pic.rows) return pic;
     const f = ledFrame(cols, rows);

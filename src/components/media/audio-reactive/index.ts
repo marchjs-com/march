@@ -6,7 +6,7 @@
 import "./audio-reactive.css";
 import { h } from "../../../dom/h.ts";
 import { effect, untrack, onCleanup } from "../../../core/reactive.ts";
-import { val, cx, rest, clamp, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
+import { val, cx, rest, clamp, setStyle, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { mutate } from "../../../motion/engine/clock.ts";
 import type { AudioSource, AudioSourceLike } from "../../../audio/index.ts";
 import { liveSource } from "../../../audio/live.ts";
@@ -69,8 +69,9 @@ export function AudioReactive(props: AudioReactiveProps): Element {
     ...rest(props, ["source", "as", "gain", "smoothing", "vars", "effect", "color", "intensity", "motion", "onLevel", "children"]),
     class: () => cx("m-ar", effects(), val(props.class)),
     "data-m-color": () => colorAttr(val(props.color)),
-    style: () => ({ "--m-ar-k": clamp(val(props.intensity) ?? 1, 0, 2) }),
   }, props.children) as HTMLElement;
+  // its own variable next to the caller's style (written on the element, not as a second style prop)
+  effect(() => setStyle(el, { "--m-ar-k": clamp(val(props.intensity) ?? 1, 0, 2) }));
 
   const cur: AudioLevels = { level: 0, bass: 0, mid: 0, treble: 0, peak: 0 };
   const shown: Partial<Record<string, string>> = {};

@@ -48,8 +48,9 @@ export function Carousel(props: CarouselProps): Element {
     if (!track) return;
     const slides = [...track.children] as HTMLElement[];
     count.set(slides.length);
-    const left = Math.abs(track.scrollLeft || 0), w = slides[0]?.offsetWidth || 1;
-    index.set(Math.round(left / (w + 16)));
+    // one step = a slide plus the gap, measured between the first two slides (the gap can be styled)
+    const left = Math.abs(track.scrollLeft || 0), step = Math.abs((slides[1]?.offsetLeft ?? 0) - (slides[0]?.offsetLeft ?? 0)) || slides[0]?.offsetWidth || 1;
+    index.set(Math.round(left / step));
   };
   // measured from the first slide, so right-to-left (negative scrollLeft) lands on the slide too
   const goTo = (i: number): void => { const s = track?.children[i] as HTMLElement | undefined, s0 = track?.children[0] as HTMLElement | undefined; if (s && s0 && track) track.scrollTo({ left: s.offsetLeft - s0.offsetLeft, behavior: props.smooth === false ? "auto" : "smooth" }); };

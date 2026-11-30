@@ -40,7 +40,7 @@
    "paths": [
     "src/components/social/avatar"
    ],
-   "hash": "a6e968869104b7f56d9d8c62fcc4056b"
+   "hash": "c409a57995d2baa8ef021538a20dc4bc"
   },
   "AvatarGroup": {
    "frozen": "2026-11-20",
@@ -124,7 +124,7 @@
    "paths": [
     "src/components/media/carousel"
    ],
-   "hash": "523233fa730297218fa73e6c84e55a85"
+   "hash": "b9936654ebc04cd181929ab3378ac43d"
   },
   "ChatBubble": {
    "frozen": "2026-11-20",
@@ -285,7 +285,7 @@
    "paths": [
     "src/components/social/count-roll"
    ],
-   "hash": "cff186ef11a2ac13c85b627b440a1c02"
+   "hash": "0461a03d254e75e6610c0c7ce9692e68"
   },
   "CtaBand": {
    "frozen": "2026-11-20",
@@ -586,7 +586,7 @@
    "paths": [
     "src/components/social/like-button"
    ],
-   "hash": "02ac8574a2a78227f2d66c9ad054f8a9"
+   "hash": "c85e3341a27f6da040de646dea500285"
   },
   "LinkCard": {
    "frozen": "2026-11-20",
@@ -663,7 +663,7 @@
    "paths": [
     "src/components/media/media"
    ],
-   "hash": "8fc2b7ea07f0820c26ff21fdc4912b5d"
+   "hash": "af0830f3965ca0e3b520dc4fd9828718"
   },
   "MediaGrid": {
    "frozen": "2026-11-20",
@@ -754,7 +754,7 @@
    "paths": [
     "src/components/media/overlay"
    ],
-   "hash": "69ccb33265c617a841e7f27c92ae67db"
+   "hash": "8a0669633ce9ab9e8bc95268e4d8b37f"
   },
   "OverlayScope": {
    "frozen": "2026-11-20",
@@ -908,7 +908,7 @@
    "paths": [
     "src/components/social/reaction-picker"
    ],
-   "hash": "476337fca78c28277c1b25d3f5415acd"
+   "hash": "2d2030b40118d74e0a9b211c04f9e625"
   },
   "ReplyQuote": {
    "frozen": "2026-11-20",
@@ -4354,6 +4354,48 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "The hidden typing area showed the page's :focus-visible ring (its bottom edge drew a line under the last line); the input now outranks it and keyboard focus shows as a faint inset on the editor"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Avatar",
+   "what": "refresh",
+   "reason": "a new src after a failed one was never tried again"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Carousel",
+   "what": "refresh",
+   "reason": "slide index assumed a 16px gap; now measured between slides"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CountRoll",
+   "what": "refresh",
+   "reason": "a null value showed 0 while nothing was spoken; now shows nothing"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LikeButton",
+   "what": "refresh",
+   "reason": "aria-label hid the count; the count is now part of the name"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Media",
+   "what": "refresh",
+   "reason": "muted was ignored for audio"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Overlay",
+   "what": "refresh",
+   "reason": "an image with a meaningful alt was still inert"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ReactionPicker",
+   "what": "refresh",
+   "reason": "a selection change rebuilt the buttons and lost focus"
   }
  ]
 }

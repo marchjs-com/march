@@ -686,6 +686,7 @@ const tr: Record<string, string> = {
   "Eyes in love": "Âşık gözler",
   "Audio bars": "Ses çubukları",
   "Time {0}": "Saat {0}",
+  "{0}d": "{0}g",
   // SourceControl (march/components/composite/source-control)
   "Binary file: no text diff": "İkili dosya: metin farkı yok",
   "No changes in the text (mode or line endings only)": "Metinde değişiklik yok (yalnız kip ya da satır sonları)",

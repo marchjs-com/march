@@ -52,7 +52,7 @@ export function Media(props: MediaProps): () => unknown {
     const el = kind === "video"
       ? h("video", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, muted: !!props.muted, playsinline: true, poster: val(props.poster) ?? null, preload: "metadata" })
       : kind === "audio"
-        ? h("audio", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, preload: "auto" })
+        ? h("audio", { ...common, controls: props.controls !== false, autoplay: !!props.autoplay, loop: !!props.loop, muted: !!props.muted, preload: "auto" })
         : h("img", { ...common, alt: val(props.alt) ?? "", loading: "lazy", decoding: "async" });
     return h("div", { class: "m-media-wrap" }, () => (failed() ? h("p", { class: "m-media-fallback", role: "status" }, val(props.fallback) ?? t`Could not load media`) : el));
   };

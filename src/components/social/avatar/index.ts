@@ -48,7 +48,7 @@ export interface AvatarProps {
 }
 /** `<Avatar name="Ada Lovelace" src={url} size="sm|md|lg" />` — initials when there is no image or it fails. */
 export function Avatar(props: AvatarProps): Element {
-  const failed = signal(false);
+  const failed = signal<string | null>(null); // the src that failed: a new src is tried again
   const fixed = (): string | null => colorAttr(val(props.color));
   return h("span", {
     class: () => cx("m-avatar", `m-avatar-${val(props.size) ?? "md"}`, !fixed() && `m-avatar-c${hue(val(props.name))}`, val(props.shape) === "square" && "m-avatar-square", val(props.class)),
@@ -58,7 +58,7 @@ export function Avatar(props: AvatarProps): Element {
   },
   props.children ?? (() => {
     const src = val(props.src);
-    if (src && !failed()) return untrack(() => h("img", { src, alt: "", loading: props.loading ?? "lazy", onError: () => failed.set(true) }));
+    if (src && failed() !== src) return untrack(() => h("img", { src, alt: "", loading: props.loading ?? "lazy", onError: () => failed.set(src) }));
     const text = val(props.text);
     if (text == null && props.icon != null) return untrack(() => icon(props.icon, "m-avatar-icon"));
     return h("span", { class: "m-avatar-text", "aria-hidden": "true" }, text ?? initials(val(props.name)));

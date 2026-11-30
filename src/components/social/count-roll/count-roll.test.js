@@ -27,6 +27,16 @@ test("CountRoll: hideZero shows nothing at 0", () => {
   m.dispose();
 });
 
+test("CountRoll: no value (null) shows nothing, as it says nothing", () => {
+  const v = signal(null);
+  const m = mount(() => h(CountRoll, { value: v }));
+  assert.equal(m.el.querySelector(".m-roll-vis").textContent, "");
+  assert.equal(m.el.querySelector(".m-sr-only").textContent, "");
+  v.set(3);
+  assert.equal(m.el.querySelector(".m-roll-vis").textContent, "3");
+  m.dispose();
+});
+
 test("CountRoll: own formatter, roll off", () => {
   const n = signal(7);
   const m = mount(() => [h(CountRoll, { value: n, formatter: (v) => `${v} likes`, spoken: (v) => `${v} people like this`, class: "mine" }), h(CountRoll, { value: n, roll: false })]);

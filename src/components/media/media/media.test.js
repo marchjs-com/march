@@ -24,6 +24,13 @@ test("Media: auto picks video with controls; image keeps alt; no src shows the f
   assert.equal(el.querySelector(".m-media-fallback").textContent, "No media");
 });
 
+test("Media: muted mutes audio as it mutes video", () => {
+  const el = mount(() => [h(Media, { src: "clip.mp4", kind: "video", muted: true }), h(Media, { src: "song.mp3", kind: "audio", muted: true })]);
+  const isMuted = (m) => !!m.muted || m.hasAttribute("muted");
+  assert.ok(isMuted(el.querySelector("video")));
+  assert.ok(isMuted(el.querySelector("audio")));
+});
+
 test("Media: an own fallback (text or node) replaces both default texts; class lands on the media", () => {
   const m = mountD(() => [h(Media, { src: "", fallback: "Nothing to show" }), h(Media, { src: "a.jpg", class: "mine", fallback: h("b", { class: "own" }, "Gone") })]);
   assert.equal(m.el.querySelector(".m-media-fallback").textContent, "Nothing to show");
