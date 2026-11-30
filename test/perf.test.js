@@ -192,7 +192,7 @@ test("service worker on the CDN: a site's sw.js sets its settings and imports th
   };
   const handlers = {};
   let fetched = 0;
-  const self = { location: new URL("https://site.test/sw.js"), registration: { scope: "https://site.test/" }, addEventListener: (t, f) => { handlers[t] = f; }, clients: { claim: async () => {} } };
+  const self = { location: new URL("https://site.test/sw.js"), registration: { scope: "https://site.test/" }, addEventListener: (t, f) => { handlers[t] = f; }, clients: { claim: async () => {} }, skipWaiting() { this.skipped = true; } };
   // what importScripts would run: the settings line, then the CDN's sw-worker.js
   vm.runInNewContext(src.replace(/importScripts\(url\);/, "") + swRuntime(), { self, caches, fetch: async () => { fetched++; return { ok: true, clone() { return this; } }; }, URL, Response, Promise });
   let wait;
@@ -206,6 +206,19 @@ test("service worker on the CDN: a site's sw.js sets its settings and imports th
   handlers.fetch({ request: { method: "GET", url: `${cdn}/components/actions/button.js`, mode: "cors" }, respondWith: (p) => { responded = p; } });
   await responded;
   assert.ok(stores.get("march-cdn").has(`${cdn}/components/actions/button.js`), "and cached the first time it arrives");
+  handlers.message({ data: "march:skip-waiting" });
+  assert.equal(self.skipped, true, "the CDN runtime takes the waiting version on applyUpdate()");
+});
+
+test("unregisterServiceWorker removes the page's worker even when this visit did not register it", async () => {
+  const SW = await import("../src/sw/index.ts");
+  let gone = 0;
+  const reg = { unregister: async () => { gone++; return true; } };
+  const nav = globalThis.navigator;
+  Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: { getRegistration: async () => reg } }, configurable: true });
+  try { await SW.unregisterServiceWorker(); } finally { Object.defineProperty(globalThis, "navigator", { value: nav, configurable: true }); }
+  assert.equal(gone, 1);
+  assert.equal(SW.swState(), "off");
 });
 
 test("barrel imports compile to the defining module; the entry does not load page-only code it merely reaches", async () => {

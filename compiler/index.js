@@ -1050,6 +1050,7 @@ class Transformer {
     let elseKids = null;
     if (isComp && tag === "If") {
       const i = kids.findIndex((k) => this.elseCodes?.has(k.code));
+      if (kids.some((k, j) => j > i && i >= 0 && this.elseCodes.has(k.code))) throw fail(this.src, this.pos, "an <If> takes one <Else>");
       if (i >= 0) { elseKids = this.elseCodes.get(kids[i].code); kids = kids.filter((_, j) => j !== i); }
     }
     // m: common props: a constant on a native element is a plain attribute; the rest is applied by mProps() to the
