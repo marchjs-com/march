@@ -106,9 +106,9 @@ export function stickyReveal(section: HTMLElement, o: StickyRevealOptions = {}):
   let last = -1;
   // the passage of a sticky section (or `track`): from its start at the scrollport start to its end at the scrollport end
   const stop = onScrollProgress({ ...o, track: null }, () => {
-    const [s, z] = o.axis === "x" ? ["left", "width"] as const : ["top", "height"] as const, r = (o.track ?? section).getBoundingClientRect();
+    const x = o.axis === "x", r = (o.track ?? section).getBoundingClientRect();
     const port = o.source?.getBoundingClientRect() ?? { top: 0, left: 0, height: globalThis.innerHeight || 1, width: globalThis.innerWidth || 1 };
-    const p = windowed((port[s] - r[s]) / ((r[z] - port[z]) || 1), o.range);
+    const p = windowed(clamp(x ? (port.left - r.left) / ((r.width - port.width) || 1) : (port.top - r.top) / ((r.height - port.height) || 1), 0, 1), o.range);
     section.style.setProperty("--m-scroll", p.toFixed(4));
     if (!pausedNow()) tl.seek(reducedNow() ? Math.round(p * (n - 1)) * seg + seg * 0.5 : p * 1000);
     const i = Math.min(n - 1, Math.floor(p * n));
