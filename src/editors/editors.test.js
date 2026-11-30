@@ -141,7 +141,7 @@ test("form: widgets are guessed from the schema or named; nested objects are gro
   assert.equal(by["social.card"].group, "Social");
   assert.equal(typeof by.links.control, "function", "a list of objects");
   assert.equal(by.easing.control, F.WIDGETS.curve);
-  assert.equal(by.title.validate(""), "Required");
+  assert.ok(["Required", "Zorunlu"].includes(by.title.validate("")));
   assert.match(by.title.validate("x".repeat(61)) ?? "", /60/);
   assert.equal(F.widgetOf({ type: "integer", minimum: 0, maximum: 10 }), "slider");
   assert.equal(F.widgetOf({ type: "string", format: "date" }), "date");

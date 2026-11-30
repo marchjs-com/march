@@ -19,7 +19,8 @@
 import "./editors.css";
 import { signal, computed, effect, untrack, onCleanup, type Signal } from "../core/reactive.ts";
 import { h } from "../dom/h.ts";
-import { t } from "../core/i18n.ts";
+import { t, messages } from "../core/i18n.ts";
+import tr from "./tr.ts";
 import { definePlugin, type AppPlugin, type AppFile, type FileType, type NewFileEntry, type PluginContext } from "../components/composite/app-ui/kit.ts";
 import { undoHistory, type UndoStack } from "../managers/undo/index.ts";
 import { IconButton } from "../components/actions/icon-button/index.ts";
@@ -30,6 +31,8 @@ import { Alert } from "../components/feedback/alert/index.ts";
 import { code as codeIcon } from "../icons/glyphs/code.ts";
 
 export type { AppFile, NewFileEntry } from "../components/composite/app-ui/kit.ts";
+
+messages("tr", tr);
 
 // ------------------------------------------------------------------------------------------------- matching
 /** Which paths a type opens: a pattern, a test, or suffixes / exact file names / a pattern in one object. */
