@@ -33,14 +33,14 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "d45271ef9449cae4c92f31fdb656ed5e"
+   "hash": "1031e7c73cb4e9f474e0c44028f32220"
   },
   "Avatar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/avatar"
    ],
-   "hash": "a6e968869104b7f56d9d8c62fcc4056b"
+   "hash": "c409a57995d2baa8ef021538a20dc4bc"
   },
   "AvatarGroup": {
    "frozen": "2026-11-20",
@@ -75,7 +75,7 @@
    "paths": [
     "src/components/layout/bottom-right-controls"
    ],
-   "hash": "b60227738a01b94e03d175ca0efa1e4b"
+   "hash": "92f00360a47325cb9375aae643be30f5"
   },
   "BranchingStory": {
    "frozen": "2026-11-20",
@@ -110,7 +110,7 @@
    "paths": [
     "src/components/forms/calendar"
    ],
-   "hash": "a4cd2522b72501d93bf8ad2df8bc1cbe"
+   "hash": "6508fd97bf70be14dfa842c15e8fb8fb"
   },
   "Card": {
    "frozen": "2026-11-20",
@@ -124,7 +124,7 @@
    "paths": [
     "src/components/media/carousel"
    ],
-   "hash": "523233fa730297218fa73e6c84e55a85"
+   "hash": "b9936654ebc04cd181929ab3378ac43d"
   },
   "ChatBubble": {
    "frozen": "2026-11-20",
@@ -145,7 +145,7 @@
    "paths": [
     "src/components/composite/chat-thread"
    ],
-   "hash": "18ef28f4f2114d78ac4b119ba4fe0386"
+   "hash": "f58c929e46f655e66d35b277b69e8727"
   },
   "Checkbox": {
    "frozen": "2026-11-20",
@@ -166,14 +166,14 @@
    "paths": [
     "src/components/feedback/check-mark"
    ],
-   "hash": "e127c2a22609710f8016f99bbdc9ddc2"
+   "hash": "cc3361efa00a85b0286de4b1bfe1b71c"
   },
   "Chevron": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/chevron"
    ],
-   "hash": "60cfc804ab6e78105ef516753f268604"
+   "hash": "299a414482dbba4797f035ddbd91fdae"
   },
   "Chip": {
    "frozen": "2026-11-20",
@@ -187,14 +187,14 @@
    "paths": [
     "src/components/forms/choice-picker"
    ],
-   "hash": "4e539ef6970e754c068286296c8ba3b1"
+   "hash": "38772c72585018026686c5218c1e3b0c"
   },
   "ClampText": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/clamp-text"
    ],
-   "hash": "fa374bd0a7e765f2dd186332bd79c7dd"
+   "hash": "65b65538186255e95585f2bf926a7d8b"
   },
   "CodeEditor": {
    "frozen": "2026-11-20",
@@ -208,7 +208,7 @@
    "paths": [
     "src/components/forms/code-input"
    ],
-   "hash": "02c7724bb3d16fd0ef14863c3a50393d"
+   "hash": "969ad24fa583b548e6af46884f6d450f"
   },
   "CodeView": {
    "frozen": "2026-11-20",
@@ -229,7 +229,7 @@
    "paths": [
     "src/components/composite/color-picker"
    ],
-   "hash": "ad46bacbc595939669c94422cedc747a"
+   "hash": "ab4c029fa160e82255d25532294c7469"
   },
   "Combobox": {
    "frozen": "2026-11-20",
@@ -257,14 +257,14 @@
    "paths": [
     "src/components/overlays/context-menu"
    ],
-   "hash": "5a8e397e95c5769ab6eed87addd0d1ac"
+   "hash": "c9e278efb847ce09eba73a14a5050126"
   },
   "CopyButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/copy-button"
    ],
-   "hash": "f49cab5b60f0a06bf7f4df8f04ddf524"
+   "hash": "bbf9b79867e2c4bbfc2c2b6e3f0c072c"
   },
   "CornerMark": {
    "frozen": "2026-11-20",
@@ -285,7 +285,7 @@
    "paths": [
     "src/components/social/count-roll"
    ],
-   "hash": "cff186ef11a2ac13c85b627b440a1c02"
+   "hash": "0461a03d254e75e6610c0c7ce9692e68"
   },
   "CtaBand": {
    "frozen": "2026-11-20",
@@ -299,7 +299,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "a0a6d681986ccaae0cecadb6a1ff9af9"
+   "hash": "b967f48b1f54d9e1bb52bc347b2a1bda"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -313,7 +313,7 @@
    "paths": [
     "src/components/forms/date-range-picker"
    ],
-   "hash": "14b3972b4ae953d1d3d6598f62a06d07"
+   "hash": "43bf52cf0afcc15d4bc870c93e62c3ab"
   },
   "DateTimeInput": {
    "frozen": "2026-11-26",
@@ -334,28 +334,28 @@
    "paths": [
     "src/components/layout/device-picker"
    ],
-   "hash": "d3c6e052e97df8a4beeed98d1118f5a5"
+   "hash": "e85b9ee6e7b5b3df6363f368bc87ff42"
   },
   "DevicePreview": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/device-preview"
    ],
-   "hash": "fa91f0f5e081db2a86a42fc1aef6904f"
+   "hash": "52eddb6d5b8516ccb0a4c354b4d3c551"
   },
   "Dialog": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/overlays/dialog"
    ],
-   "hash": "80cc5a093e6d4f8854c7ddac75402cc9"
+   "hash": "89f09c24b67c5e20fe40e5d0b1966978"
   },
   "Disclosure": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/disclosure"
    ],
-   "hash": "e76be90ee3ef1e4087581e8aa2f5c904"
+   "hash": "6f336099b2b1cfa810db19d18d2bcda4"
   },
   "DockLayout": {
    "frozen": "2026-11-20",
@@ -369,14 +369,14 @@
    "paths": [
     "src/components/overlays/drawer"
    ],
-   "hash": "977666540615ee4c8585b9506b99a6fc"
+   "hash": "c1d123c851545a570dbe8a516e5184a1"
   },
   "EasingCurveEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/motion/easing-curve-editor"
    ],
-   "hash": "b43cab01d925f1c97145cde6f086c341"
+   "hash": "9f1a1650284767dc96e019a5d30256b2"
   },
   "EditorFrame": {
    "frozen": "2026-11-20",
@@ -397,21 +397,21 @@
    "paths": [
     "src/components/feedback/error-box"
    ],
-   "hash": "3397b75f150fc557a5592ecde5477de3"
+   "hash": "0946918046151aef5defc25708169219"
   },
   "ExplodedView": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/exploded-view"
    ],
-   "hash": "8605ea2c32d9e04cece1efe589fa1f1b"
+   "hash": "c08a06925bb8eba34a0eab78825b4e50"
   },
   "Faq": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/faq"
    ],
-   "hash": "6c64f981f1222a650acf69f9242e1d85"
+   "hash": "d6c662bc371feff848412dad883ca6f9"
   },
   "FeatureGrid": {
    "frozen": "2026-11-20",
@@ -432,7 +432,7 @@
    "paths": [
     "src/components/forms/file-upload"
    ],
-   "hash": "0343a5d888dad6b9ce3613ce48efce3c"
+   "hash": "224288251772a6cd72ca54dcbb9d4168"
   },
   "FollowButton": {
    "frozen": "2026-11-20",
@@ -446,7 +446,7 @@
    "paths": [
     "src/components/composite/font-picker"
    ],
-   "hash": "bc5d40c6f92ef7e91f5c28b43e80b8f2"
+   "hash": "4a4221b495aff334f7fdcde8fce7efd3"
   },
   "FormatToolbar": {
    "frozen": "2026-11-20",
@@ -460,14 +460,14 @@
    "paths": [
     "src/components/composite/gradient-editor"
    ],
-   "hash": "1e007021f0ce3bdcb5bd47e3f72b6a8e"
+   "hash": "86a5f534aba4dde5628240e2396b3352"
   },
   "Grid": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/grid"
    ],
-   "hash": "1e38bc4cd8995347ce31ece20a03aa6d"
+   "hash": "b57a2cdcfdaeaf3154931180f74998ed"
   },
   "Hero": {
    "frozen": "2026-11-20",
@@ -502,7 +502,7 @@
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "9bdddec85d53b2c0cdb13648289d4ee3"
+   "hash": "7d83377c8ab41d42a06b6dd56bee8abb"
   },
   "IconTile": {
    "frozen": "2026-11-20",
@@ -537,7 +537,7 @@
    "paths": [
     "src/components/data/json-view"
    ],
-   "hash": "18f7f275eb7043cdafe56bc0b0849bf8"
+   "hash": "46f4fbf873829ad9253d8b1a2e0d3e1d"
   },
   "Kanban": {
    "frozen": "2026-11-20",
@@ -558,7 +558,7 @@
    "paths": [
     "src/components/composite/keyframe-timeline"
    ],
-   "hash": "87a74b89035b2d23cf18574be199b059"
+   "hash": "9a9e3e167857635148ef5e725ee3fb91"
   },
   "KeyValue": {
    "frozen": "2026-11-20",
@@ -579,14 +579,14 @@
    "paths": [
     "src/components/layout/layout"
    ],
-   "hash": "8f082d5edc7fda7f9bec50cfd299902e"
+   "hash": "b3374cc5af22984db6579c97cd6b822d"
   },
   "LikeButton": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/social/like-button"
    ],
-   "hash": "02ac8574a2a78227f2d66c9ad054f8a9"
+   "hash": "c85e3341a27f6da040de646dea500285"
   },
   "LinkCard": {
    "frozen": "2026-11-20",
@@ -628,7 +628,7 @@
    "paths": [
     "src/components/feedback/live-status"
    ],
-   "hash": "3f73a3e05f6b3c12e5106df3994b1f01"
+   "hash": "b96797ef002babc5e89317b508bc26f6"
   },
   "Loader": {
    "frozen": "2026-11-20",
@@ -649,7 +649,7 @@
    "paths": [
     "src/components/actions/made-with-march"
    ],
-   "hash": "86d0619f5990f2d42cbada8d86a7ceb7"
+   "hash": "e1fe82993ba72ae48545cb3583065196"
   },
   "MarkdownEditor": {
    "frozen": "2026-11-20",
@@ -663,7 +663,7 @@
    "paths": [
     "src/components/media/media"
    ],
-   "hash": "8fc2b7ea07f0820c26ff21fdc4912b5d"
+   "hash": "af0830f3965ca0e3b520dc4fd9828718"
   },
   "MediaGrid": {
    "frozen": "2026-11-20",
@@ -677,7 +677,7 @@
    "paths": [
     "src/components/actions/menu"
    ],
-   "hash": "a34aabff575a4913d1c2b078035f10cd"
+   "hash": "ca290e8a27d9844403d7f4cfe2666c8f"
   },
   "MultiSelect": {
    "frozen": "2026-11-20",
@@ -705,7 +705,7 @@
    "paths": [
     "src/components/composite/network-throttle"
    ],
-   "hash": "f1b878c5c791ba1d88ce6ae863f7aa69"
+   "hash": "678fa524867456a81381c60651fa4ce4"
   },
   "Newsletter": {
    "frozen": "2026-11-20",
@@ -726,7 +726,7 @@
    "paths": [
     "src/components/forms/number-input"
    ],
-   "hash": "ceca653f86aaf13be26fa96ff04d4c1d"
+   "hash": "42c3263fa751c5065dd7eade1aebe212"
   },
   "OptionList": {
    "frozen": "2026-11-20",
@@ -740,21 +740,21 @@
    "paths": [
     "src/components/typography/overflow-text"
    ],
-   "hash": "4e5049c4d9400fdc3db1a1dd851f543f"
+   "hash": "2c79f2e9e5de298e1d06e9ee0ab20566"
   },
   "OverflowToolbar": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/actions/overflow-toolbar"
    ],
-   "hash": "dffef0f541220a0b679ab32e861d271b"
+   "hash": "719025e7f5ad86bbd97b60060f5d0ecb"
   },
   "Overlay": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/media/overlay"
    ],
-   "hash": "69ccb33265c617a841e7f27c92ae67db"
+   "hash": "8a0669633ce9ab9e8bc95268e4d8b37f"
   },
   "OverlayScope": {
    "frozen": "2026-11-20",
@@ -768,14 +768,14 @@
    "paths": [
     "src/components/navigation/page-dots"
    ],
-   "hash": "ba6884fc2dedeed917f5447a9a606f15"
+   "hash": "16078d25424fbc1e9db7d90e60f2c3bd"
   },
   "Pagination": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/pagination"
    ],
-   "hash": "b38fd4e810647f9a9380a5119125ccca"
+   "hash": "3be6c63e9ca235784a66a68f64af12b7"
   },
   "PanelHeader": {
    "frozen": "2026-11-20",
@@ -810,7 +810,7 @@
    "paths": [
     "src/components/forms/phone-input"
    ],
-   "hash": "f90171feb88538e112deb8aaa147e7e8"
+   "hash": "6139f54b06f6d7a57e5566e87e53ac01"
   },
   "Picture": {
    "frozen": "2026-11-20",
@@ -838,14 +838,14 @@
    "paths": [
     "src/components/landing/presentation"
    ],
-   "hash": "8e33acfee46d0b12d222e5a9f45b9a71"
+   "hash": "7f61405050feab0d7ed6009327e83f7f"
   },
   "Pricing": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/pricing"
    ],
-   "hash": "26bc0f7b470e234acdcd9e9aa10d4f44"
+   "hash": "af22cd1d99149b5a6022e8e038ff58ab"
   },
   "ProfileHeader": {
    "frozen": "2026-11-20",
@@ -887,14 +887,14 @@
    "paths": [
     "src/components/feedback/pull-to-refresh"
    ],
-   "hash": "e3948ec894b78be98d9511f9571e2a75"
+   "hash": "f4086025962b13e518ea8e47c5e5aad5"
   },
   "RadioGroup": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/radio-group"
    ],
-   "hash": "6e28927741a3adaf73913114bd510f56"
+   "hash": "9caf45fb3540cf48eea7b71fdc1fde89"
   },
   "Rating": {
    "frozen": "2026-11-20",
@@ -908,7 +908,7 @@
    "paths": [
     "src/components/social/reaction-picker"
    ],
-   "hash": "476337fca78c28277c1b25d3f5415acd"
+   "hash": "2d2030b40118d74e0a9b211c04f9e625"
   },
   "ReplyQuote": {
    "frozen": "2026-11-20",
@@ -992,21 +992,21 @@
    "paths": [
     "src/components/typography/secret"
    ],
-   "hash": "495e518fcd67d94b7bc5c1a7dde0c61a"
+   "hash": "72d4c1563d29a6f8aeb59aa516adef43"
   },
   "SectionHead": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/landing/section-head"
    ],
-   "hash": "627ba735a1420c3bfa2e4c37eadaee57"
+   "hash": "1f533e54054343763471cdd7afab60b3"
   },
   "SectionLabel": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/typography/section-label"
    ],
-   "hash": "9450a8c9e77d5bbdf02383822dead1a7"
+   "hash": "460d9023e57fea876081f70d134b724d"
   },
   "SectionTimeline": {
    "frozen": "2026-11-20",
@@ -1020,14 +1020,14 @@
    "paths": [
     "src/components/forms/segmented"
    ],
-   "hash": "7c29ace3d62d85905cba987ff4761b96"
+   "hash": "4318bea432c64da714efb75fed831a32"
   },
   "Select": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/forms/select"
    ],
-   "hash": "7053c0a33619e716e9bb3956ab7b6de8"
+   "hash": "e20b691eb664ab62db3e954819572ffb"
   },
   "SiteFooter": {
    "frozen": "2026-11-20",
@@ -1048,7 +1048,7 @@
    "paths": [
     "src/components/landing/site-section"
    ],
-   "hash": "6f6724e3aaa9d53a5eb0e142266defef"
+   "hash": "3f144b3974e0ef56cf883db2e40cec7f"
   },
   "Skeleton": {
    "frozen": "2026-11-20",
@@ -1076,21 +1076,21 @@
    "paths": [
     "src/components/feedback/spinner"
    ],
-   "hash": "7653403bfa909dcbafb28cd4e5728eda"
+   "hash": "30105f3133d277d3b916da51d6ec1dbf"
   },
   "Splitter": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/splitter"
    ],
-   "hash": "8b1fc7d5a014149a4807f98708db593a"
+   "hash": "4def3be63a511dab4235c4594fcbefdb"
   },
   "Stack": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/stack"
    ],
-   "hash": "0bb9eb6912b858f4f8c21ee31d0f461a"
+   "hash": "93fe17ff08f1dc5ffeac68aac964279e"
   },
   "StatsBand": {
    "frozen": "2026-11-20",
@@ -1111,14 +1111,14 @@
    "paths": [
     "src/components/layout/status-bar"
    ],
-   "hash": "c8cc62d8d20f4cf0f16911bcc583f503"
+   "hash": "a08b15a52126064497c4026f539380e6"
   },
   "StatusDot": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/feedback/status-dot"
    ],
-   "hash": "6ac03aee8dfb18f91f284b4a3da3bab1"
+   "hash": "c9b0cb06ec3a9fc69e49cafe34969a95"
   },
   "Stepper": {
    "frozen": "2026-11-20",
@@ -1174,7 +1174,7 @@
    "paths": [
     "src/components/composite/terminal"
    ],
-   "hash": "5bf6b44e93ed138a4ad441b21e1278c6"
+   "hash": "0a0ae61c0b7870eab40b3da4f579e1e9"
   },
   "Testimonials": {
    "frozen": "2026-11-20",
@@ -1202,21 +1202,21 @@
    "paths": [
     "src/components/composite/theme-editor"
    ],
-   "hash": "c5687c6c5e7613f99bd178761da40f26"
+   "hash": "0cafd0e824a001b316fe343766d804b7"
   },
   "ThemeMenu": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/theme-menu"
    ],
-   "hash": "b288ecc2e6f9fb301072d9cea35e36c6"
+   "hash": "ac780e9c21e5fc4a332df7368cf19858"
   },
   "ThreadNav": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/navigation/thread-nav"
    ],
-   "hash": "f9b83bc494a012280d17fb3897b4a2a0"
+   "hash": "a569e9b4cad2dc27d79f97db07112e85"
   },
   "TimeInput": {
    "frozen": "2026-11-26",
@@ -1230,14 +1230,14 @@
    "paths": [
     "src/components/data/timeline"
    ],
-   "hash": "925b1a627c8b9da4aa29176c55b77e71"
+   "hash": "c25dc366599f07774e69bb3796d9d7c8"
   },
   "TimeRuler": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/data/time-ruler"
    ],
-   "hash": "4e437023018933ac8ed3cc172423ffc8"
+   "hash": "6bff64063964319386d4f99984273f4c"
   },
   "Toast": {
    "frozen": "2026-11-20",
@@ -1265,14 +1265,14 @@
    "paths": [
     "src/components/data/tree"
    ],
-   "hash": "887ca1b4c655a04f0abd38571c648560"
+   "hash": "bfce99723ad50996f8a3eeb9254abfc7"
   },
   "TreeEditor": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/composite/tree-editor"
    ],
-   "hash": "ce1dacde2ed77ac0ebe1ca702937c42d"
+   "hash": "2d0e135f72b963e25d6210005cf513fc"
   },
   "TreeView": {
    "frozen": "2026-11-20",
@@ -1293,7 +1293,7 @@
    "paths": [
     "src/components/actions/undo-redo"
    ],
-   "hash": "8e9be55098060b1f8e34375b4a102025"
+   "hash": "f06a5c2eaef4a93ff8c393b473fccaf1"
   },
   "VerifiedMark": {
    "frozen": "2026-11-20",
@@ -1314,14 +1314,14 @@
    "paths": [
     "src/components/data/virtual-list"
    ],
-   "hash": "1e3c3dad490017624ff7f80f0666e788"
+   "hash": "9b467403a0f5b9e82dd973f80505c304"
   },
   "Window": {
    "frozen": "2026-11-20",
    "paths": [
     "src/components/layout/window"
    ],
-   "hash": "db1ad41a61be489b2b3c9d7f9764f8f8"
+   "hash": "c592de17eef0050b339e2fcb1c5f9902"
   },
   "Wizard": {
    "frozen": "2026-11-20",
@@ -4357,6 +4357,414 @@
   },
   {
    "at": "2026-11-30",
+   "name": "NumberInput",
+   "what": "refresh",
+   "reason": "PercentInput rounding divided by the scale (0.125 -> 0, ArrowUp 50% -> 100%); MoneyInput overrode the caller's minDecimals, prefix and suffix"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FileUpload",
+   "what": "refresh",
+   "reason": "a failed upload never called onError"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "RadioGroup",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Select",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Segmented",
+   "what": "refresh",
+   "reason": "a native form got 'on' / the option index / nothing instead of the chosen value"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeInput",
+   "what": "refresh",
+   "reason": "aria-label not on the group; name and required reached no box or form"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Calendar",
+   "what": "refresh",
+   "reason": "disabled / readonly still picked a day; isDisabled and renderDay were read untracked"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DateRangePicker",
+   "what": "refresh",
+   "reason": "readonly did not reach the two date fields"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ChoicePicker",
+   "what": "refresh",
+   "reason": "pickerKind crashed on bare values or a text"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "a failed pack load showed Loading forever; bind:value was never written back"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PhoneInput",
+   "what": "refresh",
+   "reason": "normalizePhone with an ISO country prepended the letters"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "Turkish text of the pack load error"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "tests drive Select by the option's value (Select submits real values now)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pagination",
+   "what": "refresh",
+   "reason": "tests drive Select by the option's value (Select submits real values now)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "@tr text of setValue; locale-proof test"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "StatusDot",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ClampText",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionLabel",
+   "what": "refresh",
+   "reason": "unused ColorToken import; StatusDot JSDoc example used color= instead of m:color"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PullToRefresh",
+   "what": "refresh",
+   "reason": "the m:color indicator rule never matched (data-m-color is on the root)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ErrorBox",
+   "what": "refresh",
+   "reason": "a plain object error showed [object Object] (errorText gives JSON)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Spinner",
+   "what": "refresh",
+   "reason": "with reduced motion the global rule stopped the ring; it now turns slowly as documented (test)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "EasingCurveEditor",
+   "what": "refresh",
+   "reason": "parseBezier gave the fallback curve for an unknown name and read 1.2.3 as numbers; header folder path"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Secret",
+   "what": "refresh",
+   "reason": "with maskLength screen readers still heard the real length"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowText",
+   "what": "refresh",
+   "reason": "loop without duplicate kept the old text in its copy after a same-width change"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CopyButton",
+   "what": "refresh",
+   "reason": "a copy wiped m:color; the reset timer set after the await had no owner"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "dismissable as an accessor was always true; openDrawer passes Drawer options (snapPoints, modal)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "top/bottom size lg was smaller than the default md; dismissable accessor; openDrawer options"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "MadeWithMarch",
+   "what": "refresh",
+   "reason": "the full sentence and the heart name were Turkish only with the global tr pack"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Menu",
+   "what": "refresh",
+   "reason": "Dropdown did not move focus into its dialog; disabled href entries stayed links"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "OverflowToolbar",
+   "what": "refresh",
+   "reason": "a pressed item moved to More lost its checked state"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "PageDots",
+   "what": "refresh",
+   "reason": "an arrow key at either end fired onChange with the same page"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThreadNav",
+   "what": "refresh",
+   "reason": "href rows cancelled Ctrl/Cmd-click; the path name was not in labels"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "UndoRedo",
+   "what": "refresh",
+   "reason": "undoKeys, which its docs point to, was not exported from march/ui"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "top/bottom sheet lg (70vh) was smaller than the default md (92vh): lg is 96vh, the default stays"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Dialog",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "BottomRightControls",
+   "what": "refresh",
+   "reason": "a second rendered corner took the first one's controls and removed it"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Layout",
+   "what": "refresh",
+   "reason": "unnamed features collided; set() on a slot not given at render was a no-op; detached main; inner scroll hid the header; reading progress without value; feedback rejection; config function mutated"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePreview",
+   "what": "refresh",
+   "reason": "landscape={$land} was read once"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DevicePicker",
+   "what": "refresh",
+   "reason": "landscape had to be a signal (a value threw or hid the switch); Desktop tab hid kind screen"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Disclosure",
+   "what": "refresh",
+   "reason": "a plain open accessor counted as truthy"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ExplodedView",
+   "what": "refresh",
+   "reason": "a plain open accessor counted as truthy"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Stack",
+   "what": "refresh",
+   "reason": "align=between, justify=stretch/baseline had no CSS"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Grid",
+   "what": "refresh",
+   "reason": "orphan JSDoc above MIN_COLS removed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Splitter",
+   "what": "refresh",
+   "reason": "unused imports removed"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "header comment named march/ui (the component is in march/data)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CountRoll",
+   "what": "refresh",
+   "reason": "a null value showed 0 while nothing was spoken; now shows nothing"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "LikeButton",
+   "what": "refresh",
+   "reason": "aria-label hid the count; the count is now part of the name"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Media",
+   "what": "refresh",
+   "reason": "muted was ignored for audio"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Overlay",
+   "what": "refresh",
+   "reason": "an image with a meaningful alt was still inert"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ReactionPicker",
+   "what": "refresh",
+   "reason": "a selection change rebuilt the buttons and lost focus"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ColorPicker",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "GradientEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "NetworkThrottle",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Terminal",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TreeEditor",
+   "what": "refresh",
+   "reason": "Fixes found by the API docs rewrite: English source strings with Turkish entries, CSS color names, json-path / gradient edge cases, theme tokens read back, live props"
+  },
+  {
+   "at": "2026-11-30",
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "format button in the foot line; the foot line has one fixed height"
@@ -4371,13 +4779,115 @@
    "at": "2026-11-30",
    "name": "AppUI",
    "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SectionHead",
+   "what": "refresh",
+   "reason": "action buttons kept the starting size; unused imports"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "SiteSection",
+   "what": "refresh",
+   "reason": "tone, width and space were read once; unused import"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "KeyframeTimeline",
+   "what": "refresh",
+   "reason": "timelineCode: x and y tracks of one target emitted two translate animations that override each other"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Tree",
+   "what": "refresh",
+   "reason": "nodes and label were read once"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "FontPicker",
+   "what": "refresh",
+   "reason": "a failed Google Fonts catalog import stayed cached, so Try again never loaded"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "TimeRuler",
+   "what": "refresh",
+   "reason": "unused ColorToken import"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Pricing",
+   "what": "refresh",
+   "reason": "setPeriod without period pinned the period to monthly"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "the per-row index signal was never passed to render (index not live)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "ThemeMenu",
+   "what": "refresh",
+   "reason": "value without onChange was ignored and picks changed the page theme"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "Timeline",
+   "what": "refresh",
+   "reason": "free text such as Step 1 or 2026 was parsed and formatted as a date"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "format button in the foot line; the foot line has one fixed height"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "CSS and JSON files can be formatted (format button, Shift+Alt+F)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "VirtualList",
+   "what": "refresh",
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
    "reason": "TS worker: import help for project files and packages"
   },
   {
    "at": "2026-11-30",
    "name": "AppUI",
    "what": "refresh",
-   "reason": "file types may pass a file on: kit.typesOf / kit.mount with fall-through (march/editors), optional FileType icon / newFile / raw; codeEditorPlugin match may be a test"
+   "reason": "changed by two fixes found by the API docs rewrite (merge)"
+  },
+  {
+   "at": "2026-11-30",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "march/editors: file-type editors in AppUI"
   }
  ]
 }

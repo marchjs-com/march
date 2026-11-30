@@ -26,3 +26,9 @@ test("ChoicePicker: auto look by option count; forced kinds win; a click sets th
   const chips = mount(() => h(ChoicePicker, { value: null, options: o(8) }));
   assert.ok(chips.el.querySelector(".m-picker-chips .m-choice-chip"));
 });
+
+test("pickerKind: bare values and a comma-separated text work like option objects", () => {
+  assert.equal(pickerKind(["Day", "Week", "Month"]), "segmented");
+  assert.equal(pickerKind("Day, Week, Month"), "segmented");
+  assert.equal(pickerKind(Array.from({ length: 12 }, (_, i) => i)), "combobox");
+});

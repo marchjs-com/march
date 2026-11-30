@@ -11,7 +11,6 @@ import { reducedMotion } from "../../../motion/engine/prefs.ts";
 import { t } from "../../../core/i18n.ts";
 import { cx, val, rest, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
 import { ownIcon } from "../../../ui/parts.ts";
-import { type ColorToken } from "../../../theme/colors.ts";
 import { check } from "../../../icons/glyphs/check.ts";
 import { x as cross } from "../../../icons/glyphs/x.ts";
 import { minus } from "../../../icons/glyphs/minus.ts";

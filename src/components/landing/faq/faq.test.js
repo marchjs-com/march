@@ -20,6 +20,17 @@ test("Faq: accordion of questions, split heading, search narrows the list", asyn
   dispose();
 });
 
+test("Faq: two questions with the same text open on their own", () => {
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const dispose = render(() => h(Faq, { items: [{ q: "Same?", a: "one" }, { q: "Same?", a: "two" }] }), el);
+  const btns = el.querySelectorAll(".m-acc-btn");
+  assert.equal(btns.length, 2);
+  btns[1].click();
+  assert.deepEqual([...btns].map((b) => b.getAttribute("aria-expanded")), ["false", "true"]);
+  assert.notEqual(btns[0].getAttribute("aria-controls"), btns[1].getAttribute("aria-controls"));
+  dispose();
+});
+
 test("Faq: own search texts, own count, no entrance", async () => {
   const el = document.createElement("div"); document.body.appendChild(el);
   const items = [{ q: "Is it free?", a: "Yes" }, { q: "Does it support RTL?", a: "Yes" }];

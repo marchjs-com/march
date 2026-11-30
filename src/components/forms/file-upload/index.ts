@@ -78,7 +78,7 @@ interface Item { id: string; file: File; url: string | null; status: Signal<Stat
 /**
  * Props: accept, multiple, maxSize (bytes), maxFiles, upload(file, { onProgress(fraction|{loaded,total}), signal }) → Promise<result>,
  * label (drop zone text). Value: without `upload` the File (or File[] with multiple); with `upload` the result(s).
- * onError(message, file) is called for rejected files.
+ * onError(message, file) is called for rejected files and failed uploads.
  */
 export function FileUpload<R = unknown>(props: FileUploadProps<R>): unknown {
   const multi = !!props.multiple;
@@ -112,7 +112,8 @@ export function FileUpload<R = unknown>(props: FileUploadProps<R>): unknown {
       it.result = res; it.progress.set(1); it.status.set("done"); emit();
     }, (err: unknown) => {
       if (ctrl.signal.aborted) return;
-      it.status.set("error"); it.error.set(errorText(err));
+      const msg = errorText(err);
+      it.status.set("error"); it.error.set(msg); props.onError?.(msg, it.file);
     });
   };
   const add = (files: File[]) => {

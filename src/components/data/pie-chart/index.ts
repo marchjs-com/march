@@ -4,6 +4,7 @@
 import "./pie-chart.css";
 import { signal, computed, read, untrack } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
+import { t } from "../../../core/i18n.ts";
 import { applyPipe } from "../../../core/pipes.ts";
 import { rowsOf, accessor, formatter, num, seriesClass, colorStyle, useSize, attr, navIndex, each, tween, presence, animateOf, type AnimateProp, type Present,
   type MaybeReactive, type DataProp, type Field, type FormatSpec, type ChartBaseProps, type TooltipProp } from "../../../charts/util.ts";
@@ -149,11 +150,11 @@ export function PieChart<D>(props: PieChartProps<D>): Element {
   return Frame<D>(props, {
     kind: "pie", size, body, onKeyDown, svgRef: (el) => { svg = el; },
     empty: () => total() === 0 && hidden().size === 0, tip,
-    legend: { items: () => (read(props.legend) === false ? [] : items()), hidden },
+    legend: { items: () => { const l = read(props.legend); return l === false || (l == null && items().length < 2) ? [] : items(); }, hidden },
     table: {
       caption: () => read(props.title), rows,
-      columns: () => [{ label: read(props.xLabel) ?? "Label", value: (d: D, i: number) => label()(d, i) },
-        { label: read(props.yLabel) ?? "Value", value: (d: D, i: number) => fmt()(num(value()(d, i))) }],
+      columns: () => [{ label: read(props.xLabel) ?? t`Label`, value: (d: D, i: number) => label()(d, i) },
+        { label: read(props.yLabel) ?? t`Value`, value: (d: D, i: number) => fmt()(num(value()(d, i))) }],
     },
   });
 }

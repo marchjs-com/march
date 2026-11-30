@@ -3,6 +3,7 @@
 import "./bar-list.css";
 import { computed, read, untrack } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
+import { t } from "../../../core/i18n.ts";
 import { rowsOf, accessor, formatter, num, seriesClass, colorStyle, attr, each, type MaybeReactive, type DataProp, type Field, type FormatSpec, type ChartBaseProps, f1 } from "../../../charts/util.ts";
 import { OverflowText } from "../../../ui/marquee.ts";
 import type { Handler } from "../../../core/util.ts";
@@ -55,7 +56,9 @@ export function BarList<D>(props: BarListProps<D>): Element {
   const fmt = computed(() => formatter(read<FormatSpec | null | undefined>(props.format)));
   const items = computed(() => {
     const l = accessor(props.x ?? "label"), y = accessor(Array.isArray(props.y) ? (props.y as readonly Field<D>[])[0] : (props.y as Field<D> | undefined) ?? "value");
-    let list: BarListItem<D>[] = rowsOf(props.data).map((d, i) => ({ key: String(l(d, i)), label: String(l(d, i)), value: num(y(d, i)) ?? 0, datum: d, index: i }));
+    // the key is the label; a label seen before gets its occurrence after it (two "A" rows stay two rows)
+    const seen = new Map<string, number>();
+    let list: BarListItem<D>[] = rowsOf(props.data).map((d, i) => { const label = String(l(d, i)), n = seen.get(label) ?? 0; seen.set(label, n + 1); return { key: n ? `${label}\u0000${n}` : label, label, value: num(y(d, i)) ?? 0, datum: d, index: i }; });
     if (read(props.sort) !== false) list = list.slice().sort((a, b) => b.value - a.value);
     const n = num(read(props.limit));
     return n ? list.slice(0, n) : list;
@@ -66,7 +69,7 @@ export function BarList<D>(props: BarListProps<D>): Element {
   const shown = presence(items, (i) => i.key, how);
   const rankOf = computed(() => new Map(items().map((x, i) => [x.key, i + 1])));
   return h("div", { class: () => ["m-barlist", read(props.class)].filter(Boolean).join(" "), role: "list", "aria-label": () => read(props.title) ?? null },
-    each<BarListItem<D> & { leaving?: boolean }>({ each: shown.items, key: (i) => i.key, fallback: () => h("div", { class: "m-chart-empty" }, read(props.empty) ?? "No data"), children: (it, idx) => {
+    each<BarListItem<D> & { leaving?: boolean }>({ each: shown.items, key: (i) => i.key, fallback: () => h("div", { class: "m-chart-empty" }, read(props.empty) ?? t`No data`), children: (it, idx) => {
       const key = untrack(it).key, sel = props.onSelect;
       let row: HTMLElement | null = null;
       // the row's slot is its place in the list; the drawn slot tweens from the old place to the new one, so a reordered

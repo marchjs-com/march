@@ -1,4 +1,4 @@
-// Altimeter (march/ui): an aircraft's altitude dial with three hands on one 0–9 scale: the long hand counts hundreds
+// Altimeter (march/data): an aircraft's altitude dial with three hands on one 0–9 scale: the long hand counts hundreds
 // (one turn per 1,000), the short wide hand thousands (one turn per 10,000), the thin hand with a wedge tip ten
 // thousands (one turn per 100,000), and a pressure window (the Kollsman window) whose digits roll. It is a Gauge with
 // a wrapping 0–1000 scale and three needles: a climb of 5,000 ft spins the long hand five times, as on the real

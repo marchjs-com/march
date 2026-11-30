@@ -68,6 +68,9 @@ export function Page(props: PageProps): Element {
   if (!layout) return h(Layout, { children: () => Page(props) }) as Element;
   for (const c of CORNERS) if (props.corners?.[c] != null) addControls(layout, c, props.corners[c], 20);
   for (const f of resolveFeatures(undefined, props.features)) layout.use(f);
+  // `{ name: false }`: the layout's feature is off while the page is shown
+  const own = props.features;
+  if (own && typeof own === "object" && !Array.isArray(own)) for (const [name, v] of Object.entries(own)) if (v === false) onCleanup(layout.disable(name));
   for (const [slot, content] of Object.entries(props.layout ?? {})) if (content !== undefined) layout.set(slot as SlotName, content);
   if (props.documentTitle !== false && globalThis.document) {
     const before = globalThis.document.title;

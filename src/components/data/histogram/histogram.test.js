@@ -33,6 +33,13 @@ test("Histogram: one bar per bin; the data table lists the bins; live data re-bi
   dispose();
 });
 
+test("Histogram: domain leaves values outside it out, even where the last bin reaches past it", () => {
+  const [el, dispose] = mount(() => h(Histogram, { data: [-3, 1, 91, 98], domain: [0, 95], binWidth: 10, width: 320, height: 200, animate: false }));
+  const cells = [...el.querySelectorAll("table tbody tr")].map((r) => Number(r.querySelector("td").textContent));
+  assert.equal(cells.reduce((a, b) => a + b, 0), 2, "-3 and 98 are outside [0, 95]");
+  dispose();
+});
+
 test("Histogram: animate false draws final heights; cumulative bars only grow; density bars share one area", () => {
   const [el, dispose] = mount(() => [
     h(Histogram, { data: values, bins: 4, cumulative: true, width: 320, height: 200, animate: false }),

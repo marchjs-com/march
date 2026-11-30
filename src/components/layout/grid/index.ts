@@ -35,11 +35,6 @@ export interface GridProps {
   children?: unknown;
   [attr: string]: unknown;
 }
-/**
- * `<Grid cols={3} gap={4}>`, `<Grid min="16rem">` (auto columns), `<Grid cols={4} fill="stretch" balance>`,
- * `<Grid cols={4} minCol="17rem" fill="stretch" equal>` (last row filled, every row equally tall).
- * Pure CSS (grid / flex-wrap, :has() for balance); items never overflow horizontally.
- */
 // span mode buckets: the generated container queries exist for these minimum column widths (tools/gen-grid.js)
 const MIN_COLS = [9, 13, 17];
 const minBucket = (v: string | undefined): number => {

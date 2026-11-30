@@ -54,6 +54,19 @@ test("ChatThread: day separators off or in own words; class on the log", () => {
   own.dispose();
 });
 
+test("ChatThread: days and runMinutes are live (getter props)", () => {
+  const list = [{ id: "1", senderId: "a", text: "one", time: at(10) }, { id: "2", senderId: "a", text: "two", time: at(7) }];
+  const showDays = signal(false), runMin = signal(5);
+  const m = mount(() => h(ChatThread, { messages: list, group: true, motion: false, get days() { return showDays(); }, get runMinutes() { return runMin(); } }));
+  assert.equal(m.el.querySelector(".m-chat-day"), null);
+  showDays.set(true);
+  assert.ok(m.el.querySelector(".m-chat-day"), "the separator comes when days turns on");
+  const before = m.el.querySelectorAll(".m-chat-row")[1].className;
+  runMin.set(1);
+  assert.notEqual(m.el.querySelectorAll(".m-chat-row")[1].className, before, "3 minutes apart: no longer one run");
+  m.dispose();
+});
+
 test("ChatThread: the jump button can be replaced, colored or turned off", async () => {
   const run = async (extra) => {
     const msgs = signal([{ id: "1", senderId: "a", text: "one", time: at(10) }]);

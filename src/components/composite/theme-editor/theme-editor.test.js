@@ -69,6 +69,24 @@ test("model: output and import round trips", () => {
   assert.equal(M.normalizeDraft({ light: {}, dark: {}, shape: { radius: 99 } }).shape.radius, 40, "clamped");
 });
 
+test("model: a ThemeDef's tokens come back into the draft; a short share code imports", () => {
+  const base = M.draftFromColor("#0e7490", "Sea");
+  const d = {
+    ...base,
+    type: { ...base.type, base: 15, ratio: 1.25, leading: 1.6, leadingTight: 1.1, medium: 450, semibold: 650, bold: 750, mono: "Fira Code, monospace" },
+    shape: { ...base.shape, radius: 10, spread: 1.5, space: 5, density: "compact", shadow: 0.5, border: 2 },
+    motion: { fast: 80, base: 200, slow: 300, ease: "linear", easeOut: "ease-out", easeSpring: "ease-in" },
+  };
+  const back = M.draftFromTheme(M.draftToTheme(d));
+  assert.deepEqual(back.type, d.type);
+  assert.deepEqual(back.shape, d.shape);
+  assert.deepEqual(back.motion, d.motion);
+  const small = { light: {}, dark: {} };
+  const code = M.encodeDraft(small);
+  assert.ok(code.length < 40);
+  assert.equal(M.importTheme(code)?.id, "my-theme", "a short code is still a code");
+});
+
 test("ThemeEditor: tokens, color edit, undo / redo, audit fix, scoped preview variables", async () => {
   const v = signal(presetCopy("hadi"));
   const el = document.createElement("div");

@@ -21,6 +21,15 @@ test("gradient: CSS ⇄ data, hand-written forms, color at a point", () => {
   assert.equal(G.colorAt(g, 50), "#cb5955");
 });
 
+test("gradient: radial shape / position and repeating- survive a round trip; no stops is no crash", () => {
+  const r = G.parseGradient("radial-gradient(ellipse at top, #000 0%, #fff 100%)");
+  assert.equal(G.gradientCss(r), "radial-gradient(ellipse at top, #000 0%, #fff 100%)");
+  const rep = G.parseGradient("repeating-linear-gradient(45deg, #000 0%, #fff 10%)");
+  assert.equal(G.gradientCss(rep), "repeating-linear-gradient(45deg, #000 0%, #fff 10%)");
+  assert.equal(G.gradientCss(G.parseGradient("radial-gradient(#000, #fff)")), "radial-gradient(circle, #000 0%, #fff 100%)");
+  assert.equal(G.colorAt({ type: "linear", angle: 0, stops: [] }, 50), "transparent");
+});
+
 test("GradientEditor: stops as sliders, keyboard moves and removes, type and angle change the value", () => {
   const v = signal("linear-gradient(90deg, #f2801f 0%, #1d9ad6 50%, #a3338c 100%)");
   const el = document.createElement("div");

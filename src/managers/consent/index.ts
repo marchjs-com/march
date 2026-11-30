@@ -55,7 +55,7 @@ export interface ConsentConfig {
   policyHref: string | null;
 }
 
-/** The default consent categories: necessary, preferences, analytics, marketing. */
+/** The default consent categories: necessary, preferences, analytics, marketing, third-party content. */
 export const DEFAULT_CATEGORIES: CategoryInfo[] = [
   { id: "necessary", title: "Strictly necessary", description: "Needed for the site to work: sign-in, security, your consent choice. Always on.", required: true },
   { id: "preferences", title: "Preferences", description: "Remember settings such as language, theme and layout." },

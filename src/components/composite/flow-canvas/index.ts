@@ -645,7 +645,7 @@ export function FlowCanvas(props: FlowCanvasProps): Element {
 }
 
 /** Localised label of a node run state ("running", "failed" …), as the canvas and FlowControls show it. */
-const statusText = (s: string): string => ({ queued: t`queued`, running: t`running`, done: t`done`, error: t`failed`, skipped: t`skipped` } as Record<string, string>)[s] ?? s;
+const statusText = (s: string): string => ({ idle: t`idle`, queued: t`queued`, running: t`running`, done: t`done`, error: t`failed`, skipped: t`skipped` } as Record<string, string>)[s] ?? s;
 export { statusText as flowStatusText };
 /** Node geometry in px (width, header height, port row height) for custom layouts. */
 export const FLOW_NODE = { width: NODE_W, head: NODE_HEAD, row: PORT_ROW };

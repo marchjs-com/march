@@ -47,3 +47,10 @@ test("Secret: toggle={false} leaves no eye; labels replace the texts", () => {
   assert.equal(host.querySelector(".m-sr-only").textContent, "7 gizli");
   dispose();
 });
+
+test("Secret: with maskLength screen readers hear the drawn length, not the real one", () => {
+  const el = document.createElement("div"); document.body.appendChild(el);
+  render(() => h(Secret, { value: "sk_live_1234567890abcdef", regions: [[0, -1]], maskLength: 8 }), el);
+  assert.equal(el.querySelector(".m-secret-mask .m-sr-only").textContent, "hidden, 8 characters");
+  assert.ok(!el.textContent.includes("23"));
+});

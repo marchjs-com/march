@@ -21,6 +21,18 @@ test("Timeline: ordered items, tones, text and machine-readable times", () => {
   m.dispose();
 });
 
+test("Timeline: free text that a Date would accept stays text; an ISO date is formatted", () => {
+  const m = mount(() => h(Timeline, { items: [{ time: "Step 1", title: "A" }, { time: "2026", title: "B" }, { time: "2026-01-02", title: "C" }] }));
+  const t = [...m.el.querySelectorAll("time")];
+  assert.equal(t[0].textContent, "Step 1");
+  assert.equal(t[0].getAttribute("datetime"), null);
+  assert.equal(t[1].textContent, "2026");
+  assert.equal(t[1].getAttribute("datetime"), null);
+  assert.notEqual(t[2].textContent, "2026-01-02", "ISO is formatted");
+  assert.ok(t[2].getAttribute("datetime"));
+  m.dispose();
+});
+
 test("Timeline: colour token, own dot, no dot, no line, own time text", () => {
   const items = [{ time: 5, title: "A", color: "brand-purple", class: "is-mine" }, { title: "B" }];
   const m = mount(() => [h(Timeline, { items }), h(Timeline, { items, dot: false, line: false, formatTime: (v) => `t${v}` }), h(Timeline, { items, dot: (_x, i) => h("b", {}, String(i + 1)) })]);

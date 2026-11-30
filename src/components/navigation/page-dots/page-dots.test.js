@@ -43,6 +43,17 @@ test("PageDots: arrow keys, Home, End stay inside the range", () => {
   dispose();
 });
 
+test("PageDots: a key at the end (or Home on the first page) does not call onChange again", () => {
+  const seen = [];
+  const [el, dispose] = mount(() => h(PageDots, { count: 2, value: 1, onChange: (i) => seen.push(i) }));
+  const root = el.querySelector(".m-page-dots");
+  key(root, "ArrowRight"); key(root, "End");
+  assert.deepEqual(seen, []);
+  key(root, "ArrowLeft");
+  assert.deepEqual(seen, [0]);
+  dispose();
+});
+
 test("PageDots: read-only position, decorative, colour, size, look, own dots and names", () => {
   const page = signal(2);
   const [el, dispose] = mount(() => [

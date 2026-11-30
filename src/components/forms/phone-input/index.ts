@@ -7,15 +7,17 @@ import { h } from "../../../dom/h.ts";
 import { extend, type ControlProps } from "../../../forms/util.ts";
 import type { AffixProps, TextAttrProps } from "../../../forms/affix.ts";
 import { TextInput, type TextInputProps } from "../text-input/index.ts";
-import { phone, loadPhoneFormats } from "../../../mask/phone.ts";
+import { phone, loadPhoneFormats, dialCode } from "../../../mask/phone.ts";
 
-/** Normalize a typed phone number to "+" and digits; `country` ("+90") is prepended to national numbers. */
+/** Normalize a typed phone number to "+" and digits; the calling code of `country` ("+90", or "TR" once the formats are
+ * loaded) is prepended to national numbers. A country with no known calling code leaves the digits as they are. */
 export function normalizePhone(raw: unknown, country?: string | null): string {
   const s = String(raw ?? "").replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
   if (!s) return "";
   if (s.startsWith("+")) return s;
   if (s.startsWith("00")) return `+${s.slice(2)}`;
-  return country ? `${country}${s.replace(/^0+/, "")}` : s;
+  const dial = country ? dialCode(country) : undefined;
+  return dial ? `${dial}${s.replace(/^0+/, "")}` : s;
 }
 
 export interface PhoneInputProps extends ControlProps<string>, TextAttrProps, AffixProps {
@@ -38,8 +40,7 @@ export function PhoneInput(props: PhoneInputProps): unknown {
   const prefix = (): unknown => {
     const c = props.country;
     if (c == null) return props.prefix;
-    if (c.trim().startsWith("+") || /^\d+$/.test(c.trim())) return `+${c.replace(/\D/g, "")}`;
-    return dial() ?? "+";
+    return dialCode(c) ?? dial() ?? "+";
   };
   if (props.country && !/^\+?\d+$/.test(props.country.trim())) {
     void loadPhoneFormats().then((rows) => { const r = rows.find((x) => x[0] === props.country!.toUpperCase()); if (r) dial.set(`+${r[1]}`); });

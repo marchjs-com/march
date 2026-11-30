@@ -2,7 +2,6 @@
 //   <Disclosure title="Advanced" open={false} onToggle={(open) => …}>…</Disclosure>
 import "./disclosure.css";
 import { h } from "../../../dom/h.ts";
-import { read } from "../../../core/reactive.ts";
 import { cx, val, type ClassProp, type Handler } from "../../../core/util.ts";
 import { Chevron } from "../../actions/chevron/index.ts";
 
@@ -24,7 +23,7 @@ export interface DisclosureProps {
 /** A native <details> section with an animated open/close and a summary line. */
 export function Disclosure(props: DisclosureProps): Element {
   const own = props.marker != null && props.marker !== true && props.marker !== false;
-  const el = h("details", { class: () => cx("m-disclosure", (own || props.marker === false) && "m-disclosure-no-marker", val(props.class)), open: () => !!read(props.open ?? false) },
+  const el = h("details", { class: () => cx("m-disclosure", (own || props.marker === false) && "m-disclosure-no-marker", val(props.class)), open: () => !!val(props.open) },
     h("summary", { class: "m-disclosure-summary" }, own ? h("span", { class: "m-disclosure-marker", "aria-hidden": "true" }, props.marker) : props.marker === false ? null : h(Chevron, { class: "m-disclosure-chev" }), () => props.title),
     h("div", { class: "m-disclosure-body" }, () => props.children)) as HTMLDetailsElement;
   el.addEventListener("toggle", () => props.onToggle?.(el.open));

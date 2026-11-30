@@ -89,3 +89,22 @@ test("Window: your own labels and button icons, colour token, stripe and transit
   assert.equal(d.host.querySelector(".m-win-bar").hasAttribute("data-m-color"), false);
   d.dispose();
 });
+
+test("Window: Enter does not fill a window with maximizable={false}; a persisted state wins over the start `state`", async () => {
+  const a = mount({ maximizable: false });
+  await tick();
+  a.host.querySelector(".m-win-bar").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  assert.match(a.win.getAttribute("class"), /is-normal/);
+  a.dispose();
+
+  globalThis.localStorage.setItem("m.win.api-fix", JSON.stringify({ state: "maximized" }));
+  const st = signal("normal");
+  const b = mount({ persist: "api-fix", state: () => st() });
+  await tick();
+  assert.match(b.win.getAttribute("class"), /is-maximized/, "the kept state is not overwritten at creation");
+  st.set("start");
+  await tick();
+  assert.match(b.win.getAttribute("class"), /is-start/, "a later change of `state` still applies");
+  b.dispose();
+  globalThis.localStorage.removeItem("m.win.api-fix");
+});

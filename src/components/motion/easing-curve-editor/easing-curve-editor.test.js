@@ -74,3 +74,10 @@ test("EasingCurveEditor: own texts, parts off, handle colors", () => {
   assert.equal(b.style.getPropertyValue("--m-ec-h1"), "");
   dispose();
 });
+
+test("parseBezier: an unknown name and a malformed number give null", () => {
+  assert.equal(parseBezier("no-such-curve"), null);
+  assert.equal(parseBezier("cubic-bezier(1.2.3, 0, 1, 1)"), null);
+  assert.deepEqual(parseBezier("cubic-bezier(.5, -.2, .5, 1.2)"), [0.5, -0.2, 0.5, 1.2]);
+  assert.deepEqual(parseBezier("linear"), [0, 0, 1, 1]);
+});

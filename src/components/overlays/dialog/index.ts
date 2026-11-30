@@ -19,6 +19,7 @@ import { TextInput } from "../../forms/text-input/index.ts";
 import { Textarea } from "../../forms/textarea/index.ts";
 import { Select } from "../../forms/select/index.ts";
 import type { Handler } from "../../../core/util.ts";
+import type { SheetOptions } from "../drawer/index.ts";
 
 export type DialogSize = "sm" | "md" | "lg" | "full";
 /** Edge a drawer comes from (`start` / `end` follow the writing direction; `left` / `right` are aliases of them). */
@@ -166,9 +167,9 @@ export function openDialog(render: (close: (value?: unknown) => void) => unknown
 }
 
 /** Open a side sheet imperatively (same contract as openDialog): a `<Drawer>` from `side`. */
-export function openDrawer<T>(render: (close: (value: T) => void) => unknown, opts: DialogOptions<T> & { dismissValue: T }): Promise<T>;
-export function openDrawer<T = unknown>(render: (close: (value?: T) => void) => unknown, opts?: DialogOptions<T | undefined>): Promise<T | undefined>;
-export function openDrawer(render: (close: (value?: unknown) => void) => unknown, opts: DialogOptions = {}): Promise<unknown> {
+export function openDrawer<T>(render: (close: (value: T) => void) => unknown, opts: DialogOptions<T> & SheetOptions & { dismissValue: T }): Promise<T>;
+export function openDrawer<T = unknown>(render: (close: (value?: T) => void) => unknown, opts?: DialogOptions<T | undefined> & SheetOptions): Promise<T | undefined>;
+export function openDrawer(render: (close: (value?: unknown) => void) => unknown, opts: DialogOptions & SheetOptions = {}): Promise<unknown> {
   return openDialog(render, { ...opts, kind: "drawer" });
 }
 
@@ -307,7 +308,7 @@ export interface DialogProps {
   /** sm, md (default), lg or full. @tr sm, md (varsayılan), lg ya da full. */
   size?: MaybeFn<DialogSize>;
   /** false: Escape, the overlay and × do not close it. @tr false: Escape, örtü ve × kapatmaz. */
-  dismissable?: boolean;
+  dismissable?: MaybeFn<boolean | undefined>;
   /** Extra classes on the panel. @tr Panele eklenen sınıflar. */
   class?: string;
   /** Accessible name when there is no title. @tr Başlık yokken erişilebilir ad. */
@@ -335,7 +336,7 @@ export function Dialog(props: DialogProps): () => unknown {
     // a non-modal panel sits in a layer that leaves the page usable
     return h(Portal, { layer: props.modal === false ? "popover" : "dialog", children: untrack(() => frame({
       title: props.title === undefined ? undefined : () => val(props.title), size: () => val(props.size),
-      dismissable: () => props.dismissable, class: props.class, label: props.label,
+      dismissable: () => val(props.dismissable), class: props.class, label: props.label,
       modal: props.modal, closeButton: props.closeButton, closeLabel: () => val(props.closeLabel), motion: props.motion,
       onClose: () => props.onClose?.(), footer: props.footer, children: props.children,
     })) });

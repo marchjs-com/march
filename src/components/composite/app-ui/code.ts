@@ -70,10 +70,11 @@ const lineCol = (text: string, at: number): string => { const before = text.slic
 // the suggestion sources (chips under the list), in the order rows are ranked; the choice is kept across visits
 messages("tr", { "method": "metot", "function": "fonksiyon", "constructor": "yapıcı", "property": "özellik", "getter": "getter (okunur)", "setter": "setter (yazılır)",
   "variable": "değişken", "constant": "sabit", "parameter": "parametre", "Class": "sınıf", "interface": "arayüz", "type": "tür", "enum": "enum", "enum member": "enum üyesi",
-  "module": "modül", "keyword": "anahtar sözcük", "attribute": "öznitelik", "Saved": "Kaydedildi", "App": "Uygulama", "Methods": "Metotlar", "Properties": "Özellikler", "Classes": "Sınıflar", "Types": "Türler", "Modules": "Modüller", "Other": "Diğer", "value": "değer" });
+  "module": "modül", "keyword": "anahtar sözcük", "attribute": "öznitelik", "Saved": "Kaydedildi", "App": "Uygulama", "Methods": "Metotlar", "Properties": "Özellikler", "Classes": "Sınıflar", "Types": "Türler", "Modules": "Modüller", "Other": "Diğer", "value": "değer", "File": "Dosya",
+  "{n, plural, one {# error} other {# errors}}": "{n} hata", "{n, plural, one {# warning} other {# warnings}}": "{n} uyarı" });
 
 // the file's own names (its variables, functions…) before March's, then TypeScript's and the JS / DOM API
-const SOURCES = [{ value: "file", label: "Dosya" }, { value: "march", label: "March" }, { value: "ts", label: "TS" }, { value: "js", label: "JS" }, { value: "all", label: "All" }];
+const SOURCES = [{ value: "file", get label() { return t`File`; } }, { value: "march", label: "March" }, { value: "ts", label: "TS" }, { value: "js", label: "JS" }, { value: "all", label: "All" }];
 // "all" at first: every row, March's first (the editor ranks by the chips' order); a chip narrows to its source
 const SOURCE_KEY = "march.code.source.v2";
 const readSource = (): string => { try { return localStorage.getItem(SOURCE_KEY) ?? "all"; } catch { return "all"; } };
@@ -240,7 +241,7 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
                 if (!list.length) return "";
                 const first = list.find((p) => p.error) ?? list[0] as CodeProblem;
                 const w = list.length - errors();
-                return `${errors() ? `${errors()} hata` : ""}${errors() && w ? ", " : ""}${w ? `${w} uyarı` : ""} · ${lineCol(file.text(), first.from)} ${first.message}`;
+                return `${errors() ? t("{n, plural, one {# error} other {# errors}}", { n: errors() }) : ""}${errors() && w ? ", " : ""}${w ? t("{n, plural, one {# warning} other {# warnings}}", { n: w }) : ""} · ${lineCol(file.text(), first.from)} ${first.message}`;
               },
             } : {}),
           });

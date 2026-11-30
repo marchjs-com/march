@@ -90,3 +90,30 @@ test("toAudioSource: keeps a source, makes one from an input and stops it with t
     assert.equal(b.active(), false, "stopped with the owner");
   });
 });
+
+test("toAudioSource: a real input made here (\"mic\", \"demo\", an element, a stream) starts on the page's first gesture", async () => {
+  // a minimal Web Audio stub: enough for an AudioNode input
+  const node = () => ({ connect() {}, disconnect() {} });
+  globalThis.AudioContext = class {
+    state = "running"; sampleRate = 48000;
+    createChannelSplitter() { return node(); }
+    createAnalyser() { return { ...node(), fftSize: 0, smoothingTimeConstant: 0, minDecibels: -100, maxDecibels: -30 }; }
+  };
+  const settle = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+  try {
+    let dispose;
+    const s = createRoot((d) => { dispose = d; return toAudioSource(node()); });
+    await settle();
+    assert.equal(s.active(), false, "nothing starts before a gesture");
+    document.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    await settle();
+    assert.equal(s.active(), true, "started by the first gesture");
+    dispose();
+    assert.equal(s.active(), false, "stopped with the owner");
+    const gone = createRoot((d) => { dispose = d; return toAudioSource(node()); });
+    dispose();
+    document.dispatchEvent(new Event("keydown", { bubbles: true }));
+    await settle();
+    assert.equal(gone.active(), false, "a gesture after its owner is gone starts nothing");
+  } finally { delete globalThis.AudioContext; }
+});

@@ -51,6 +51,13 @@ test("commands: run with parsed args, sub-commands, unknown command, usage on a 
   await m.api.exec("help");
   const help = m.host.querySelectorAll(".m-term-table")[1];
   assert.ok(help && /greet/.test(help.textContent) && /ping/.test(help.textContent) && /clear/.test(help.textContent));
+  const { locale, messages } = await import("../../../core/i18n.ts"), was = locale.peek();
+  messages("tr-test", (await import("../../../i18n/tr.ts")).default); // its own locale: the other tests keep theirs
+  locale.set("en"); await m.api.exec("help");
+  assert.ok(/Clears the screen/.test(m.host.querySelectorAll(".m-term-table")[2].textContent), "built-in descriptions in English…");
+  locale.set("tr-test"); await m.api.exec("help");
+  assert.ok(/Ekranı temizler/.test(m.host.querySelectorAll(".m-term-table")[3].textContent), "…and translated");
+  locale.set(was);
   assert.deepEqual(m.api.history().slice(0, 2), ["greet Ayşe", "user list"]);
   m.dispose();
 });

@@ -61,3 +61,13 @@ test("ProgressRing: value may be a plain getter (not only a signal)", () => {
   assert.equal(el.querySelector(".m-ring-text").textContent, "64");
   dispose();
 });
+
+test("ProgressRing: the default name and 'of' are translated", async () => {
+  const { messages } = await import("../../../core/i18n.ts");
+  messages("tr", (await import("../../../i18n/tr.ts")).default);
+  setLocale("tr");
+  const [el, dispose] = mount(() => h(ProgressRing, { value: 7, max: 10, animate: false }));
+  assert.equal(el.querySelector(".m-ring").getAttribute("aria-label"), "Puan: 7 / 10");
+  setLocale("en");
+  dispose();
+});

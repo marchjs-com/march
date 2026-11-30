@@ -96,3 +96,10 @@ test("Odometer animates every change: new digits roll in through slots, an inter
   assert.equal(drums(el), "18");
   dispose();
 });
+
+test("Odometer: a colour reaches the fraction drums (red only by default)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("./odometer.css", import.meta.url), "utf8");
+  assert.match(css, /\.m-odo\[data-m-color\] \{ --m-odo-frac: color-mix\(in srgb, var\(--m-accent\)/);
+  assert.match(css, /\.m-odo-digital:not\(\[data-m-color\]\) \.is-frac/);
+});

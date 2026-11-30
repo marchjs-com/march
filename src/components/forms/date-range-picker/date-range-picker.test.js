@@ -63,3 +63,10 @@ test("DateRangePicker: the separator is live (it changes or goes while the pair 
   assert.equal(a.el.querySelector(".m-daterange-sep"), null);
   a.dispose();
 });
+
+test("DateRangePicker: readonly reaches both date fields", () => {
+  const { el } = mount(() => h(DateRangePicker, { presets: false, readonly: true, value: { from: "2026-03-01", to: "2026-03-05" } }));
+  const inputs = el.querySelectorAll("input");
+  assert.equal(inputs.length, 2);
+  assert.ok(inputs.every((i) => i.hasAttribute("readonly")));
+});

@@ -1,6 +1,7 @@
 // Chart parts: frame (wrapper + accessible svg), axes, grid, legend with series toggle, tooltip, hidden data table.
 import { signal, read, untrack, type Signal } from "../core/reactive.ts";
 import { h } from "../dom/h.ts";
+import { t } from "../core/i18n.ts";
 import { nextId, seriesClass, colorStyle, toggleIn, attr, each, type Box, type ChartBaseProps, type Size } from "./util.ts";
 import type { Handler } from "../core/util.ts";
 import type { ExportProp } from "./tools.ts";
@@ -53,7 +54,7 @@ export function Frame<R>(props: ChartBaseProps, o: FrameOptions<R>): Element {
     h("title", { id: `${id}-t` }, () => read(props.title) ?? "Chart"),
     h("desc", { id: `${id}-d` }, () => read(props.description) ?? ""),
     ...o.body,
-    () => (o.empty?.() ? h("text", { class: "m-chart-empty", x: () => width() / 2, y: () => height() / 2, "text-anchor": "middle", "dominant-baseline": "middle" }, () => read(props.empty) ?? "No data") : null)),
+    () => (o.empty?.() ? h("text", { class: "m-chart-empty", x: () => width() / 2, y: () => height() / 2, "text-anchor": "middle", "dominant-baseline": "middle" }, () => read(props.empty) ?? t`No data`) : null)),
     ...(o.extra ?? []),
     () => { if (!read(props.export)) return null; const T = tools(); if (!T) { loadTools(); return null; } return untrack(() => T.fn({ root: () => root, spec: () => read(props.export), title: () => read(props.title) })); },
     o.tip ? Tooltip(o.tip) : null,
@@ -92,7 +93,7 @@ export function tipBody(title: unknown, rows: readonly TipRow[], colors?: ChartB
 
 /** Legend: one toggle button per series (click or Enter/Space hides/shows it). */
 export function Legend({ items, hidden, position, colors }: { items: () => readonly LegendItem[]; hidden: Signal<Set<string>>; position: () => string; colors: () => ChartBaseProps["colors"] }): Element {
-  return h("div", { class: () => `m-chart-legend m-chart-legend-${position()}`, role: "group", "aria-label": "Legend", hidden: () => !items().length },
+  return h("div", { class: () => `m-chart-legend m-chart-legend-${position()}`, role: "group", "aria-label": () => t`Legend`, hidden: () => !items().length },
     each<LegendItem>({ each: items, key: (s) => s.key, children: (s) => h("button", {
       type: "button", class: () => `m-chart-legend-item ${seriesClass(s().index)}`,
       "class:m-chart-off": () => hidden().has(s().key), "aria-pressed": () => String(!hidden().has(s().key)),
@@ -105,7 +106,7 @@ export function DataTable<R>({ caption, columns, rows, limit = 1000 }: DataTable
   const shown = (): readonly R[] => { const r = rows(); return r.length > limit ? r.slice(0, limit) : r; };
   // a table ignores width:1px, so the hiding box is a wrapper (otherwise the table widens the page on phones)
   return h("div", { class: "m-sr-only" }, h("table", {},
-    h("caption", {}, () => { const n = rows().length; return `${caption() ?? "Chart data"}${n > limit ? ` (first ${limit} of ${n} rows)` : ""}`; }),
+    h("caption", {}, () => { const n = rows().length; return `${caption() ?? t`Chart data`}${n > limit ? ` (${t`first ${limit} of ${n} rows`})` : ""}`; }),
     h("thead", {}, h("tr", {}, () => columns().map((c) => h("th", { scope: "col" }, String(c.label))))),
     h("tbody", {}, each<R>({ each: shown, children: (d, i) => h("tr", {}, () => columns().map((c, j) => h(j ? "td" : "th", j ? {} : { scope: "row" }, String(c.value(d(), i()) ?? "")))) }))));
 }

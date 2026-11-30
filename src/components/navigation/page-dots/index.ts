@@ -56,7 +56,8 @@ export function PageDots(props: PageDotsProps): Element {
     const to = e.key === fwd ? cur + 1 : e.key === back ? cur - 1 : e.key === "Home" ? 0 : e.key === "End" ? last : null;
     if (to == null) return;
     e.preventDefault();
-    go(to, root);
+    // past either end the page stays: no onChange with the same page
+    if (clamp(to, 0, last) !== cur) go(to, root);
   };
   const cls = (i: number): string => cx("m-page-dot", props.dot && "is-own", value() === i && "is-active");
   return h("div", {
