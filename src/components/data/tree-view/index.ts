@@ -58,6 +58,22 @@ const LABELS: { [K in keyof TreeViewLabels]: () => TreeViewLabels[K] } = {
   noMatch: () => (query) => t`Nothing matches "${query}"`,
 };
 
+/** What `api` gives: control of the tree from outside (an explorer's "reveal the open file", "collapse all"). */
+export interface TreeViewApi {
+  /** Opens the folders above a node, moves the cursor to it and scrolls it into view (false: no such node). */
+  reveal(id: string, o?: { select?: boolean }): boolean;
+  /** Opens these folders (lazy ones load). */
+  expand(ids: readonly string[]): void;
+  /** Closes every folder. */
+  collapseAll(): void;
+  /** The open folders' ids. */
+  expanded(): string[];
+  /** Replaces the selection. */
+  select(ids: readonly string[]): void;
+  /** Focuses the tree (its cursor row is announced). */
+  focus(): void;
+}
+
 export interface TreeViewProps {
   /** The tree's nodes; pass an accessor to own the data. @tr Ağacın düğümleri; verinin sahibi olmak için bir erişimci verin. */
   nodes: MaybeFn<readonly TreeViewNode[]>;
@@ -83,8 +99,10 @@ export interface TreeViewProps {
   onMove?: Handler<[ids: string[], targetId: string, position: DropPosition]> | undefined;
   /** Enter / double-click on a leaf. @tr Bir yaprakta Enter / çift tıklama. */
   onActivate?: Handler<[node: TreeViewNode]> | undefined;
-  /** Px height of the scroll area (default 360). @tr Kaydırma alanının yüksekliği, px (varsayılan 360). */
-  height?: number | undefined;
+  /** Px height of the scroll area (default 360); "fill": the height of its box (an IDE panel). @tr Kaydırma alanının yüksekliği, px (varsayılan 360); "fill": kutusunun yüksekliği (bir IDE paneli). */
+  height?: number | "fill" | undefined;
+  /** Called once with the tree's API: reveal a node (its folders open, scrolled into view), expand, collapse all, select, focus. @tr Ağacın API'siyle bir kez çağrılır: düğümü göster (klasörleri açılır, görünüme kayar), aç, hepsini kapat, seç, odakla. */
+  api?: ((api: TreeViewApi) => void) | undefined;
   /** Row height, px (default 32). @tr Satır yüksekliği, px (varsayılan 32). */
   rowHeight?: number | undefined;
   /** Folder / file icons when a node has none (default true). @tr Düğümün ikonu yoksa klasör / dosya ikonları (varsayılan true). */
@@ -245,7 +263,7 @@ export function TreeView(props: TreeViewProps): Element {
 
   // ------------------------------------------------------------------ virtual rows
   const rows = createAxis({ count: () => flat().length, size: rowH });
-  const vp = createViewport({ rows, height: props.height ?? 360 });
+  const vp = createViewport({ rows, height: typeof props.height === "number" ? props.height : 360 });
   const drop = signal<{ id: string; pos: DropPosition; ok: boolean } | null>(null);
   const dragging = signal(new Set<string>());
 
@@ -282,7 +300,7 @@ export function TreeView(props: TreeViewProps): Element {
   const scroller = h("div", {
     role: "tree", class: () => cx("m-tv", canDrag() && "is-draggable", val(props.class)), tabindex: "0", "aria-label": () => val(props.label) ?? t`Tree`, "aria-multiselectable": () => (sel.mode() === "multiple" ? "true" : null),
   }, canvas, dropLine, empty) as HTMLElement;
-  setStyle(scroller, { height: `${props.height ?? 360}px` });
+  setStyle(scroller, { height: props.height === "fill" ? "100%" : `${props.height ?? 360}px` });
 
   const painted = new Map<string, { el: HTMLElement; sig: string; dispose: () => void }>();
   const paint = (): void => {
@@ -451,5 +469,27 @@ export function TreeView(props: TreeViewProps): Element {
   // keep the cursor on a row
   effect(() => { const n = flat().length; if (untrack(cursor) >= n) cursor.set(Math.max(0, n - 1)); });
   onCleanup(() => { for (const p of painted.values()) p.dispose(); painted.clear(); });
+  props.api?.({
+    reveal(nid, o = {}) {
+      const { byId, parent } = untrack(index);
+      if (!byId.has(nid)) return false;
+      const up: string[] = [];
+      for (let p = parent.get(nid) ?? null; p; p = parent.get(p) ?? null) up.push(p);
+      if (up.some((p) => !untrack(open).has(p))) open.update((s) => { const n = new Set(s); for (const p of up) n.add(p); return n; });
+      const i = untrack(rowIndex).get(nid);
+      if (i == null) return false;
+      focusRow(i);
+      if (o.select !== false) sel.set([nid]);
+      return true;
+    },
+    expand(ids) {
+      const byId = untrack(index).byId;
+      for (const k of ids) { const n = byId.get(k); if (n) setOpen(n, true); }
+    },
+    collapseAll() { open.set(new Set()); cursor.set(0); },
+    expanded: () => [...untrack(open)],
+    select(ids) { sel.set(ids); },
+    focus() { scroller.focus(); },
+  });
   return scroller;
 }
