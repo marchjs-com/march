@@ -141,8 +141,11 @@ const RADIUS: Record<ShapeName, (t: number) => number> = {
 };
 
 /** A clip-path polygon for a shape (n points; the same n for every shape, so they morph). */
-export function shapePolygon(shape: ShapeName, n = 60): string {
-  const f = RADIUS[shape] ?? RADIUS.circle, pts: string[] = [];
+export function shapePolygon(shape: ShapeName, n = 60): string { return polygon(RADIUS[shape] ?? RADIUS.circle, n); }
+// the unclipped element: its whole box, sampled at the same angles (+ a margin: no sample sits on a corner)
+const BOX = (t: number): number => 1.06 / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t)));
+function polygon(f: (t: number) => number, n: number): string {
+  const pts: string[] = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * TAU - Math.PI / 2, r = f(t) * 50;
     pts.push(`${+(50 + r * Math.cos(t)).toFixed(2)}% ${+(50 + r * Math.sin(t)).toFixed(2)}%`);
@@ -154,9 +157,10 @@ export function shapePolygon(shape: ShapeName, n = 60): string {
 export function shapeMorph(el: Element, to: ShapeName, o: AnimateOptions & { points?: number } = {}): Playback {
   const s = el as HTMLElement, n = o.points ?? 60;
   const prev = s.getAttribute("data-m-shape") as ShapeName | null;
-  // interrupted mid-way: go on from the outline on screen (same point count), not from the last shape
-  const cur = runs.has(el) ? globalThis.getComputedStyle?.(el)?.clipPath ?? "" : "";
-  const from = cur.startsWith("polygon(") && cur.split(",").length === n ? cur : shapePolygon(prev ?? "circle", n), end = shapePolygon(to, n);
+  // interrupted mid-way (or the first morph): go on from the outline on screen (same point count), not from the last
+  // shape; a first morph of an unclipped element starts from its whole box
+  const cur = runs.has(el) || !prev ? globalThis.getComputedStyle?.(el)?.clipPath ?? "" : "";
+  const from = cur.startsWith("polygon(") && cur.split(",").length === n ? cur : prev ? shapePolygon(prev, n) : polygon(BOX, n), end = shapePolygon(to, n);
   s.setAttribute("data-m-shape", to);
   stop(el);
   s.style?.setProperty("clip-path", end);
