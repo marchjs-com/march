@@ -4,8 +4,11 @@
 .m-langpick-code { font-size: .8em; font-weight: var(--m-weight-semibold); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .m-langpick-name { max-inline-size: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-langpick-flag { display: inline-flex; font-size: 1.1em; line-height: 1; }
-/* the opened list: long lists scroll, the current language is checked (Menu's radio check) */
-.m-langpick-panel { max-block-size: min(60vh, 26rem); overflow-y: auto; min-inline-size: 12rem; }
+/* the opened list: as wide as its widest language (a fixed panel near the viewport's end edge would otherwise take the
+   width left to that edge and break names mid-word, "Deutsc / h"), never wider than the viewport (Popover keeps it
+   inside); a name is one word on one line; long lists scroll; the current language is checked (Menu's radio check) */
+.m-langpick-panel { inline-size: max-content; min-inline-size: 12rem; max-block-size: min(60vh, 26rem); overflow-y: auto; }
+.m-langpick-panel :is(.m-listrow-title, .m-listrow-sub) { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 /* the footer row: links in their own language, separated by a quiet dot, the current one stronger */
 .m-langpick-list { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
 .m-langpick-list .m-langpick-link { color: var(--m-muted); }
