@@ -56,8 +56,21 @@ function retarget(cwd, file, fromKey, toKey, names) {
   return true;
 }
 
+/** A chunk's stable name: its entry point, else the first source it holds (paths with /), else the output name. */
+const stableKey = (outs, k) => {
+  const o = outs[k];
+  if (o?.entryPoint) return o.entryPoint.split("\\").join("/");
+  const ins = Object.keys(o?.inputs ?? {}).map((x) => x.split("\\").join("/")).sort();
+  return ins[0] ?? k;
+};
+/** Two chunks in the order of their sources (the output name only when they hold the same first source). */
+const cmpKey = (outs, a, b) => { const x = stableKey(outs, a), y = stableKey(outs, b); return x < y ? -1 : x > y ? 1 : a < b ? -1 : a > b ? 1 : 0; };
+
 function graph(outs) {
-  const js = Object.keys(outs).filter((k) => k.endsWith(".js"));
+  // in the order of the sources each chunk holds, not of the output names: those carry content hashes, which differ
+  // between machines (absolute paths) and with any change in a chunk, and every greedy step below takes the first of
+  // equal choices; by name, the same app packed differently on CI and locally, and a one-line change regrouped pages
+  const js = Object.keys(outs).filter((k) => k.endsWith(".js")).sort((a, b) => cmpKey(outs, a, b));
   const imports = new Map(js.map((k) => [k, (outs[k].imports ?? []).filter((im) => im.kind === "import-statement" && outs[im.path]).map((im) => im.path)]));
   const importers = new Map(js.map((k) => [k, []]));
   for (const [k, list] of imports) for (const d of list) importers.get(d)?.push(k);
@@ -172,7 +185,7 @@ export async function packChunks(meta, { cwd, entryKey, esbuild, minify = true, 
       // a lazy module's own code first (once something else joined it, it may no longer count as small); then widely
       // shared code (it competes for the start-up budget with narrow code), then the smallest; the name breaks ties so
       // the same input always folds the same way
-      .sort((a, b) => (own(a) ? 0 : 1) - (own(b) ? 0 : 1) || ORDERS[order](g, a, b) || (a < b ? -1 : 1));
+      .sort((a, b) => (own(a) ? 0 : 1) - (own(b) ? 0 : 1) || ORDERS[order](g, a, b) || cmpKey(outs, a, b));
     let done = false;
     // start-up pieces (budget.boot) and what they reach: a fold into one of them adds T to start-up for everyone
     const bootEntries = g.js.filter((e) => outs[e].entryPoint && budgetOf?.(e)?.boot);

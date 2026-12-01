@@ -50,6 +50,11 @@ export function planSmallLazy(meta, { cwd, entryKey, minSize, allow = {}, boot =
       }
     }
   }
+  // in the order of the sources, not of esbuild's outputs: output names carry content hashes, which differ between
+  // machines (paths) and with any change in a chunk; where two choices score the same, the first one wins, so an order
+  // by hash made the same app pack differently on CI and locally, and a one-line change regroup pages
+  const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  pending.sort((a, b) => byName(posix(a.target), posix(b.target)) || byName(posix(relative(cwd, a.importer)), posix(relative(cwd, b.importer))) || byName(a.spec, b.spec));
   const imports = new Map(Object.entries(outs).map(([k, o]) => [k, (o.imports ?? []).filter((im) => im.kind === "import-statement" && outs[im.path]).map((im) => im.path)]));
   const closure = (k) => { const c = new Set([k]); const st = [k]; while (st.length) for (const d of imports.get(st.pop()) ?? []) if (!c.has(d)) { c.add(d); st.push(d); } c.delete(entryKey); return c; };
   const outByEntry = new Map(Object.entries(outs).filter(([, o]) => o.entryPoint).map(([k, o]) => [posix(o.entryPoint), k]));
@@ -139,7 +144,7 @@ export function planSmallLazy(meta, { cwd, entryKey, minSize, allow = {}, boot =
       const x = clusters[i];
       if (x.size >= minSize || isBoot(x) || !x.keys.some((k) => tableKeys.has(k))) continue;
       const all = [...clusters.filter((y, j) => j !== i && !isBoot(y)), ...built];
-      const y = (all.filter((c) => fits(x, c)).length ? all.filter((c) => fits(x, c)) : all.filter((c) => fits(x, c, 0))).sort((a, b) => load(x, a) - load(x, b))[0];
+      const y = (all.filter((c) => fits(x, c)).length ? all.filter((c) => fits(x, c)) : all.filter((c) => fits(x, c, 0))).sort((a, b) => load(x, a) - load(x, b) || byName(a.keys[0], b.keys[0]))[0];
       // nothing to join at all (a small app): the usual rule below; partners only over budget: a file of its own
       if (!y) { x.lone = all.length > 0; continue; }
       clusters.splice(i, 1);

@@ -290,3 +290,28 @@ test("a page joining a built group takes a free name: a group that lost a member
     assert.equal(new Set(names).size, names.length, `every name once: ${names}`);
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 });
+
+test("the plan follows the sources, not the output names: other hashes and another output order give the same groups", () => {
+  // six small pages of a route table, equal in size and sharing nothing: every pairing scores the same, so the first
+  // pair considered wins. Output names carry content hashes (they differ between machines and with any change): they
+  // must not decide which pages load together
+  const cwd = mkdtempSync(join(tmpdir(), "m-pack-order-"));
+  try {
+    const pages = ["a", "b", "c", "d", "e", "f"].map((p) => `src/pages/${p}.tsx`);
+    // 6 KB each: two make a group over the 10 KB floor, so pages pair up, and which pairs form depends on the order seen
+    const metaOf = (names, order) => {
+      const outs = {
+        "out/main.js": { entryPoint: "src/main.tsx", inputs: { "src/main.tsx": {} }, bytes: 4000, imports: [] },
+        "out/routes.js": { entryPoint: "src/routes.ts", inputs: { "src/routes.ts": {} }, bytes: 20000, imports: [] },
+      };
+      for (const i of order) outs[`out/${names[i]}.js`] = { entryPoint: pages[i], inputs: { [pages[i]]: {} }, bytes: 6000, imports: [] };
+      return { inputs: { "src/routes.ts": { imports: order.map((i) => ({ kind: "dynamic-import", path: pages[i] })) } }, outputs: outs };
+    };
+    const groups = (meta) => Object.values(planSmallLazy(meta, { cwd, entryKey: "out/main.js", minSize: 10240, tables: ["src/routes.ts"] }).groups)
+      .map((ms) => ms.map((m) => m.key).sort().join(" + ")).sort();
+    const one = groups(metaOf(["p-ZX12", "p-AB34", "p-QQ56", "p-CD78", "p-MM90", "p-EF01"], [0, 1, 2, 3, 4, 5]));
+    const two = groups(metaOf(["p-11AA", "p-99ZZ", "p-22BB", "p-88YY", "p-33CC", "p-77XX"], [2, 0, 5, 1, 4, 3]));
+    assert.ok(one.length > 0, "the small pages were grouped");
+    assert.deepEqual(two, one, "the same groups whatever the output names and their order");
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+});
