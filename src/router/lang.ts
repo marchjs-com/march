@@ -6,7 +6,14 @@ import { appBase } from "../base/index.ts";
 import { _router } from "./router.ts";
 
 /** The languages an address may start with, the active one and how to switch it. */
-export interface LangBaseOptions { codes: readonly string[]; get: () => string; set: (code: string) => void }
+export interface LangBaseOptions {
+  /** The language codes an address may start with ("tr", "en", "ar"). */
+  codes: readonly string[];
+  /** The active language (March's `locale`). */
+  get: () => string;
+  /** Switches the language (March's `setLocale`): called when an address starts with another code. */
+  set: (code: string) => void;
+}
 
 /**
  * The base for `createRouter({ routes, base: langBase({ codes, get: locale, set: setLocale }) })` (history mode); call
