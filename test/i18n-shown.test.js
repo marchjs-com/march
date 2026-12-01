@@ -106,6 +106,28 @@ export function Note() {
   dispose(); done();
 });
 
+test("i18n: a text written as a template with values is looked up with {0} where the values go (props and children)", async () => {
+  const { mod, r, done } = await load(`
+function Head(props) { return <h2>{props.title}</h2> }
+export function Page() {
+  let $n = "22.594"
+  return <div><Head title={\`\${$n} ikonluk bir ikon kütüphanesi\`} /><p>{\`\${$n} bileşen\`}</p><button onClick={() => { $n = "23.000" }}>x</button></div>
+}`);
+  assert.ok(r.texts?.includes?.("{0} ikonluk bir ikon kütüphanesi") ?? true);
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Page, {}), host);
+  assert.equal(host.querySelector("h2").textContent, "22.594 ikonluk bir ikon kütüphanesi");
+  march.messages("en", { "{0} ikonluk bir ikon kütüphanesi": "An icon library of {0} icons", "{0} bileşen": "{0} components" });
+  march.locale.set("en"); await tick();
+  assert.equal(host.querySelector("h2").textContent, "An icon library of 22.594 icons");
+  assert.equal(host.querySelector("p").textContent, "22.594 components");
+  host.querySelector("button").click(); await tick();
+  assert.equal(host.querySelector("p").textContent, "23.000 components", "the values are still followed");
+  march.locale.set("tr"); await tick();
+  dispose(); done();
+});
+
 test("i18n: a component's text props (lead, heading, caption…) are shown in the locale; other props stay as written", async () => {
   const { mod, r, done } = await load(`
 function Card(props) { return <section data-v={props.variant}><h3>{props.heading}</h3><p>{props.lead}</p></section> }

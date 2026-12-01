@@ -37,8 +37,8 @@ const TEXT_ATTRS = new Set(["title", "placeholder", "label", "alt", "aria-label"
 const INLINE_TAGS = new Set(["a", "abbr", "b", "bdi", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "Link"]);
 // an object's fields whose string is read by people (lang.json collects them): `{ label: "Enerjik", hint: "…" }`
 const TEXT_KEYS = new Set(["label", "title", "text", "message", "description", "placeholder", "hint", "caption", "subtitle", "heading", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
-const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd", trt: "_$trt" };
-const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr", rd: "_rd", trt: "_trt" };
+const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", t: "_$t", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd", trt: "_$trt" };
+const HELPER_SOURCE = { sx: "sxValue", h: "h", lazy: "lazyChildren", r: "reactive", signal: "signal", computed: "computed", pipe: "applyPipe", getOwner: "getOwner", enter: "_enter", leave: "_leave", tpl: "_tpl", p: "_prop", ins: "insert", gen: "_gen", tr: "_tr", trf: "_trf", t: "t", c: "_c", cp: "_cp", cls: "_cls", attr: "_attr", on: "_on", fx: "effect", txt: "_txt", st: "_st", scls: "_scls", scl: "_scl", acc: "_acc", sattr: "_sattr", rd: "_rd", trt: "_trt" };
 // helpers that live in another entry of the runtime than its core (`march/i18n`: the core has no room for them)
 const HELPER_ENTRY = { trt: "/i18n" };
 // Templates: a native element subtree is built once (DOM calls, no HTML strings) and cloned; only its dynamic parts
@@ -820,7 +820,12 @@ class Transformer {
         code = this.sxLiteral(raw, save);
       } else code = this.containerExpr(end);
       this.pos = end + 1;
-      if (this.opts.i18n && TEXT_ATTRS.has(name)) return { name, code: `${this.helper("tr")}(${code.trim()})`, raw, dynamic: true };
+      if (this.opts.i18n && TEXT_ATTRS.has(name)) {
+        // a text with values (`${n} ikonluk bir ikon kütüphanesi`): looked up as "{0} ikonluk…", the values put in after
+        const tt = textTemplate(code);
+        if (tt) { this.texts.add(tt.key); return { name, code: `${this.helper("t")}(${JSON.stringify(tt.key)}, [${tt.vals.join(", ")}])`, raw, dynamic: true }; }
+        return { name, code: `${this.helper("tr")}(${code.trim()})`, raw, dynamic: true };
+      }
       return { name, code: code.trim(), raw, dynamic: !NO_WRAP.test(name) && !isStaticCode(code.trim()) };
     }
     if (c === "<") { const code = this.jsx(); return { name, code, dynamic: false }; }
@@ -936,7 +941,11 @@ class Transformer {
         // a getter written as an arrow ({() => (on ? "Açık" : "Kapalı")}): what it returns is shown, in the locale too
         // (_tr follows a function without parameters and leaves what is not a string as it is: nodes, lists)
         const shownGetter = i18n && /^(async\s*)?\(\s*\)\s*=>/.test(raw0);
-        const code = i18n && (!isStaticCode(raw0) || shownName || shownGetter) ? `${this.helper("tr")}(${raw0})` : raw0;
+        // a text with values as a child ({`${n} bileşen`}): looked up as "{0} bileşen", the values put in after
+        const tt = i18n ? textTemplate(raw0) : null;
+        if (tt) this.texts.add(tt.key);
+        const code = tt ? `${this.helper("t")}(${JSON.stringify(tt.key)}, [${tt.vals.join(", ")}])`
+          : i18n && (!isStaticCode(raw0) || shownName || shownGetter) ? `${this.helper("tr")}(${raw0})` : raw0;
         kids.push({ code, dynamic: !isStaticCode(raw0) || shownName });
         said += `{${slots++}}`;
         continue;
@@ -1218,6 +1227,43 @@ class Transformer {
 }
 
 /** Expressions that never need a live binding. */
+/**
+ * A text written as one template literal with values (`${n} ikonluk bir ikon kütüphanesi`): its key, with {0}, {1}… where
+ * the values go, and the values' code. null when the code is not one plain template literal, has no values, has fewer
+ * than two letters of text, or holds what the key cannot say (braces, other escapes, a template inside a value).
+ */
+export function textTemplate(code) {
+  const c = code.trim();
+  if (c.length < 2 || c[0] !== "`" || c[c.length - 1] !== "`") return null;
+  let key = "", i = 1;
+  const vals = [];
+  while (i < c.length - 1) {
+    const ch = c[i];
+    if (ch === "\\") { const n = c[i + 1]; if (n !== "`" && n !== "$" && n !== "\\") return null; key += n; i += 2; continue; }
+    if (ch === "`" || ch === "{" || ch === "}") return null;
+    if (ch === "$" && c[i + 1] === "{") {
+      let j = i + 2, depth = 1, q = null;
+      for (; j < c.length - 1 && depth; j++) {
+        const x = c[j];
+        if (q) { if (x === "\\") j++; else if (x === q) q = null; continue; }
+        if (x === "`") return null;
+        if (x === "'" || x === '"') q = x;
+        else if (x === "{") depth++;
+        else if (x === "}") depth--;
+      }
+      if (depth) return null;
+      vals.push(c.slice(i + 2, j - 1).trim());
+      key += `{${vals.length - 1}}`;
+      i = j;
+      continue;
+    }
+    key += ch;
+    i++;
+  }
+  if (!vals.length || !/\p{L}[^]*\p{L}/u.test(key.replace(/\{\d+\}/g, ""))) return null;
+  return { key: key.trim(), vals };
+}
+
 export function isStaticCode(code) {
   const c = code.trim();
   if (!c) return true;
