@@ -135,6 +135,30 @@ export function Panel() {
   dispose(); done();
 });
 
+test("i18n: a sentence with an inline element is one text, the element a value the translation places; a line break ends it", async () => {
+  const src = `
+export function Note() {
+  return <p><code>sx</code> ve <code>class</code> birlikte çalışır.<br />Yeni satır.</p>
+}`;
+  const { mod, r, done } = await load(src, { i18nTemplates: true });
+  assert.ok(r.texts.includes("{0} ve {1} birlikte çalışır."), `one text with two values: ${r.texts}`);
+  assert.ok(r.texts.includes("Yeni satır."), "a <br> ends the sentence");
+  assert.ok(!r.texts.includes("ve"), "no piece of the sentence is a text of its own");
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Note, {}), host);
+  const p = host.querySelector("p");
+  assert.equal(p.textContent, "sx ve class birlikte çalışır.Yeni satır.");
+  march.messages("en", { "{0} ve {1} birlikte çalışır.": "{1} works together with {0}.", "Yeni satır.": "New line." });
+  march.locale.set("en"); await tick();
+  assert.equal(p.textContent, "class works together with sx.New line.", "the elements where the translation puts them");
+  assert.equal(p.querySelectorAll("code").length, 2, "still two code elements");
+  assert.ok(p.querySelector("br"), "the line break stays");
+  march.locale.set("tr"); await tick();
+  assert.equal(p.textContent, "sx ve class birlikte çalışır.Yeni satır.");
+  dispose(); done();
+});
+
 test("i18n off (default): the compiled code has no _tr", () => {
   const r = compile(`export const A = () => <b title="Başlık">Merhaba {name}</b>`, { filename: "a.tsx" });
   assert.doesNotMatch(r.code, /_\$tr/);

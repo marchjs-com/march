@@ -33,6 +33,8 @@ const { sx: resolveSx } = await importTs(new URL("../src/core/sx.ts", import.met
 // the HTML ones, then the text props of components (a page's lead, a card's heading, a field's helper text…)
 const TEXT_ATTRS = new Set(["title", "placeholder", "label", "alt", "aria-label", "aria-description", "description", "hint", "message",
   "lead", "kicker", "eyebrow", "subtitle", "heading", "caption", "summary", "tagline", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
+// elements that sit inside a sentence: the sentence stays one text around them, each one a numbered value
+const INLINE_TAGS = new Set(["a", "abbr", "b", "bdi", "cite", "code", "data", "dfn", "em", "i", "kbd", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "Link"]);
 // an object's fields whose string is read by people (lang.json collects them): `{ label: "Enerjik", hint: "…" }`
 const TEXT_KEYS = new Set(["label", "title", "text", "message", "description", "placeholder", "hint", "caption", "subtitle", "heading", "tooltip", "tip", "helperText", "emptyText", "confirmText", "cancelText", "okText"]);
 const H = { sx: "_$sx", h: "_$h", lazy: "_$lazy", r: "_$r", signal: "_$signal", computed: "_$computed", pipe: "_$pipe", getOwner: "_$getOwner", enter: "_$enter", leave: "_$leave", tpl: "_$tpl", p: "_$p", ins: "_$ins", gen: "_$gen", tr: "_$tr", trf: "_$trf", c: "_$c", cp: "_$cp", cls: "_$cls", attr: "_$attr", on: "_$on", fx: "_$fx", txt: "_$txt", st: "_$st", scls: "_$scls", scl: "_$scl", acc: "_$acc", sattr: "_$sattr", rd: "_$rd", trt: "_$trt" };
@@ -907,7 +909,18 @@ class Transformer {
         this.pos += m[0].length;
         return kids;
       }
-      if (c === "<") { flush(); say(); const code = this.jsx(); kids.push({ code, dynamic: false }); runStart = kids.length; continue; }
+      if (c === "<") {
+        flush();
+        // an inline element inside a sentence (`<code>sx</code> ile`, `<b>Kaydet</b>'e bas`) is one of its values, like
+        // an {expression}: the sentence stays one text (`{0} ile`), so a translation can put the element where its
+        // language needs it; any other element (a block, a line break) ends the sentence
+        const inline = INLINE_TAGS.has(/^<([A-Za-z][\w.:-]*)/.exec(src.slice(this.pos, this.pos + 64))?.[1] ?? "");
+        if (!inline) say();
+        const code = this.jsx();
+        kids.push({ code, dynamic: false });
+        if (inline) said += `{${slots++}}`; else runStart = kids.length;
+        continue;
+      }
       if (c === "{") {
         flush();
         this.pos++;
