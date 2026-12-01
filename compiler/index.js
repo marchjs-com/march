@@ -823,7 +823,7 @@ class Transformer {
       if (this.opts.i18n && TEXT_ATTRS.has(name)) {
         // a text with values (`${n} ikonluk bir ikon kütüphanesi`): looked up as "{0} ikonluk…", the values put in after
         const tt = textTemplate(code);
-        if (tt) { this.texts.add(tt.key); return { name, code: `${this.helper("t")}(${JSON.stringify(tt.key)}, [${tt.vals.join(", ")}])`, raw, dynamic: true }; }
+        if (tt) { this.texts.add(tt.key); return { name, code: textTemplateCode(tt, this.helper("t")), raw, dynamic: true }; }
         return { name, code: `${this.helper("tr")}(${code.trim()})`, raw, dynamic: true };
       }
       return { name, code: code.trim(), raw, dynamic: !NO_WRAP.test(name) && !isStaticCode(code.trim()) };
@@ -944,7 +944,7 @@ class Transformer {
         // a text with values as a child ({`${n} bileşen`}): looked up as "{0} bileşen", the values put in after
         const tt = i18n ? textTemplate(raw0) : null;
         if (tt) this.texts.add(tt.key);
-        const code = tt ? `${this.helper("t")}(${JSON.stringify(tt.key)}, [${tt.vals.join(", ")}])`
+        const code = tt ? textTemplateCode(tt, this.helper("t"))
           : i18n && (!isStaticCode(raw0) || shownName || shownGetter) ? `${this.helper("tr")}(${raw0})` : raw0;
         kids.push({ code, dynamic: !isStaticCode(raw0) || shownName });
         said += `{${slots++}}`;
@@ -1232,6 +1232,12 @@ class Transformer {
  * the values go, and the values' code. null when the code is not one plain template literal, has no values, has fewer
  * than two letters of text, or holds what the key cannot say (braces, other escapes, a template inside a value).
  */
+/** The code that shows a textTemplate() text: its translation with the values, between the spaces written around it. */
+function textTemplateCode(tt, t) {
+  const call = `${t}(${JSON.stringify(tt.key)}, [${tt.vals.join(", ")}])`;
+  return tt.lead || tt.trail ? `${tt.lead ? `${JSON.stringify(tt.lead)} + ` : ""}${call}${tt.trail ? ` + ${JSON.stringify(tt.trail)}` : ""}` : call;
+}
+
 export function textTemplate(code) {
   const c = code.trim();
   if (c.length < 2 || c[0] !== "`" || c[c.length - 1] !== "`") return null;
@@ -1261,7 +1267,9 @@ export function textTemplate(code) {
     i++;
   }
   if (!vals.length || !/\p{L}[^]*\p{L}/u.test(key.replace(/\{\d+\}/g, ""))) return null;
-  return { key: key.trim(), vals };
+  // the spaces around the text are not part of its key: they stay as written, outside the translation
+  const lead = /^\s*/.exec(key)[0], trail = /\s*$/.exec(key)[0];
+  return { key: key.trim(), vals, lead, trail };
 }
 
 export function isStaticCode(code) {
