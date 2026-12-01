@@ -84,6 +84,28 @@ export function Groups() {
   dispose(); done();
 });
 
+test("i18n: a getter written as an arrow ({() => (on ? \"Açık\" : \"Kapalı\")}) shows its text in the locale; a node it returns stays as it is", async () => {
+  const { mod, done } = await load(`
+export function Note() {
+  let $on = true
+  return <div><span class="t">{() => ($on ? "Bildirimler açık" : "Sessiz")}</span><span class="n">{() => <b>kalın</b>}</span><button onClick={() => { $on = !$on }}>x</button></div>
+}`);
+  march.locale.set("tr");
+  const host = document.createElement("div"); document.body.append(host);
+  const dispose = march.render(() => march.h(mod.Note, {}), host);
+  const span = host.querySelector(".t");
+  assert.equal(span.textContent, "Bildirimler açık");
+  march.messages("en", { "Bildirimler açık": "Notifications on", "Sessiz": "Muted" });
+  march.locale.set("en"); await tick();
+  assert.equal(span.textContent, "Notifications on");
+  host.querySelector("button").click(); await tick();
+  assert.equal(span.textContent, "Muted", "the getter is still followed");
+  assert.equal(host.querySelector(".n b")?.textContent, "kalın", "a node from the getter is inserted as it is");
+  march.locale.set("tr"); await tick();
+  assert.equal(span.textContent, "Sessiz");
+  dispose(); done();
+});
+
 test("i18n: a component's text props (lead, heading, caption…) are shown in the locale; other props stay as written", async () => {
   const { mod, r, done } = await load(`
 function Card(props) { return <section data-v={props.variant}><h3>{props.heading}</h3><p>{props.lead}</p></section> }

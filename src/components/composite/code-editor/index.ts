@@ -1684,5 +1684,5 @@ export function CodeEditor(props: CodeEditorProps): Element {
     class: () => cx("m-ced", gutter() && "is-gutter", val(props.palette) !== "theme" && "is-ide", val(props.class)), disabled: () => !!props.disabled, readonly: () => !!props.readonly,
     foot, showFoot: props.message !== false,
     footProps: { class: "m-ced-foot", divider: true, actions: [hint, formatButton, keysButton, props.copy !== false && h(CopyButton, { text: get, iconOnly: true, class: "m-ced-copy", ...(props.copyLabel != null ? { label: props.copyLabel } : {}) })] },
-    children: [h("div", { class: "m-ced-body" }, barNode, stickyBar, area), list, fixPop, refPop, sigPop, tipPop, renamePop] }) as Element;
+    children: [h("div", { class: "m-ced-body", dir: "ltr" }, barNode, stickyBar, area), list, fixPop, refPop, sigPop, tipPop, renamePop] }) as Element;
 }
