@@ -239,3 +239,28 @@ test("hydrate: <html data-m-hydrating> while the app builds off-screen; reveal s
     globalThis.IntersectionObserver = IO;
   } finally { cleanup(); }
 });
+
+
+test("march build with seo.prerender: the app's own files answer while a page is prerendered (a JSON it loads at start-up)", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const CLI = fileURLToPath(new URL("../cli/march.js", import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "march-seo-fetch-"));
+  try {
+    mkdirSync(join(dir, "src/pages"), { recursive: true });
+    mkdirSync(join(dir, "public/lang"), { recursive: true });
+    writeFileSync(join(dir, "package.json"), "{\"type\":\"module\"}");
+    // the page is written in one language; the visitor's language comes from a JSON next to the page
+    writeFileSync(join(dir, "public/lang/en.json"), JSON.stringify({ hello: "Hello from the JSON" }));
+    writeFileSync(join(dir, "src/pages/index.jsx"), "export default function Home() { let $text = \"Merhaba\"; fetch(\"lang/en.json\").then((r) => r.json()).then((d) => { $text = d.hello }); return <main><h1>{$text}</h1></main> }\n");
+    writeFileSync(join(dir, "src/main.jsx"), ["import routes from './routes.gen.js'", "createRouter({ routes })", "render(() => <Router />, document.getElementById('app'))"].join("\n"));
+    writeFileSync(join(dir, "march.config.js"), "export default { chunks: false, seo: { prerender: true } }\n");
+    try { execFileSync(process.execPath, [CLI, "build"], { cwd: dir, stdio: "pipe", timeout: 120000 }); } catch (e) { assert.fail(String(e.stderr) + String(e.stdout)); }
+    const home = readFileSync(join(dir, "dist/index.html"), "utf8");
+    assert.match(home, /<h1>Hello from the JSON<\/h1>/, "prerendered with what the app fetched from its own files");
+    assert.doesNotMatch(home, /<h1>Merhaba<\/h1>/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
