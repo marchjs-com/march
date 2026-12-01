@@ -16,6 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./router": "./src/router/index.ts",
+    "./router/lang": "./src/router/lang.ts",
     "./base": "./src/base/index.ts",
     "./data": "./src/data/index.ts",
     "./schema": "./src/schema/index.ts",

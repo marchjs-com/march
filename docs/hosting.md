@@ -39,16 +39,19 @@ chunk preloader already resolve under the base.
 
 ## The language in the address
 
-`lang` puts the active language at the start of every address: `/en/users/7`, `/ar/users/7`. A shared link opens in
+`langBase()` (march/router/lang) is a base that puts the active language at the start of every address: `/en/users/7`,
+`/ar/users/7`. A shared link opens in
 the language it was shared in, and a crawler finds each language at an address of its own.
 
 ```tsx
 import { locale, setLocale } from "march";
 import { startLocale } from "march/i18n";
+import { createRouter } from "march/router";
+import { langBase } from "march/router/lang";
 const codes = ["tr", "en", "ar"];
 // the code the address starts with wins over the remembered language (read it before the first render)
 await startLocale({ available: codes, requested: location.pathname.split("/")[1] });
-createRouter({ routes, lang: { codes, get: locale, set: (c) => void setLocale(c) } });
+createRouter({ routes, base: langBase({ codes, get: locale, set: (c) => void setLocale(c) }) });
 ```
 
 - The routes, `path()` and links do not see the code: `/users/:id` matches `/en/users/7`, and `<Link href="/users/7">`

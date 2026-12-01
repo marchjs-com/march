@@ -14,7 +14,7 @@
 //                                    back closes it; a direct visit or a reload shows it as a full page
 import { provideLink, provideQuery } from "../dom/link.ts";
 import "./router.css";
-import { signal, computed, untrack, batch, onCleanup, read, getOwner, context, provide, useContext, effect, createRoot } from "../core/reactive.ts";
+import { signal, computed, untrack, batch, onCleanup, read, getOwner, context, provide, useContext } from "../core/reactive.ts";
 import { t } from "../core/i18n.ts";
 import { h, lazyChildren } from "../dom/h.ts";
 import { Try } from "../dom/flow.ts";
@@ -66,16 +66,7 @@ export interface RouterOptions {
   prefetch?: "idle" | "none";
   /** Route tables of named outlets: `outlets: { aside: { "/users/:id": () => import("./user-card.tsx") } }`. */
   outlets?: Record<string, RouteTable | RouteDef[]>;
-  /**
-   * The language in the address (history mode): `lang: { codes: ["tr", "en", "ar"], get: locale, set: setLocale }`.
-   * Every address starts with the active language's code (/en/users/7) and is shareable in it; the routes, path() and
-   * links do not see the code. An address with another code switches the language (`set`), one without a code gets the
-   * active one (in place, no history entry), and a language switch rewrites the address in place.
-   */
-  lang?: RouteLang;
 }
-/** The language in the address: the codes that may start it, the active language and how to switch it. */
-export interface RouteLang { codes: readonly string[]; get: () => string; set: (code: string) => void }
 
 /** Augmented by the generated pages.d.ts: `declare module "march/router" { interface Register { routes: "/" | "/users/:id" } }`. */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -98,7 +89,7 @@ interface Level { key: string; comp: Component; to?: RouteTarget; page?: boolean
 interface View { to?: RouteTarget; levels: Level[]; error?: unknown }
 /** What a named outlet (or the modal outlet) shows. */
 export interface Slot { key: string; comp: Component; to: RouteTarget }
-export interface RouterState { loading?: Renderable; skeleton?: Renderable; routes: CompiledRoute[]; mode: "history" | "hash"; base: string; /** The base without the language (lang option). */ root?: string; /** The language in the address (lang option). */ lang?: string; h?: MemoryHistory | null; fallback?: boolean; onPop?: () => void; opts: RouterOptions; cache: Map<string, Promise<PageModule | null>>; seq: number; view: Sig<View | null>; redirects: CompiledRoute[]; outlets: Map<string, CompiledRoute[]>; dispose: () => void }
+export interface RouterState { loading?: Renderable; skeleton?: Renderable; routes: CompiledRoute[]; mode: "history" | "hash"; base: string; h?: MemoryHistory | null; fallback?: boolean; onPop?: () => void; opts: RouterOptions; cache: Map<string, Promise<PageModule | null>>; seq: number; view: Sig<View | null>; redirects: CompiledRoute[]; outlets: Map<string, CompiledRoute[]>; dispose: () => void }
 
 const S = {
   router: null as RouterState | null,
@@ -215,27 +206,6 @@ export function createRouter(opts: RouterOptions): { navigate: typeof navigate; 
   const r: RouterState = { routes, mode, base, fallback, opts, cache: new Map(), seq: 0, view: sig<View | null>(null), redirects, outlets, dispose: () => {}, h };
   S.router = r;
   if (mode === "history") restoreAddress(base);
-  // the language in the address: the base is the root plus the code, so every address written (navigate, links) carries it
-  let stopLang = (): void => {};
-  if (opts.lang && mode === "history") {
-    const L = opts.lang;
-    r.root = base;
-    r.lang = untrack(L.get);
-    Object.defineProperty(r, "base", { configurable: true, enumerable: true, get: () => (r.mode === "history" ? `${base}/${r.lang}` : base) });
-    langFromAddress(r);
-    // a switch elsewhere (a language picker): the same page's address in the new language, in place
-    stopLang = createRoot((dispose) => {
-      effect(() => {
-        const code = L.get();
-        if (code === r.lang || !L.codes.includes(code)) return;
-        r.lang = code;
-        const l = globalThis.location;
-        untrack(() => hist().replaceState(hist().state, "", `${r.base}${S.path()}${l.search}${l.hash}`));
-        hrefMemo.clear();
-      });
-      return dispose;
-    });
-  }
   const onPop = (): void => { void sync({ pop: true }); };
   const onUnload = (e: BeforeUnloadEvent): void => { if ([...leaveGuards].some((g) => g() === false)) { e.preventDefault(); e.returnValue = ""; } };
   if (h) h.onPop = onPop;
@@ -245,7 +215,7 @@ export function createRouter(opts: RouterOptions): { navigate: typeof navigate; 
     if (mode === "hash") globalThis.addEventListener?.("hashchange", onPop);
   }
   r.onPop = onPop;
-  r.dispose = () => { stopLang(); globalThis.removeEventListener?.("popstate", onPop); globalThis.removeEventListener?.("hashchange", onPop); globalThis.removeEventListener?.("beforeunload", onUnload); };
+  r.dispose = () => { globalThis.removeEventListener?.("popstate", onPop); globalThis.removeEventListener?.("hashchange", onPop); globalThis.removeEventListener?.("beforeunload", onUnload); };
   if (!h && globalThis.history && "scrollRestoration" in globalThis.history && opts.scroll !== false) globalThis.history.scrollRestoration = "manual";
   void sync({ initial: true });
   return { navigate, back, routes, dispose: r.dispose };
@@ -278,26 +248,10 @@ function restoreAddress(base: string): void {
   if (to?.[0] === "/" && to[1] !== "/") globalThis.history.replaceState(globalThis.history.state, "", base + to);
 }
 
-/**
- * The lang option: the code that starts the address is the language (another one switches it); an address without a
- * code (an old link, a history entry from before) gets the active one, in place.
- */
-function langFromAddress(r: RouterState): void {
-  const L = r.opts.lang, l = globalThis.location;
-  if (!L || r.root === undefined || r.mode !== "history" || !l) return;
-  const rest = stripBase(l.pathname, r.root), code = rest.split("/")[1] ?? "";
-  if (L.codes.includes(code)) {
-    if (code !== r.lang) { r.lang = code; if (untrack(L.get) !== code) L.set(code); }
-    return;
-  }
-  hist().replaceState(hist().state, "", `${r.root}/${r.lang}${rest === "/" ? "" : rest}${l.search}${l.hash}`);
-}
-
 function currentLocation(): { p: string; search: string; hash: string } {
   const l = loc();
   const r = S.router;
   if (!l) return { p: "/", search: "", hash: "" };
-  if (r && r.root !== undefined) langFromAddress(r);
   if (r?.mode === "hash") {
     // the fallback reads the path too: a prerendered sub-page opened from files (dist/motion/index.html) is /motion
     if (r.fallback && !/^#\//.test(l.hash)) return { p: stripBase(l.pathname, r.base), search: l.search, hash: l.hash };

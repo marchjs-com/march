@@ -17,7 +17,7 @@ async function boot(url, { script, meta, mode, base, lang } = {}) {
   if (script) { const s = document.createElement("script"); s.setAttribute("type", "module"); s.setAttribute("src", script); document.head.appendChild(s); }
   const R = await import("../src/router/index.ts");
   R._resetRouter();
-  R.createRouter({ routes: ROUTES, ...(mode ? { mode } : {}), ...(base ? { base } : {}), ...(lang ? { lang } : {}) });
+  R.createRouter({ routes: ROUTES, ...(mode ? { mode } : {}), ...(base ? { base } : {}), ...(lang ? { base: (await import("../src/router/lang.ts")).langBase(lang) } : {}) });
   await tick();
   return { R, dom, done: () => { R._resetRouter(); dom.cleanup(); } };
 }
@@ -209,7 +209,7 @@ test("_resetRouter clears the router's whole URL state (hash, modal path, named 
   a.done();
 });
 
-test("lang: the address starts with the language; routes and path() do not see it; a switch rewrites the address in place", async () => {
+test("langBase: the address starts with the language; routes and path() do not see it; a switch rewrites the address in place", async () => {
   const { signal } = await import("../src/core/reactive.ts");
   const cur = signal("tr"), set = [];
   const lang = { codes: ["tr", "en", "ar"], get: cur, set: (c) => { set.push(c); cur.set(c); } };
