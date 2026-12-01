@@ -111,7 +111,7 @@ test("i18n: a text written as a template with values is looked up with {0} where
 function Head(props) { return <h2>{props.title}</h2> }
 export function Page() {
   let $n = "22.594"
-  return <div><Head title={\`\${$n} ikonluk bir ikon kütüphanesi\`} /><p>{\`\${$n} bileşen\`}</p><button onClick={() => { $n = "23.000" }}>x</button></div>
+  return <div><Head title={\`\${$n} ikonluk bir ikon kütüphanesi\`} /><p>{\`\${$n} bileşen\`}</p><i>{\` \${$n} test\`}</i><button onClick={() => { $n = "23.000" }}>x</button></div>
 }`);
   assert.ok(r.texts?.includes?.("{0} ikonluk bir ikon kütüphanesi") ?? true);
   march.locale.set("tr");
@@ -124,6 +124,8 @@ export function Page() {
   assert.equal(host.querySelector("p").textContent, "22.594 components");
   host.querySelector("button").click(); await tick();
   assert.equal(host.querySelector("p").textContent, "23.000 components", "the values are still followed");
+  // the spaces written around such a text stay where they are (` ${n} test · …` after a badge)
+  assert.equal(host.querySelector("i").textContent, " 23.000 test");
   march.locale.set("tr"); await tick();
   dispose(); done();
 });
