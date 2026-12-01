@@ -249,7 +249,8 @@ test("auto import of project components: named or default export", () => {
 
 test("texts: the words people read (JSX text and text attributes) are collected for the locale file", () => {
   const r = compile(`export default () => <Button title="Kaydet" placeholder="Ara…" data-id="x1" onClick={go}>Tıklandı: {n} <b> </b>42</Button>`, { filename: "a.tsx" });
-  assert.deepEqual([...r.texts].sort(), ["Ara…", "Kaydet", "Tıklandı: {0}"], "letters only: no numbers, spaces or data attributes");
+  // the inline <b> is a value of the sentence ({1}), like {n}; no text of its own (no letters in it)
+  assert.deepEqual([...r.texts].sort(), ["Ara…", "Kaydet", "Tıklandı: {0}  {1}42"], "no data attributes, no text without letters");
 });
 
 test("texts: text written around {expressions} is one text, each expression a numbered placeholder", () => {
@@ -259,8 +260,8 @@ test("texts: text written around {expressions} is one text, each expression a nu
     <p>Merhaba <b>dünya</b>, {name}!</p>
     <i>{count}</i>
   </div>`, { filename: "a.tsx" });
-  assert.deepEqual([...r.texts].sort(), ["dünya", "Gönder ({0})", "Merhaba", "{0} / {1} öğe seçili"].sort(),
-    "an element between them ends a text; no letters around an expression (`, {name}!`, `{count}`): no text");
+  assert.deepEqual([...r.texts].sort(), ["dünya", "Gönder ({0})", "Merhaba {0}, {1}!", "{0} / {1} öğe seçili"].sort(),
+    "an inline element is a value of the sentence ({0}), its own words a text of their own; no letters around an expression (`{count}`): no text");
 });
 
 test("texts: strings people read in code: t(\"…\") keys, text fields of objects, toast / alert / confirm messages; not ids, icons, classes or URLs", () => {
