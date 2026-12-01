@@ -82,6 +82,10 @@ writes `dist/<route>/index.html` with the page markup and its head. The CSS of t
 `<link rel="stylesheet">` and its JS `<link rel="modulepreload">`, so the page is styled before any script runs.
 Timers the app starts are cleared; a route that throws is left to the browser (a warning, not a failure).
 Browser APIs the test DOM lacks (`ResizeObserver`, `IntersectionObserver`…) are no-op stubs during prerender.
+A `fetch` of the app's own files (a relative or same-origin address) is answered from the build's output (`public/` and
+what the build wrote), as the host will serve it. A page that loads its translations or a data file at start-up is
+prerendered with them: a site written in one language is prerendered in its visitors' default one. Any other address
+goes to the network.
 
 In the browser, `hydrate()` replaces `render()`:
 

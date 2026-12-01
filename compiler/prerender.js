@@ -19,8 +19,8 @@
 //     head: { jsonLd: … },                 // extra head for every prerendered page (build time only, no runtime cost)
 //     timeout: 5000, keepStyle: false,     // per route; inline style attributes are dropped (strict CSP)
 //   }
-import { writeFileSync, mkdirSync, rmSync, existsSync, readFileSync } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { writeFileSync, mkdirSync, rmSync, existsSync, readFileSync, statSync } from "node:fs";
+import { join, resolve, dirname, extname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { march } from "./esbuild.js";
 
@@ -125,7 +125,20 @@ export async function prerender({ cwd, cfg, esbuild, out, importSeo, log = conso
 
   // timers the app starts (animations, polling) must not keep the build alive
   const timers = new Set();
-  const real = { setTimeout: globalThis.setTimeout, setInterval: globalThis.setInterval, clearTimeout: globalThis.clearTimeout, clearInterval: globalThis.clearInterval };
+  const real = { setTimeout: globalThis.setTimeout, setInterval: globalThis.setInterval, clearTimeout: globalThis.clearTimeout, clearInterval: globalThis.clearInterval, fetch: globalThis.fetch };
+  // the app's own files (what it loads at start-up: its translations, a data file) answer from the build's output while
+  // a page is prerendered, as the host will serve them, so the page is prerendered with them (a site in its visitors'
+  // default language, not in the one its source is written in); any other address goes to the network as usual
+  const TYPES = { ".json": "application/json", ".js": "text/javascript", ".css": "text/css", ".txt": "text/plain", ".svg": "image/svg+xml", ".html": "text/html" };
+  const ownFetch = async (input, init) => {
+    const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+    let u;
+    try { u = new URL(raw, `${ORIGIN}${absBase}`); } catch { return real.fetch(input, init); }
+    if (u.origin !== ORIGIN) return real.fetch(input, init);
+    const file = resolve(out, decodeURIComponent(u.pathname).slice(absBase.length));
+    if (!file.startsWith(resolve(out)) || !existsSync(file) || !statSync(file).isFile()) return new Response(null, { status: 404 });
+    return new Response(readFileSync(file), { status: 200, headers: { "content-type": TYPES[extname(file)] ?? "application/octet-stream" } });
+  };
   const stubs = ["ResizeObserver", "IntersectionObserver", "MutationObserver"].filter((k) => !(k in globalThis));
   const sleep = (ms) => new Promise((r) => real.setTimeout(r, ms));
   const errors = [];
@@ -150,6 +163,7 @@ export async function prerender({ cwd, cfg, esbuild, out, importSeo, log = conso
     errors.length = 0;
     globalThis.setTimeout = (f, ms, ...a) => { const id = real.setTimeout((...x) => { timers.delete(id); f(...x); }, ms, ...a); timers.add(id); return id; };
     globalThis.setInterval = (f, ms, ...a) => { const id = real.setInterval(f, ms, ...a); timers.add(id); return id; };
+    globalThis.fetch = ownFetch;
     for (const k of stubs) globalThis[k] = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
     process.on("unhandledRejection", onErr);
     process.on("uncaughtException", onErr);
