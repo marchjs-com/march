@@ -131,3 +131,14 @@ test("PopoverPanel: the panel alone on an anchor; nothing is left in the page be
   assert.equal(open(), false);
   m.dispose();
 });
+
+test("Popover: the panel stays hidden until it is placed in the page (no frame over its anchor)", async () => {
+  const m = mount(() => h(Popover, { trigger: h("button", { class: "trg2" }, "Info"), label: "Info", placement: "top-start" }, h("p", null, "Doc")));
+  m.el.querySelector(".trg2").click();
+  const panel = panelOf();
+  // made, not placed yet: hidden, so it cannot cover the anchor and catch the pointer
+  assert.equal(panel.style.getPropertyValue("visibility"), "hidden");
+  await tick();
+  assert.equal(panel.style.getPropertyValue("visibility"), "");
+  m.dispose();
+});
