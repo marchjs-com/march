@@ -48,6 +48,17 @@ test("splitText: joining scripts fall back to words, RTL is detected", () => {
   assert.deepEqual([...T.order(6, "random")].sort(), [0, 1, 2, 3, 4, 5]);
 });
 
+test("splitText: the parts take their text's direction (a Latin word on a right-to-left page is not reversed)", () => {
+  // the parts are inline boxes, which have no direction of their own: the wrapper and each word read it from their text
+  const latin = make("MarchJS rocks", { dir: "rtl" });
+  const s = T.splitText(latin, "char");
+  assert.equal(s.visual.dir, "auto");
+  assert.deepEqual([...s.visual.querySelectorAll(".m-tx-word")].map((w) => w.dir), ["auto", "auto"]);
+  assert.equal(s.parts.map((p) => p.textContent).join(""), "MarchJSrocks", "logical order stays the DOM order");
+  const w = T.splitText(make("كل جزء", { dir: "rtl" }), "word");
+  assert.equal(w.visual.dir, "auto");
+});
+
 test("every exported animation is in the catalog and the catalog lists only real exports", () => {
   const listed = TEXT_ANIMATIONS.map((a) => a.name);
   assert.deepEqual([...listed].sort(), [...ANIMS].sort());

@@ -201,7 +201,7 @@
    "paths": [
     "src/components/composite/code-editor"
    ],
-   "hash": "b64d8b04c777033db2f07956b0039dfd"
+   "hash": "619958e8d69ee093615525c5fbfcbea0"
   },
   "CodeInput": {
    "frozen": "2026-11-26",
@@ -215,7 +215,7 @@
    "paths": [
     "src/components/typography/code-view"
    ],
-   "hash": "428144e1d577a530d733dc3cca16d972"
+   "hash": "67d40a46d416206be76faffb44465cf8"
   },
   "ColorInput": {
    "frozen": "2026-11-20",
@@ -6028,6 +6028,18 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "Comments are not italic in the editor, so the coloured copy wraps as the text field does"
+  },
+  {
+   "at": "2026-12-01",
+   "name": "CodeView",
+   "what": "refresh",
+   "reason": "code reads left to right on a right-to-left page"
+  },
+  {
+   "at": "2026-12-01",
+   "name": "CodeEditor",
+   "what": "refresh",
+   "reason": "code reads left to right on a right-to-left page"
   }
  ]
 }

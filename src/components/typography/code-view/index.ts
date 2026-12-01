@@ -65,7 +65,8 @@ export function CodeView(props: CodeViewProps): Element {
           : h(Button, { variant: "ghost", size: "sm", class: "m-code-wrap", pressed: wrap, onClick: () => wrap.update((x) => !x) }, () => val(props.wrapLabel) ?? t`Wrap`)),
         props.copy !== false && h(CopyButton, { text: () => val(props.code), ...(props.buttons === "icon" ? { iconOnly: true } : {}), ...(props.copyLabel != null ? { label: props.copyLabel } : {}) }), props.tools],
     }),
-    h("pre", { class: "m-code-pre", tabindex: "0", "aria-label": () => val(props.label) ?? t`Code` },
+    // code reads left to right on a right-to-left page too (an Arabic page shows `import …` as written)
+    h("pre", { class: "m-code-pre", dir: "ltr", tabindex: "0", "aria-label": () => val(props.label) ?? t`Code` },
       h("code", {}, () => lines().map((line, i) => h("span", { class: "m-code-line" },
         numbers && h("span", { class: "m-code-ln", "aria-hidden": "true" }, String(i + 1)),
         h("span", { class: "m-code-text" }, line.map(([k, x]) => (k ? h("span", { class: `m-tok-${k}` }, x) : x))), "\n")))));

@@ -4,7 +4,9 @@
 //     parts sit in an aria-hidden wrapper, so a reader never hears "M e r h a b a";
 //   - characters are grapheme clusters (Intl.Segmenter): "İ", "ğ", flags, skin-tone and family emoji stay whole;
 //   - scripts whose letters join (Arabic, Syriac, N'Ko, Mongolian, Indic) fall back to words, so shaping never breaks;
-//   - parts follow the text direction (RTL text moves right to left, logical order is the DOM order);
+//   - parts follow the text direction (RTL text moves right to left, logical order is the DOM order): the parts are
+//     boxes (inline-block), which have no direction of their own, so the wrapper and every word take theirs from their
+//     text (dir="auto"): "MarchJS" on a right-to-left page stays "MarchJS", an Arabic word in English stays right to left;
 //   - nested markup (<b>, <a>) is kept inside the split for chars and words; revert() puts the original nodes back.
 // Styles are set through CSSOM only (CSP safe, no style attribute strings, no CSS file needed).
 
@@ -64,6 +66,7 @@ export function splitText(el: HTMLElement, by: SplitBy = "char"): SplitText {
   sr.textContent = text;
   const visual = span(doc, "m-tx");
   visual.setAttribute("aria-hidden", "true");
+  visual.dir = "auto";
 
   const words = (s: string, into: Node): void => {
     for (const piece of s.split(/(\s+)/)) {
@@ -72,6 +75,7 @@ export function splitText(el: HTMLElement, by: SplitBy = "char"): SplitText {
       const w = span(doc, "m-tx-word");
       css(w, { display: "inline-block", "white-space": "nowrap" });
       if (unit === "char") {
+        w.dir = "auto";
         for (const g of graphemes(piece)) { const c = span(doc, "m-tx-char"); css(c, { display: "inline-block" }); c.textContent = g; w.appendChild(c); parts.push(c); }
       } else { w.textContent = piece; parts.push(w); }
       into.appendChild(w);

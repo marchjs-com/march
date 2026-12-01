@@ -933,7 +933,10 @@ class Transformer {
         // i18n: what an {expression} shows is in the active locale too (a string from data: a label, a message)
         // a plain name counts too ({group}: a string a map gave), live, so a locale switch writes it again
         const shownName = i18n && /^[A-Za-z_$][\w$]*$/.test(raw0) && !/^(true|false|null|undefined)$/.test(raw0);
-        const code = i18n && (!isStaticCode(raw0) || shownName) ? `${this.helper("tr")}(${raw0})` : raw0;
+        // a getter written as an arrow ({() => (on ? "Açık" : "Kapalı")}): what it returns is shown, in the locale too
+        // (_tr follows a function without parameters and leaves what is not a string as it is: nodes, lists)
+        const shownGetter = i18n && /^(async\s*)?\(\s*\)\s*=>/.test(raw0);
+        const code = i18n && (!isStaticCode(raw0) || shownName || shownGetter) ? `${this.helper("tr")}(${raw0})` : raw0;
         kids.push({ code, dynamic: !isStaticCode(raw0) || shownName });
         said += `{${slots++}}`;
         continue;
