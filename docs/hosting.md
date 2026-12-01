@@ -37,6 +37,31 @@ A relative path such as `media/photo.jpg` written straight into the page would r
 (`/app/users/media/photo.jpg`); use `appUrl()` for anything in `public/`. Theme stylesheets (`setColorTheme`) and the
 chunk preloader already resolve under the base.
 
+## The language in the address
+
+`langBase()` (march/router/lang) is a base that puts the active language at the start of every address: `/en/users/7`,
+`/ar/users/7`. A shared link opens in
+the language it was shared in, and a crawler finds each language at an address of its own.
+
+```tsx
+import { locale, setLocale } from "march";
+import { startLocale } from "march/i18n";
+import { createRouter } from "march/router";
+import { langBase } from "march/router/lang";
+const codes = ["tr", "en", "ar"];
+// the code the address starts with wins over the remembered language (read it before the first render)
+await startLocale({ available: codes, requested: location.pathname.split("/")[1] });
+createRouter({ routes, base: langBase({ codes, get: locale, set: (c) => void setLocale(c) }) });
+```
+
+- The routes, `path()` and links do not see the code: `/users/:id` matches `/en/users/7`, and `<Link href="/users/7">`
+  points at `/en/users/7` (relative, as every link).
+- An address without a code (an old link, a bookmark) gets the active one, in place: no history entry.
+- An address with another code switches the language (`set`).
+- A language switch elsewhere (LanguagePicker) rewrites the address in place: the same page in the new language.
+- History mode only. A static host without a page for `/en/…` hands the address to the app through `404.html`
+  (`?m-path=`), as for any route.
+
 ## Links and navigation
 
 `navigate("/users/7")` and `<Link href="/users/7">` take route paths; the router adds the base. A Link's `href` is

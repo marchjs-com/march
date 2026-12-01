@@ -68,11 +68,13 @@ export interface StartLocaleOptions {
   detect?: boolean | undefined;
   /** Remember the choice: true (default, key "march-locale"), a key of your own, or false. */
   persist?: boolean | string | undefined;
+  /** A language the visit asks for itself (the code an address starts with: /en/…): it wins over the remembered one. */
+  requested?: string | null | undefined;
 }
 
 /**
- * Pick and apply the language for this visit: the remembered choice when it is still available, else (with `detect`)
- * the best match for the browser's languages, else `default`. It calls `setLocale`, so a lazy pack loads first and
+ * Pick and apply the language for this visit: the one the visit asks for (`requested`), else the remembered choice when it
+ * is still available, else (with `detect`) the best match for the browser's languages, else `default`. It calls `setLocale`, so a lazy pack loads first and
  * `<html lang dir>` follows. Resolves with the code it applied. Call it once at start-up, before the first render if the
  * first paint should already be in that language (`await startLocale()`); LanguagePicker calls it for you.
  */
@@ -82,7 +84,7 @@ export async function startLocale(o: StartLocaleOptions = {}): Promise<string> {
   const saved = o.persist === false ? null : savedLocale(key);
   const nav = globalThis.navigator;
   const wanted = o.detect === false ? [] : nav?.languages?.length ? nav.languages : nav?.language ? [nav.language] : [];
-  const code = (saved ? matchLocale([saved], available) : null) ?? matchLocale(wanted, available)
+  const code = (o.requested ? matchLocale([o.requested], available) : null) ?? (saved ? matchLocale([saved], available) : null) ?? matchLocale(wanted, available)
     ?? matchLocale([o.default ?? "en"], available) ?? o.default ?? available[0] ?? "en";
   await setLocale(code);
   return code;

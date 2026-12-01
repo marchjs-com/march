@@ -133,6 +133,9 @@
   "transitionOutlet": "Sürmekte olan gezinmenin içeriğini değiştirdiği outlet öğesini döndürür; sayfa geçişleri yalnızca bu bölümü canlandırır, yerleşim yerinde kalır. `march/motion` kullanır.",
   "hrefOf": "Bir rota yolunu <Link>'in yazdığı href metnine çevirir: history kipinde geçerli adrese göre göreli (\"../flow\"), hash kipinde \"#/flow\"."
  },
+ "march/router/lang": {
+  "langBase": "Adresin başına etkin dilin kodunu koyan taban: createRouter({ base: langBase({ codes, get: locale, set: setLocale }) }) ile /en/kullanicilar/7 gibi paylaşılabilir dilli adresler; rotalar kodu görmez."
+ },
  "march/data": {
   "normHeading": "Derece cinsinden her açıyı 0 ile 360 (hariç) arasına getirir: -90 → 270, 725 → 5. Bir yönü göstermek ya da karşılaştırmak için; canlandırılan değerler için değil.",
   "glyphOf": "Bir karakterin DotMatrix 5×7 yazı tipindeki nokta desenini 5 sütunluk sayı dizisi olarak döndürür (bit 0 en üst satır). Aynı harfleri canvas ya da LED donanımı gibi başka yerlerde çizmek için.",
