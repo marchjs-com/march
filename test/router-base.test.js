@@ -10,14 +10,14 @@ const page = (k) => async () => ({ default: () => k });
 const ROUTES = { "/": page("home"), "/motion": page("motion"), "/motion/svg": page("svg"), "/users/:id": page("user") };
 
 /** A fresh document at `url`, with an entry script or a march-base meta, and a router on it. */
-async function boot(url, { script, meta, mode, base } = {}) {
+async function boot(url, { script, meta, mode, base, lang } = {}) {
   const dom = installDom({ url });
   B._resetAppBase();
   if (meta) { const m = document.createElement("meta"); m.setAttribute("name", "march-base"); m.setAttribute("content", meta); document.head.appendChild(m); }
   if (script) { const s = document.createElement("script"); s.setAttribute("type", "module"); s.setAttribute("src", script); document.head.appendChild(s); }
   const R = await import("../src/router/index.ts");
   R._resetRouter();
-  R.createRouter({ routes: ROUTES, ...(mode ? { mode } : {}), ...(base ? { base } : {}) });
+  R.createRouter({ routes: ROUTES, ...(mode ? { mode } : {}), ...(base ? { base } : {}), ...(lang ? { lang } : {}) });
   await tick();
   return { R, dom, done: () => { R._resetRouter(); dom.cleanup(); } };
 }
@@ -206,5 +206,35 @@ test("_resetRouter clears the router's whole URL state (hash, modal path, named 
   assert.equal(a.R.hash(), "");
   assert.equal(a.R._router.S.modalTo(), null);
   assert.equal(a.R.outletRoute("aside"), null);
+  a.done();
+});
+
+test("lang: the address starts with the language; routes and path() do not see it; a switch rewrites the address in place", async () => {
+  const { signal } = await import("../src/core/reactive.ts");
+  const cur = signal("tr"), set = [];
+  const lang = { codes: ["tr", "en", "ar"], get: cur, set: (c) => { set.push(c); cur.set(c); } };
+  // an address without a code gets the active one, in place
+  let a = await boot("http://h.test/march/motion/svg?x=1#top", { meta: "/march/", lang });
+  assert.equal(`${location.pathname}${location.search}${location.hash}`, "/march/tr/motion/svg?x=1#top");
+  assert.equal(a.R.path(), "/motion/svg");
+  assert.equal(history._stack.length, 1, "no history entry");
+  // links and navigation carry the code
+  assert.equal(a.R.hrefOf("/users/7"), "../users/7");
+  await a.R.navigate("/users/7");
+  assert.equal(location.pathname, "/march/tr/users/7");
+  assert.equal(a.R.params().id, "7");
+  // a switch elsewhere (a language picker): the same page in the new language, in place
+  const before = history._stack.length;
+  cur.set("ar"); await tick();
+  assert.equal(location.pathname, "/march/ar/users/7");
+  assert.equal(history._stack.length, before, "in place");
+  assert.equal(a.R.path(), "/users/7");
+  a.done();
+  // an address with another code switches the language; the home page is /<code>
+  cur.set("tr"); set.length = 0;
+  a = await boot("http://h.test/march/en", { meta: "/march/", lang });
+  assert.deepEqual(set, ["en"]);
+  assert.equal(a.R.path(), "/");
+  assert.equal(location.pathname, "/march/en");
   a.done();
 });

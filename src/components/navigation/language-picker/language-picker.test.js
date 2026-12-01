@@ -36,7 +36,7 @@ test("knownLocales: the fallback plus every locale with messages or a lazy pack"
   assert.ok(list.includes("de") && list.includes("ar"));
 });
 
-test("startLocale: remembered choice, else the browser's language, else the default", async () => {
+test("startLocale: the requested language, else the remembered choice, else the browser's language, else the default", async () => {
   clearStore();
   setNavLanguages(["fr-FR", "de-AT"]);
   assert.equal(await startLocale({ available: ["en", "de", "tr"] }), "de");
@@ -44,6 +44,8 @@ test("startLocale: remembered choice, else the browser's language, else the defa
   assert.equal(document.documentElement.getAttribute("lang"), "de");
   window.localStorage.setItem(LOCALE_KEY, "tr");
   assert.equal(await startLocale({ available: ["en", "de", "tr"] }), "tr", "a remembered choice wins");
+  assert.equal(await startLocale({ available: ["en", "de", "tr"], requested: "de" }), "de", "a language the visit asks for (/de/…) wins over the remembered one");
+  assert.equal(await startLocale({ available: ["en", "de", "tr"], requested: "xx" }), "tr", "one that is not available is passed over");
   clearStore();
   setNavLanguages(["fi"]);
   assert.equal(await startLocale({ available: ["en", "tr"], default: "tr" }), "tr", "no match: the default");
