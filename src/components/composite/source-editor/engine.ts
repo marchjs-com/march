@@ -271,12 +271,14 @@ const COMMANDS: Record<CodeCommand, readonly string[]> = {
 };
 
 /** The engine keymap for `keys` (false: none of the editing keys) and `multiline={false}` (no Enter). */
-export function keymapFor(keys: false | Partial<Record<CodeCommand, boolean>> | undefined, multiline: boolean): Record<string, string | null> {
+export function keymapFor(keys: false | Partial<Record<CodeCommand, boolean>> | undefined, multiline: boolean, pass: readonly string[] = []): Record<string, string | null> {
   const off = new Set<string>();
   for (const [name, cmds] of Object.entries(COMMANDS) as [CodeCommand, readonly string[]][]) if (keys === false || keys?.[name] === false) cmds.forEach((c) => off.add(c));
   if (!multiline) COMMANDS.newline.forEach((c) => off.add(c));
   const map: Record<string, string | null> = {};
-  for (const [k, c] of Object.entries(defaultKeymap)) if (off.has(c)) map[k] = null;
+  // keys the page keeps (a command palette's Ctrl+K): their bindings and every chord they start are left out
+  const kept = (k: string): boolean => pass.some((p) => k === p || k.startsWith(p + " "));
+  for (const [k, c] of Object.entries(defaultKeymap)) if (off.has(c) || kept(k)) map[k] = null;
   return map;
 }
 

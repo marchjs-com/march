@@ -414,6 +414,7 @@
   "itemVisible": "Bir menü girdisinin şu an gösterilip gösterilmeyeceğine karar verir: ayraçlar hep görünür, eylemler kendi visible kontrolüne, düz girdiler `hidden` ve `can` yetkisine bakar. Menu ve ContextMenu'nün kullandığı iç yapı taşı.",
   "jsxCompleter": "CodeEditor'ın complete işlevini tek bir JSX etiketi için kurar: listelediğin prop adlarını, sonra bir prop'un tırnak içindeki değerlerini önerir.",
   "SourceEditor": "Tam kod düzenleyici motoru bileşen olarak: sözdizimi ağaçları, katlama, tamamlama, değer editörleri, mini harita, çoklu imleç, Vim / Emacs, dil sunucusu; renkleri March temasından, motoru görünür olunca ayrı parça olarak yüklenir.",
+  "sourceEditorOf": "Bir öğenin içinde bulunduğu SourceEditor'ın çalışan motorunu verir (metni, seçimi, imleci, komutları); dışında ya da motor yüklenmeden undefined.",
   "preloadSourceEditor": "SourceEditor'ın motorunu önceden yüklemeye başlar (üzerine gelince, boşta, rota önyüklemesinde); düzenleyiciler aynı yüklemeyi bekler. Promise döner.",
   "JsonEditor": "JSON değerini metin olarak (canlı hata satır ve sütunuyla, Format düğmesiyle) ya da ağaç olarak düzenleten alan; JSON Schema ve kendi validate işlevini denetler.",
   "Kbd": "Bir klavye tuşunu ya da kısayolu tuş başlığı olarak gerçek bir <kbd> içinde çizer. keys ile kısayolu platforma göre yazar: \"mod+k\" Mac'te ⌘K, diğer sistemlerde Ctrl+K olur.",
