@@ -11,8 +11,7 @@ a Skeleton keeps its place until then.
 <SourceEditor bind:value={$code} language="typescript" height="24rem" options={{ minimap: false, wrap: false }} />
 ```
 
-`SourceEditor` replaces `CodeEditor` step by step: CodeEditor stays for the small, single-snippet cases its own props
-cover (see "Not yet" below).
+`SourceEditor` takes CodeEditor's props (see "CodeEditor's props" below), so it can stand in for it.
 
 ## Props
 
@@ -66,12 +65,27 @@ Types: DOM calls instead of `innerHTML`). The component reaches it only through 
 `imports`: the engine's declarations for types, its sources for the build), so March's own stricter compiler flags do
 not apply to it, and its `test/code-engine.test.js` checks it with its own.
 
-## Not yet (CodeEditor still has these)
+## CodeEditor's props
 
-`complete(ctx)` / `jsxCompleter` in CodeEditor's shape (the engine takes `completionSources`), `marks` as a prop,
-the foot line (`message`, `status`, `onMessage`, copy and shortcuts buttons), `goTo`, `keys`, `describe` /
-`signature` callbacks without a language server, `suggest="ghost"` with `listOn` / `listAfter`, `sources` chips,
-`multiline={false}`, and the debugger props (`lineMarks`, `activeLine`, `onGutter`) AppUI uses.
+SourceEditor takes CodeEditor's props, so an editor moves over by changing its name (and `lang` to `language`):
+
+| CodeEditor | SourceEditor |
+|---|---|
+| `complete`, `describe` | the same: the rows join the engine's list (`insert`, `back`, `again`, `head`, `priority`, `source`, `doc`); `describe` is asked for the first 40 rows of each answer |
+| `signature`, `hover`, `definition`, `rename`, `format`, `fixes`, `references`, `inlays` | the same: answered by a small language server inside the page, drawn by the engine (signature help, hover cards, F12, F2 box, Ctrl+. bulb, Shift+F12 list, inlay hints) |
+| `marks` (`flash`, `error`, `warning`), `flash` | the same: flashes glow once, errors and warnings are the engine's problems (underline, F8, hover) |
+| `goTo`, `keys`, `multiline`, `onSave`, `onFontSizeChange` | the same (`keys` names map to the engine's commands; `keys={false}` makes Tab move the focus) |
+| `message`, `status`, `onMessage`, `hint`, `copy`, `copyLabel`, `shortcuts`, `moreShortcuts`, `shortcutsLabel`, `formatButton`, `formatLabel` | the same foot line; it shows when `message`, `hint` or `sources` is given (otherwise only the engine's status bar) |
+| `sources`, `source`, `onSourceChange` | the same chips, in the foot line |
+| `suggest="ghost"`, `listOn` | the same (ghost text from the engine, the list opens on `listOn` characters and Ctrl+Space) |
+| `lineMarks`, `activeLine`, `onGutter` | the same: the engine's breakpoints (`conditional` and `log` show their `title`), its execution line; a click or F9 calls `onGutter` |
+| `lineNumbers`, `tabSize`, `fontSize`, `lineHeight`, `bracketColors`, `matchBrackets`, `guides`, `currentLine`, `occurrences`, `autoClose`, `linkedTags`, `multiCursor`, `stickyScroll`, `folding`, `pasteIndent` | `options`: `lineNumbers`, `tabSize`, `fontSize`, `lineHeight`, `bracketColors`, `bracketMatching`, `indentGuides`, `highlightActiveLine`, `highlightOccurrences`, `autoCloseBrackets`, `linkedTagEditing`, `multiCursor`, `stickyScroll`, `folding`, `smartPaste` |
+| `palette`, `colorOf` | the theme (source-editor.css) and `theme`; colour swatches are the engine's (`options.colorSwatches`) |
+| `history` | `options.autosaveKey` (text, view and undo history kept in the browser) |
+| `inputRef` | `onReady={(ed) => ed.els.input}` |
+
+Not carried over: `listAfter` (with ghost text the list opens on `listOn` and Ctrl+Space only) and `suggestionsLabel`
+(the engine names its list).
 
 ## Accessibility
 
@@ -82,4 +96,5 @@ the engine's keyboard help lists every key. F6 moves between the editor and its 
 
 ## Composed of
 
-EditorFrame (border, focus ring, readonly / disabled look) and Skeleton (the place holder while the engine loads).
+EditorFrame (border, focus ring, readonly / disabled look, the foot bar), Skeleton (the place holder while the engine
+loads), StatusDot, Button, Chip (the source chips), Dropdown + Kbd (the shortcuts menu) and CopyButton.

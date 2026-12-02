@@ -50,6 +50,24 @@ let $code = "export const answer = 42;\n";
 - `eager` - motoru hemen yükler.
 - `readonly`, `disabled`, `onFocus`, `onBlur`, `class`.
 
+## CodeEditor'dan geçiş
+
+SourceEditor, CodeEditor'ın özelliklerini alır; `<CodeEditor lang="tsx" …>` yerine `<SourceEditor language="tsx" …>` yazılır:
+
+- Dil işlevleri (`complete`, `describe`, `signature`, `hover`, `definition`, `rename`, `format`, `fixes`,
+  `references`, `inlays`) sayfanın içindeki küçük bir dil sunucusuyla yanıtlanır; motor onları kendi arayüzüyle çizer:
+  öneri listesi, imza yardımı, üzerine gelince kartlar, F12, F2 yeniden adlandırma kutusu, Ctrl+. ampulü, Shift+F12 listesi.
+- `marks` (flash, error, warning), `goTo`, `keys`, `multiline`, `suggest="ghost"` ve `listOn` aynı çalışır.
+- Alt satır (`message`, `status`, `onMessage`, `hint`, kopyala, Biçimlendir ve kısayollar düğmeleri, `sources` çipleri)
+  `message`, `hint` ya da `sources` verilince görünür.
+- Hata ayıklayıcının oluğu: `lineMarks` (breakpoint, conditional, log), `activeLine` ve `onGutter` (tık ya da F9).
+- Görünüş özellikleri (`lineNumbers`, `tabSize`, `fontSize`, `bracketColors`, `folding`…) `options` içine gider.
+
+```tsx
+<SourceEditor bind:value={$code} language="tsx" complete={jsxCompleter({ tag: "Button", props })}
+  marks={$problems} message={$note} status={$bad ? "error" : "ok"} lineMarks={$breakpoints} onGutter={toggle} />
+```
+
 ## Sık yapılan hatalar
 
 - Düzenleyiciye yer vermemek: `height` kadar yer kaplar; esnek bir yerleşimde üst öğeye yükseklik verin ya da

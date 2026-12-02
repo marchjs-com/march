@@ -60,3 +60,16 @@
 .m-source-editor-host.m-source-editor-host { position: absolute; inset: 0; border-radius: inherit; }
 .m-source-editor-cover { position: absolute; inset: 0; margin: 0; padding: var(--m-space-3); background: var(--m-surface); overflow: hidden; }
 .m-source-editor-error { color: var(--m-danger-text); }
+/* one line of code: the frame's height is the line's */
+.m-source-editor.is-one-line .m-source-editor-body { min-block-size: 0; }
+.m-source-editor.is-one-line .m-source-editor-cover { padding-block: var(--m-space-2); }
+/* the foot line: the owner's message, the source chips; the shortcuts menu */
+.m-source-editor-msg { display: inline-flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; }
+.m-source-editor-msg.is-error .m-source-editor-msg-text { color: var(--m-warn-text); }
+.m-source-editor-foot-actions { display: inline-flex; align-items: center; gap: var(--m-space-1); margin-inline-start: auto; }
+.m-source-editor-sources { display: inline-flex; flex-wrap: wrap; gap: var(--m-space-1); }
+.m-source-editor-keys { display: grid; gap: var(--m-space-3); padding: var(--m-space-2); max-block-size: 60vh; overflow: auto; }
+.m-source-editor-keys-head { margin: 0 0 var(--m-space-1); color: var(--m-faint); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold); }
+.m-source-editor-keys-list { display: grid; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; }
+.m-source-editor-key { display: flex; justify-content: space-between; gap: var(--m-space-4); font-size: var(--m-text-sm); }
+.m-source-editor-key-keys { white-space: nowrap; color: var(--m-faint); }
