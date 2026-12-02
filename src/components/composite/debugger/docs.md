@@ -5,10 +5,10 @@ A debugger panel for code that runs in the page: the playground's preview, a plu
 is recorded with the names in scope and the call stack, and the debugger stops on the recording.
 
 ```tsx
-import { Debugger, CodeEditor, createDebugSession } from "march/ui";
+import { Debugger, SourceEditor, createDebugSession } from "march/ui";
 
 const session = createDebugSession({ persist: "my-ide.debug" });   // evaluate: your evaluator (default: a blob: module)
-<CodeEditor lineNumbers bind:value={$code}
+<SourceEditor bind:value={$code}
   lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: b.condition ? "conditional" : "breakpoint" }))}
   activeLine={() => session.litLine("app.ts")} onGutter={(line) => session.toggleBreakpoint("app.ts", line)} />
 <Debugger session={session} onStart={async () => { const r = await ts.instrument(files); session.begin(r.metas); run(r.files) }}
@@ -35,14 +35,14 @@ The showcase playground lends its TypeScript worker to the preview: `instrument`
 files and `run` runs them (each a module from a blob: URL, no eval). Set breakpoints in the editor's gutter, then Start:
 
 ```tsx
-import { Debugger, CodeEditor, createDebugSession } from "march/ui"
+import { Debugger, SourceEditor, createDebugSession } from "march/ui"
 import { instrument, run } from "march/playground"   // the playground only
 
 const session = createDebugSession({ persist: "my-ide.debug" })
 const $code = `let sum = 0
 for (const n of [1, 2, 3]) sum += n
 console.log("sum", sum)`
-<CodeEditor lineNumbers bind:value={$code} lineMarks={() => session.breakpoints().map((b) => ({ line: b.line }))}
+<SourceEditor bind:value={$code} lineMarks={() => session.breakpoints().map((b) => ({ line: b.line }))}
   activeLine={() => session.litLine("app.ts")} onGutter={(line) => session.toggleBreakpoint("app.ts", line)} />
 <Debugger session={session} onStart={async () => { const r = await instrument({ "app.ts": $code }); session.begin(r.metas); await run(r.files) }} />
 ```

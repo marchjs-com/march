@@ -128,7 +128,7 @@ const resolvePath = (from, rel) => { const parts = from.split("/").slice(0, -1);
 const hasFilesIn = (p) => { const d = p.replace(/\/$/, "") + "/"; for (const k of files.keys()) if (k.startsWith(d)) return true; return false; };
 /** A file of the workspace for a module TypeScript names ("/src/data/faq" → "/src/data/faq.ts"). */
 const fileOf = (mod) => (files.has(mod) ? mod : [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx"].map((x) => mod + x).find((x) => files.has(x)));
-/** The import a suggestion from another module needs (CodeEditor writes it at the top with the pick): a workspace file
+/** The import a suggestion from another module needs (the editor writes it at the top with the pick): a workspace file
  * as a relative path with its extension (the build resolves files by their full name), march's by its entry. */
 function importHead(p, e) {
   const spec0 = e.data?.moduleSpecifier ?? e.source;

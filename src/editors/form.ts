@@ -147,7 +147,7 @@ export const WIDGETS: Record<string, PropertyControl> = {
   icon: lazy(() => import("../components/forms/icon-picker/index.ts"), { pick: "IconPicker", placeholder: "form" }) as PropertyControl,
   curve: lazy(() => import("../components/motion/easing-curve-editor/index.ts"), { pick: "EasingCurveEditor", placeholder: "card", height: "16rem" }) as PropertyControl,
   gradient: lazy(() => import("../components/composite/gradient-editor/index.ts"), { pick: "GradientEditor", placeholder: "card", height: "14rem" }) as PropertyControl,
-  code: lazy(() => import("../components/composite/code-editor/index.ts"), { pick: "CodeEditor", placeholder: "card", height: "10rem" }) as PropertyControl,
+  code: lazy(() => import("../components/composite/source-editor/index.ts"), { pick: "SourceEditor", placeholder: "card", height: "10rem" }) as PropertyControl,
   json: lazy(() => import("../components/composite/json-editor/index.ts"), { pick: "JsonEditor", placeholder: "card", height: "10rem" }) as PropertyControl,
   mask: lazy(() => import("../components/forms/text-input/index.ts"), { pick: "TextInput", placeholder: "form" }) as PropertyControl,
 };

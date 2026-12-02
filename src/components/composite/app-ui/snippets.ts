@@ -1,7 +1,7 @@
 // The code editor's snippets for March (march-app-ui's code files): a short word that writes a whole piece (a
 // component, a signal, an effect, a list…), the caret where the writing goes on (`$0`). codeEditorPlugin offers the ones
 // whose word starts with what is typed, beside the other suggestions.
-import type { CodeSuggestion } from "../code-editor/index.ts";
+import type { CodeSuggestion } from "../source-editor/types.ts";
 import { t, messages } from "../../../core/i18n.ts";
 
 messages("tr", {

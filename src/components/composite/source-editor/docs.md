@@ -27,7 +27,7 @@ a Skeleton keeps its place until then.
 | `label` | string / accessor | "Code editor" | accessible name of the text area |
 | `onSave` | `(text) => void` | — | Ctrl+S (⌘S); with `options.autosave` (ms) also after that pause in typing (off by default) |
 | `onReady` | `(editor) => void` | — | once, with the running engine and its whole API |
-| `eager` | boolean | `false` | load the engine at once instead of when the editor comes into view |
+| `eager` | boolean | `false` | load the engine at once instead of when the editor comes into view (without IntersectionObserver, as in a test DOM, only `eager` loads it) |
 | `passKeys` | string[] | — | keys the page keeps (`["Mod-k"]` for a command palette): the engine leaves them and the chords they start |
 | `readonly`, `disabled` | boolean | `false` | both make the text read-only; `disabled` also dims the frame |
 | `onFocus`, `onBlur` | `(e) => void` | — | focus came / left |

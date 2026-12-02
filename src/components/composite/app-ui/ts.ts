@@ -4,7 +4,7 @@
 // the worker's URL comes from the "march-worker" policy (same origin, .js only): the CSP must list
 // `trusted-types march-worker`.
 import { signal, effect, onCleanup, type Signal } from "../../../core/reactive.ts";
-import type { CodeCompleteContext, CodeCompletion, CodeDoc, CodeSignature, CodeRange, CodeRename, CodeEdit, CodeFix } from "../code-editor/index.ts";
+import type { CodeCompleteContext, CodeCompletion, CodeDoc, CodeSignature, CodeRange, CodeRename, CodeEdit, CodeFix } from "../source-editor/types.ts";
 import { locale } from "../../../core/i18n.ts";
 import { definePlugin, type AppPlugin, type AppFile } from "./kit.ts";
 import type { DebugMeta } from "../debugger/session.ts";

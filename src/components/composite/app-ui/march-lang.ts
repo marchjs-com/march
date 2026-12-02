@@ -3,7 +3,7 @@
 // (`import { Button } from "march/ui"`); inside `{ … }` the names of the subpath written after `from`; after
 // `from "` the subpaths; in JSX after `<` the components; elsewhere the names already imported. It provides the
 // "language" service the code editor plugin asks.
-import type { CodeCompleteContext, CodeCompletion, CodeSuggestion } from "../code-editor/index.ts";
+import type { CodeCompleteContext, CodeCompletion, CodeSuggestion } from "../source-editor/types.ts";
 import { definePlugin, type AppPlugin } from "./kit.ts";
 import type { LanguageService } from "./code.ts";
 

@@ -11,7 +11,7 @@ import { bindingOf, commandLabel } from "#code-engine/commands";
 import type { Transport } from "#code-engine/lsp/jsonrpc";
 import type { CompletionItem, CompletionSource } from "#code-engine/features/complete/sources";
 import type { GhostProvider } from "#code-engine/features/ghost";
-import type { CodeCommand, CodeCompletion, CodeCompleteContext, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeRange, CodeRename, CodeSignature, CodeSuggestion } from "../code-editor/index.ts";
+import type { CodeCommand, CodeCompletion, CodeCompleteContext, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeRange, CodeRename, CodeSignature, CodeSuggestion } from "./types.ts";
 
 export { Editor };
 

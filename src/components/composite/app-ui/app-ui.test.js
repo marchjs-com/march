@@ -64,11 +64,13 @@ test("AppUI: typing in a file's editor keeps the editor (and its focus): the tex
   const text = signal("let a = 1");
   const panels = [{ id: "code", title: "a.tsx", file: { path: "a.tsx", text, set: (v) => text.set(v) } }];
   const { el, dispose } = mount(() => h(AppUI, { panels, plugins: [codeEditorPlugin()], commands: false }));
-  const area = el.querySelector(".m-ced-input");
+  // the file opens in a SourceEditor (its engine needs a browser's layout: here the frame is what is checked)
+  for (let i = 0; i < 50 && !el.querySelector(".m-app-code.m-source-editor"); i++) await new Promise((r) => setTimeout(r, 10));
+  const frame = el.querySelector(".m-app-code.m-source-editor");
+  assert.ok(frame, "the file's editor");
   text.set("let a = 12");
-  assert.equal(el.querySelector(".m-ced-input"), area, "the same text field");
   await new Promise((r) => setTimeout(r, 0));
-  assert.equal(area.value, "let a = 12", "a text set from outside shows in the editor");
+  assert.equal(el.querySelector(".m-app-code.m-source-editor"), frame, "the same editor after a text change");
   dispose();
 });
 

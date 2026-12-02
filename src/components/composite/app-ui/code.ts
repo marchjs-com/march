@@ -1,16 +1,15 @@
 // The code editor plugin of march-app-ui: every code file (.ts, .tsx, .js, .jsx, .css, .html, .json, .sh) opens in
-// March's CodeEditor (colours, suggestions, an IDE's keys and their menu, copy; Ctrl+S calls `save`). Suggestions come from the "language" service (the
+// March's SourceEditor (the full code engine: colours, suggestions, an IDE's keys and their menu; Ctrl+S calls `save`). Suggestions come from the "language" service (the
 // March language plugin: March's exports) and, when it has none for the place, from the "typescript" service (the
 // whole JavaScript / TypeScript / DOM API); the TypeScript plugin's errors and warnings are underlined in the code
 // (red, amber) and counted under it with the first one's line and text.
 import { computed, signal, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
-import { CodeEditor, type CodeCompleteContext, type CodeCompletion, type CodeMark, type CodeSuggestion, type CodeDoc } from "../code-editor/index.ts";
+import type { CodeCompleteContext, CodeCompletion, CodeMark, CodeSuggestion, CodeDoc } from "../source-editor/types.ts";
 import { definePlugin, type AppPlugin, type AppFile } from "./kit.ts";
 import type { TypeScriptService, CodeProblem, CodeInlay } from "./ts.ts";
 import { COLOR_TOKENS } from "../../../theme/colors.ts";
 import { snippetRows, MARCH_SNIPPETS, type CodeSnippet } from "./snippets.ts";
-import { applyEdits } from "../code-editor/assist.ts";
 import { SourceEditor } from "../source-editor/index.ts";
 
 const JSX_OR_SCRIPT = /\.(m?[jt]sx?)$/i;
@@ -26,7 +25,7 @@ import type { GutterService } from "./debug.ts";
 import { hotkeys } from "../../../managers/hotkey/index.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { toast } from "../../overlays/toast/index.ts";
-import { formatterFor } from "./format.ts";
+import { formatterFor, applyEdits } from "./format.ts";
 
 /** What a language service plugin provides (service "language"). */
 export interface LanguageService {
@@ -57,14 +56,11 @@ export interface CodeEditorPluginOptions {
   lineNumbers?: boolean | undefined;
   /** Where to put a file's caret (reactive; a new object each time): a problem picked from a list. */
   goTo?: ((path: string) => { from: number; to?: number } | null | undefined) | undefined;
-  /**
-   * The editor a code file opens in: "code" (default: CodeEditor, a textarea with an IDE's comfort) or "source"
-   * (SourceEditor: the full code engine, loaded as its own chunk; the same suggestions, problems, gutter and keys).
-   */
+  /** Kept for apps written for the move from CodeEditor: code files always open in SourceEditor now. */
   editor?: "code" | "source" | undefined;
 }
 
-/** CodeEditor's props as SourceEditor's: `lang` → `language`, the display props into `options`; getters stay getters. */
+/** The editor's props as SourceEditor takes them: `lang` → `language`, the display props into `options`; getters stay getters. */
 function sourceProps(p: Record<string, unknown>, path: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const skip = new Set(["lang", "colorOf", "history", "lineNumbers", "fontSize", "multiline"]);
@@ -83,7 +79,7 @@ function sourceProps(p: Record<string, unknown>, path: string): Record<string, u
 
 const CODE = /\.(m?[jt]sx?|css|html?|json|sh)$/i;
 const SCRIPT = /\.(m?[jt]sx?)$/i;
-/** The CodeEditor colouring of a path. */
+/** The language name of a path (the editor's colouring). */
 export function codeLang(path: string): string {
   const ext = (/\.([a-z0-9]+)$/i.exec(path)?.[1] ?? "").toLowerCase();
   return ({ mts: "ts", mjs: "js", htm: "html" } as Record<string, string>)[ext] ?? (["ts", "tsx", "js", "jsx", "css", "html", "json", "sh"].includes(ext) ? ext : "");
@@ -127,7 +123,7 @@ const KIND_LABEL: Record<string, string> = {
 const kindLabel = (kind: string | undefined): string | undefined => (kind ? (KIND_LABEL[kind] ? t(KIND_LABEL[kind]!) : kind) : undefined);
 const sourceOf = (it: CodeSuggestion): string => (TS_KINDS.has(it.hint ?? "") || (it.hint === "keyword" && TS_WORDS.has(it.label)) ? "ts" : "js");
 
-/** The plugin that opens code files (.ts, .tsx, .js, .css, .html, .json, .sh) of an AppUI in March's CodeEditor, with suggestions, problems, the debugger's gutter and Ctrl+S. `<AppUI plugins={[codeEditorPlugin()]} …>` */
+/** The plugin that opens code files (.ts, .tsx, .js, .css, .html, .json, .sh) of an AppUI in March's SourceEditor, with suggestions, problems, the debugger's gutter and Ctrl+S. `<AppUI plugins={[codeEditorPlugin()]} …>` */
 export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
   return definePlugin({
     id: "march.code", title: "Code editor", version: "1.0.0",
@@ -268,7 +264,7 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
               },
             } : {}),
           };
-          return o.editor === "source" ? h(SourceEditor, sourceProps(props, file.path)) : h(CodeEditor, props);
+          return h(SourceEditor, sourceProps(props, file.path));
         },
       });
     },
