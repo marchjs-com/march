@@ -20,5 +20,6 @@
     "jsx": "preserve",
     "types": []
   },
-  "include": ["src/**/*.ts", "types/**/*.d.ts", "typetests/**/*.ts", "typetests/**/*.tsx"]
+  "include": ["src/**/*.ts", "types/**/*.d.ts", "typetests/**/*.ts", "typetests/**/*.tsx"],
+  "exclude": ["src/vendor/**"]
 }

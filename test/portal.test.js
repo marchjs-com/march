@@ -95,7 +95,7 @@ test("no component appends to document.body itself (layers and portals only)", a
   const { readdirSync, readFileSync, statSync } = await import("node:fs");
   const { join } = await import("node:path");
   const bad = [];
-  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.ts$/.test(f) && !/dom[\\/]portal\.ts$|testing[\\/]/.test(p) && /\bbody\.(append|appendChild|prepend)\(/.test(readFileSync(p, "utf8"))) bad.push(p); } };
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.ts$/.test(f) && !/dom[\\/]portal\.ts$|testing[\\/]|[\\/]vendor[\\/]/.test(p) && /\bbody\.(append|appendChild|prepend)\(/.test(readFileSync(p, "utf8"))) bad.push(p); } };
   walk(new URL("../src", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1"));
   assert.deepEqual(bad, []);
 });

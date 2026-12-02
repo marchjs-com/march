@@ -26,6 +26,8 @@ test("animations go through the motion engine (inventory of raw requestAnimation
   for (const f of files) {
     const r = rel(f);
     if (ALLOWED[r]) continue;
+    // the vendored code engine runs its own frame loop; SourceEditor sets its `animations` from reduced motion and `motion`
+    if (r.startsWith("src/vendor/")) continue;
     const lines = readFileSync(f, "utf8").split(/\r?\n/);
     lines.forEach((line, i) => {
       const code = line.replace(/\/\/.*$/, "");

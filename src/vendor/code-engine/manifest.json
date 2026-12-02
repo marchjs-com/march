@@ -1,0 +1,21 @@
+{
+  "upstream": "march-editor (standalone engine; not a git repository)",
+  "path": "D:/march-editor",
+  "synced": "2026-12-02T01:32:46.621Z",
+  "upstreamDigest": "c1068258d17c6badf5c7616bbb2020afdcf8699098f64c44571575c147c5f91e",
+  "vendored": "062464fe2471120ecc94346e70a6a0875a53e75673b83bbe99558ed13f272c4e",
+  "patches": [
+    "engine stylesheet: 1",
+    "engine stylesheet (end): 1",
+    "completion stylesheet: 1",
+    "diff stylesheet: 1",
+    "language server stylesheet: 1",
+    "value editor stylesheet: 1",
+    "a plugin's own CSS: 1",
+    "remote cursor colours (type): 1",
+    "remote cursor colours: 1",
+    "style attribute: 1",
+    "clearing with innerHTML: 7",
+    "markup through innerHTML: 9"
+  ]
+}
