@@ -19,7 +19,7 @@ import type { Handler } from "../../../core/util.ts";
 import type { FootProps } from "./foot.ts";
 import { cx, val, type ClassProp, type MaybeFn } from "../../../ui/util.ts";
 import { model, type ControlProps } from "../../../forms/util.ts";
-import { whenVisible } from "../../../ui/observe.ts";
+import { whenVisible, observeSize } from "../../../ui/observe.ts";
 import { still } from "../../../motion/engine/parts.ts";
 import { EditorFrame } from "../editor-frame/index.ts";
 import { Skeleton } from "../../feedback/skeleton/index.ts";
@@ -200,6 +200,8 @@ export function SourceEditor(props: SourceEditorProps): Element {
   let mod: EngineModule | null = null;
   let lang: ReturnType<EngineModule["bridge"]> | null = null;
   let frame: Element | null = null;
+  /** Stops waiting for the host to get a width (start). */
+  let waiting: (() => void) | null = null;
   /** The last option values given to the engine (to send only what changed). */
   const sent = new Map<string, unknown>();
   const label = (): string => val(props.label) ?? props["aria-label"] ?? props.ariaLabel ?? t`Code editor`;
@@ -237,6 +239,12 @@ export function SourceEditor(props: SourceEditorProps): Element {
 
   const start = (m: EngineModule): void => {
     if (ed || !host.isConnected) return;
+    // a box with no width yet (a panel still opening, a tab not laid out): the engine would lay the text out for that
+    // width, so it starts once the box has one
+    if (host.clientWidth < 1 && typeof ResizeObserver === "function") {
+      if (!waiting) waiting = observeSize(host, (size) => { if (size.width >= 1) { waiting?.(); waiting = null; start(m); } });
+      return;
+    }
     mod = m;
     const own = untrack(() => val(props.options)) ?? {};
     const opts = untrack(() => ({
@@ -330,7 +338,7 @@ export function SourceEditor(props: SourceEditorProps): Element {
     ed.setExecutionLine(line == null ? null : line - 1);
     if (line != null) ed.setSelection([{ anchor: ed.doc.lineStart(Math.min(ed.doc.lineCount, line) - 1), head: ed.doc.lineStart(Math.min(ed.doc.lineCount, line) - 1) }], 0, { scroll: "center", kind: "reveal" });
   });
-  onCleanup(() => { lang?.dispose(); lang = null; ed?.dispose(); ed = null; });
+  onCleanup(() => { waiting?.(); waiting = null; lang?.dispose(); lang = null; ed?.dispose(); ed = null; });
 
   // ---- the foot line: the owner's message with its dot, the source chips, then the hint, Format, shortcuts and copy
   const hasFoot = (props.message !== undefined && props.message !== false) || props.hint != null || !!props.sources?.length;

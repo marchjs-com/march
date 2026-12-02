@@ -225,6 +225,8 @@ export function bridge(ed: Editor, hooks: LanguageHooks): { marks: (list: readon
       default: return null;
     }
   };
+  /** Requests the client is still waiting for (answered with nothing when the editor goes, see dispose). */
+  const open = new Set<number | string>();
   const transport: Transport = {
     send: (raw) => {
       const msg = raw as { id?: number | string; method?: string; params?: P };
@@ -234,9 +236,10 @@ export function bridge(ed: Editor, hooks: LanguageHooks): { marks: (list: readon
       if (msg.method === "textDocument/didChange") { const c = p.contentChanges ?? []; text = c[c.length - 1]?.text ?? text; starts = lines(text); return; }
       if (msg.id === undefined) return;
       const id = msg.id;
+      open.add(id);
       handle(msg.method, p).then(
-        (result) => send({ jsonrpc: "2.0", id, result: result ?? null }),
-        (e: unknown) => send({ jsonrpc: "2.0", id, error: { code: -32803, message: String((e as Error)?.message ?? e) } }),
+        (result) => { if (open.delete(id)) send({ jsonrpc: "2.0", id, result: result ?? null }); },
+        (e: unknown) => { if (open.delete(id)) send({ jsonrpc: "2.0", id, error: { code: -32803, message: String((e as Error)?.message ?? e) } }); },
       );
     },
     onMessage: (cb) => { toClient = cb; },
@@ -248,7 +251,12 @@ export function bridge(ed: Editor, hooks: LanguageHooks): { marks: (list: readon
     uri, diagnostics: problems.map((m) => ({ range: range(m.from, m.to), severity: m.kind === "warning" ? 2 : 1, message: m.title ?? "" })),
   } });
   const client = connectLsp(ed, { transport, uri, languageId: "typescript", name: "march" });
-  offs.push(() => client.dispose());
+  offs.push(() => {
+    // the client rejects the requests it still waits for when it closes, and their callers do not catch that: answer
+    // them (with nothing) first, at once, so that closing leaves no unhandled rejection behind
+    for (const id of [...open]) { open.delete(id); toClient?.({ jsonrpc: "2.0", id, result: null }); }
+    void client.dispose();
+  });
   return {
     marks(list, flash) {
       problems = list.filter((m) => m.kind === "error" || m.kind === "warning");
