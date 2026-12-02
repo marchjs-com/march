@@ -1,0 +1,62 @@
+/* SourceEditor: the frame, the engine's host and the March theme as the engine's colours.
+   The engine reads --ce-* variables (each with its own fallback); here every one comes from a March token, so the
+   editor follows the theme, dark mode and the accent with no script. `theme` (setTheme) sets them on the host itself
+   and so wins over these. */
+.m-source-editor {
+  --ce-font: var(--m-font-mono);
+  --ce-bg: var(--m-surface);
+  --ce-fg: var(--m-text);
+  --ce-caret: var(--m-accent, var(--m-primary));
+  --ce-accent: var(--m-accent, var(--m-primary));
+  --ce-accent-soft: var(--m-accent-soft, var(--m-primary-soft));
+  --ce-sel: color-mix(in srgb, var(--m-accent, var(--m-primary)) 24%, transparent);
+  --ce-sel-blur: color-mix(in srgb, var(--m-text) 12%, transparent);
+  --ce-curline: color-mix(in srgb, var(--m-text) 5%, transparent);
+  --ce-gutter-bg: var(--m-surface);
+  --ce-gutter-fg: var(--m-faint);
+  --ce-gutter-active: var(--m-text);
+  --ce-guide: color-mix(in srgb, var(--m-text) 10%, transparent);
+  --ce-guide-active: color-mix(in srgb, var(--m-text) 28%, transparent);
+  --ce-ws: color-mix(in srgb, var(--m-text) 22%, transparent);
+  --ce-ruler: color-mix(in srgb, var(--m-text) 10%, transparent);
+  --ce-match: var(--m-warn-soft);
+  --ce-match-current: color-mix(in srgb, var(--m-warn) 45%, transparent);
+  --ce-occurrence: color-mix(in srgb, var(--m-info) 18%, transparent);
+  --ce-flash: var(--m-accent-soft, var(--m-primary-soft));
+  --ce-fold-bg: var(--m-accent-soft, var(--m-primary-soft));
+  --ce-panel-bg: var(--m-surface-2);
+  --ce-popup-bg: var(--m-surface-2);
+  --ce-panel-border: var(--m-border);
+  --ce-panel-hover: color-mix(in srgb, var(--m-text) 7%, transparent);
+  --ce-bad: var(--m-danger);
+  --ce-chg-add: var(--m-success);
+  --ce-chg-mod: var(--m-info);
+  --ce-chg-del: var(--m-danger);
+  --ce-todo: var(--m-warn-soft);
+  --ce-fixme: var(--m-danger-soft);
+  --ce-ease: var(--m-ease);
+  /* syntax: the same token colours as CodeView and CodeEditor */
+  --ce-comment: var(--m-faint);
+  --ce-string: var(--m-success-text);
+  --ce-regex: var(--m-warn-text);
+  --ce-number: var(--m-warn-text);
+  --ce-const: var(--m-warn-text);
+  --ce-keyword: var(--m-special-text);
+  --ce-tag: var(--m-info-text);
+  --ce-attr: var(--m-primary-text);
+  --ce-func: var(--m-danger-text);
+  --ce-type: var(--m-cat-8-text, var(--m-info-text));
+  --ce-prop: var(--m-cat-3-text, var(--m-text));
+  --ce-param: var(--m-cat-5-text, var(--m-text));
+  --ce-bracket-1: var(--m-warn-text);
+  --ce-bracket-2: var(--m-special-text);
+  --ce-bracket-3: var(--m-info-text);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.m-source-editor-body { position: relative; border-radius: inherit; overflow: hidden; block-size: var(--m-source-editor-h, 20rem); min-block-size: 6rem; }
+/* the engine styles its host as .ce (position: relative): two classes win over it */
+.m-source-editor-host.m-source-editor-host { position: absolute; inset: 0; border-radius: inherit; }
+.m-source-editor-cover { position: absolute; inset: 0; margin: 0; padding: var(--m-space-3); background: var(--m-surface); overflow: hidden; }
+.m-source-editor-error { color: var(--m-danger-text); }

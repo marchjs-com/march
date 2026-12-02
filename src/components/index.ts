@@ -134,6 +134,7 @@ export * from "./forms/segmented/index.ts";
 export * from "./forms/select/index.ts";
 export * from "./feedback/skeleton/index.ts";
 export * from "./forms/slider/index.ts";
+export * from "./composite/source-editor/index.ts";
 export * from "./layout/spacer/index.ts";
 export * from "./media/spectrum/index.ts";
 export * from "./feedback/spinner/index.ts";

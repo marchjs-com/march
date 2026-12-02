@@ -380,7 +380,14 @@
     "./components/media/pixel-font": "./src/components/media/pixel-font/index.ts",
     "./components/media/pixel-sprite": "./src/components/media/pixel-sprite/index.ts",
     "./components/composite/ui-designer": "./src/components/composite/ui-designer/index.ts",
-    "./components/navigation/language-picker": "./src/components/navigation/language-picker/index.ts"
+    "./components/navigation/language-picker": "./src/components/navigation/language-picker/index.ts",
+    "./components/composite/source-editor": "./src/components/composite/source-editor/index.ts"
+  },
+  "imports": {
+    "#code-engine/*": {
+      "types": "./src/vendor/code-engine/types/*.d.ts",
+      "default": "./src/vendor/code-engine/src/*.ts"
+    }
   },
   "bin": {
     "march": "./cli/march.js"
@@ -434,6 +441,7 @@
     "./src/managers/*/index.ts",
     "./src/managers/*/ui.ts",
     "./src/icons/packs.ts",
-    "./src/props/index.ts"
+    "./src/props/index.ts",
+    "./src/vendor/code-engine/src/**/*.ts"
   ]
 }

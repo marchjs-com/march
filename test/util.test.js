@@ -70,7 +70,7 @@ test("no hand-written copies of the shared helpers", () => {
   const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.ts$/.test(n) && !/test/.test(n) ? [p] : []; });
   const bad = [];
   for (const f of walk(SRC)) {
-    if (/core[\\/]util\.ts$/.test(f)) continue;
+    if (/core[\\/]util\.ts$/.test(f) || /[\\/]vendor[\\/]/.test(f)) continue; // vendored sources keep their own helpers
     const s = readFileSync(f, "utf8");
     if (/Math\.max\([^(),]+, Math\.min\([^()]*\)\)/.test(s)) bad.push(`${f}: Math.max(lo, Math.min(hi, v)) → clamp()`);
     if (/JSON\.parse\(globalThis\.localStorage/.test(s) || /localStorage\?*\.setItem\([^)]*JSON\.stringify/.test(s)) bad.push(`${f}: JSON storage → load() / save()`);
