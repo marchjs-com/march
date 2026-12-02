@@ -45,7 +45,7 @@ let $code = "export const answer = 42;\n";
 - `theme` - temanın renklerinin üstüne `{ "--ce-…": renk }`.
 - `motion` - `"full"` (varsayılan), `"subtle"`, `"none"` / `false`.
 - `label` - erişilebilir ad (varsayılan "Kod düzenleyici").
-- `onSave(text)` - Ctrl+S ve motorun otomatik kaydı (`options.autosave` ms; `0` kapatır).
+- `onSave(text)` - Ctrl+S (⌘S); `options.autosave` (ms) verilirse yazmaya o kadar ara verilince de (varsayılan kapalı).
 - `onReady(editor)` - çalışan motorla bir kez.
 - `eager` - motoru hemen yükler.
 - `readonly`, `disabled`, `onFocus`, `onBlur`, `class`.

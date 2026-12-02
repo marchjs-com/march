@@ -54,3 +54,18 @@ test("SourceEditor: no foot bar without a message; one line of code has its own 
   assert.match(String(frame.style.getPropertyValue?.("--m-source-editor-h") ?? frame.getAttribute("style") ?? ""), /2\.5rem/);
   dispose();
 });
+
+test("AppUI's code plugin opens code files in SourceEditor with editor: \"source\"", async () => {
+  const { AppUI, codeEditorPlugin, tabs } = await import("../../../app-ui/index.ts");
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  const dispose = render(() => h(AppUI, {
+    panels: [{ id: "f", title: "main.ts", file: { path: "main.ts", text: () => "export const a = 1;\n", set: () => {} } }],
+    presets: { default: { title: "Default", tree: () => tabs(["f"]) } },
+    plugins: [codeEditorPlugin({ editor: "source" })],
+  }), el);
+  for (let i = 0; i < 50 && !el.querySelector(".m-app-code"); i++) await new Promise((r) => setTimeout(r, 20));
+  assert.ok(el.querySelector(".m-app-code.m-source-editor"), "the file's editor is a SourceEditor");
+  dispose();
+  el.remove();
+});

@@ -52,7 +52,7 @@ export interface SourceEditorProps extends ControlProps<string> {
   motion?: MaybeFn<"full" | "subtle" | "none" | false | undefined>;
   /** Accessible name of the text area (default "Code editor", translated). @tr Metin alanının erişilebilir adı (varsayılan "Code editor", çevrilir). */
   label?: MaybeFn<string | undefined>;
-  /** Called with the text on save (Ctrl+S, or autosave after a pause in typing). @tr Kaydetmede metinle çağrılır (Ctrl+S ya da yazmaya ara verilince otomatik kayıt). */
+  /** Called with the text on Ctrl+S (⌘S); with `options.autosave` (ms) also after that pause in typing. @tr Ctrl+S (⌘S) ile metinle çağrılır; `options.autosave` (ms) verilirse yazmaya o kadar ara verilince de. */
   onSave?: ((value: string) => void) | undefined;
   /** Called once with the running engine: its whole API (commands, folds, diagnostics, LSP, open(source)…). @tr Çalışan motorla bir kez çağrılır: tüm API'si (komutlar, katlamalar, tanılar, LSP, open(source)…). */
   onReady?: ((editor: Editor) => void) | undefined;
@@ -219,7 +219,8 @@ export function SourceEditor(props: SourceEditorProps): Element {
     mod = m;
     const own = untrack(() => val(props.options)) ?? {};
     const opts = untrack(() => ({
-      animations: animations(),
+      // onSave is Ctrl+S (as in CodeEditor): the engine's autosave only when options.autosave asks for it
+      animations: animations(), autosave: 0,
       ...(multiline ? {} : ONE_LINE),
       ...(ghost ? { completeOnType: false } : {}),
       ...(props.keys !== undefined || !multiline ? { keymap: m.keymapFor(props.keys, multiline) } : {}),

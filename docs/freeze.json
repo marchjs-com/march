@@ -29,11 +29,11 @@
    "hash": "5a7876470b4efc055f65e78692c429c5"
   },
   "AppUI": {
-   "frozen": "2026-11-20",
+   "frozen": "2026-12-02",
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "970ed0c618909b52a7b4c9d53f2100e7"
+   "hash": "3aaa5d6562adb1f11d0d181d185e30c9"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -6040,6 +6040,12 @@
    "name": "CodeEditor",
    "what": "refresh",
    "reason": "code reads left to right on a right-to-left page"
+  },
+  {
+   "at": "2026-12-02",
+   "name": "AppUI",
+   "what": "thaw",
+   "reason": "codeEditorPlugin editor: 'source' opens code files in SourceEditor (the full code engine); checked in a browser: suggestions, typing into the file, Ctrl+S save"
   }
  ]
 }

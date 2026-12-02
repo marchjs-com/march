@@ -43,7 +43,8 @@ Its options: `save(file)` (Ctrl+S), `match` (the paths it opens), `problems(path
 errors and warnings changed; empty when it has none or its editor closed: an app's Problems panel),
 `openProblems(path)` (the problem count under the code becomes a button) and `goTo(path)` (reactive: where to put a
 file's caret, a new `{ from, to? }` each time: a problem picked from a list). Lines with a problem get a red / amber
-icon in the gutter.
+icon in the gutter. `editor: "source"` opens the files in SourceEditor (the full code engine, a chunk of its own) instead of
+CodeEditor, with the same suggestions, problems, debugger gutter, Ctrl+S and per-file history.
 
 ```tsx
 const myPlugin = definePlugin({

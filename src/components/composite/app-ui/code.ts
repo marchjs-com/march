@@ -11,6 +11,7 @@ import type { TypeScriptService, CodeProblem, CodeInlay } from "./ts.ts";
 import { COLOR_TOKENS } from "../../../theme/colors.ts";
 import { snippetRows, MARCH_SNIPPETS, type CodeSnippet } from "./snippets.ts";
 import { applyEdits } from "../code-editor/assist.ts";
+import { SourceEditor } from "../source-editor/index.ts";
 
 const JSX_OR_SCRIPT = /\.(m?[jt]sx?)$/i;
 
@@ -56,6 +57,26 @@ export interface CodeEditorPluginOptions {
   lineNumbers?: boolean | undefined;
   /** Where to put a file's caret (reactive; a new object each time): a problem picked from a list. */
   goTo?: ((path: string) => { from: number; to?: number } | null | undefined) | undefined;
+  /**
+   * The editor a code file opens in: "code" (default: CodeEditor, a textarea with an IDE's comfort) or "source"
+   * (SourceEditor: the full code engine, loaded as its own chunk; the same suggestions, problems, gutter and keys).
+   */
+  editor?: "code" | "source" | undefined;
+}
+
+/** CodeEditor's props as SourceEditor's: `lang` → `language`, the display props into `options`; getters stay getters. */
+function sourceProps(p: Record<string, unknown>, path: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const skip = new Set(["lang", "colorOf", "history", "lineNumbers", "fontSize", "multiline"]);
+  for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(p))) if (!skip.has(k)) Object.defineProperty(out, k, d);
+  out["language"] = (p["lang"] as string) || "text";
+  out["height"] = "100%";
+  Object.defineProperty(out, "options", { enumerable: true, get: () => {
+    const size = p["fontSize"] as number | undefined;
+    // Ctrl+S saves (no autosave); the text, view and undo history are kept per file in this browser
+    return { lineNumbers: p["lineNumbers"] === false ? "off" : "on", autosave: 0, autosaveKey: `code:${path}`, ...(size ? { fontSize: size } : {}) };
+  } });
+  return out;
 }
 
 const CODE = /\.(m?[jt]sx?|css|html?|json|sh)$/i;
@@ -185,7 +206,7 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
             const items = (member ? byKind(all) : all).map((it) => (it.source === "march" ? it : { ...it, hint: kindLabel(it.hint) ?? "" }));
             return items.length ? { ...(member ? { all: true } : {}), from: march.length && own ? own.from : fromTs?.from ?? c.caret, to: march.length && own ? own.to ?? c.caret : fromTs?.to ?? c.caret, items } : null;
           };
-          return h(CodeEditor, {
+          const props: Record<string, unknown> = {
             class: "m-app-code", get value() { return file.text(); }, onChange: (text: string) => file.set?.(text), readonly: !file.set,
             lang: codeLang(file.path), label: file.path, multiline: true, complete, suggest: "ghost", moreShortcuts: appKeys,
             // CSS and JSON: their own formatters (Shift + Alt + F and the format button); scripts use TypeScript's below
@@ -244,7 +265,8 @@ export function codeEditorPlugin(o: CodeEditorPluginOptions = {}): AppPlugin {
                 return `${errors() ? t("{n, plural, one {# error} other {# errors}}", { n: errors() }) : ""}${errors() && w ? ", " : ""}${w ? t("{n, plural, one {# warning} other {# warnings}}", { n: w }) : ""} · ${lineCol(file.text(), first.from)} ${first.message}`;
               },
             } : {}),
-          });
+          };
+          return o.editor === "source" ? h(SourceEditor, sourceProps(props, file.path)) : h(CodeEditor, props);
         },
       });
     },
