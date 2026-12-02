@@ -151,7 +151,6 @@
     "./components/composite/bottom-nav": "./src/components/composite/bottom-nav/index.ts",
     "./components/composite/chat-composer": "./src/components/composite/chat-composer/index.ts",
     "./components/composite/chat-thread": "./src/components/composite/chat-thread/index.ts",
-    "./components/composite/code-editor": "./src/components/composite/code-editor/index.ts",
     "./components/composite/color-picker": "./src/components/composite/color-picker/index.ts",
     "./components/composite/command-palette": "./src/components/composite/command-palette/index.ts",
     "./components/composite/consent-banner": "./src/components/composite/consent-banner/index.ts",
