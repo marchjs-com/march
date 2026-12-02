@@ -241,11 +241,10 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
-| AppUI | experimental | march-app-ui, the core of March IDE: a top bar (title, your tools, the Layout menu with presets, saved layouts and the panel list) over a DockLayout; plugins add file types (the code editor opens code files), panels, commands and services. | [DockLayout](#docklayout), [Menu](#menu), [CodeEditor](#codeeditor), [SourceEditor](#sourceeditor), [ThemeMenu](#thememenu), [Joined](#joined), [Debugger](#debugger), [IconButton](#iconbutton), [Button](#button), [PasswordInput](#passwordinput), [Textarea](#textarea), [Select](#select), [Alert](#alert), [StatusDot](#statusdot), [CodeView](#codeview), [TextInput](#textinput), [Popover](#popover), [DevicePicker](#devicepicker), [DevicePreview](#devicepreview), [NetworkThrottle](#networkthrottle) |
+| AppUI | experimental | march-app-ui, the core of March IDE: a top bar (title, your tools, the Layout menu with presets, saved layouts and the panel list) over a DockLayout; plugins add file types (the code editor opens code files), panels, commands and services. | [DockLayout](#docklayout), [Menu](#menu), [SourceEditor](#sourceeditor), [ThemeMenu](#thememenu), [Joined](#joined), [Debugger](#debugger), [IconButton](#iconbutton), [Button](#button), [PasswordInput](#passwordinput), [Textarea](#textarea), [Select](#select), [Alert](#alert), [StatusDot](#statusdot), [CodeView](#codeview), [TextInput](#textinput), [Popover](#popover), [DevicePicker](#devicepicker), [DevicePreview](#devicepreview), [NetworkThrottle](#networkthrottle) |
 | BottomNav | experimental | Mobile tab bar: sliding colored bubble, count / dot badges, raised Create button with a turning four-color HADİ ring. | [Badge](#badge), [OverflowText](#overflowtext), [ListRow](#listrow), [Drawer](#drawer) |
 | ChatComposer | experimental | Message field: attach Menu (+ turns 45°), growing Textarea, emoji panel (ReactionPicker grid), mic ↔ send morph, recording with timer and live waveform, reply preview. | [Menu](#menu), [Textarea](#textarea), [ReactionPicker](#reactionpicker), [IconButton](#iconbutton), [StatusDot](#statusdot), [ReplyQuote](#replyquote), [Waveform](#waveform) |
 | ChatThread | experimental | Conversation: ChatBubble runs per sender, day separators, TypingIndicator, ReactionPicker under a message, send / arrive motion, stick to bottom with a "N new" jump. | [ChatBubble](#chatbubble), [TypingIndicator](#typingindicator), [ReactionPicker](#reactionpicker), [Avatar](#avatar), [Button](#button), [Picture](#picture) |
-| CodeEditor | experimental | A code field with an IDE's comfort: coloured as it is typed (bracket pairs, indent guides, the caret's line, the word's other places), pairs that close themselves, find and replace, go to line, a suggestion list at the caret, marked ranges, a foot line with a status and a copy button. | [EditorFrame](#editorframe), [Popover](#popover), [OptionList](#optionlist), [CopyButton](#copybutton), Dropdown, [Kbd](#kbd), [StatusDot](#statusdot), [Chip](#chip), [TextInput](#textinput), [IconButton](#iconbutton), [Button](#button) |
 | ColorPicker | experimental | Advanced color picker: saturation / brightness area, hue and alpha sliders, eyedropper, HADİ / theme / recent palettes, hex · rgb · hsl input, WCAG contrast. | [IconButton](#iconbutton), [Segmented](#segmented), [Badge](#badge), [SectionLabel](#sectionlabel), [Slider](#slider), [Swatch](#swatch), [TextInput](#textinput) |
 | CommandPalette | stable | Ctrl/⌘+K search over commands, pages and actions with typo-tolerant ranking and an optional intent hook; the dialog loads on first open. | [Dialog](#dialog), [SearchBox](#searchbox), [ListRow](#listrow), [SectionLabel](#sectionlabel), [Empty](#empty), [Kbd](#kbd), [OverflowText](#overflowtext) |
 | ConsentBanner | stable | Consent UI of the consent manager: bottom banner, preferences panel (Dialog, bottom sheet on mobile) and ConsentGate placeholders for third-party content. | [Button](#button), [Card](#card), [Dialog](#dialog), [Toggle](#toggle), [Stack](#stack), [Empty](#empty) |
@@ -404,7 +403,7 @@ Full page: src/components/layout/app-shell/docs.md
 
 march-app-ui, the core of March IDE and the base of an IDE shell: a top bar (a title, your tools and the **Layout** menu), a side slot (an ActivityBar), the [DockLayout](#docklayout) workspace and a status slot (a StatusBar). The Layout menu lists the presets, the saved layouts ("Save this layout"), every panel (checked when it is open; choosing one opens or collapses it), "Open all panels" and "Reset to default". Colours come from the page's theme and accent. Activity bars, status bars and editors are built on top of it.
 
-Composed of: [DockLayout](#docklayout), [Menu](#menu), [CodeEditor](#codeeditor), [SourceEditor](#sourceeditor), [ThemeMenu](#thememenu), [Joined](#joined), [Debugger](#debugger), [IconButton](#iconbutton), [Button](#button), [PasswordInput](#passwordinput), [Textarea](#textarea), [Select](#select), [Alert](#alert), [StatusDot](#statusdot), [CodeView](#codeview), [TextInput](#textinput), [Popover](#popover), [DevicePicker](#devicepicker), [DevicePreview](#devicepreview), [NetworkThrottle](#networkthrottle)
+Composed of: [DockLayout](#docklayout), [Menu](#menu), [SourceEditor](#sourceeditor), [ThemeMenu](#thememenu), [Joined](#joined), [Debugger](#debugger), [IconButton](#iconbutton), [Button](#button), [PasswordInput](#passwordinput), [Textarea](#textarea), [Select](#select), [Alert](#alert), [StatusDot](#statusdot), [CodeView](#codeview), [TextInput](#textinput), [Popover](#popover), [DevicePicker](#devicepicker), [DevicePreview](#devicepreview), [NetworkThrottle](#networkthrottle)
 
 ```tsx
 <AppUI title="march-app-ui" panels={panels} presets={{
@@ -870,28 +869,6 @@ Composed of: [Button](#button)
 
 Full page: src/components/typography/clamp-text/docs.md
 
-## CodeEditor
-
-A small code field for one snippet: the text is coloured while it is typed (the CodeView colours; unfinished code too), a suggestion list opens at the caret, ranges can be marked (a flash for "this just changed", an underline for "this is wrong") and a foot line says what the owner thinks of the code. It does **not** run or compile anything: the owner reads `value` and decides what it means (the showcase reads a component's props from it).
-
-Composed of: [EditorFrame](#editorframe), [Popover](#popover), [OptionList](#optionlist), [CopyButton](#copybutton), Dropdown, [Kbd](#kbd), [StatusDot](#statusdot), [Chip](#chip), [TextInput](#textinput), [IconButton](#iconbutton), [Button](#button)
-
-```tsx
-import { CodeEditor, jsxCompleter } from "march/ui";
-
-<CodeEditor bind:value={$code} lang="tsx" message={$note} status={$bad ? "error" : "ok"}
-  complete={jsxCompleter({ tag: "Button", props: [
-    { name: "variant", hint: "look", values: ["primary", "secondary", "ghost"] },   // variant="…": values inside the quotes
-    { name: "icon", hint: "icon", value: "={plus}" },                              // written as icon={plus}
-    { name: "disabled" },                                                          // a bare prop
-  ] })}
-  marks={[{ from: 8, to: 23, kind: "flash" }]} />
-<CodeEditor value={$css} onChange={save} lang="css" complete={(ctx) => ({ from: ctx.caret, items: [{ label: "color" }] })} />
-<CodeEditor bind:value={$one} multiline={false} message={false} copy={false} />   // one bare line
-```
-
-Full page: src/components/composite/code-editor/docs.md
-
 ## CodeInput
 
 One-time code and PIN boxes. Typing moves forward, Backspace back, ← → move, a paste fills from the box (extra characters are cut) and `onComplete` fires once when every box is filled. In the HADİ theme each box takes the next HADİ color and the display font, as in the HADİ apps; boxes shrink on narrow screens instead of overflowing.
@@ -1145,10 +1122,10 @@ A debugger panel for code that runs in the page: the playground's preview, a plu
 Composed of: [IconButton](#iconbutton), [Slider](#slider), [Disclosure](#disclosure), [JsonView](#jsonview), [TextInput](#textinput), [Checkbox](#checkbox), [Toggle](#toggle), [Badge](#badge), [StatusDot](#statusdot), [Splitter](#splitter), [CopyButton](#copybutton)
 
 ```tsx
-import { Debugger, CodeEditor, createDebugSession } from "march/ui";
+import { Debugger, SourceEditor, createDebugSession } from "march/ui";
 
 const session = createDebugSession({ persist: "my-ide.debug" });   // evaluate: your evaluator (default: a blob: module)
-<CodeEditor lineNumbers bind:value={$code}
+<SourceEditor bind:value={$code}
   lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: b.condition ? "conditional" : "breakpoint" }))}
   activeLine={() => session.litLine("app.ts")} onGutter={(line) => session.toggleBreakpoint("app.ts", line)} />
 <Debugger session={session} onStart={async () => { const r = await ts.instrument(files); session.begin(r.metas); run(r.files) }}

@@ -28,18 +28,18 @@ import { clamp } from "../../../core/util.ts";
 import type {
   CodeActiveLine, CodeCommand, CodeCompleteContext, CodeCompletion, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeRange,
   CodeRename, CodeShortcut, CodeSignature, CodeSource, CodeSuggestion,
-} from "../code-editor/index.ts";
+} from "./types.ts";
 import tr from "./tr.ts";
 
 messages("tr", tr);
 
 export type { Editor as SourceEditorEngine, EditorOptions as SourceEditorOptions };
-// the suggestion helper and the types CodeEditor's props use, also from here (CodeEditor is on its way out)
-export { jsxCompleter, type JsxProp } from "../code-editor/jsx.ts";
+// the suggestion helper for JSX and the shapes of the editor's data
+export { jsxCompleter, type JsxProp } from "./jsx.ts";
 export type {
-  CodeActiveLine, CodeCommand, CodeCompleteContext, CodeCompletion, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeRange,
+  CodeActiveLine, CodeCommand, CodeCompleteContext, CodeCompletion, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeParam, CodeRange,
   CodeRename, CodeShortcut, CodeSignature, CodeSource, CodeSuggestion,
-} from "../code-editor/index.ts";
+} from "./types.ts";
 
 /** Options of the engine that SourceEditor sets from its own props (value, language, readOnly). */
 type OwnOptions = "value" | "language" | "readOnly";
@@ -48,6 +48,8 @@ type Maybe<T> = T | null | undefined | Promise<T | null | undefined>;
 export interface SourceEditorProps extends ControlProps<string> {
   /** Language of the text: javascript, typescript, json, css, html, markdown, python… (default "javascript"). @tr Metnin dili: javascript, typescript, json, css, html, markdown, python… (varsayılan "javascript"). */
   language?: MaybeFn<string | undefined>;
+  /** The same as `language` (the name CodeEditor and form widgets use); `language` wins. @tr `language` ile aynı (CodeEditor'ın ve form bileşenlerinin kullandığı ad); `language` önceliklidir. */
+  lang?: MaybeFn<string | undefined>;
   /** Height of the editor, a CSS length (default "20rem"; one line with `multiline={false}`). @tr Düzenleyicinin yüksekliği, bir CSS uzunluğu (varsayılan "20rem"; `multiline={false}` ile tek satır). */
   height?: MaybeFn<string | undefined>;
   /** Every other engine option, live: changing one changes the running editor (wrap, lineNumbers, minimap, keymapMode, folding, completion…). @tr Motorun diğer bütün seçenekleri, canlı: biri değişince çalışan düzenleyici değişir (wrap, lineNumbers, minimap, keymapMode, folding, completion…). */
@@ -244,7 +246,7 @@ export function SourceEditor(props: SourceEditorProps): Element {
       ...(ghost ? { completeOnType: false } : {}),
       ...(props.keys !== undefined || !multiline || props.passKeys?.length ? { keymap: m.keymapFor(props.keys, multiline, props.passKeys) } : {}),
       ...own,
-      value: get(), language: val(props.language) ?? "javascript", readOnly: readOnly(), locale: ui(), ariaLabel: label(),
+      value: get(), language: val(props.language) ?? val(props.lang) ?? "javascript", readOnly: readOnly(), locale: ui(), ariaLabel: label(),
     })) as Partial<EditorOptions>;
     if (opts.themeTokens == null) opts.themeTokens = marchTokens();
     for (const [k, v] of Object.entries(opts)) sent.set(k, v);
@@ -295,11 +297,12 @@ export function SourceEditor(props: SourceEditorProps): Element {
     preloadSourceEditor().then((m) => start(m as EngineModule), () => failed.set(true));
   };
   if (props.eager) queueMicrotask(load);
-  else onCleanup(whenVisible(body, (visible) => { if (visible) load(); }));
+  // without IntersectionObserver (a test DOM: no layout either) the engine loads only when asked for (eager)
+  else if (typeof globalThis.IntersectionObserver === "function") onCleanup(whenVisible(body, (visible) => { if (visible) load(); }));
 
   // live props → the running engine (each only when its value changed)
   effect(() => { const v = get(); if (ready() && ed && v !== ed.getValue()) { sent.set("value", v); ed.setValue(v); } });
-  effect(() => { const l = val(props.language) ?? "javascript"; if (ready()) setOpt("language", l); });
+  effect(() => { const l = val(props.language) ?? val(props.lang) ?? "javascript"; if (ready()) setOpt("language", l); });
   effect(() => { const r = readOnly(); if (ready()) setOpt("readOnly", r); });
   effect(() => { const l = ui(); if (ready()) setOpt("locale", l); });
   effect(() => { const l = label(); if (ready()) setOpt("ariaLabel", l); });

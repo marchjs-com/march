@@ -358,7 +358,6 @@
   "EASING_PRESETS": "Hareket motorunun kaydettiği adlı cubic-bezier eğrilerinin listesi (linear, ease, in, out, in-out, expo, easeOutQuart, back). EasingCurveEditor'ın varsayılan hazır eğrileridir; kendi eğri seçicine temel olur.",
   "EasingCurveEditor": "Bir cubic-bezier yumuşatma eğrisini iki tutamacı sürükleyerek düzenleten bileşen; hazır eğriler, sayı alanları ve hareket motorunda canlı önizleme sunar. name ile eğriyi motora kaydeder, her animasyon o adı kullanabilir.",
   "EditForm": "Kayıtlı bir kaydı yükleyen, düzenleten ve kaydeden hazır form: yükleme iskeleti, hata ve yeniden deneme, değişiklik rozeti, isteğe bağlı gerekçe sorusu ve başarı bildirimi. save, değişen alanları da alır.",
-  "CodeEditor": "Tek bir kod parçası için küçük bir düzenleyici: yazdıkça renklenir, öneri listesi, işaretler, durum satırı ve IDE tuşları vardır. Kodu çalıştırmaz ya da denetlemez.",
   "EditorFrame": "Bir düzenleyicinin çerçevesi: kenarlık, odak halkası, isteğe bağlı üst ve alt çubuk ve ortada senin düzenleme alanın. Yerleşik düzenleyiciler bunun içinde çizilir.",
   "ExplodedView": "İçeriği parçalarına ayrılmış çizim gibi açar: aynı elementler eğilip ad etiketli plakalar olarak kalkar ya da tek bir element gölge, zemin, içerik ve odak halkasına ayrılır.",
   "EmailInput": "Tek bir e-posta adresi için TextInput: type=\"email\", telefonda e-posta klavyesi, tarayıcının otomatik doldurması ve kırpılmış metin. Adresi doğrulamaz; doğrulamayı şemada ya da error ile yaparsın.",

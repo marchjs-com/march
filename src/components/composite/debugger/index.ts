@@ -3,7 +3,7 @@
 // and the sections Watch (expressions evaluated at every stop), Scope (local / closure / module names with their values
 // then), Call stack (a frame shows its own place and scope), Breakpoints (on / off, condition, logpoint message) and
 // Output (the code's console and the logpoints up to the step shown). The breakpoints themselves are set in a code
-// editor's gutter (CodeEditor lineNumbers + onGutter; march-app-ui's debuggerPlugin wires both). Every text, icon and
+// editor's gutter (SourceEditor lineMarks + onGutter; march-app-ui's debuggerPlugin wires both). Every text, icon and
 // section can be changed or turned off.
 import "./debugger.css";
 import { h } from "../../../dom/h.ts";

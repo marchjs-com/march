@@ -10,7 +10,7 @@ import { t, messages } from "../../../core/i18n.ts";
 import { hotkeys } from "../../../managers/hotkey/index.ts";
 import { bug } from "../../../icons/glyphs/bug.ts";
 import { Debugger, createDebugSession, type DebugSession, type DebugSessionOptions, type DebuggerProps } from "../debugger/index.ts";
-import type { CodeLineMark, CodeActiveLine } from "../code-editor/index.ts";
+import type { CodeLineMark, CodeActiveLine } from "../source-editor/types.ts";
 import { definePlugin, type AppPlugin } from "./kit.ts";
 import type { TypeScriptService } from "./ts.ts";
 

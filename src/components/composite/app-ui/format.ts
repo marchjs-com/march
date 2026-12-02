@@ -1,7 +1,7 @@
 // Formatters for the code files TypeScript does not format: CSS (one declaration per line, two-space indent, nested
 // at-rules indented, comments and strings kept as written) and JSON (two-space indent). Each answers the edits the
 // editor applies as one undo step: one edit for the whole text, none when it is already formatted.
-import type { CodeEdit } from "../code-editor/index.ts";
+import type { CodeEdit } from "../source-editor/types.ts";
 
 /** CSS: every rule on its own block, every declaration on its own line, nested blocks indented by two spaces. */
 export function formatCss(src: string): string {
@@ -41,4 +41,16 @@ export function formatterFor(path: string): ((value: string) => CodeEdit[]) | nu
   const f = /\.css$/i.test(path) ? formatCss : /\.json$/i.test(path) ? formatJson : null;
   if (!f) return null;
   return (value: string): CodeEdit[] => { const text = f(value); return text == null || text === value ? [] : [{ from: 0, to: value.length, text }]; };
+}
+
+/** The text after edits (each [from, to) → text, offsets in the text before any edit) and where a caret moves. */
+export function applyEdits(value: string, edits: readonly { from: number; to: number; text: string }[], caret: number): { value: string; caret: number } {
+  const list = [...edits].sort((a, b) => b.from - a.from);
+  let out = value, c = caret;
+  for (const ed of list) {
+    out = out.slice(0, ed.from) + ed.text + out.slice(ed.to);
+    if (ed.to <= c) c += ed.text.length - (ed.to - ed.from);
+    else if (ed.from < c) c = ed.from + ed.text.length;
+  }
+  return { value: out, caret: c };
 }

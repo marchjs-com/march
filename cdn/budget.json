@@ -37,10 +37,6 @@
    "limit": 40960,
    "why": "measured 23 Nov 2026 past the default, more than its job suggests: to look at (what it pulls in statically)"
   },
-  "march/components/composite/code-editor": {
-   "limit": 81920,
-   "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
-  },
   "march/components/composite/color-picker": {
    "limit": 46080,
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"

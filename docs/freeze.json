@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "0bf9887ae8c88e6e0eb9f4287497d98b"
+   "hash": "bffddde4ccb99fd179c5e3d493d271d1"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -196,13 +196,6 @@
    ],
    "hash": "c1d53f2673e95a4eff14e05fd10717e0"
   },
-  "CodeEditor": {
-   "frozen": "2026-11-20",
-   "paths": [
-    "src/components/composite/code-editor"
-   ],
-   "hash": "619958e8d69ee093615525c5fbfcbea0"
-  },
   "CodeInput": {
    "frozen": "2026-11-26",
    "paths": [
@@ -327,7 +320,7 @@
    "paths": [
     "src/components/composite/debugger"
    ],
-   "hash": "ddedea4deac840e8e2bdb5051d0d1abe"
+   "hash": "0d06ede809739347988da4393d20a025"
   },
   "DevicePicker": {
    "frozen": "2026-11-20",
@@ -6052,6 +6045,24 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "editor: 'source' keeps Ctrl+K for the app's command palette (SourceEditor passKeys)"
+  },
+  {
+   "at": "2026-12-02",
+   "name": "CodeEditor",
+   "what": "thaw",
+   "reason": "removed: SourceEditor (the full code engine) takes its place, with its props"
+  },
+  {
+   "at": "2026-12-02",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "code files always open in SourceEditor (CodeEditor removed); its test checks the SourceEditor frame"
+  },
+  {
+   "at": "2026-12-02",
+   "name": "Debugger",
+   "what": "refresh",
+   "reason": "docs and comment name SourceEditor (CodeEditor removed)"
   }
  ]
 }

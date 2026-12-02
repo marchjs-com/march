@@ -1,6 +1,6 @@
-// The ready completer of CodeEditor for one JSX tag: prop names where a prop may start (after a space, while a name
+// The ready completer for one JSX tag (SourceEditor's complete): prop names where a prop may start (after a space, while a name
 // is typed, on Ctrl + Space), then the values of a prop inside its quotes.
-import type { CodeCompleteContext, CodeCompletion, CodeSuggestion } from "./index.ts";
+import type { CodeCompleteContext, CodeCompletion, CodeSuggestion } from "./types.ts";
 
 /** A prop the completer offers. */
 export interface JsxProp {
@@ -17,7 +17,7 @@ export interface JsxProp {
 const MAX = 9;
 
 /**
- * Builds the `complete` function of CodeEditor for one JSX tag: it offers the prop names you list, then a prop's `values`
+ * Builds the `complete` function of SourceEditor for one JSX tag: it offers the prop names you list, then a prop's `values`
  * inside its quotes. `props` may be a function (the list can change); without `tag` any opening tag is completed.
  * `jsxCompleter({ tag: "Button", props: [{ name: "variant", values: ["primary", "ghost"] }, { name: "icon", value: "={plus}" }] })`
  */
