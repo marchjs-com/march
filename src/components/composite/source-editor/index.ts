@@ -34,6 +34,12 @@ import tr from "./tr.ts";
 messages("tr", tr);
 
 export type { Editor as SourceEditorEngine, EditorOptions as SourceEditorOptions };
+// the suggestion helper and the types CodeEditor's props use, also from here (CodeEditor is on its way out)
+export { jsxCompleter, type JsxProp } from "../code-editor/jsx.ts";
+export type {
+  CodeActiveLine, CodeCommand, CodeCompleteContext, CodeCompletion, CodeDoc, CodeEdit, CodeFix, CodeLineMark, CodeMark, CodeRange,
+  CodeRename, CodeShortcut, CodeSignature, CodeSource, CodeSuggestion,
+} from "../code-editor/index.ts";
 
 /** Options of the engine that SourceEditor sets from its own props (value, language, readOnly). */
 type OwnOptions = "value" | "language" | "readOnly";
@@ -94,6 +100,8 @@ export interface SourceEditorProps extends ControlProps<string> {
   goTo?: MaybeFn<{ from: number; to?: number | undefined } | null | undefined>;
   /** The editor's keys: `false` turns them off (Tab moves the focus); `{ comment: false, … }` single ones (CodeEditor's names). @tr Düzenleyici tuşları: `false` kapatır (Tab odağı taşır); `{ comment: false, … }` tek tek kapatır (CodeEditor'ın adları). */
   keys?: false | Partial<Record<CodeCommand, boolean>> | undefined;
+  /** Keys the page keeps, in the engine's names ("Mod-k" for Ctrl/⌘+K): the editor leaves them, and every chord they start, to the page (a command palette, the app's shortcuts). @tr Sayfanın kendine aldığı tuşlar, motorun adlarıyla (Ctrl/⌘+K için "Mod-k"): düzenleyici onları ve başlattıkları her akoru sayfaya bırakır (komut paleti, uygulamanın kısayolları). */
+  passKeys?: readonly string[] | undefined;
   /** Enter writes a new line (default true); false: one line of code (no Enter, pasted lines joined, no gutter). @tr Enter yeni satır yazar (varsayılan true); false: tek satır kod (Enter yok, yapıştırılan satırlar birleşir, oluk yok). */
   multiline?: boolean | undefined;
   /** Called with the text size after Ctrl + = / - / 0 (to keep it). @tr Ctrl + = / - / 0 sonrası yazı boyutuyla çağrılır (saklamak için). */
@@ -141,6 +149,16 @@ export interface SourceEditorProps extends ControlProps<string> {
 }
 
 type EngineModule = typeof import("./engine.ts");
+/** Each SourceEditor's frame → its running engine (sourceEditorOf). */
+const running = new WeakMap<Element, Editor>();
+/**
+ * The running engine of the SourceEditor an element is in (or is): its text, selection, caret, commands. Undefined
+ * outside one, or before its engine has loaded. `sourceEditorOf(document.activeElement)?.getSelection()`
+ */
+export function sourceEditorOf(el: Element | null | undefined): Editor | undefined {
+  const frame = el?.closest?.(".m-source-editor");
+  return frame ? running.get(frame) : undefined;
+}
 /** The engine module: one lazily loaded chunk, shared by every SourceEditor on the page. */
 let engine: Promise<EngineModule> | null = null;
 /** Starts loading the engine (hover, idle, route prefetch); the editors that need it wait for the same promise. */
@@ -179,6 +197,7 @@ export function SourceEditor(props: SourceEditorProps): Element {
   let ed: Editor | null = null;
   let mod: EngineModule | null = null;
   let lang: ReturnType<EngineModule["bridge"]> | null = null;
+  let frame: Element | null = null;
   /** The last option values given to the engine (to send only what changed). */
   const sent = new Map<string, unknown>();
   const label = (): string => val(props.label) ?? props["aria-label"] ?? props.ariaLabel ?? t`Code editor`;
@@ -223,7 +242,7 @@ export function SourceEditor(props: SourceEditorProps): Element {
       animations: animations(), autosave: 0,
       ...(multiline ? {} : ONE_LINE),
       ...(ghost ? { completeOnType: false } : {}),
-      ...(props.keys !== undefined || !multiline ? { keymap: m.keymapFor(props.keys, multiline) } : {}),
+      ...(props.keys !== undefined || !multiline || props.passKeys?.length ? { keymap: m.keymapFor(props.keys, multiline, props.passKeys) } : {}),
       ...own,
       value: get(), language: val(props.language) ?? "javascript", readOnly: readOnly(), locale: ui(), ariaLabel: label(),
     })) as Partial<EditorOptions>;
@@ -268,6 +287,7 @@ export function SourceEditor(props: SourceEditorProps): Element {
         e.options.completionSources = [...e.options.completionSources, { id: "march-list-on", triggerCharacters: chars, complete: () => [] }];
       }
     }
+    if (frame) running.set(frame, e);
     ready.set(true);
     props.onReady?.(e);
   };
@@ -317,11 +337,12 @@ export function SourceEditor(props: SourceEditorProps): Element {
     run: (c: string) => { ed?.execCommand(c); },
   });
 
-  return h(EditorFrame, {
+  frame = h(EditorFrame, {
     class: () => cx("m-source-editor", !multiline && "is-one-line", val(props.class)),
     disabled: () => !!val(props.disabled),
     readonly: () => !!val(props.readonly),
     style: () => ({ "--m-source-editor-h": val(props.height) ?? (multiline ? "20rem" : "2.5rem") }),
     ...(hasFoot ? { foot, showFoot: () => val(props.message) !== false, footProps: { divider: true, class: "m-source-editor-foot" } } : {}),
   }, body) as Element;
+  return frame;
 }

@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "3aaa5d6562adb1f11d0d181d185e30c9"
+   "hash": "0bf9887ae8c88e6e0eb9f4287497d98b"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -6046,6 +6046,12 @@
    "name": "AppUI",
    "what": "thaw",
    "reason": "codeEditorPlugin editor: 'source' opens code files in SourceEditor (the full code engine); checked in a browser: suggestions, typing into the file, Ctrl+S save"
+  },
+  {
+   "at": "2026-12-02",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "editor: 'source' keeps Ctrl+K for the app's command palette (SourceEditor passKeys)"
   }
  ]
 }

@@ -28,6 +28,7 @@ a Skeleton keeps its place until then.
 | `onSave` | `(text) => void` | — | Ctrl+S (⌘S); with `options.autosave` (ms) also after that pause in typing (off by default) |
 | `onReady` | `(editor) => void` | — | once, with the running engine and its whole API |
 | `eager` | boolean | `false` | load the engine at once instead of when the editor comes into view |
+| `passKeys` | string[] | — | keys the page keeps (`["Mod-k"]` for a command palette): the engine leaves them and the chords they start |
 | `readonly`, `disabled` | boolean | `false` | both make the text read-only; `disabled` also dims the frame |
 | `onFocus`, `onBlur` | `(e) => void` | — | focus came / left |
 | `class` | class value | — | on the frame (`m-source-editor`) |
@@ -46,6 +47,9 @@ The engine's options (`SourceEditorOptions`), a few of the many: `wrap`, `lineNu
   theme={{ "--ce-keyword": "#c026d3" }} onSave={(text) => save(text)}
   onReady={(ed) => ed.on("selection", () => console.log(ed.getSelection()))} />
 ```
+
+`sourceEditorOf(el)` returns the running engine of the SourceEditor an element is in (undefined outside one or while
+it loads): page code that does not own the editor reads its text, selection and caret with it.
 
 ## Theme
 

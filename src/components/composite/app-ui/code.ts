@@ -71,6 +71,8 @@ function sourceProps(p: Record<string, unknown>, path: string): Record<string, u
   for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(p))) if (!skip.has(k)) Object.defineProperty(out, k, d);
   out["language"] = (p["lang"] as string) || "text";
   out["height"] = "100%";
+  // Ctrl+K stays the app's (the command palette): the engine leaves it and its chords
+  out["passKeys"] = ["Mod-k"];
   Object.defineProperty(out, "options", { enumerable: true, get: () => {
     const size = p["fontSize"] as number | undefined;
     // Ctrl+S saves (no autosave); the text, view and undo history are kept per file in this browser

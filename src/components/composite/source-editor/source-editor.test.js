@@ -69,3 +69,13 @@ test("AppUI's code plugin opens code files in SourceEditor with editor: \"source
   dispose();
   el.remove();
 });
+
+test("sourceEditorOf: undefined outside a SourceEditor and before its engine loads", async () => {
+  const { sourceEditorOf } = await import("./index.ts");
+  const el = document.createElement("div");
+  const dispose = render(() => h(SourceEditor, {}), el);
+  assert.equal(sourceEditorOf(el), undefined);
+  assert.equal(sourceEditorOf(el.querySelector(".m-source-editor-host")), undefined, "not loaded yet");
+  assert.equal(sourceEditorOf(null), undefined);
+  dispose();
+});
