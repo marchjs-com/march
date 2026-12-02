@@ -25,3 +25,32 @@ test("SourceEditor: readonly and disabled reach the frame", () => {
   assert.ok(frame.className.includes("readonly") || frame.className.includes("disabled") || frame.getAttribute("aria-disabled"), frame.className);
   dispose();
 });
+
+test("SourceEditor: the foot line (CodeEditor's, a lazy part) shows with a message: dot, text, source chips, copy and shortcuts", async () => {
+  const el = document.createElement("div");
+  let picked = "";
+  const dispose = render(() => h(SourceEditor, {
+    message: "Read the code", status: "error", sources: [{ value: "march", label: "March" }, { value: "all", label: "All" }],
+    onSourceChange: (v) => { picked = v; },
+  }), el);
+  const foot = el.querySelector(".m-source-editor-foot");
+  assert.ok(foot, "foot bar");
+  for (let i = 0; i < 100 && !foot.querySelector(".m-source-editor-msg"); i++) await new Promise((r) => setTimeout(r, 20));
+  assert.match(foot.textContent, /Read the code/);
+  assert.ok(foot.querySelector(".m-source-editor-msg.is-error"), "error status");
+  const chips = [...foot.querySelectorAll(".m-source-editor-sources button, .m-source-editor-sources [role=button], .m-source-editor-sources .m-chip")];
+  assert.ok(chips.length >= 2, "source chips");
+  chips[chips.length - 1].click?.();
+  assert.equal(picked, "all");
+  dispose();
+});
+
+test("SourceEditor: no foot bar without a message; one line of code has its own look and height", () => {
+  const el = document.createElement("div");
+  const dispose = render(() => h(SourceEditor, { multiline: false }), el);
+  assert.equal(el.querySelector(".m-source-editor-foot"), null);
+  const frame = el.querySelector(".m-source-editor.is-one-line");
+  assert.ok(frame, "one-line class");
+  assert.match(String(frame.style.getPropertyValue?.("--m-source-editor-h") ?? frame.getAttribute("style") ?? ""), /2\.5rem/);
+  dispose();
+});

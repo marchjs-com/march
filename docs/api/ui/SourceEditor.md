@@ -50,6 +50,24 @@ let $code = "export const answer = 42;\n";
 - `eager` - load the engine at once.
 - `readonly`, `disabled`, `onFocus`, `onBlur`, `class`.
 
+## Coming from CodeEditor
+
+SourceEditor takes CodeEditor's props, so `<CodeEditor lang="tsx" …>` becomes `<SourceEditor language="tsx" …>`:
+
+- The language callbacks (`complete`, `describe`, `signature`, `hover`, `definition`, `rename`, `format`, `fixes`,
+  `references`, `inlays`) are answered by a small language server inside the page, so the engine draws them with its own
+  UI: the suggestion list, signature help, hover cards, F12, the F2 rename box, the Ctrl+. bulb, the Shift+F12 list.
+- `marks` (flash, error, warning), `goTo`, `keys`, `multiline`, `suggest="ghost"` and `listOn` work the same way.
+- The foot line (`message`, `status`, `onMessage`, `hint`, copy, Format and shortcuts buttons, `sources` chips) shows
+  when `message`, `hint` or `sources` is given.
+- The debugger's gutter: `lineMarks` (breakpoint, conditional, log), `activeLine` and `onGutter` (a click or F9).
+- Display props (`lineNumbers`, `tabSize`, `fontSize`, `bracketColors`, `folding`…) go in `options`.
+
+```tsx
+<SourceEditor bind:value={$code} language="tsx" complete={jsxCompleter({ tag: "Button", props })}
+  marks={$problems} message={$note} status={$bad ? "error" : "ok"} lineMarks={$breakpoints} onGutter={toggle} />
+```
+
 ## Common mistakes
 
 - Giving the editor no room: it fills `height`; inside a flex layout give the parent a height or pass `height="100%"`.
