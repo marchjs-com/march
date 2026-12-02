@@ -25,7 +25,7 @@ a Skeleton keeps its place until then.
 | `theme` | `{ "--ce-…": colour }` / accessor | — | own colours over the theme's (the engine's `setTheme`) |
 | `motion` | `full` `subtle` `none` / `false` | `full` | the engine's animations; reduced motion always means `none` |
 | `label` | string / accessor | "Code editor" | accessible name of the text area |
-| `onSave` | `(text) => void` | — | Ctrl+S (⌘S), and the engine's autosave after a pause in typing (`options.autosave`, ms; 0 = off) |
+| `onSave` | `(text) => void` | — | Ctrl+S (⌘S); with `options.autosave` (ms) also after that pause in typing (off by default) |
 | `onReady` | `(editor) => void` | — | once, with the running engine and its whole API |
 | `eager` | boolean | `false` | load the engine at once instead of when the editor comes into view |
 | `readonly`, `disabled` | boolean | `false` | both make the text read-only; `disabled` also dims the frame |

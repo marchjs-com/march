@@ -65,7 +65,8 @@ function digest(file, deps) {
 }
 
 function changedFiles(base) {
-  const ref = base ?? (git("merge-base", "HEAD", "main") || "HEAD");
+  // the merge base with origin/main when there is one: a local main that was never pulled would make every file "changed"
+  const ref = base ?? (git("merge-base", "HEAD", "origin/main") || git("merge-base", "HEAD", "main") || "HEAD");
   return new Set([
     ...git("diff", "--name-only", ref).split("\n"),
     ...git("ls-files", "--others", "--exclude-standard").split("\n"),

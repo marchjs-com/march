@@ -45,7 +45,7 @@ let $code = "export const answer = 42;\n";
 - `theme` - `{ "--ce-…": colour }` over the theme's colours.
 - `motion` - `"full"` (default), `"subtle"`, `"none"` / `false`.
 - `label` - accessible name (default "Code editor", translated).
-- `onSave(text)` - Ctrl+S and the engine's autosave (`options.autosave` ms; `0` turns it off).
+- `onSave(text)` - Ctrl+S (⌘S); with `options.autosave` (ms) also after that pause in typing (off by default).
 - `onReady(editor)` - once, with the running engine.
 - `eager` - load the engine at once.
 - `readonly`, `disabled`, `onFocus`, `onBlur`, `class`.
