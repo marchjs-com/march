@@ -53,8 +53,11 @@
   --ce-bracket-3: var(--m-info-text);
   display: flex;
   flex-direction: column;
-  min-inline-size: 0;
 }
+/* the text lives in an absolutely placed host, so the editor has no width of its own: without a minimum a flex row
+   squeezes it to a few characters beside its siblings instead of wrapping it onto a line of its own (two classes:
+   EditorFrame's own min-inline-size: 0 comes later) */
+.m-editor-frame.m-source-editor { min-inline-size: min(16rem, 100vw - 2rem); }
 .m-source-editor-body { position: relative; border-radius: inherit; overflow: hidden; block-size: var(--m-source-editor-h, 20rem); min-block-size: 6rem; }
 /* the engine styles its host as .ce (position: relative): two classes win over it */
 .m-source-editor-host.m-source-editor-host { position: absolute; inset: 0; border-radius: inherit; }
