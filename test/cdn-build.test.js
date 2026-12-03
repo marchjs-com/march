@@ -12,6 +12,8 @@ const at = (p) => new URL(`cdn/dist/${p}`, root);
 test("CDN build: modules, march.css, import map, file list, no latest/ copy", () => {
   execFileSync(process.execPath, [new URL("tools/build-cdn.js", root).pathname.replace(/^\/(\w:)/, "$1"), "--base", "https://cdn.example"], { stdio: "pipe" });
   for (const f of ["march.js", "ui.js", "app-ui.js", "icons.js", "behaviors/drag.js", "march.css", "css/tokens.css"]) assert.ok(existsSync(at(`${version}/${f}`)), f);
+  // a wildcard export of a folder (march/image/ops/*, march/vfx/filters/*, march/afx/effects/*): one entry per module
+  for (const f of ["image/ops/brightness.js", "vfx/filters/vhs.js", "vfx/transitions/fade.js", "afx/effects/compressor.js"]) assert.ok(existsSync(at(`${version}/${f}`)), f);
   assert.ok(!existsSync(at(`${version}/testing.js`)) && !existsSync(at(`${version}/compiler.js`)), "node-only entries stay out");
   // css/font.css points at ../fonts/; a module a barrel re-exports from is an entry of its own (march/mod/<path>)
   assert.ok(existsSync(at(`${version}/fonts/inter-latin.woff2`)), "the fonts");

@@ -8,7 +8,8 @@ const { components } = await import("../tools/gen-registry.js");
 test("every committed component folder has the day it first appeared", async () => {
   const days = addedDates();
   assert.ok(days.size > 0, "git history is readable");
-  const today = new Date().toISOString().slice(0, 10);
+  // the day is the commit's own (author time zone), which can be a day ahead of UTC near midnight
+  const today = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
   for (const c of await components()) {
     const d = days.get(c.folder);
     if (d === undefined) continue; // not committed yet: the data gives it today

@@ -649,6 +649,26 @@ command({ id: "doc.save", title: () => t`Save`, shortcut: "mod+s", group: "File"
 `can` hides, `when` disables, `busy()` follows a running call, `cancel()` aborts it. Do not duplicate a command as a
 separate button handler. Manager events are on channels: `onManager("command:*", fn)` (topic `<manager>:<type>`).
 
+## 17b. Video and audio effects (march/vfx, march/afx, march/media-out, march/studio)
+
+A chain is plain JSON `[{ type, params, id?, on?, mix? }]` for both engines; each filter or effect is its own module
+that registers itself on import (`march/vfx/filters/<name>`, `march/vfx/transitions/<name>`, `march/afx/effects/<name>`),
+so a page loads only what it uses. Video: `videoFx(canvas, { source, filters })` draws on WebGL2 on the motion clock.
+Audio: `effectChain(ctx, { input, output, effects })` between two Web Audio nodes (for a media element, between the
+ends of march/audio's `mediaChain(el)`). The UI is march/studio: `EffectChain` edits a chain, `EffectPanel` one step,
+`VideoFx` shows a filtered video with the photosensitivity guard. Exports: march/media-out (WAV, GIF, WebM,
+offline render).
+```tsx
+import { vhs } from "march/vfx/filters/vhs";
+import { EffectChain, VideoFx } from "march/studio";
+let $filters = [vhs()];
+<VideoFx src="/clip.webm" filters={$filters} compare />
+<EffectChain kind="video" bind:value={$filters} />
+```
+Flashing filters (`flashes: true`) give a `soften(params, strength)`: never remove the guard (VideoFx `guard`) without
+the viewer's choice. A new filter or effect: `defineVideoFilter({ type, label, group, defaults, params, glsl })` /
+`defineAudioEffect({ type, label, group, defaults, params, create })`, never a second renderer or audio graph.
+
 ## 18. Speed (rules for changing March itself)
 
 March must stay faster and smaller than the other libraries in the site's comparison (marchjs.com › Hız). When you change
@@ -931,6 +951,14 @@ March must stay faster and smaller than the other libraries in the site's compar
 | TranscriptView | experimental | The whole transcript of a recording: paragraphs by speaker with avatars, colored names and timestamps that seek, click a word to seek, the spoken word highlighted by a pill that glides word to word, follows the time with a back-to-now chip, search with match count and next / previous (Turkish-aware), copy and SRT / WebVTT / text / JSON export, virtualized when long, keyboard navigation; for learners inline word glosses from a dictionary hook and read-aloud with the spoken word marked. | SearchBox, IconButton, Button, CopyButton, Menu, Avatar, VirtualList, FollowChip, SpeakerLabel |
 | VideoPlayer | experimental | A video with the March controls: a chrome that fades away while it plays, Seekbar with chapters, ranges, marks and sprite thumbnails, captions (CaptionOverlay, language menu, caption style), quality and loop settings, picture-in-picture and full screen on the root; double tap ±10 s with a ripple, swipe to scrub, hold for 2×, the player keys; every region a slot and the handle in context (usePlayer). | PlayButton, Seekbar, TimeDisplay, VolumeControl, SpeedControl, CaptionOverlay, CaptionSettings, IconButton, Menu, Spinner, Button |
 | VolumeControl | experimental | Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer. | IconButton, Slider, Popover, Toggle, Knob |
+
+### Studio — `march/studio`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| EffectChain | experimental | An ordered rack of audio effects (march/afx) or video filters (march/vfx): drag or arrow rows to reorder, bypass, dry / wet, an EffectPanel under the open row, an add menu grouped by family, presets (built-in, saved on the device, copied as JSON), A / B compare and gain-reduction meters. The value is the chain itself: plain JSON for effectChain() or videoFx(). | EffectPanel, RowTools, Toggle, Slider, Segmented, Menu, Button, CopyButton |
+| EffectPanel | experimental | The controls of one audio effect or video filter, built from its definition: a slider per number with its unit, a ChoicePicker per choice, a Toggle per switch, a ColorInput per colour, two sliders per point. Double click resets a control with a glide; any param can get your own control or be hidden. | Slider, ChoicePicker, Toggle, ColorInput, TextInput, Button |
+| VideoFx | experimental | A video, camera or any frame source with a live GPU filter chain (march/vfx): before / after split, a photosensitivity guard that warns and softens flashing filters (WCAG 2.3.1), quality that follows the device, off-screen stop, frame rate badge. Composes with VideoPlayer through its video element. | BeforeAfter, Alert, IconButton |
 
 ### Motion — `march/motion`
 

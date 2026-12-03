@@ -1,0 +1,61 @@
+/* EffectChain: a rack of effect rows; the open row unfolds its panel. */
+.m-fx-chain {
+  display: grid; gap: var(--m-space-3); padding: var(--m-space-3);
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-3);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in oklab, var(--m-accent, var(--m-primary)) 8%, transparent), transparent 60%),
+    var(--m-surface);
+}
+.m-fxc-bar { display: flex; align-items: center; gap: var(--m-space-2); flex-wrap: wrap; }
+.m-fxc-heading { font-size: var(--m-text-md); }
+.m-fxc-count {
+  min-inline-size: 1.6em; padding-inline: 6px; border-radius: 999px; text-align: center;
+  font-size: var(--m-text-xs); font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent); color: var(--m-accent-text, var(--m-primary-text, var(--m-text)));
+}
+.m-fxc-spacer { flex: 1; }
+.m-fxc-ab { display: inline-flex; align-items: center; gap: 2px; }
+.m-fxc-empty { margin: 0; padding: var(--m-space-4); text-align: center; color: var(--m-muted); border: 1px dashed var(--m-border); border-radius: var(--m-radius-2); }
+.m-fxc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: fxc; }
+.m-fxc-row {
+  counter-increment: fxc; border-radius: var(--m-radius-2); border: 1px solid var(--m-border);
+  background: var(--m-surface-2, var(--m-surface)); overflow: clip;
+  transition: border-color var(--m-dur-fast), box-shadow var(--m-dur-fast), opacity var(--m-dur-fast);
+}
+.m-fxc-row.is-open { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 45%, var(--m-border)); box-shadow: 0 6px 24px -14px color-mix(in oklab, var(--m-accent, var(--m-primary)) 60%, transparent); }
+.m-fxc-row.is-bypassed .m-fxc-title, .m-fxc-row.is-bypassed .m-fxc-mix { opacity: 0.5; }
+.m-fxc-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-block-size: 44px; }
+.m-fxc-title.m-btn {
+  flex: 1; min-inline-size: 0; justify-content: flex-start; padding: 6px 4px; block-size: auto; min-block-size: 36px;
+  color: inherit; font: inherit; text-align: start; border-radius: var(--m-radius-1);
+}
+.m-fxc-title .m-btn-label { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 8px; }
+.m-fxc-title:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 2px; }
+.m-fxc-title .m-btn-label::before {
+  content: counter(fxc); display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%;
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); color: var(--m-accent-text, var(--m-primary-text, var(--m-text)));
+}
+.m-fxc-chevron {
+  order: 3; inline-size: 8px; block-size: 8px; margin-inline-start: auto; border-inline-end: 2px solid var(--m-muted); border-block-end: 2px solid var(--m-muted);
+  transform: rotate(-45deg); transition: transform var(--m-dur) var(--m-ease-out);
+}
+[dir="rtl"] .m-fxc-chevron { transform: rotate(135deg); }
+.m-fxc-row.is-open .m-fxc-chevron { transform: rotate(45deg); }
+.m-fxc-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-fxc-group { font-size: var(--m-text-xs); color: var(--m-muted); white-space: nowrap; }
+.m-fxc-row.is-flashing .m-fxc-group::after { content: " ⚡"; }
+.m-fxc-mix { inline-size: clamp(64px, 14cqi, 120px); flex: none; }
+.m-fx-chain { container-type: inline-size; }
+@container (max-width: 420px) { .m-fxc-mix, .m-fxc-group { display: none; } }
+.m-fxc-meter {
+  flex: none; inline-size: 6px; block-size: 26px; border-radius: 3px; overflow: hidden;
+  background: color-mix(in oklab, var(--m-muted) 20%, transparent); display: flex; align-items: flex-start;
+}
+.m-fxc-meter-fill {
+  inline-size: 100%; block-size: 100%; transform-origin: top; transform: scaleY(var(--m-fxc-gr, 0));
+  background: linear-gradient(var(--m-warn), var(--m-danger));
+}
+.m-fxc-panel { padding: var(--m-space-3); padding-block-start: 4px; border-block-start: 1px solid var(--m-border); }
+.m-fxc-foot { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .m-fxc-row, .m-fxc-chevron { transition: none; } }

@@ -71,7 +71,9 @@ test("no hand-written copies of the shared helpers", () => {
   const bad = [];
   for (const f of walk(SRC)) {
     if (/core[\\/]util\.ts$/.test(f) || /[\\/]vendor[\\/]/.test(f)) continue; // vendored sources keep their own helpers
-    const s = readFileSync(f, "utf8");
+    // an AudioWorklet core (march/afx) is sent to the worklet as its own source text: it cannot import, so its lines
+    // say so and keep their own maths
+    const s = readFileSync(f, "utf8").split("\n").filter((l) => !l.includes("// worklet core: self-contained")).join("\n");
     if (/Math\.max\([^(),]+, Math\.min\([^()]*\)\)/.test(s)) bad.push(`${f}: Math.max(lo, Math.min(hi, v)) → clamp()`);
     if (/JSON\.parse\(globalThis\.localStorage/.test(s) || /localStorage\?*\.setItem\([^)]*JSON\.stringify/.test(s)) bad.push(`${f}: JSON storage → load() / save()`);
     if (/^let uid = 0;/m.test(s)) bad.push(`${f}: id counter → uid()`);
