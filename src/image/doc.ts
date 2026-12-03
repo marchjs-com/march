@@ -4,6 +4,7 @@
 import { signal, batch, type Accessor } from "../core/reactive.ts";
 import { undoHistory, type UndoStack } from "../managers/undo/history.ts";
 import { defOf, type ImageOp } from "./op.ts";
+import { clamp } from "../core/util.ts";
 
 /** A saved edit (JSON). */
 export interface ImageEdit { version: 1; ops: ImageOp[]; meta?: Record<string, unknown> | undefined }
@@ -96,7 +97,7 @@ export function imageDoc(init: { ops?: readonly ImageOp[] | undefined; history?:
     move(id, to) {
       const i = at(id); if (i < 0) return;
       const list = ops.peek().slice(), [o] = list.splice(i, 1);
-      list.splice(Math.max(0, Math.min(list.length, to)), 0, o!);
+      list.splice(clamp(to, 0, list.length), 0, o!);
       commit(`move ${label(o)}`, list);
     },
     toggle(id, on) {

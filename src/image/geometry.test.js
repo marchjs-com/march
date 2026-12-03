@@ -2,7 +2,8 @@
 // detection and collages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const I = await import("./index.ts");
+// the barrel keeps the app-facing API; the tests reach the helpers in their own modules
+const I = Object.assign({}, await import("./index.ts"), ...[await import("./raster.ts"), await import("./op.ts"), await import("./pipeline.ts"), await import("./lut.ts"), await import("./blur.ts"), await import("./color.ts"), await import("./doc.ts"), await import("./io.ts"), await import("./export.ts"), await import("./analysis.ts"), await import("./geometry.ts")]);
 const G = await import("./geometry.ts");
 const { crop, cropRaster, cropFromState } = await import("./ops/crop.ts");
 const { rotate, rotateRaster } = await import("./ops/rotate.ts");

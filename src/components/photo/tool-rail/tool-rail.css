@@ -23,7 +23,7 @@
 /* hover: the names fly out beside the rail, one after another (opacity and translate only) */
 .m-rail-labels-hover .m-rail-text { display: block; position: absolute; z-index: 2; padding: 4px 8px; border-radius: var(--m-radius-2); pointer-events: none;
   background: var(--m-inverse-bg); color: var(--m-inverse-text, var(--m-surface)); font-size: var(--m-text-xs); box-shadow: var(--m-shadow-2);
-  opacity: 0; transition: opacity var(--m-dur-fast) var(--m-ease), translate var(--m-dur) var(--m-ease-spring); transition-delay: calc(var(--m-rail-i, 0) * 25ms); }
+  opacity: 0; transition: opacity var(--m-dur-fast) var(--m-ease), translate var(--m-dur) var(--m-ease-spring); transition-delay: calc(var(--m-rail-i, 0) * var(--m-dur-fast) / 4); }
 .m-rail-v.m-rail-labels-hover .m-rail-text { inset-inline-start: calc(100% + 10px); inset-block-start: 50%; translate: -8px -50%; }
 :dir(rtl) .m-rail-v.m-rail-labels-hover .m-rail-text { translate: 8px -50%; }
 .m-rail-h.m-rail-labels-hover .m-rail-text { inset-block-end: calc(100% + 10px); inset-inline-start: 50%; translate: -50% 6px; }
@@ -38,5 +38,5 @@
   background: var(--m-rail-accent); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--m-rail-accent) 70%, transparent); }
 .m-rail-v .m-rail-ind { inset-inline: 4px; block-size: var(--m-rail-size, 0px); }
 .m-rail-h .m-rail-ind { inset-block: 4px; inline-size: var(--m-rail-size, 0px); }
-.m-rail.no-ind .m-rail-btn.m-icon-btn.is-pressed { background: var(--m-rail-accent); }
+.m-rail.is-plain .m-rail-btn.m-icon-btn.is-pressed { background: var(--m-rail-accent); }
 .m-rail.is-still .m-rail-btn, .m-rail.is-still .m-rail-text { transition: none; }

@@ -5,6 +5,7 @@ import type { ImageOp } from "../op.ts";
 import { luminance, type Raster } from "../raster.ts";
 import { temperature, wbGains } from "./temperature.ts";
 import { tint } from "./tint.ts";
+import { clamp } from "../../core/util.ts";
 
 /** The temperature and tint pair as the engine's op type. */
 const pair = (t: number, n: number): [ImageOp, ImageOp] => [temperature(t) as ImageOp<object> as ImageOp, tint(n) as ImageOp<object> as ImageOp];
@@ -23,7 +24,7 @@ function solve(rgb: readonly number[]): [number, number] {
   for (const step of [20, 4, 1, 0.2]) {
     const t0 = bt, n0 = bn;
     for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
-      const t = Math.max(-100, Math.min(100, t0 + i * step)), n = Math.max(-100, Math.min(100, n0 + j * step)), e = castError(c, t, n);
+      const t = clamp(t0 + i * step, -100, 100), n = clamp(n0 + j * step, -100, 100), e = castError(c, t, n);
       if (e < best) { best = e; bt = t; bn = n; }
     }
   }

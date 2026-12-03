@@ -116,7 +116,7 @@ export function ToolRail(props: ToolRailProps): Element {
   // ANIMATE: the pill glides to the active tool (slidingIndicator: WAAPI, motion off / reduced motion respected)
   const ind = props.indicator !== false ? h("span", { class: "m-rail-ind", "aria-hidden": "true" }) as HTMLElement : null;
   root = h("div", {
-    class: () => cx("m-rail", horizontal() ? "m-rail-h" : "m-rail-v", `m-rail-${val(props.size) ?? "md"}`, `m-rail-labels-${mode()}`, !ind && "no-ind", still(props.motion) && "is-still", val(props.class)),
+    class: () => cx("m-rail", horizontal() ? "m-rail-h" : "m-rail-v", `m-rail-${val(props.size) ?? "md"}`, `m-rail-labels-${mode()}`, !ind && "is-plain", still(props.motion) && "is-still", val(props.class)),
     role: "toolbar", "aria-orientation": () => (horizontal() ? "horizontal" : "vertical"), "aria-label": () => val(props.label) ?? props.labels?.rail ?? t`Tools`,
     // FOCUS roving: arrows along the rail (← → mirrored in RTL), Home / End
     onKeyDown: (e: KeyboardEvent) => {

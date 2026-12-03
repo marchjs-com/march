@@ -119,8 +119,8 @@ export function samplePhoto(id: SampleId = "landscape", width?: number, height?:
   return c;
 }
 
-/** A demo photo as a data: URL (JPEG), for `<Picture>` / `src` props. Cached per id and size. */
 const urls = new Map<string, string>();
+/** A demo photo as a data: URL (JPEG), for `<Picture>` / `src` props. Cached per id and size. */
 export function samplePhotoUrl(id: SampleId = "landscape", width?: number, height?: number): string {
   const key = `${id}:${width ?? ""}:${height ?? ""}`;
   let u = urls.get(key);

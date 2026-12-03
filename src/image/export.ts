@@ -90,6 +90,6 @@ export const srcsetAttr = (files: readonly { width: number; url: string }[]): st
 export function download(blob: Blob, name: string): void {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name; a.rel = "noopener";
-  document.body.appendChild(a); a.click(); a.remove();
+  a.click(); // a detached link downloads in every current browser: nothing is added to the page
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

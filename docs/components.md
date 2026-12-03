@@ -223,7 +223,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | FilterStrip | experimental | Look picker: live thumbnails of your photo through each march/image look (drawn lazily when visible), hover / focus preview, roving-focus listbox, a gliding selection ring, strength slider. | [AdjustSlider](#adjustslider) |
 | ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | [ImageView](#imageview), [CropBox](#cropbox), [FilterStrip](#filterstrip), [AdjustSlider](#adjustslider), [ToolRail](#toolrail), [UndoRedo](#undoredo), [Button](#button), [Chip](#chip) |
 | ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | [IconButton](#iconbutton) |
-| ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original. | [BeforeAfter](#beforeafter), [Badge](#badge) |
+| ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original, optional zoom and pan (ZoomPan). | [BeforeAfter](#beforeafter), [Badge](#badge), [ZoomPan](#zoompan) |
 | ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | [IconButton](#iconbutton), [Tooltip](#tooltip), [Badge](#badge) |
 | ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, [IconButton](#iconbutton), [Button](#button) |
 
@@ -1419,6 +1419,21 @@ Composed of: [Progress](#progress), [ListRow](#listrow), [IconButton](#iconbutto
 
 Full page: src/components/forms/file-upload/docs.md
 
+## FilterStrip
+
+Pick a look from live thumbnails of your own photo. Each thumbnail is the photo run through that look (`march/image` `render`), drawn once, lazily, when it scrolls into view, and fades in. Hover or focus previews a look (`onPreview`: the editor shows it live), a press or Enter picks it, and the ring glides to the picked one. Once a look is picked, a strength slider (AdjustSlider) sets how much of it is applied. The looks are ordinary edit lists (`march/image/looks`), so a picked look stays editable.
+
+Composed of: [AdjustSlider](#adjustslider)
+
+```tsx
+import { FilterStrip } from "march/photo";
+import { look } from "march/image/looks";
+<FilterStrip source={raster} bind:value={$look} bind:strength={$amount} onPreview={(l) => $hover = l} />
+<ImageView src={raster} ops={look($hover?.id ?? $look ?? "", $amount / 100)} />
+```
+
+Full page: src/components/photo/filter-strip/docs.md
+
 ## FlipClock
 
 A flip clock: the bedside clock whose number cards fall over every second. Hours, minutes and seconds are Odometer's flip cards (only the cards whose digit changed move, on the motion engine), the separators blink once a second, and a 12-hour clock shows its morning / afternoon text on a small split-flap (SplitFlap) in the page's language. The time is the system clock, a time zone's, or your own: a Date, a timestamp or a live accessor (a countdown, a match clock, a replay). It ticks only while it is on screen.
@@ -1434,18 +1449,6 @@ Composed of: [Odometer](#odometer), [SplitFlap](#splitflap)
 ```
 
 Full page: src/components/data/flip-clock/docs.md
-## FilterStrip
-
-Pick a look from live thumbnails of your own photo. Each thumbnail is the photo run through that look (`march/image` `render`), drawn once, lazily, when it scrolls into view, and fades in. Hover or focus previews a look (`onPreview`: the editor shows it live), a press or Enter picks it, and the ring glides to the picked one. Once a look is picked, a strength slider (AdjustSlider) sets how much of it is applied. The looks are ordinary edit lists (`march/image/looks`), so a picked look stays editable.
-
-Composed of: [AdjustSlider](#adjustslider)
-
-import { FilterStrip } from "march/photo";
-import { look } from "march/image/looks";
-<FilterStrip source={raster} bind:value={$look} bind:strength={$amount} onPreview={(l) => $hover = l} />
-<ImageView src={raster} ops={look($hover?.id ?? $look ?? "", $amount / 100)} />
-
-Full page: src/components/photo/filter-strip/docs.md
 
 ## FlowCanvas
 
@@ -1764,7 +1767,7 @@ Full page: src/components/photo/image-histogram/docs.md
 
 Shows an image through an edit list (`march/image` ops), fast enough to follow a slider. The source is decoded once into a base raster (long edge capped by `maxSide`). The ops up to the last non-colour op (crop, blur, clarity, vignette…) run on the CPU in slices and are cached by their JSON; the colour ops after them fuse into one 3D LUT drawn on the GPU (WebGL2), so moving a colour slider redraws the full image every frame. Without WebGL2 the same runs on a Canvas 2D; while the CPU is busy a CSS-filter preview stands in. While `dragging` (or between `api.beginDrag()` and `api.endDrag()`) a smaller preview raster is used, then the full one. Every new render crossfades over the last.
 
-Composed of: [BeforeAfter](#beforeafter), [Badge](#badge)
+Composed of: [BeforeAfter](#beforeafter), [Badge](#badge), [ZoomPan](#zoompan)
 
 ```tsx
 import { ImageView } from "march/photo";

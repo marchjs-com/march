@@ -32,3 +32,13 @@ import { look } from "march/image/looks";
 | `class` | class value | — | on the root (`m-fs`) |
 
 Keys: arrows (and Home / End) move between thumbnails, Enter or Space picks.
+
+## Accessibility
+
+- The filters are a listbox (`aria-label` "Filters", or `labels.list`) of options with `aria-selected`; one option is the
+  tab stop (the picked one, else the first).
+- Arrow keys move between filters (Left / Right in the strip, all four in the grid), Home / End jump to the ends; focus
+  previews a filter on the picture and Enter or a click picks it.
+- The thumbnails are canvases hidden from screen readers; each option is named by its filter's name.
+- `disabled` and `readonly` are reported (`aria-disabled`, `aria-readonly`); the strength slider is AdjustSlider, with
+  its own name ("Strength") and value text.

@@ -38,3 +38,13 @@ import { CropBox } from "march/photo";
 Pure helpers: `fitCrop(rect, { aspect, ratio, min })`, `resizeCrop(rect, hx, hy, dx, dy, opts)`, `frameCoverScale(w, h, deg)`,
 and `cropParams(rect, width, height, shape?)`: the value as march/image `crop` params for the real image
 (`render(raster, [crop(cropParams($crop, raster.width, raster.height))])`).
+
+## Accessibility
+
+- The frame is a focusable group (`aria-roledescription` "crop frame") whose name says its size as a share of the
+  picture ("Crop frame: 80 % × 60 %"); a hidden description lists the keys.
+- Keys: arrows move the frame, Shift + arrows resize it from the end / bottom edge, `[` and `]` turn the picture by
+  half a degree. A finished change is announced once, never while dragging.
+- Each handle carries its name (`aria-label` and a tooltip) for pointer users; the grid lines are hidden from screen
+  readers. `disabled` takes the frame out of the tab order.
+- The frame follows the picture, not the writing direction: image coordinates are the same in right-to-left pages.

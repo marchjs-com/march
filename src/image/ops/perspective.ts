@@ -4,6 +4,7 @@
 import { defineOp, opOf, type ImageOp } from "../op.ts";
 import type { Raster } from "../raster.ts";
 import { solveHomography, warpHomography, type Pt } from "../geometry.ts";
+import { clamp } from "../../core/util.ts";
 
 /** Four corners: top-left, top-right, bottom-right, bottom-left, each [x, y] in 0–1. */
 export type Quad = [Pt, Pt, Pt, Pt];
@@ -37,7 +38,7 @@ export const perspective = (corners: Quad = IDENTITY): ImageOp<PerspectiveParams
  * (its corners move towards the middle vertically), < 0 the left. Up to 30 % of the side moves at ±100.
  */
 export function keystone(vertical = 0, horizontal = 0): Quad {
-  const k = 0.3 / 100, v = Math.max(-100, Math.min(100, vertical)) * k, h = Math.max(-100, Math.min(100, horizontal)) * k;
+  const k = 0.3 / 100, v = clamp(vertical, -100, 100) * k, h = clamp(horizontal, -100, 100) * k;
   const top = Math.max(0, v) / 2, bottom = Math.max(0, -v) / 2, right = Math.max(0, h) / 2, left = Math.max(0, -h) / 2;
   return [[top, left], [1 - top, right], [1 - bottom, 1 - right], [bottom, 1 - left]];
 }

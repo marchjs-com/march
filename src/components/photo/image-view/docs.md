@@ -55,3 +55,14 @@ is the drawn image). A drag pans there, so the original shows on a long press th
 ```tsx
 <ImageView src={raster} ops={$ops} zoom={{ max: 8, controls: ["out", "percent", "in", "fit"], onZoom: (z) => $z = z }} />
 ```
+
+## Accessibility
+
+- The picture is one image (`role="img"`) named by `alt` (or `labels.image`); `aria-busy` is set while it loads or renders,
+  and a load error is announced (`role="alert"`).
+- In `compare="hold"` the view is a group with one tab stop: holding the `\` key (or a long press, or the pointer held down)
+  shows the original, and a hidden hint (`labels.hint`) says so. When zoomed, ZoomPan's view is the tab stop and the key
+  still works.
+- `compare="split"` and `"side"` use BeforeAfter, whose divider is a slider with its own keyboard and name.
+- The "Original" / "Edited" badges are decoration (`aria-hidden`); with `motion` off or reduced motion the crossfades are
+  instant.

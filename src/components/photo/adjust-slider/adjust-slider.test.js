@@ -97,7 +97,7 @@ test("AdjustSlider: locked, gradients, parts off, own texts, own format, not cen
     h(AdjustSlider, { label: "Vignette", value: 20, min: 0, max: 100, parts: false }),
   ]);
   const [a, b, c] = el.querySelectorAll(".m-adj");
-  assert.ok(a.classList.contains("m-adj-g-temperature") && a.classList.contains("has-gradient"));
+  assert.ok(a.classList.contains("m-adj-g-temperature") && a.classList.contains("is-gradient"));
   const ai = a.querySelector("input");
   assert.equal(ai.disabled, true);
   key(ai, "keydown", "Delete");

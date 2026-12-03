@@ -152,7 +152,7 @@ export function AdjustSlider(props: AdjustSliderProps): unknown {
     : null;
 
   return h("div", {
-    class: () => cx("m-adj", centered() && "is-centered", grad() && "has-gradient", typeof grad() === "string" && `m-adj-g-${grad()}`, dragging() && "is-dragging", changed() && "is-changed", ro() && "is-locked", quiet() && "is-still", val(props.class)),
+    class: () => cx("m-adj", centered() && "is-centered", grad() && "is-gradient", typeof grad() === "string" && `m-adj-g-${grad()}`, dragging() && "is-dragging", changed() && "is-changed", ro() && "is-locked", quiet() && "is-still", val(props.class)),
     "data-m-adj": "",
     onPointerDown: (e: PointerEvent) => { if ((e.target as Element).closest?.(".m-slider-rail")) { keyed = false; dragging.set(true); } },
     onPointerUp: () => { dragging.set(false); commit(); },

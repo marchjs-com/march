@@ -67,7 +67,7 @@ test("ToolRail: horizontal, labels shown, size, own name, shortcuts off, no indi
   const v = signal(null), tools = signal(TOOLS.slice(0, 2));
   const { el, dispose } = mount(() => h(ToolRail, { tools: () => tools(), "bind:value": v, orientation: "horizontal", labelMode: "show", size: "lg", label: "Editor", labels: { rail: "Ignored" }, shortcuts: false, indicator: false, class: "mine" }));
   const rail = el.querySelector(".m-rail");
-  assert.ok(rail.classList.contains("m-rail-h") && rail.classList.contains("m-rail-lg") && rail.classList.contains("m-rail-labels-show") && rail.classList.contains("mine") && rail.classList.contains("no-ind"));
+  assert.ok(rail.classList.contains("m-rail-h") && rail.classList.contains("m-rail-lg") && rail.classList.contains("m-rail-labels-show") && rail.classList.contains("mine") && rail.classList.contains("is-plain"));
   assert.equal(rail.getAttribute("aria-orientation"), "horizontal");
   assert.equal(rail.getAttribute("aria-label"), "Editor");
   assert.equal(rail.querySelector(".m-rail-ind"), null);

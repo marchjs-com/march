@@ -130,8 +130,8 @@ export function solveHomography(from: readonly Pt[], to: readonly Pt[]): number[
       if (k) for (let j = c; j < 9; j++) A[r]![j] = A[r]![j]! - k * A[c]![j]!;
     }
   }
-  const hm = A.map((row, i) => row[8]! / row[i]!);
-  return [...hm, 1];
+  const hNorm = A.map((row, i) => row[8]! / row[i]!);
+  return [...hNorm, 1];
 }
 
 /** Turn a raster by quarter turns clockwise (exact: pixels move, nothing is resampled). */

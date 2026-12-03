@@ -18,6 +18,7 @@ import { exposure } from "./ops/exposure.ts";
 import { highlights } from "./ops/highlights.ts";
 import { shadows } from "./ops/shadows.ts";
 import { blacks } from "./ops/blacks.ts";
+import { clamp } from "../core/util.ts";
 
 /** Op values of any params type as the engine's list type. */
 const list = (...ops: ImageOp<object>[]): ImageOp[] => ops as ImageOp[];
@@ -50,7 +51,7 @@ export const LOOKS: Look[] = [
 /** A copy of an op (its implementation attached) with a mix. */
 function withMix(op: ImageOp, mix: number): ImageOp {
   const def = defOf(op), copy: ImageOp = def ? opOf(def, op.params) : { type: op.type, params: { ...op.params } };
-  const m = Math.max(0, Math.min(1, mix)) * (op.mix ?? 1);
+  const m = clamp(mix, 0, 1) * (op.mix ?? 1);
   if (m < 1) copy.mix = m;
   return copy;
 }
