@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installDom } from "../../../testing/dom.ts";
 const { document } = installDom({ url: "http://localhost/" });
+// the expected texts are Turkish: pin the language (a machine in another language would show English)
+const { locale: testLocale } = await import("../../../core/i18n.ts");
+testLocale.set("tr");
 const { h, render } = await import("../../../index.ts");
 const { mediaPlayer } = await import("../../../av/index.ts");
 const { manualClock, step } = await import("../../../motion/engine/clock.ts");

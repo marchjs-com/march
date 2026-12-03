@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "../../../testing/dom.ts";
 const { document } = installDom({ url: "http://localhost/" });
+// the expected texts are Turkish: pin the language (a machine in another language would show English)
+const { locale: testLocale } = await import("../../../core/i18n.ts");
+testLocale.set("tr");
 const { h, render, signal } = await import("../../../index.ts");
 const { FollowChip, scrollFollower } = await import("./index.ts");
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
