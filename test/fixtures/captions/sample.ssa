@@ -1,0 +1,12 @@
+[Script Info]
+Title: Eski Biçim
+ScriptType: v4.00
+
+[V4 Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding
+Style: Default,Tahoma,24,16777215,65535,0,0,0,-1,1,2,0,6,30,30,10,0,162
+
+[Events]
+Format: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: Marked=0,0:00:02.00,0:00:04.00,Default,,0000,0000,0000,,Eski usul altyazı, virgüllü metin.
+Dialogue: Marked=0,0:00:05.00,0:00:07.25,Default,,0000,0000,0000,,İkinci satır\Nalt satırda

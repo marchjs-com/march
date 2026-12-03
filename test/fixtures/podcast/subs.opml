@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+  <head><title>Aboneliklerim</title></head>
+  <body>
+    <outline text="Şehir">
+      <outline type="rss" text="Kıyıdaki Sesler" xmlUrl="https://shore.example.test/feed.xml" htmlUrl="https://shore.example.test/"/>
+    </outline>
+    <outline type="rss" text="Night Shift Notes" title="Night Shift Notes" xmlUrl="https://night.example.test/atom.xml"/>
+  </body>
+</opml>

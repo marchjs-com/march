@@ -1,0 +1,19 @@
+/* March — CaptionSettings. Imported by its component module; tokens.css provides the variables. The preview draws a
+   caption with the same classes and --m-cap-* variables as CaptionOverlay (styled here too, so it stands alone). */
+.m-capset { display: grid; gap: .9rem; min-inline-size: 0; }
+.m-capset-preview { border-radius: var(--m-radius-3, 12px); overflow: hidden; aspect-ratio: 16 / 7; position: relative;
+  /* a stand-in video frame (a fixed dusk scene): captions are previewed over a picture, the same in every theme */
+  background: radial-gradient(120% 90% at 20% 15%, hsl(35 87% 72%) 0%, transparent 55%), radial-gradient(90% 80% at 85% 30%, hsl(228 100% 71%) 0%, transparent 60%),
+  linear-gradient(180deg, hsl(225 35% 25%) 0%, hsl(220 47% 15%) 60%, hsl(219 51% 9%) 100%); container-type: inline-size; }
+.m-capset-stage { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 6%; text-align: center;
+  --m-cap-base: clamp(13px, 4.6cqi, 30px); }
+.m-capset-stage.is-top { align-items: flex-start; }
+.m-capset-controls { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.m-capset-swatches { display: flex; flex-wrap: wrap; gap: .4rem; }
+.m-capset-aa { font-size: 1.25rem; font-weight: 600; line-height: 1; }
+/* the edge swatch shows the outline over a small picture, like the preview frame */
+.m-capset-aa.is-edge { color: var(--m-on-scrim); background: linear-gradient(135deg, hsl(220 21% 45%), hsl(226 31% 24%)); padding: .2em .35em; border-radius: var(--m-radius-1, 6px); }
+.m-capset-reset { justify-self: start; }
+.m-capset-stage .m-cap-cue { font-family: var(--m-cap-font, var(--m-font, system-ui, sans-serif)); font-size: var(--m-cap-size, var(--m-cap-base, 20px)); line-height: 1.45;
+  color: var(--m-cap-color, var(--m-on-scrim)); text-shadow: var(--m-cap-edge, none); font-weight: 500; }
+.m-capset-stage .m-cap-box { background: var(--m-cap-bg, color-mix(in srgb, var(--m-scrim) 75%, transparent)); padding: .06em .38em; border-radius: .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

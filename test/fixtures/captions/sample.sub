@@ -1,0 +1,5 @@
+{1}{1}25
+{25}{75}Merhaba!|Nasılsın?
+{100}{150}{y:i}Eğik satır|düz satır
+{175}{250}{Y:b}{c:$0000FF}Kalın ve kırmızı
+{300}{350}Son

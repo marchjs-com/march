@@ -1,0 +1,20 @@
+{
+  "lyrics": {
+    "syncType": "SYLLABLE_SYNCED",
+    "lines": [
+      { "startTimeMs": "500", "words": "Twinkle twinkle", "endTimeMs": "2500",
+        "syllables": [
+          { "startTimeMs": "500", "endTimeMs": "800", "charIndex": 0, "numChars": 4 },
+          { "startTimeMs": "800", "endTimeMs": "1300", "charIndex": 4, "numChars": 4 },
+          { "startTimeMs": "1400", "endTimeMs": "1800", "charIndex": 8, "numChars": 4 },
+          { "startTimeMs": "1800", "endTimeMs": "2400", "charIndex": 12, "numChars": 3 }
+        ] },
+      { "startTimeMs": "2600", "words": "little star", "endTimeMs": "4000",
+        "syllables": [
+          { "startTimeMs": "2600", "text": "lit" },
+          { "startTimeMs": "2900", "text": "tle " },
+          { "startTimeMs": "3200", "endTimeMs": "3900", "text": "star" }
+        ] }
+    ]
+  }
+}

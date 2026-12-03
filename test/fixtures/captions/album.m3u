@@ -1,0 +1,12 @@
+#EXTM3U
+#PLAYLIST:Yaz Akşamı
+#EXTALB:Kıyı Şarkıları
+#EXTART:Deniz Yıldızı
+#EXTINF:215,Ayşe Kara - Martılar Döner
+#EXTIMG:covers/martilar.jpg
+01 martilar.mp3
+#EXTINF:187 tvg-id="k2" group-title="Akustik, Gece",Liman Işıkları
+#EXTGRP:Gece
+02 liman.mp3
+#EXTINF:-1,Canlı Yayın
+http://radyo.example/akis

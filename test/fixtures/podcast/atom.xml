@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>Night Shift Notes</title>
+  <subtitle>Short notes recorded after midnight.</subtitle>
+  <link rel="alternate" href="https://night.example.test/"/>
+  <link rel="self" href="https://night.example.test/atom.xml"/>
+  <logo>/logo.png</logo>
+  <author><name>Ada Night</name></author>
+  <entry>
+    <id>urn:night:1</id>
+    <title>The Quiet Hour</title>
+    <updated>2026-11-20T23:00:00Z</updated>
+    <summary>Why 3 a.m. sounds different.</summary>
+    <content type="html">&lt;p&gt;At 0:45 the fridge hums.&lt;/p&gt;</content>
+    <link rel="enclosure" href="/night/1.m4a" type="audio/mp4" length="5555"/>
+    <link rel="alternate" href="/night/1"/>
+  </entry>
+</feed>

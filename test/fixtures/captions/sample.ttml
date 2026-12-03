@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" xmlns:tts="http://www.w3.org/ns/ttml#styling" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xml:lang="tr" ttp:tickRate="10000000" ttp:frameRate="25">
+  <head>
+    <metadata>
+      <ttm:title>Kısa Bir Konuşma</ttm:title>
+      <ttm:agent xml:id="ali" type="person"><ttm:name>Ali</ttm:name></ttm:agent>
+    </metadata>
+    <styling>
+      <style xml:id="base" tts:fontFamily="sansSerif" tts:color="#ffffff"/>
+      <style xml:id="vurgu" style="base" tts:fontStyle="italic" tts:color="#ffff00ff"/>
+    </styling>
+    <layout>
+      <region xml:id="ust" tts:origin="10% 5%" tts:extent="80% 15%" tts:textAlign="center"/>
+    </layout>
+  </head>
+  <body>
+    <div begin="1s">
+      <p begin="00:00:00.000" end="00:00:02.500" ttm:agent="ali">Merhaba,
+        <br/>nasılsınız?</p>
+      <p begin="30000000t" end="00:00:05:12" style="vurgu">Bu satır eğik ve sarı.</p>
+      <p begin="5s" dur="2s" region="ust">Üstte <span tts:fontWeight="bold">kalın</span> bir söz &amp; işaret.</p>
+      <p begin="8s" end="10s"><span begin="0s" end="0.5s">Bir</span> <span begin="0.5s" end="1.2s">iki</span> <span begin="1.2s" end="2s">üç</span></p>
+    </div>
+  </body>
+</tt>

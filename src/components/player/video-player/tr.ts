@@ -1,0 +1,26 @@
+// Turkish texts of VideoPlayer. English source → Turkish.
+const tr: Record<string, string> = {
+  "Video player": "Video oynatıcı",
+  "Player controls": "Oynatıcı denetimleri",
+  "Back {0} s": "{0} sn geri",
+  "Forward {0} s": "{0} sn ileri",
+  "−{0} s": "−{0} sn",
+  "+{0} s": "+{0} sn",
+  "Captions": "Altyazılar",
+  "Off": "Kapalı",
+  "Caption style": "Altyazı görünümü",
+  "Settings": "Ayarlar",
+  "Quality": "Kalite",
+  "Audio": "Ses",
+  "Loop": "Döngü",
+  "Picture in picture": "Resim içinde resim",
+  "Full screen": "Tam ekran",
+  "Exit full screen": "Tam ekrandan çık",
+  "Close": "Kapat",
+  "Loading": "Yükleniyor",
+  "Media": "Ortam",
+  "This stream needs native HLS support": "Bu yayın için tarayıcının yerleşik HLS desteği gerekiyor",
+  "This stream needs native DASH support": "Bu yayın için tarayıcının yerleşik DASH desteği gerekiyor",
+  "Watch on {0}": "{0} üzerinde izle",
+};
+export default tr;

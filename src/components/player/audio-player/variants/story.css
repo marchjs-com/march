@@ -1,0 +1,12 @@
+/* AudioPlayer "story": a 9:16 frame filled by the cover, segments on top, title at the bottom, controls under it. */
+.m-ap-story { background: #0b0c0f; color: #fff; border: 0; overflow: hidden; inline-size: min(100%, 22rem); --m-ap-fg: #fff; --m-ap-muted: rgb(255 255 255 / .72); }
+.m-ap-story .m-ap-body { padding: 0; gap: 0; }
+.m-ap-story-frame { position: relative; aspect-ratio: 9 / 14; overflow: hidden; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.m-ap-story-shade { position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .45), transparent 22%, transparent 58%, rgb(0 0 0 / .7)); pointer-events: none; }
+.m-ap-story-bar { position: absolute; inset-inline: var(--m-space-3); inset-block-start: var(--m-space-3); }
+.m-ap-story-meta { position: absolute; inset-inline: var(--m-space-4); inset-block-end: var(--m-space-4); }
+.m-ap-story-meta .m-ap-title { font-size: var(--m-text-xl); color: #fff; }
+.m-ap-story-meta .m-ap-artist { color: rgb(255 255 255 / .8); }
+.m-ap-story .m-ap-transport { padding: var(--m-space-3); }
+.m-ap-story .m-ap-tools { padding-block-end: var(--m-space-3); }
+.m-ap-story { --m-text: var(--m-ap-fg); --m-muted: var(--m-ap-muted); --m-border: rgb(255 255 255 / .2); --m-border-subtle: rgb(255 255 255 / .12); --m-surface-2: rgb(255 255 255 / .12); }

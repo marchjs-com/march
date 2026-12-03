@@ -36,9 +36,14 @@ export async function checkComponent(root, folder, { runTests = true } = {}) {
     add("meta: category matches the folder", meta.category === category, `meta.category "${meta.category}", folder ${category}/`);
     add("meta: composedOf is a list", Array.isArray(meta.composedOf));
     if (category === "composite") add("meta: a composite names its parts (composedOf)", (meta.composedOf ?? []).length > 0);
-    // the component's own modules count too (tabs or panels split out of index.ts and loaded lazily); not meta
-    const own = files.filter((f) => /\.tsx?$/.test(f) && !/^(meta|tr)\.tsx?$/.test(f)).map(read).join("\n");
-    for (const c of meta.composedOf ?? []) add(`composedOf ${c} is used (not copied)`, new RegExp(`\\b${c}\\b`).test(own), "named in meta but not imported / used in the component's modules");
+    // the component's own modules count too (tabs or panels split out of index.ts and loaded lazily, and the modules in
+    // its own subfolders such as variants/); not meta
+    const mods = (sub) => readdirSync(join(dir, sub), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? mods(join(sub, e.name))
+      : /\.tsx?$/.test(e.name) && !(sub === "" && /^(meta|tr)\.tsx?$/.test(e.name)) ? [join(sub, e.name)] : []));
+    const own = mods("").map(read).join("\n");
+    // used by name (<Toast>, h(Toast)) or through the component's own module (a value import of its folder: toast() is Toast)
+    const usesModule = (c) => new RegExp(`(^import (?!type\\b)[^\\n]*|\\bimport\\()["'][^"']*/${c.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}/index\\.ts["']`, "m").test(own);
+    for (const c of meta.composedOf ?? []) add(`composedOf ${c} is used (not copied)`, new RegExp(`\\b${c}\\b`).test(own) || usesModule(c), "named in meta but not imported / used in the component's modules");
   }
   // security and CSP
   add("no innerHTML / outerHTML / insertAdjacentHTML", !/\b(innerHTML|outerHTML|insertAdjacentHTML)\b/.test(code));

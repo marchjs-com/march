@@ -1,0 +1,7 @@
+/* March — SpeakerLabel. Imported by its component module; tokens.css provides the variables. Sizes in em: it takes the
+   size of the text it sits in (a caption, a transcript header). */
+.m-spk { font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.m-spk-chip { display: inline-block; padding: 0 .45em; border-radius: .4em; font-size: .78em; line-height: 1.55; vertical-align: .08em;
+  color: var(--m-spk-on, var(--m-on-cat-1)); background: var(--m-spk, var(--m-cat-1)); text-shadow: none; }
+.m-spk-text { color: var(--m-spk-text, var(--m-text)); font-weight: 650; }
+.m-spk-label { color: inherit; }

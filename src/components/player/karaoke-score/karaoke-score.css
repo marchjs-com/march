@@ -1,0 +1,84 @@
+/* March — KaraokeScore. Imported by its component module; tokens.css provides the variables. No @keyframes: the lane is
+   a canvas drawn on the motion engine, pops run through play(); state changes ease with the --m-dur tokens.
+   The lane reads its colours from the --m-ks-* properties below (plain colours: the canvas paints them as given). */
+.m-ks {
+  --m-ks-bar: var(--m-muted);
+  --m-ks-hit: var(--m-success);
+  --m-ks-miss: var(--m-danger);
+  --m-ks-voice: var(--m-primary);
+  --m-ks-head: var(--m-primary);
+  --m-ks-grid: var(--m-text);
+  --m-ks-text: var(--m-muted);
+  --m-ks-lane-h: 11rem;
+  position: relative; display: flex; flex-direction: column; gap: var(--m-space-3, .75rem); min-width: 0; color: var(--m-text);
+}
+.m-ks-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3, .75rem); min-height: 2.5rem; }
+
+/* the score: a label over the rolling number */
+.m-ks-score { display: flex; flex-direction: column; line-height: 1; }
+.m-ks-score-label { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--m-muted); }
+.m-ks-score-value { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* the streak flame: hidden under 2, hotter at 3 / 8 / 15 in a row */
+.m-ks-streak {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem .25rem .45rem; border-radius: 999px;
+  font-weight: 800; font-variant-numeric: tabular-nums; color: var(--m-warn-text);
+  background: color-mix(in srgb, var(--m-warn) 14%, transparent);
+  opacity: 0; scale: .8; transition: opacity var(--m-dur) var(--m-ease), scale var(--m-dur) var(--m-ease);
+}
+.m-ks-streak.is-on { opacity: 1; scale: 1; }
+.m-ks-flame { width: 1.15em; height: 1.15em; fill: var(--m-warn); stroke: none; transition: filter var(--m-dur) var(--m-ease); }
+.m-ks-streak[data-level="2"] { color: var(--m-danger-text); background: color-mix(in srgb, var(--m-danger) 15%, transparent); }
+.m-ks-streak[data-level="2"] .m-ks-flame { fill: var(--m-danger); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m-danger) 60%, transparent)); }
+.m-ks-streak[data-level="3"] { color: var(--m-on-primary-fill); background: linear-gradient(90deg, var(--m-danger), var(--m-warn)); }
+.m-ks-streak[data-level="3"] .m-ks-flame { fill: currentColor; filter: drop-shadow(0 0 6px var(--m-warn)); }
+
+/* the microphone: button, a live dot, an error */
+.m-ks-mic { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-inline-start: auto; }
+.m-ks-live { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--m-muted); }
+.m-ks-live-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--m-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-danger) 25%, transparent); }
+.m-ks-error { font-size: .8rem; color: var(--m-danger-text, var(--m-danger)); }
+
+/* the lane */
+.m-ks-lane {
+  position: relative; height: var(--m-ks-lane-h); border-radius: var(--m-radius-lg, 14px); overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 22% 50%, color-mix(in srgb, var(--m-primary) 10%, transparent), transparent 70%),
+    color-mix(in srgb, var(--m-text) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-text) 8%, transparent);
+}
+.m-ks-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.m-ks.is-listening .m-ks-lane { border-color: color-mix(in srgb, var(--m-primary) 35%, transparent); }
+
+/* the line rating, over the lane */
+.m-ks-rating {
+  position: absolute; inset-block-start: .6rem; inset-inline-start: 50%; transform: translate(-50%, 0%);
+  display: inline-flex; align-items: baseline; gap: .45rem; padding: .3rem .8rem; border-radius: 999px; pointer-events: none;
+  font-weight: 800; font-size: 1.05rem; white-space: nowrap; color: var(--m-on-primary-fill); background: var(--m-primary);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--m-primary) 40%, transparent);
+}
+[dir="rtl"] .m-ks-rating, .m-ks[dir="rtl"] .m-ks-rating { transform: translate(50%, 0%); }
+.m-ks-rating-score { font-size: .8em; opacity: .8; font-variant-numeric: tabular-nums; }
+.m-ks-rating[data-tone="perfect"] { background: linear-gradient(90deg, var(--m-success), var(--m-primary)); }
+.m-ks-rating[data-tone="great"] { background: var(--m-success); box-shadow: 0 6px 22px color-mix(in srgb, var(--m-success) 40%, transparent); }
+.m-ks-rating[data-tone="ok"] { background: var(--m-warn); }
+.m-ks-rating[data-tone="miss"] { background: color-mix(in srgb, var(--m-text) 55%, transparent); box-shadow: none; }
+
+/* lyrics under the lane */
+.m-ks-lyrics { --m-lv-font: clamp(1.1rem, .9rem + 1vw, 1.6rem); }
+
+/* the summary */
+.m-ks-summary { width: 100%; }
+.m-ks-final { display: flex; align-items: baseline; gap: .6rem; margin-block-end: .75rem; }
+.m-ks-final-n { font-size: 3rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.m-ks-final-label { font-size: 1.15rem; font-weight: 800; color: var(--m-primary-text, var(--m-primary)); }
+.m-ks-final[data-tone="perfect"] .m-ks-final-label, .m-ks-final[data-tone="great"] .m-ks-final-label { color: var(--m-success-text, var(--m-success)); }
+.m-ks-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.m-ks-stat { display: flex; flex-direction: column; gap: .15rem; }
+.m-ks-stat-value { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.m-ks-stat-label { font-size: .75rem; color: var(--m-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-ks-streak, .m-ks-flame { transition: none; }
+}
+.m-ks-still .m-ks-streak, .m-ks-still .m-ks-flame { transition: none; }

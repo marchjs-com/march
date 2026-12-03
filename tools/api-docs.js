@@ -34,6 +34,8 @@ export const MD_PENDING = new Set([
   "march/editors", "march/editors/form", "march/editors/types",
   // the page designer: its pages come next
   "march/designer", "march/designer/core",
+  // the player family's engine, captions and audio manager: their pages come next
+  "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast", "march/av/sync", "march/captions", "march/captions/ass", "march/captions/cue-sheet", "march/captions/lrc", "march/captions/lyrics-json", "march/captions/microdvd", "march/captions/playlist", "march/captions/sami", "march/captions/sbv", "march/captions/scc", "march/captions/srt", "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
   // the photo family and its image engine: their pages come next
   "march/photo", "march/image", "march/image/looks", "march/image/samples", "march/image/ops",
 ]);

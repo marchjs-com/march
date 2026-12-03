@@ -1,0 +1,6 @@
+{ "version": "1.2.0", "chapters": [
+  { "startTime": 0, "title": "Giriş" },
+  { "startTime": 120.5, "endTime": 600, "title": "İskele", "img": "pier.jpg", "url": "https://example.test/pier" },
+  { "startTime": 300, "title": "", "img": "gull.jpg", "toc": false },
+  { "startTime": 754, "title": "Düdük" }
+] }

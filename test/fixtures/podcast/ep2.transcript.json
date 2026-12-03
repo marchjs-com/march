@@ -1,0 +1,4 @@
+{ "version": "1.0.0", "segments": [
+  { "speaker": "Deniz", "startTime": 0.5, "endTime": 2.25, "body": "Hoş geldiniz." },
+  { "speaker": "Ece", "startTime": 2.5, "endTime": 4, "body": "İskeleye gidiyoruz." }
+] }

@@ -1,0 +1,15 @@
+1
+00:00:01,000 --> 00:00:03,500
+Günaydın, İstanbul!
+<i>Şehir yeni uyanıyor.</i>
+
+2
+00:00:04,000 --> 00:00:06,000
+{\an8}<font color="#ffcc00">Çay</font> hazır mı?
+
+3
+00:00:06.500 --> 00:00:08.000
+[kapı gıcırdar]
+4
+00:00:08,500 --> 00:00:10,000
+<b>Haydi</b> başlayalım.

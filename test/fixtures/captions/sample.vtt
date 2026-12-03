@@ -1,0 +1,22 @@
+WEBVTT Örnek
+Kind: captions
+Language: tr
+
+STYLE
+::cue(.sari) { color: #ffd700; font-weight: bold }
+::cue { background-color: rgba(0,0,0,0.6) }
+
+REGION
+id:ust width:40% lines:3 regionanchor:0%,100% viewportanchor:10%,90% scroll:up
+
+NOTE Bu bir not, okunmaz.
+
+giris
+00:00:01.000 --> 00:00:03.000 line:10% position:50% size:80% align:middle
+<v Ayşe>Merhaba, nasılsın?</v>
+
+00:03.200 --> 00:05.000 region:ust
+<c.sari>Sarı</c> &amp; <i>eğik</i> <ruby>漢<rt>kan</rt></ruby>
+
+00:00:05.000 --> 00:00:07.000
+Bir <00:00:05.500>iki <00:00:06.000>üç

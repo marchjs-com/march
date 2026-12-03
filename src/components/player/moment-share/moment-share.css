@@ -1,0 +1,15 @@
+/* March — MomentShare. Imported by its component module; tokens.css provides the variables. */
+.m-moment-pop { min-inline-size: min(20rem, 92vw); }
+.m-moment-panel { display: grid; gap: .75rem; }
+.m-moment.is-inline { display: block; max-inline-size: 24rem; padding: 1rem; border: 1px solid var(--m-border); border-radius: var(--m-radius-lg, .75rem); background: var(--m-surface); }
+.m-moment-head { display: flex; align-items: center; gap: .875rem; flex-wrap: wrap; }
+.m-moment-clock { display: inline-block; min-inline-size: 4.5ch; padding: .25rem .625rem; border-radius: var(--m-radius-md, .5rem);
+  font-size: 1.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
+  color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent);
+  transition: opacity var(--m-dur-fast), background-color var(--m-dur-fast); }
+.m-moment-head.is-off .m-moment-clock { opacity: .45; background: var(--m-surface-2, transparent); }
+.m-moment-time { max-inline-size: 8rem; font-variant-numeric: tabular-nums; }
+.m-moment-link { display: flex; align-items: center; gap: .375rem; }
+.m-moment-link .m-moment-url { flex: 1; min-inline-size: 0; }
+.m-moment-url input { font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-moment-qr { display: flex; justify-content: center; }

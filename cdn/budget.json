@@ -480,6 +480,86 @@
   "march/ui": {
    "limit": 528384,
    "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
+  },
+  "march/components/forms/knob": {
+   "limit": 26624,
+   "why": "Rotary control (role slider): drag up or around, wheel, keys, double click resets; bipolar arc from the centre, ticks, a cap that glides on the motion engine: its weight is its job (measured 25.0 KB, 3 Dec 2026)"
+  },
+  "march/components/player/audio-player": {
+   "limit": 119808,
+   "why": "Audio player in twelve looks: its weight is its job (measured 116.0 KB, 3 Dec 2026)"
+  },
+  "march/components/player/caption-editor": {
+   "limit": 125952,
+   "why": "A lyrics / caption editor: its weight is its job (measured 121.2 KB, 3 Dec 2026)"
+  },
+  "march/components/player/caption-overlay": {
+   "limit": 55296,
+   "why": "Captions over a video or anywhere: its weight is its job (measured 52.5 KB, 3 Dec 2026)"
+  },
+  "march/components/player/caption-settings": {
+   "limit": 40960,
+   "why": "The viewer's caption look (font, size, text and box color, box opacity, edge, position) with a live preview: its weight is its job (measured 38.5 KB, 3 Dec 2026)"
+  },
+  "march/components/player/follow-chip": {
+   "limit": 28672,
+   "why": "The \"back to now\" chip of a view that follows a playing time (lyrics, a transcript): its weight is its job (measured 26.5 KB, 3 Dec 2026)"
+  },
+  "march/components/player/jog-wheel": {
+   "limit": 28672,
+   "why": "DJ-style scrub wheel (role slider over the time): drag around to scrub, a flick coasts on the motion engine, detent ticks, spins with playback like a record; seeks a MediaPlayer: its weight is its job (measured 26.5 KB, 3 Dec 2026)"
+  },
+  "march/components/player/karaoke-score": {
+   "limit": 64512,
+   "why": "Sing-along scoring: its weight is its job (measured 61.5 KB, 3 Dec 2026)"
+  },
+  "march/components/player/listen-together": {
+   "limit": 54272,
+   "why": "Listen in sync with others (march/av/sync): its weight is its job (measured 51.8 KB, 3 Dec 2026)"
+  },
+  "march/components/player/lyrics-view": {
+   "limit": 47104,
+   "why": "Synced lyrics: its weight is its job (measured 44.9 KB, 3 Dec 2026)"
+  },
+  "march/components/player/moment-share": {
+   "limit": 41984,
+   "why": "Share \"this moment\" of a track or video: its weight is its job (measured 39.9 KB, 3 Dec 2026)"
+  },
+  "march/components/player/play-button": {
+   "limit": 33792,
+   "why": "Play / pause button of a player: its weight is its job (measured 31.3 KB, 3 Dec 2026)"
+  },
+  "march/components/player/playlist": {
+   "limit": 75776,
+   "why": "The queue of a music or podcast player: its weight is its job (measured 72.9 KB, 3 Dec 2026)"
+  },
+  "march/components/player/podcast-app": {
+   "limit": 171008,
+   "why": "A whole podcast app over your feeds (RSS / Atom / Podcasting 2.0 through march/av/podcast): its weight is its job (measured 165.8 KB, 3 Dec 2026)"
+  },
+  "march/components/player/speed-control": {
+   "limit": 35840,
+   "why": "Playback speed 0.25×–4×: presets (ChoicePicker), fine −/+ and slider steps, preserve pitch and smart speed toggles; inline or a compact \"1.25×\" button with a popover; keys < >; drives a MediaPlayer: its weight is its job (measured 33.1 KB, 3 Dec 2026)"
+  },
+  "march/components/player/timed-comments": {
+   "limit": 43008,
+   "why": "Comments pinned to moments of a track above its waveform: its weight is its job (measured 40.8 KB, 3 Dec 2026)"
+  },
+  "march/components/player/transcript-view": {
+   "limit": 63488,
+   "why": "The whole transcript of a recording: its weight is its job (measured 60.6 KB, 3 Dec 2026)"
+  },
+  "march/components/player/video-player": {
+   "limit": 120832,
+   "why": "A video with the March controls: its weight is its job (measured 116.8 KB, 3 Dec 2026)"
+  },
+  "march/components/player/volume-control": {
+   "limit": 38912,
+   "why": "Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer: its weight is its job (measured 36.3 KB, 3 Dec 2026)"
+  },
+  "march/player": {
+   "limit": 266240,
+   "why": "the player category barrel: every player part in one entry (pages use the per-component entries) (measured 258.1 KB, 3 Dec 2026)"
   }
  }
 }

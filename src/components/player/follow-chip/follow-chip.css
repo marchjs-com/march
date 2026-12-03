@@ -1,0 +1,7 @@
+/* March — FollowChip. Imported by its component module; tokens.css provides the variables. */
+.m-follow-chip { display: flex; justify-content: center; pointer-events: none; }
+.m-follow-chip:empty { display: none; }
+.m-follow-chip.is-bottom, .m-follow-chip.is-top { position: absolute; inset-inline: 0; z-index: 2; }
+.m-follow-chip.is-bottom { inset-block-end: .75rem; }
+.m-follow-chip.is-top { inset-block-start: .75rem; }
+.m-follow-chip > * { pointer-events: auto; box-shadow: var(--m-shadow-2); }

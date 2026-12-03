@@ -1,0 +1,20 @@
+[Script Info]
+; Our own sample for March tests
+Title: Deniz Kenarı
+ScriptType: v4.00+
+PlayResX: 640
+PlayResY: 360
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,10,10,10,1
+Style: Şarkı,Georgia,30,&H0000FFFF,&H000000FF,&H00402010,&H80000000,-1,0,0,0,100,100,0,0,1,2,0,8,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Comment: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,bu satır bir not, gösterilmez
+Dialogue: 0,0:00:01.00,0:00:03.50,Default,Ayşe,0,0,0,,Merhaba, deniz!\NBugün dalgalar sakin.
+Dialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,{\i1}Rüzgâr{\i0} hafif, {\b1}{\c&H0000FF&}güneş{\r} sıcak.
+Dialogue: 1,0:00:06.50,0:00:09.00,Şarkı,Koro,0,0,0,,{\k50}Dal{\k30}ga{\k40}lar {\k60}şar{\k20}kı {\k50}söy{\k50}ler
+Dialogue: 0,0:00:09.50,0:00:11.00,Default,,0,0,0,,{\an8\pos(320,36)}Üstte bir yazı\hve boşluk

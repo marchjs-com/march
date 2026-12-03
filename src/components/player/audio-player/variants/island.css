@@ -1,0 +1,16 @@
+/* AudioPlayer "island": a dark pill that springs open into a card (the morph is a transform on the engine). */
+.m-ap-island { background: transparent; border: 0; box-shadow: none; }
+.m-ap-island .m-ap-island-body { padding: 0; align-items: center; }
+.m-ap-pill { --m-ap-fg: #f5f6f8; --m-ap-muted: #a9afbb; color: var(--m-ap-fg); background: #0b0c0f; border-radius: 999px; transform-origin: 50% 0;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .06); inline-size: max-content; max-inline-size: 100%; }
+.m-ap-themed .m-ap-pill { background: color-mix(in oklab, var(--m-cover-bg, #0b0c0f) 40%, #000); }
+.m-ap-pill.is-open { border-radius: 1.75rem; inline-size: min(100%, 24rem); }
+.m-ap-pill-row { display: flex; align-items: center; gap: var(--m-space-2); padding: .3rem .35rem .3rem .4rem; }
+.m-ap-pill-title { inline-size: auto; max-inline-size: 11rem; padding-inline: var(--m-space-2); border-radius: 999px; color: inherit; }
+.m-ap-pill-text { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-ap-pill-card { display: flex; flex-direction: column; gap: var(--m-space-3); padding: var(--m-space-4); }
+.m-ap-pill .m-icon-btn, .m-ap-pill .m-play-ghost { color: var(--m-ap-fg); }
+.m-ap-pill .m-icon-btn:hover, .m-ap-pill .m-play-ghost:hover { background: rgb(255 255 255 / .1); color: var(--m-ap-fg); }
+.m-ap-pill .m-ap-title, .m-ap-pill .m-ap-artist { color: inherit; }
+.m-ap-pill .m-ap-artist, .m-ap-pill .m-ap-times { color: var(--m-ap-muted); }
+.m-ap-pill { --m-text: var(--m-ap-fg); --m-muted: var(--m-ap-muted); --m-border: rgb(255 255 255 / .18); --m-border-subtle: rgb(255 255 255 / .12); --m-surface-2: rgb(255 255 255 / .12); }

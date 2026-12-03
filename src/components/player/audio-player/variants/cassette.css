@@ -1,0 +1,20 @@
+/* AudioPlayer "cassette": an SVG shell (body, reels, tape, face plate with its window) and an HTML label on top. */
+.m-ap-tape-deck { position: relative; inline-size: min(100%, 22rem); margin-inline: auto; aspect-ratio: 320 / 200; }
+.m-ap-shell { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; filter: drop-shadow(0 16px 24px rgb(0 0 0 / .28)); }
+.m-ap-shell-body { fill: color-mix(in oklab, var(--m-ap-fg) 70%, var(--m-ap-bg)); }
+.m-ap-shell-face { fill: color-mix(in oklab, var(--m-ap-fg) 86%, var(--m-ap-bg)); }
+.m-ap-shell-window { fill: color-mix(in srgb, #fff 6%, transparent); stroke: color-mix(in oklab, var(--m-ap-bg) 40%, transparent); stroke-width: 1.5; }
+.m-ap-shell-bottom { fill: color-mix(in oklab, var(--m-ap-fg) 78%, var(--m-ap-bg)); }
+.m-ap-screw { fill: color-mix(in oklab, var(--m-ap-bg) 55%, var(--m-ap-fg)); }
+.m-ap-pack { fill: #3b2a22; stroke: #23170f; stroke-width: 1; }
+.m-ap-reel-spokes { transform-box: fill-box; transform-origin: center; }
+.m-ap-reel-hub { fill: color-mix(in oklab, var(--m-ap-bg) 90%, var(--m-ap-fg)); }
+.m-ap-reel-tooth { fill: color-mix(in oklab, var(--m-ap-fg) 60%, var(--m-ap-bg)); }
+.m-ap-reel-core { fill: color-mix(in oklab, var(--m-ap-fg) 80%, var(--m-ap-bg)); }
+.m-ap-tape { fill: none; stroke: #3b2a22; stroke-width: 1.4; }
+.m-ap-tape-label { position: absolute; inset-inline: 9%; inset-block-start: 7%; block-size: 17%; display: flex; align-items: center; gap: .5rem; padding-inline: .6rem;
+  border-radius: .35rem; background: linear-gradient(180deg, #fdf6e3 0 64%, var(--m-accent, #e85d3f) 64% 76%, #fdf6e3 76%); color: #2b2b2b; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.m-ap-tape-side { font-weight: var(--m-weight-bold); font-size: .8rem; flex: none; }
+.m-ap-tape-title { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; font-size: clamp(.7rem, 3.4vw, .95rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; transform: rotate(-1.5deg); }
+.m-ap-tape-artist { font-size: .62rem; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 35%; }

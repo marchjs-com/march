@@ -23,6 +23,7 @@ export const CATEGORIES = [
   { id: "navigation", title: "Navigation", desc: "Tabs, breadcrumbs, pagination, menus, bottom bars." },
   { id: "media", title: "Media", desc: "Images, video, carousels, media overlays." },
   { id: "photo", title: "Photo", desc: "Image editing: adjustment sliders, curves, histograms, crop, filters and editors (on march/image)." },
+  { id: "player", title: "Player", desc: "Audio and video players, media controls, captions, lyrics, playlists and listening together (on march/av and march/captions)." },
   { id: "motion", title: "Motion", desc: "Animated components on the motion engine." },
   { id: "social", title: "Social", desc: "Avatars, reactions, comments, feeds, presence." },
   { id: "composite", title: "Composite", desc: "Components built from other components (composedOf)." },

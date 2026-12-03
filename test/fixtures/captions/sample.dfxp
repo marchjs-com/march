@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tt xml:lang="en" xmlns="http://www.w3.org/2006/10/ttaf1" xmlns:tts="http://www.w3.org/2006/10/ttaf1#styling">
+<head><styling><style id="s1" tts:textAlign="center" tts:fontStyle="italic"/></styling></head>
+<body><div>
+<p begin="00:00:01.20" end="00:00:03.40" style="s1">A small boat<br />on a calm lake</p>
+<p begin="00:00:04.00" end="00:00:06.00">Twinkle, twinkle, little star</p>
+</div></body>
+</tt>

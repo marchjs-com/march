@@ -77,6 +77,7 @@ export * from "./typography/kbd/index.ts";
 export * from "./data/key-value/index.ts";
 export * from "./forms/key-value-editor/index.ts";
 export * from "./composite/keyframe-timeline/index.ts";
+export * from "./forms/knob/index.ts";
 export * from "./navigation/language-picker/index.ts";
 export * from "./layout/layout/index.ts";
 export * from "./data/level-meter/index.ts";

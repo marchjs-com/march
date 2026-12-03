@@ -1,0 +1,26 @@
+// Turkish texts of CaptionSettings. English source → Turkish.
+const tr: Record<string, string> = {
+  "Caption style": "Altyazı görünümü",
+  "Font": "Yazı tipi",
+  "Size": "Boyut",
+  "Text color": "Metin rengi",
+  "Box color": "Kutu rengi",
+  "Box opacity": "Kutu saydamlığı",
+  "Edge": "Kenar",
+  "Position": "Konum",
+  "Bottom": "Altta",
+  "Top": "Üstte",
+  "Reset": "Sıfırla",
+  "This is how captions will look.": "Altyazılar böyle görünecek.",
+  "Sans": "Düz",
+  "Serif": "Tırnaklı",
+  "Mono": "Eş aralıklı",
+  "Rounded": "Yuvarlak",
+  "Casual": "El yazısı",
+  "None": "Yok",
+  "Outline": "Çerçeve",
+  "Shadow": "Gölge",
+  "Raised": "Kabartma",
+  "Depressed": "Oyma",
+};
+export default tr;

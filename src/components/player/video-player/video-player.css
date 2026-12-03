@@ -1,0 +1,104 @@
+/* March — VideoPlayer. Imported by its component module; tokens.css provides the variables. Motion runs on the engine
+   (fades, ripples, pops); the CSS holds the end states and short state transitions. */
+.m-vp { --m-vp-bg: var(--m-scrim); --m-vp-bar: 3.5rem; --m-vp-radius: var(--m-radius-lg, .75rem);
+  position: relative; container-type: inline-size; inline-size: 100%; outline: none; -webkit-tap-highlight-color: transparent; }
+.m-vp-stage { position: relative; inline-size: 100%; overflow: hidden; isolation: isolate; border-radius: var(--m-vp-radius); background: var(--m-vp-bg); }
+.m-vp-video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; display: block; background: var(--m-vp-bg); }
+.m-vp.is-cover .m-vp-video { object-fit: cover; }
+
+/* full screen: the root (captions, overlays, panels come along) */
+.m-vp.is-fullscreen { inline-size: 100%; block-size: 100%; background: var(--m-vp-bg); display: grid; }
+.m-vp.is-fullscreen .m-vp-stage { aspect-ratio: auto !important; block-size: 100%; border-radius: 0; }
+
+/* captions rise above the bar while it shows */
+.m-vp .m-vp-captions { z-index: 1; transition: translate var(--m-dur) var(--m-ease); }
+.m-vp:not(.m-vp-idle) .m-vp-captions { translate: 0 calc(var(--m-vp-bar) * -1); }
+
+/* the gesture surface and the double-tap ripples */
+.m-vp-surface { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; cursor: pointer; }
+.m-vp-ripple { position: absolute; inset-block: 0; inline-size: 38%; z-index: 3; display: none; place-items: center; overflow: hidden; pointer-events: none; color: var(--m-on-scrim); }
+.m-vp-ripple.is-on { display: grid; }
+.m-vp-ripple.is-back { inset-inline-start: 0; border-start-end-radius: 50% 50%; border-end-end-radius: 50% 50%; }
+.m-vp-ripple.is-forward { inset-inline-end: 0; border-start-start-radius: 50% 50%; border-end-start-radius: 50% 50%; }
+.m-vp-ripple.is-on { background: color-mix(in srgb, var(--m-on-scrim) 10%, transparent); }
+.m-vp-ring { position: absolute; inline-size: 150%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--m-on-scrim) 35%, transparent); opacity: 0; }
+.m-vp-bubble { position: relative; display: grid; justify-items: center; gap: .25rem; font: 600 .875rem/1 var(--m-font, inherit); font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px color-mix(in srgb, var(--m-scrim) 70%, transparent); }
+.m-vp-bubble .m-svg { inline-size: 2rem; block-size: 2rem; }
+
+/* the overlay slot: above the picture, below the chrome; stays while idle */
+.m-vp-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.m-vp-overlay > * { pointer-events: auto; }
+.m-vp-hide-idle { transition: opacity var(--m-dur) var(--m-ease); }
+.m-vp-idle .m-vp-hide-idle { opacity: 0; pointer-events: none; }
+
+/* the middle: big play (paused, or touch with the chrome shown) */
+.m-vp-center { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; transition: opacity var(--m-dur) var(--m-ease), visibility var(--m-dur); }
+.m-vp-center > * { pointer-events: auto; }
+.m-vp.is-playing:not(.is-touch) .m-vp-center, .m-vp.is-playing.m-vp-idle .m-vp-center, .m-vp.is-waiting .m-vp-center, .m-vp.is-error .m-vp-center, .m-vp.is-end-screen .m-vp-center { opacity: 0; visibility: hidden; }
+
+/* status: spinner, pills, error */
+.m-vp-status { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
+.m-vp-status > * { grid-area: 1 / 1; }
+.m-vp-spinner { color: var(--m-on-scrim); --m-spinner-head: var(--m-on-scrim); }
+.m-vp-pill { display: none; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: var(--m-radius-full, 999px); color: var(--m-on-scrim);
+  background: color-mix(in srgb, var(--m-scrim) 55%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: 600 .875rem/1 var(--m-font, inherit); font-variant-numeric: tabular-nums; }
+.m-vp-pill.is-on { display: inline-flex; }
+.m-vp-pill .m-svg { inline-size: 1rem; block-size: 1rem; }
+.m-vp-fast { align-self: start; margin-block-start: 1rem; }
+.m-vp-scrub { flex-direction: column; gap: .25rem; padding: .6rem 1rem; }
+.m-vp-scrub strong { font-size: 1.5rem; }
+.m-vp-scrub span { opacity: .8; }
+.m-vp-error { max-inline-size: min(28rem, 90%); padding: .75rem 1rem; border-radius: var(--m-radius-md, .5rem); text-align: center; color: var(--m-on-scrim); background: color-mix(in srgb, var(--m-scrim) 70%, transparent); pointer-events: auto; }
+
+/* the end slot */
+.m-vp-end { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: color-mix(in srgb, var(--m-scrim) 55%, transparent); color: var(--m-on-scrim); }
+
+/* the chrome: scrim, top bar, control bar (light on the picture) */
+.m-vp-chrome { --m-text: var(--m-on-scrim); color: var(--m-on-scrim); transition: none; }
+.m-vp-idle .m-vp-chrome { opacity: 0; pointer-events: none; }
+.m-vp-idle, .m-vp-idle .m-vp-surface { cursor: none; }
+.m-vp-scrim { position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--m-scrim) 45%, transparent), transparent 22%, transparent 62%, color-mix(in srgb, var(--m-scrim) 68%, transparent)); }
+.m-vp-top { position: absolute; inset-inline: 0; inset-block-start: 0; z-index: 9; display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; }
+.m-vp-top:empty { display: none; }
+.m-vp-title { font: 600 1rem/1.3 var(--m-font, inherit); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 6px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-vp-barhost { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 9; }
+.m-vp-bar { display: grid; gap: 0; padding: 0 .5rem .375rem; }
+.m-vp-seek { padding-inline: .375rem; }
+.m-vp-row { display: flex; align-items: center; justify-content: space-between; gap: .25rem; min-block-size: 2.5rem; }
+.m-vp-group { display: flex; align-items: center; gap: .125rem; min-inline-size: 0; }
+.m-vp-time { margin-inline-start: .25rem; white-space: nowrap; }
+.m-vp-bar .m-vp-btn.m-icon-btn { color: var(--m-on-scrim); }
+.m-vp-bar .m-vp-btn.m-icon-btn:hover, .m-vp-bar .m-vp-btn.m-icon-btn[aria-expanded="true"], .m-vp-bar .m-vp-btn.is-pressed { background: color-mix(in srgb, var(--m-on-scrim) 16%, transparent); }
+.m-vp-bar .m-vp-play.m-play-ghost, .m-vp-bar .m-vp-play.m-play-ghost:hover { color: var(--m-on-scrim); }
+.m-vp-bar .m-vp-play.m-play-ghost:hover { background: color-mix(in srgb, var(--m-on-scrim) 16%, transparent); }
+.m-vp-cc.is-on::after { content: ""; position: absolute; inset-inline: 28%; inset-block-end: .2rem; block-size: 2px; border-radius: 2px; background: var(--m-accent, var(--m-primary)); }
+.m-vp-cc { position: relative; }
+.m-vp-chrome :focus-visible { outline: 2px solid var(--m-on-scrim); outline-offset: 2px; }
+.m-vp-bar .m-svg { inline-size: 1.25rem; block-size: 1.25rem; }
+@container (max-width: 420px) {
+  .m-vp-back, .m-vp-forward, .m-vp-speed { display: none; }
+  .m-vp-bar { padding-inline: .25rem; }
+}
+
+/* the caption style sheet and the panel slot: inside the root, so they stay in full screen */
+.m-vp-sheet { position: absolute; inset-inline-end: .75rem; inset-block-end: calc(var(--m-vp-bar) + .5rem); z-index: 10; inline-size: min(22rem, calc(100% - 1.5rem));
+  max-block-size: calc(100% - var(--m-vp-bar) - 1.5rem); overflow: auto; padding: .75rem; border-radius: var(--m-radius-3);
+  background: var(--m-surface); color: var(--m-text); box-shadow: var(--m-shadow-3); }
+.m-vp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block-end: .5rem; }
+.m-vp-panel { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 11; inline-size: min(22rem, 45%); overflow: auto;
+  background: color-mix(in srgb, var(--m-surface) 94%, transparent); color: var(--m-text); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-inline-start: 1px solid var(--m-border); }
+@container (max-width: 560px) {
+  .m-vp-panel { inset-inline: 0; inset-block-start: auto; inline-size: auto; block-size: 62%; border-inline-start: 0; border-block-start: 1px solid var(--m-border);
+    border-start-start-radius: var(--m-radius-3); border-start-end-radius: var(--m-radius-lg, .75rem); }
+}
+
+/* the safe embed (YouTube / Vimeo) and its link fallback */
+.m-vp-embed { position: absolute; inset: 0; display: grid; place-items: center; }
+.m-vp-embed > * { inline-size: 100%; block-size: 100%; }
+.m-vp-embed > .m-vp-embed-link { inline-size: auto; block-size: auto; color: var(--m-on-scrim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-vp .m-vp-captions, .m-vp-center, .m-vp-hide-idle { transition: none; }
+}
