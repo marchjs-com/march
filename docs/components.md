@@ -197,38 +197,21 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
-| AudioPlayer | experimental | Audio player in twelve looks: full, compact, mini (docked, keeps playing across routes, opens now-playing), voice message (ducks the music), vinyl (a JogWheel record with a tonearm), cassette (two reels trading tape), now-playing (blurred cover, breathing art, lyrics), island (springs open), stack (swipe to the next track), widget s/m/l, story (segments, tap the sides, hold to pause) and audiobook (chapters, bookmarks with notes, sleep timer with a rewind, speed per book). Colours from the cover; keys, Media Session, resume, gapless / crossfade by props; every region a slot. | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [JogWheel](#jogwheel), [Playlist](#playlist), [LyricsView](#lyricsview), [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [Popover](#popover), [Drawer](#drawer), [Picture](#picture), [Overlay](#overlay), [OverflowText](#overflowtext), [ListRow](#listrow), [Chip](#chip), [Badge](#badge), [Avatar](#avatar), [TextInput](#textinput), [StoryProgress](#storyprogress) |
 | AudioReactive | experimental | A wrapper that moves with a sound: writes --m-level, --m-bass, --m-mid, --m-treble and --m-peak (0–1) on itself from a source, with ready pulse / glow / ring / bounce effects. | — |
-| CaptionEditor | experimental | A lyrics / caption editor: a zoomable timeline under the media with cue blocks you drag to move and whose edges you drag to retime (snapping to neighbours, the playhead and a beat grid; Alt frees it), word handles for karaoke, a waveform slot or peaks, an editable list (start, end, text, speaker, reading-speed meter, inline validation with one-click fixes), tap-to-sync with Space (lines or words), split / merge / insert / delete, batch shift / scale / 25 ↔ 23.976 fps, find and replace, undo, export to any march/captions format, copy, drop / paste / open files with charset detection, and a speech-to-text hook. | [PlayButton](#playbutton), [TimeDisplay](#timedisplay), [SpeedControl](#speedcontrol), [Seekbar](#seekbar), [TimeRuler](#timeruler), [Media](#media), [Button](#button), [IconButton](#iconbutton), [CopyButton](#copybutton), [Menu](#menu), [Badge](#badge), [Segmented](#segmented), [TextInput](#textinput), [Textarea](#textarea), [NumberInput](#numberinput), Toolbar |
-| CaptionOverlay | experimental | Captions over a video or anywhere: several language tracks with dual captions, WebVTT / ASS positions, SDH speaker chips and sound cues, word buttons with a gloss popover or inline glosses from a dictionary hook, pronunciation (system voice by default, spoken word highlighted), smart position off burned-in text, live captions (partial and final), and the viewer's saved look (march/captions/style, edited by CaptionSettings) as --m-cap-* variables. | [SpeakerLabel](#speakerlabel), [Popover](#popover), [IconButton](#iconbutton) |
-| CaptionSettings | experimental | The viewer's caption look (font, size, text and box color, box opacity, edge, position) with a live preview; saved per key (march/captions/style) and shared at once with every CaptionOverlay and VideoPlayer of the page. | [ChoicePicker](#choicepicker), [Segmented](#segmented), [Slider](#slider), [Swatch](#swatch), [Button](#button) |
 | Carousel | stable | Scroll-snap carousel: one to four slides per view, previous / next buttons and dots, swipe on touch, one slide on phones. | [IconButton](#iconbutton), [PageDots](#pagedots) |
 | CornerMark | experimental | A small round mark in a corner of a picture, card or avatar (video sign, open arrow, add badge): corner, icon, colour, size, look, shown always or on hover. | — |
-| FollowChip | experimental | The "back to now" chip of a view that follows a playing time (lyrics, a transcript): shows after the reader scrolls away, points up or down to now, brings the view back; scrollFollower() is the follow logic (engine glide, paused by the reader's scroll). | [Chip](#chip) |
-| JogWheel | experimental | DJ-style scrub wheel (role slider over the time): drag around to scrub, a flick coasts on the motion engine, detent ticks, spins with playback like a record; seeks a MediaPlayer. | — |
-| KaraokeScore | experimental | Sing-along scoring: a pitch lane scrolls the melody's notes past a playhead while your voice is traced live on a canvas (motion engine); hits glow, misses dim. Rolling score, streak flame, a rating per lyric line, LyricsView underneath, a summary card. Voice from any PitchSource (march/audio's audioSource("mic") via a start button, demoSinger, your own); YIN pitch detection from march/av/pitch, replaceable. Reduced motion: a static page of bars per line. | [CountRoll](#countroll), [LyricsView](#lyricsview), [Button](#button), [Card](#card) |
 | LedBoard | experimental | A fun LED sign: scrolling text in any direction (typewriter, blink, wave, rainbow, inline pixel emoji) and scenes one after another (emoji, eyes and mouth, pixel art, clock, countdown, a score whose digits roll, ticker, audio bars) with wipe, dissolve, pixel rain or iris transitions; reduced motion pages instead of scrolling. | [LedMatrix](#ledmatrix), [PixelFont](#pixelfont), [PixelSprite](#pixelsprite), [LedEyes](#ledeyes) |
 | LedEyes | experimental | A pair of LED eyes that feel alive: blink, look left / right / up / down, surprised, sleepy, happy, angry, sad, in love; random blinks and glances, optional pointer following, and a mouth (smile, grin, talk…) on a tall enough screen. | [LedMatrix](#ledmatrix) |
 | LedMatrix | experimental | A dot-matrix screen of LEDs on a canvas: shows a picture (an LED frame or pixel art as text) and repaints only the LEDs that changed; round LEDs, square pixels or glow tubes, gap, roundness, bloom halo, ghost of unlit LEDs, scanlines; one color or full RGB on the theme's accent. | — |
 | LoudnessGraph | experimental | A loudness meter's history: momentary / short-term / integrated LUFS (K-weighted, march/audio loudness()) on LineChart with −14 / −23 target lines, the stereo correlation graph and bar, tweening readouts. | [LineChart](#linechart) |
-| LyricsView | experimental | Synced lyrics: the sung line glides to the middle on an engine spring, karaoke fills each word (or syllable), four looks (stage, scroll, single, strip) and named, replaceable animations (fill, ball, glow, grow, blur, rise, 3D drum, typewriter, scramble, wave); duets, background vocals, translation and romanization lines, instrumental breaks, beat accent, back-to-now chip, roving focus, live region, RTL. Reads a MediaPlayer or a time accessor; lyrics as a CueTrack, URL or raw text. | [FollowChip](#followchip) |
 | Media | stable | An image, video or audio element that fits its container (kind from the extension), a text fallback when loading fails; openMedia() shows it in a dialog. | [Dialog](#dialog) |
 | Oscilloscope | experimental | The shape of a sound, live: a triggered waveform trace with glow and phosphor afterglow over a graticule, or left against right (X/Y Lissajous); a modern panel or a retro CRT look; reads any march/audio source. | — |
 | Overlay | stable | A decorative layer inside its container: an image, a muted looping video, an SVG, a canvas drawing or a CSS effect (glass, mesh, noise …); never takes input. | — |
 | Picture | experimental | An image from a picture object ({ src, alt, width, height, srcset, sizes }) or a ready node passed through: lazy by default, eager for the first screen, fit and a fallback. | — |
 | PixelFont | experimental | Text in March's own pixel fonts (5×7 with every Turkish letter, and a bolder 8×8) on a small LED screen, with `:heart:` pixel emoji inline; layoutText / wrapText lay LED text out for any LED part. | [LedMatrix](#ledmatrix) |
 | PixelSprite | experimental | A pixel drawing on an LED screen, still or animated frame by frame: a built-in emoji or icon by name (heart, fire, rocket…) or your own `.led.json` sprite; frames run on the motion engine's clock. | [LedMatrix](#ledmatrix) |
-| PlayButton | experimental | Play / pause button of a player: the icon morphs between the triangle and the two bars on the motion engine, a ring turns while it waits for data; solid / soft / ghost / glass, four sizes, own icons and labels. Drives a MediaPlayer or works alone (bind:playing). | [IconButton](#iconbutton), [Spinner](#spinner) |
-| Playlist | experimental | The queue of a music or podcast player: cover, title, artist and length per row; equalizer bars and a progress line with A-B markers on the playing row; drag, Alt+arrows or swipe to reorder and remove (with Undo); shuffle, repeat off / all / one, A-B loop, spaced repeat, sleep timer, crossfade and gapless in the header; Up next and Played sections; virtualized when long. Over a Queue (march/av) or a plain list. | [ListRow](#listrow), [Avatar](#avatar), [RowTools](#rowtools), [IconButton](#iconbutton), [Badge](#badge), [Menu](#menu), [Empty](#empty), [Disclosure](#disclosure), [SectionLabel](#sectionlabel), [VirtualList](#virtuallist), [Toast](#toast) |
-| Seekbar | experimental | The timeline of a player: played and buffered fill, chapter segments with gaps, highlighted ranges, marks and avatar comments, the A-B loop, a most-played heat line, a waveform slot, and a hover bubble with the time, the chapter and a video thumbnail. Drag scrubs; full keyboard; RTL mirrored. | [TimeDisplay](#timedisplay), [Avatar](#avatar) |
-| SpeakerLabel | experimental | Who is speaking, the same way in captions, transcripts and lyrics: a colored name chip, an SDH "[NAME]" label or a colored name; the color comes from the name (stable across views) or a theme color. | — |
 | Spectrum | experimental | The frequencies of a sound, live: log-frequency bars with falling peak caps, mirrored, around a circle or as a line; one theme color, the four HADİ colors or your own tokens; reads any march/audio source. | — |
-| SpeedControl | experimental | Playback speed 0.25×–4×: presets (ChoicePicker), fine −/+ and slider steps, preserve pitch and smart speed toggles; inline or a compact "1.25×" button with a popover; keys < >; drives a MediaPlayer. | [Button](#button), [IconButton](#iconbutton), [ChoicePicker](#choicepicker), [Slider](#slider), [Toggle](#toggle), [Popover](#popover) |
 | StereoVu | experimental | A stereo VU-meter pair on one panel: two needle VU meters (Gauge vu) for left and right from a march/audio source or two numbers, peak lights that hold or latch, a 0 VU reference, metal / dark / wood panels. | [Gauge](#gauge), [IconButton](#iconbutton), [StatusDot](#statusdot) |
-| TimeDisplay | experimental | The clock of a player: elapsed, remaining, both or "elapsed / total", a tap switches the mode; hours when needed, tabular numerals, a LIVE badge for live streams, own format. Reads a MediaPlayer or time / duration values. | [Button](#button), [Badge](#badge) |
-| TranscriptView | experimental | The whole transcript of a recording: paragraphs by speaker with avatars, colored names and timestamps that seek, click a word to seek, the spoken word highlighted by a pill that glides word to word, follows the time with a back-to-now chip, search with match count and next / previous (Turkish-aware), copy and SRT / WebVTT / text / JSON export, virtualized when long, keyboard navigation; for learners inline word glosses from a dictionary hook and read-aloud with the spoken word marked. | [SearchBox](#searchbox), [IconButton](#iconbutton), [Button](#button), [CopyButton](#copybutton), [Menu](#menu), [Avatar](#avatar), [VirtualList](#virtuallist), [FollowChip](#followchip), [SpeakerLabel](#speakerlabel) |
-| VideoPlayer | experimental | A video with the March controls: a chrome that fades away while it plays, Seekbar with chapters, ranges, marks and sprite thumbnails, captions (CaptionOverlay, language menu, caption style), quality and loop settings, picture-in-picture and full screen on the root; double tap ±10 s with a ripple, swipe to scrub, hold for 2×, the player keys; every region a slot and the handle in context (usePlayer). | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [CaptionOverlay](#captionoverlay), [CaptionSettings](#captionsettings), [IconButton](#iconbutton), [Menu](#menu), [Spinner](#spinner), [Button](#button) |
-| VolumeControl | experimental | Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer. | [IconButton](#iconbutton), [Slider](#slider), [Popover](#popover), [Toggle](#toggle), [Knob](#knob) |
 | Waveform | experimental | The bars of a sound (voice message, podcast): from peaks, an audio file (decoded lazily) or a live march/audio source; playhead with played bars, chapter regions, seek by pointer and keyboard; decorative recording bars. | — |
 
 ### Photo — `march/photo`
@@ -244,6 +227,33 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original, optional zoom and pan (ZoomPan). | [BeforeAfter](#beforeafter), [Badge](#badge), [ZoomPan](#zoompan) |
 | ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | [IconButton](#iconbutton), [Tooltip](#tooltip), [Badge](#badge) |
 | ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, [IconButton](#iconbutton), [Button](#button) |
+
+### Player — `march/player`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AudioPlayer | experimental | Audio player in twelve looks: full, compact, mini (docked, keeps playing across routes, opens now-playing), voice message (ducks the music), vinyl (a JogWheel record with a tonearm), cassette (two reels trading tape), now-playing (blurred cover, breathing art, lyrics), island (springs open), stack (swipe to the next track), widget s/m/l, story (segments, tap the sides, hold to pause) and audiobook (chapters, bookmarks with notes, sleep timer with a rewind, speed per book). Colours from the cover; keys, Media Session, resume, gapless / crossfade by props; every region a slot. | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [JogWheel](#jogwheel), [Playlist](#playlist), [LyricsView](#lyricsview), [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [Popover](#popover), [Drawer](#drawer), [Picture](#picture), [Overlay](#overlay), [OverflowText](#overflowtext), [ListRow](#listrow), [Chip](#chip), [Badge](#badge), [Avatar](#avatar), [TextInput](#textinput), [StoryProgress](#storyprogress) |
+| CaptionEditor | experimental | A lyrics / caption editor: a zoomable timeline under the media with cue blocks you drag to move and whose edges you drag to retime (snapping to neighbours, the playhead and a beat grid; Alt frees it), word handles for karaoke, a waveform slot or peaks, an editable list (start, end, text, speaker, reading-speed meter, inline validation with one-click fixes), tap-to-sync with Space (lines or words), split / merge / insert / delete, batch shift / scale / 25 ↔ 23.976 fps, find and replace, undo, export to any march/captions format, copy, drop / paste / open files with charset detection, and a speech-to-text hook. | [PlayButton](#playbutton), [TimeDisplay](#timedisplay), [SpeedControl](#speedcontrol), [Seekbar](#seekbar), [TimeRuler](#timeruler), [Media](#media), [Button](#button), [IconButton](#iconbutton), [CopyButton](#copybutton), [Menu](#menu), [Badge](#badge), [Segmented](#segmented), [TextInput](#textinput), [Textarea](#textarea), [NumberInput](#numberinput), Toolbar |
+| CaptionOverlay | experimental | Captions over a video or anywhere: several language tracks with dual captions, WebVTT / ASS positions, SDH speaker chips and sound cues, word buttons with a gloss popover or inline glosses from a dictionary hook, pronunciation (system voice by default, spoken word highlighted), smart position off burned-in text, live captions (partial and final), and the viewer's saved look (march/captions/style, edited by CaptionSettings) as --m-cap-* variables. | [SpeakerLabel](#speakerlabel), [Popover](#popover), [IconButton](#iconbutton) |
+| CaptionSettings | experimental | The viewer's caption look (font, size, text and box color, box opacity, edge, position) with a live preview; saved per key (march/captions/style) and shared at once with every CaptionOverlay and VideoPlayer of the page. | [ChoicePicker](#choicepicker), [Segmented](#segmented), [Slider](#slider), [Swatch](#swatch), [Button](#button) |
+| FollowChip | experimental | The "back to now" chip of a view that follows a playing time (lyrics, a transcript): shows after the reader scrolls away, points up or down to now, brings the view back; scrollFollower() is the follow logic (engine glide, paused by the reader's scroll). | [Chip](#chip) |
+| JogWheel | experimental | DJ-style scrub wheel (role slider over the time): drag around to scrub, a flick coasts on the motion engine, detent ticks, spins with playback like a record; seeks a MediaPlayer. | — |
+| KaraokeScore | experimental | Sing-along scoring: a pitch lane scrolls the melody's notes past a playhead while your voice is traced live on a canvas (motion engine); hits glow, misses dim. Rolling score, streak flame, a rating per lyric line, LyricsView underneath, a summary card. Voice from any PitchSource (march/audio's audioSource("mic") via a start button, demoSinger, your own); YIN pitch detection from march/av/pitch, replaceable. Reduced motion: a static page of bars per line. | [CountRoll](#countroll), [LyricsView](#lyricsview), [Button](#button), [Card](#card) |
+| ListenTogether | experimental | Listen in sync with others (march/av/sync): who is listening, "In sync" or how many ms off, an invite link, the host's "only I control" switch and reactions that burst up for everyone; across tabs by default, a WebSocket across devices. | [AvatarGroup](#avatargroup), [ReactionPicker](#reactionpicker), [MomentShare](#momentshare), [Badge](#badge), [Toggle](#toggle), [Button](#button) |
+| LyricCard | experimental | A shareable lyric or quote card in the cover's colors: square, story or wide, title and artist with the cover, a big quote mark, gradient and grain; the same card drawn on a canvas as an image (toImage), with Download and Share. | [Button](#button), [Picture](#picture) |
+| LyricsView | experimental | Synced lyrics: the sung line glides to the middle on an engine spring, karaoke fills each word (or syllable), four looks (stage, scroll, single, strip) and named, replaceable animations (fill, ball, glow, grow, blur, rise, 3D drum, typewriter, scramble, wave); duets, background vocals, translation and romanization lines, instrumental breaks, beat accent, back-to-now chip, roving focus, live region, RTL. Reads a MediaPlayer or a time accessor; lyrics as a CueTrack, URL or raw text. | [FollowChip](#followchip) |
+| MomentShare | experimental | Share "this moment" of a track or video: the time in big digits, "Start at 1:23", a time field, the #t= link with Copy, the system share sheet and a QR slot; seekToMoment() opens a shared link at its moment. | [Button](#button), [CopyButton](#copybutton), [Popover](#popover), [Toggle](#toggle), [TextInput](#textinput) |
+| PlayButton | experimental | Play / pause button of a player: the icon morphs between the triangle and the two bars on the motion engine, a ring turns while it waits for data; solid / soft / ghost / glass, four sizes, own icons and labels. Drives a MediaPlayer or works alone (bind:playing). | [IconButton](#iconbutton), [Spinner](#spinner) |
+| Playlist | experimental | The queue of a music or podcast player: cover, title, artist and length per row; equalizer bars and a progress line with A-B markers on the playing row; drag, Alt+arrows or swipe to reorder and remove (with Undo); shuffle, repeat off / all / one, A-B loop, spaced repeat, sleep timer, crossfade and gapless in the header; Up next and Played sections; virtualized when long. Over a Queue (march/av) or a plain list. | [ListRow](#listrow), [Avatar](#avatar), [RowTools](#rowtools), [IconButton](#iconbutton), [Badge](#badge), [Menu](#menu), [Empty](#empty), [Disclosure](#disclosure), [SectionLabel](#sectionlabel), [VirtualList](#virtuallist), [Toast](#toast) |
+| PodcastApp | experimental | A whole podcast app over your feeds (RSS / Atom / Podcasting 2.0 through march/av/podcast): a library of shows with new-episode counts, a show page with sort, filter and search over episodes marked new / played / in progress, an episode page with safe show notes whose timestamps seek, chapters with images, the transcript, people, support links and highlights, an up-next queue and a mini player; resume positions, played marks and the speed of each show remembered; a download slot per episode. | [AudioPlayer](#audioplayer), [Playlist](#playlist), [PlayButton](#playbutton), [TranscriptView](#transcriptview), [Picture](#picture), [Button](#button), [IconButton](#iconbutton), [Chip](#chip), [Badge](#badge), [ListRow](#listrow), [Avatar](#avatar), [Tabs](#tabs), [SearchBox](#searchbox), [Segmented](#segmented), [TextInput](#textinput), [Progress](#progress), [Spinner](#spinner), [Empty](#empty) |
+| Seekbar | experimental | The timeline of a player: played and buffered fill, chapter segments with gaps, highlighted ranges, marks and avatar comments, the A-B loop, a most-played heat line, a waveform slot, and a hover bubble with the time, the chapter and a video thumbnail. Drag scrubs; full keyboard; RTL mirrored. | [TimeDisplay](#timedisplay), [Avatar](#avatar) |
+| SpeakerLabel | experimental | Who is speaking, the same way in captions, transcripts and lyrics: a colored name chip, an SDH "[NAME]" label or a colored name; the color comes from the name (stable across views) or a theme color. | — |
+| SpeedControl | experimental | Playback speed 0.25×–4×: presets (ChoicePicker), fine −/+ and slider steps, preserve pitch and smart speed toggles; inline or a compact "1.25×" button with a popover; keys < >; drives a MediaPlayer. | [Button](#button), [IconButton](#iconbutton), [ChoicePicker](#choicepicker), [Slider](#slider), [Toggle](#toggle), [Popover](#popover) |
+| TimeDisplay | experimental | The clock of a player: elapsed, remaining, both or "elapsed / total", a tap switches the mode; hours when needed, tabular numerals, a LIVE badge for live streams, own format. Reads a MediaPlayer or time / duration values. | [Button](#button), [Badge](#badge) |
+| TimedComments | experimental | Comments pinned to moments of a track above its waveform: avatars at their times, a bubble on hover or focus, the comment at the current time pops up while playing, a press seeks, close ones gather with a count, arrow keys between pins, add one at the current moment. | [Seekbar](#seekbar), [Avatar](#avatar), [IconButton](#iconbutton), [Badge](#badge), [TextInput](#textinput), [Button](#button) |
+| TranscriptView | experimental | The whole transcript of a recording: paragraphs by speaker with avatars, colored names and timestamps that seek, click a word to seek, the spoken word highlighted by a pill that glides word to word, follows the time with a back-to-now chip, search with match count and next / previous (Turkish-aware), copy and SRT / WebVTT / text / JSON export, virtualized when long, keyboard navigation; for learners inline word glosses from a dictionary hook and read-aloud with the spoken word marked. | [SearchBox](#searchbox), [IconButton](#iconbutton), [Button](#button), [CopyButton](#copybutton), [Menu](#menu), [Avatar](#avatar), [VirtualList](#virtuallist), [FollowChip](#followchip), [SpeakerLabel](#speakerlabel) |
+| VideoPlayer | experimental | A video with the March controls: a chrome that fades away while it plays, Seekbar with chapters, ranges, marks and sprite thumbnails, captions (CaptionOverlay, language menu, caption style), quality and loop settings, picture-in-picture and full screen on the root; double tap ±10 s with a ripple, swipe to scrub, hold for 2×, the player keys; every region a slot and the handle in context (usePlayer). | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [CaptionOverlay](#captionoverlay), [CaptionSettings](#captionsettings), [IconButton](#iconbutton), [Menu](#menu), [Spinner](#spinner), [Button](#button) |
+| VolumeControl | experimental | Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer. | [IconButton](#iconbutton), [Slider](#slider), [Popover](#popover), [Toggle](#toggle), [Knob](#knob) |
 
 ### Motion — `march/motion`
 
@@ -261,15 +271,11 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | CountRoll | experimental | Odometer number: only the changed digits roll (up when it grows, down when it shrinks), compact in the active locale. | — |
 | FollowButton | experimental | Follow → Following / Requested with a morph: the pill's width springs, fill turns into outline, + turns into a tick, a four-color burst on follow; red hover before unfollow. | [Button](#button) |
 | LikeButton | experimental | Heart toggle: spring pop, ring and a four-color HADİ particle burst on the motion engine; rolling count; heartBurst() for any element. | [CountRoll](#countroll), [Button](#button) |
-| ListenTogether | experimental | Listen in sync with others (march/av/sync): who is listening, "In sync" or how many ms off, an invite link, the host's "only I control" switch and reactions that burst up for everyone; across tabs by default, a WebSocket across devices. | [AvatarGroup](#avatargroup), [ReactionPicker](#reactionpicker), [MomentShare](#momentshare), [Badge](#badge), [Toggle](#toggle), [Button](#button) |
-| LyricCard | experimental | A shareable lyric or quote card in the cover's colors: square, story or wide, title and artist with the cover, a big quote mark, gradient and grain; the same card drawn on a canvas as an image (toImage), with Download and Share. | [Button](#button), [Picture](#picture) |
 | MediaGrid | experimental | Post photos: 1 at its own shape, 2 side by side, 3 big + stacked, 4 as 2×2, more with +N; Skeleton until loaded; tap opens, double tap likes. | [Skeleton](#skeleton), [CornerMark](#cornermark), [Picture](#picture) |
-| MomentShare | experimental | Share "this moment" of a track or video: the time in big digits, "Start at 1:23", a time field, the #t= link with Copy, the system share sheet and a QR slot; seekToMoment() opens a shared link at its moment. | [Button](#button), [CopyButton](#copybutton), [Popover](#popover), [Toggle](#toggle), [TextInput](#textinput) |
 | ReactionPicker | experimental | Emoji row (reactions) or grid (emoji panel): pop-in with staggered emoji, picked one on a soft circle, arrow keys (RTL mirrored), optional +. | [IconButton](#iconbutton) |
 | ReplyQuote | experimental | The quoted message of a reply: name + a cut of the text behind a coloured bar; a quote inside a bubble or the "replying to" preview above a message field with a cancel button. | [ClampText](#clamptext), [IconButton](#iconbutton) |
 | StoryProgress | experimental | Segmented story bars (a line Progress): done, current filling over its duration on the motion engine (pause holds it), onDone when full; RTL fills from the right. | [Progress](#progress) |
 | StoryRing | experimental | Avatar in a story ring: new (four HADİ colors), seen, close friends, none; + badge, turning ring while loading, label for story trays. | [Avatar](#avatar), [CornerMark](#cornermark) |
-| TimedComments | experimental | Comments pinned to moments of a track above its waveform: avatars at their times, a bubble on hover or focus, the comment at the current time pops up while playing, a press seeks, close ones gather with a count, arrow keys between pins, add one at the current moment. | [Seekbar](#seekbar), [Avatar](#avatar), [IconButton](#iconbutton), [Badge](#badge), [TextInput](#textinput), [Button](#button) |
 | TypingIndicator | experimental | Three dots lifting in turn (motion engine) and an optional "… is typing" line; a polite status for screen readers. | [StatusDot](#statusdot) |
 | VerifiedMark | experimental | The verified-account badge beside a name: an image with an accessible name; own icon, text, colour and size. | — |
 
@@ -300,7 +306,6 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | MarkdownEditor | experimental | Markdown source with live preview: write / preview / resizable split with synced scrolling / rich view, toolbar, list continuation, HTML paste → Markdown. | [EditorFrame](#editorframe), [FormatToolbar](#formattoolbar), [Splitter](#splitter), [Tabs](#tabs), [RichTextEditor](#richtexteditor) |
 | NavSidebar | stable | Side menu: categories, typo-tolerant search, recent and featured items, icon rail, resizable width, remembered state. | [ListRow](#listrow), [SearchBox](#searchbox), [PanelHeader](#panelheader), [SectionLabel](#sectionlabel), [IconButton](#iconbutton), [Button](#button), [Badge](#badge), [Chevron](#chevron), [Empty](#empty), [ResizeHandle](#resizehandle), [Drawer](#drawer) |
 | NetworkThrottle | experimental | Network speed panel as in the developer tools: offline, slow / fast 3G, 4G, Wi-Fi or your own bandwidths and latency, for the page or only a scope of code; a speed gauge and the slowed requests as a live waterfall. | [Chip](#chip), [Slider](#slider), [SectionLabel](#sectionlabel), [IconButton](#iconbutton), [Empty](#empty) |
-| PodcastApp | experimental | A whole podcast app over your feeds (RSS / Atom / Podcasting 2.0 through march/av/podcast): a library of shows with new-episode counts, a show page with sort, filter and search over episodes marked new / played / in progress, an episode page with safe show notes whose timestamps seek, chapters with images, the transcript, people, support links and highlights, an up-next queue and a mini player; resume positions, played marks and the speed of each show remembered; a download slot per episode. | [AudioPlayer](#audioplayer), [Playlist](#playlist), [PlayButton](#playbutton), [TranscriptView](#transcriptview), [Picture](#picture), [Button](#button), [IconButton](#iconbutton), [Chip](#chip), [Badge](#badge), [ListRow](#listrow), [Avatar](#avatar), [Tabs](#tabs), [SearchBox](#searchbox), [Segmented](#segmented), [TextInput](#textinput), [Progress](#progress), [Spinner](#spinner), [Empty](#empty) |
 | PostCard | experimental | Feed post: author header with ⋯ menu, MediaGrid, double-tap like with a large heart burst, LikeButton and rolling counts, caption folded to three lines. | [Card](#card), [Avatar](#avatar), [Menu](#menu), [MediaGrid](#mediagrid), [LikeButton](#likebutton), [CountRoll](#countroll), [Button](#button), [ClampText](#clamptext), [ListRow](#listrow), [VerifiedMark](#verifiedmark) |
 | ProfileHeader | experimental | Profile top: cover (photo or four-color art) with a dim, StoryRing avatar, name / verified / handle / bio, stats with rolling counts, FollowButton, Message and ⋯ Menu. | [Card](#card), [StoryRing](#storyring), [FollowButton](#followbutton), [CountRoll](#countroll), [Button](#button), [Menu](#menu), [Picture](#picture), [StatTile](#stattile), [VerifiedMark](#verifiedmark) |
 | PropertyGrid | experimental | Inspector: grouped, searchable property rows edited with the form controls of their type; changes are undo steps (Undo) and unsaved ones are tracked (DirtyState); per-row reset, revert, save. | [Disclosure](#disclosure), [SearchBox](#searchbox), [PanelHeader](#panelheader), [UndoRedo](#undoredo), [IconButton](#iconbutton), [Button](#button), [Badge](#badge), [Chip](#chip), [StatusDot](#statusdot), [Tooltip](#tooltip), [SectionLabel](#sectionlabel), [Empty](#empty), [TextInput](#textinput), [NumberInput](#numberinput), [Slider](#slider), [Toggle](#toggle), [Select](#select), [Segmented](#segmented), [ColorInput](#colorinput), [Textarea](#textarea) |
@@ -494,7 +499,7 @@ Composed of: [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#time
 <AudioPlayer items={tracks} variant="now-playing" lyrics="/media/song.lrc" level={() => meter.level()} />
 ```
 
-Full page: src/components/media/audio-player/docs.md
+Full page: src/components/player/audio-player/docs.md
 
 ## AudioReactive
 
@@ -765,7 +770,7 @@ Composed of: [PlayButton](#playbutton), [TimeDisplay](#timedisplay), [SpeedContr
 <CaptionEditor bind:track={$track} media="/media/melody.wav" bpm={96} filename="melody" />
 ```
 
-Full page: src/components/media/caption-editor/docs.md
+Full page: src/components/player/caption-editor/docs.md
 
 ## CaptionOverlay
 
@@ -782,7 +787,7 @@ Composed of: [SpeakerLabel](#speakerlabel), [Popover](#popover), [IconButton](#i
 <CaptionOverlay player={player} tracks={tracks} dictionary={(word, { lang, target }) => api.gloss(word, lang, target)} hints="inline" />
 ```
 
-Full page: src/components/media/caption-overlay/docs.md
+Full page: src/components/player/caption-overlay/docs.md
 
 ## CaptionSettings
 
@@ -795,7 +800,7 @@ Composed of: [ChoicePicker](#choicepicker), [Segmented](#segmented), [Slider](#s
 <CaptionSettings controls={["size", "color", "edge"]} preview="Merhaba!" />
 ```
 
-Full page: src/components/media/caption-settings/docs.md
+Full page: src/components/player/caption-settings/docs.md
 
 ## Card
 
@@ -1600,7 +1605,7 @@ effect(() => f.follow(rowOf($active)))
 <FollowChip show={() => !f.following()} direction={f.away} onClick={f.back} />
 ```
 
-Full page: src/components/media/follow-chip/docs.md
+Full page: src/components/player/follow-chip/docs.md
 
 ## FontPicker
 
@@ -1885,7 +1890,7 @@ A DJ-style scrub wheel. Drag around it to scrub (one turn = `secondsPerTurn`), f
 <JogWheel player={player} secondsPerTurn={4} label="Scrub" />
 ```
 
-Full page: src/components/media/jog-wheel/docs.md
+Full page: src/components/player/jog-wheel/docs.md
 
 ## Joined
 
@@ -1956,7 +1961,7 @@ import { demoSinger, parseNoteTrack } from "march/av/pitch"
   summary={(st, again) => <MyCard score={st.score} onAgain={again} />} />
 ```
 
-Full page: src/components/media/karaoke-score/docs.md
+Full page: src/components/player/karaoke-score/docs.md
 
 ## Kbd
 
@@ -2207,13 +2212,13 @@ Listen in step with other people: the face of `march/av/sync`. Avatars of who is
 Composed of: [AvatarGroup](#avatargroup), [ReactionPicker](#reactionpicker), [MomentShare](#momentshare), [Badge](#badge), [Toggle](#toggle), [Button](#button)
 
 ```tsx
-import { ListenTogether } from "march/social";
+import { ListenTogether } from "march/player";
 <ListenTogether player={player} room="friday-mix" name="Ada" />
 <ListenTogether player={player} room={roomFromUrl() ?? "lobby"} transport="wss://example.test/live" reactions={["🔥", "💃", "😂"]} />
 <ListenTogether player={player} sync={listenTogether(player, { room: "class-4", host: true, hostOnly: true })} hostControls={false} />
 ```
 
-Full page: src/components/social/listen-together/docs.md
+Full page: src/components/player/listen-together/docs.md
 
 ## LiveCounter
 
@@ -2317,7 +2322,7 @@ Composed of: [Button](#button), [Picture](#picture)
 const blob = await card.toImage({ type: "image/jpeg", scale: 0.5 })     // 540 × 960
 ```
 
-Full page: src/components/social/lyric-card/docs.md
+Full page: src/components/player/lyric-card/docs.md
 
 ## LyricsView
 
@@ -2333,7 +2338,7 @@ Composed of: [FollowChip](#followchip)
 <LyricsView player={player} track={track} lineIn={(el, ctx) => myEffect(el, ctx)} wordIn="pop" />
 ```
 
-Full page: src/components/media/lyrics-view/docs.md
+Full page: src/components/player/lyrics-view/docs.md
 
 ## MadeWithMarch
 
@@ -2408,13 +2413,13 @@ Share "this moment" of a track or a video. A button opens a small panel: the mom
 Composed of: [Button](#button), [CopyButton](#copybutton), [Popover](#popover), [Toggle](#toggle), [TextInput](#textinput)
 
 ```tsx
-import { MomentShare, seekToMoment } from "march/social";
+import { MomentShare, seekToMoment } from "march/player";
 <MomentShare player={player} />
 <MomentShare time={83} url="https://example.test/ep/4" inline pick={false} qr={(url) => <MyQr value={url} />} />
 seekToMoment(player)            // on page load: "#t=1:23" → player.seek(83) once the length is known; returns 83 or null
 ```
 
-Full page: src/components/social/moment-share/docs.md
+Full page: src/components/player/moment-share/docs.md
 
 ## MultiSelect
 
@@ -2800,7 +2805,7 @@ Composed of: [IconButton](#iconbutton), [Spinner](#spinner)
 <PlayButton player={player} variant="soft" playIcon={<MyPlay />} pauseIcon={<MyPause />} motion="fade" labels={{ play: "Listen" }} />
 ```
 
-Full page: src/components/media/play-button/docs.md
+Full page: src/components/player/play-button/docs.md
 
 ## Playlist
 
@@ -2817,7 +2822,7 @@ const q = queue([{ src: "/media/track-a.wav", title: "Sabah", artist: "Deniz", c
 <Playlist queue={q} player={player} crossfade={6} curve="s-curve" row={(it, ctx) => <MyRow item={it} playing={ctx.playing()} />} />
 ```
 
-Full page: src/components/media/playlist/docs.md
+Full page: src/components/player/playlist/docs.md
 
 ## PodcastApp
 
@@ -2826,7 +2831,7 @@ A whole podcast app over feeds you give: a library of shows (covers with a count
 Composed of: [AudioPlayer](#audioplayer), [Playlist](#playlist), [PlayButton](#playbutton), [TranscriptView](#transcriptview), [Picture](#picture), [Button](#button), [IconButton](#iconbutton), [Chip](#chip), [Badge](#badge), [ListRow](#listrow), [Avatar](#avatar), [Tabs](#tabs), [SearchBox](#searchbox), [Segmented](#segmented), [TextInput](#textinput), [Progress](#progress), [Spinner](#spinner), [Empty](#empty)
 
 ```tsx
-import { PodcastApp } from "march/composite";
+import { PodcastApp } from "march/player";
 <PodcastApp feeds={["/media/podcast.xml"]} />
 <PodcastApp feeds={$subs} onSubscribe={(f) => $subs = [...$subs, f.url]} onUnsubscribe={(f) => $subs = $subs.filter((u) => u !== f.url)}
   loadFeed={(url) => loadFeed(url, { proxy: (u) => "/feed-proxy?url=" + encodeURIComponent(u) })}
@@ -2834,7 +2839,7 @@ import { PodcastApp } from "march/composite";
 <PodcastApp feeds={[parsedFeed]} view={{ page: "show", feed: parsedFeed.url }} sorting={false} miniPlayer={{ theme: "cover" }} />
 ```
 
-Full page: src/components/composite/podcast-app/docs.md
+Full page: src/components/player/podcast-app/docs.md
 
 ## Popover
 
@@ -3313,7 +3318,7 @@ Composed of: [TimeDisplay](#timedisplay), [Avatar](#avatar)
 <Seekbar player={player} live heatShow="always" ranges={[{ start: 0, end: 32, kind: "intro", label: "Intro" }]} thumbnail={(t) => tileAt(t)} />
 ```
 
-Full page: src/components/media/seekbar/docs.md
+Full page: src/components/player/seekbar/docs.md
 
 ## Segmented
 
@@ -3469,7 +3474,7 @@ Who is speaking, written the same way in captions, transcripts and lyrics duets:
 <SpeakerLabel name="Ayşe" variant="text" color="brand-pink" />
 ```
 
-Full page: src/components/media/speaker-label/docs.md
+Full page: src/components/player/speaker-label/docs.md
 
 ## Spectrum
 
@@ -3497,7 +3502,7 @@ Composed of: [Button](#button), [IconButton](#iconbutton), [ChoicePicker](#choic
 <SpeedControl player={player} compact />
 ```
 
-Full page: src/components/media/speed-control/docs.md
+Full page: src/components/player/speed-control/docs.md
 
 ## Spinner
 
@@ -3897,7 +3902,7 @@ Composed of: [Button](#button), [Badge](#badge)
 <TimeDisplay player={player} bind:mode={$mode} modes={["total", "remaining"]} format={(s, o) => …} />
 ```
 
-Full page: src/components/media/time-display/docs.md
+Full page: src/components/player/time-display/docs.md
 
 ## TimeInput
 
@@ -3936,7 +3941,7 @@ Composed of: [Seekbar](#seekbar), [Avatar](#avatar), [IconButton](#iconbutton), 
 <TimedComments time={$t} duration={245} playing={$on} peaks={peaks} comments={list} onSeek={(s) => ($t = s)} cluster={40} />
 ```
 
-Full page: src/components/social/timed-comments/docs.md
+Full page: src/components/player/timed-comments/docs.md
 
 ## Timeline
 
@@ -4014,7 +4019,7 @@ Composed of: [SearchBox](#searchbox), [IconButton](#iconbutton), [Button](#butto
   speakers={{ SPEAKER_00: { name: "Mert", avatar: "/mert.jpg" }, SPEAKER_01: { name: "Ece" } }} />
 ```
 
-Full page: src/components/media/transcript-view/docs.md
+Full page: src/components/player/transcript-view/docs.md
 
 ## Tree
 
@@ -4157,7 +4162,7 @@ Composed of: [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#time
 <VideoPlayer src={src} overlay={(p) => <SkipIntro player={p} />} controlsEnd={<OfflineButton url={src} />} panel={<Episodes />} onReady={(p) => …} />
 ```
 
-Full page: src/components/media/video-player/docs.md
+Full page: src/components/player/video-player/docs.md
 
 ## VirtualList
 
@@ -4179,7 +4184,7 @@ Composed of: [IconButton](#iconbutton), [Slider](#slider), [Popover](#popover), 
 <VolumeControl player={player} compact orientation="vertical" />
 ```
 
-Full page: src/components/media/volume-control/docs.md
+Full page: src/components/player/volume-control/docs.md
 
 ## WaterfallChart
 
