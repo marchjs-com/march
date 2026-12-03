@@ -1,5 +1,5 @@
 // DotMatrix (march/data): an LED dot-matrix display, the board of a bus destination sign, a stock ticker or a
-// scoreboard. Text and numbers are drawn in a 5×7 font (ASCII and the Turkish letters, your own glyphs on top) as lit
+// scoreboard. Text and numbers are drawn in PixelFont's 5×7 font (ASCII, the Turkish letters, € ₺ and arrows; your own glyphs on top) as lit
 // dots over the unlit ones. A change of value animates (a wipe or a dissolve, dot by dot, on the motion engine); text
 // longer than the window scrolls like a marquee (it pauses on hover and while `paused`, stays still under reduced
 // motion). Screen readers hear the whole text once, never the moving dots.
@@ -16,6 +16,7 @@ import type { Playback } from "../../../motion/engine/playback.ts";
 import { still } from "../../../motion/engine/parts.ts";
 import { whenVisible } from "../../../ui/observe.ts";
 import { colorAttr, type ColorToken } from "../../../theme/colors.ts";
+import { GLYPHS_5X7 } from "../../media/pixel-font/glyphs.ts";
 
 /** A glyph: 5 columns, bit 0 the top row (7 rows); or 7 strings of 5 characters where "#" (or any non-space, non-".") is lit. @tr Bir glif: 5 sütun, bit 0 en üst satır (7 satır); ya da "#" (boşluk ve "." dışında her karakter) yanık olan 5 karakterlik 7 dize. */
 export type DotGlyph = readonly number[] | readonly string[];
@@ -68,11 +69,13 @@ export interface DotMatrixProps {
 }
 
 const ROWS = 7, GAP_CHARS = 3;
-// the 5×7 font: ASCII 32–126 then the extra characters, 5 column bytes each (bit 0 = the top row), as hex
-const ASCII = "000000000000005f00000007000700147f147f14242a7f2a12231308646236495522500005030000001c2241000041221c00082a1c2a0808083e080800503000000808080808006060000020100804023e5149453e00427f400042615149462141454b311814127f1027454545393c4a49493001710905033649494936064949291e003636000000563600000814224100141414141400412214080201510906324979413e7e1111117e7f494949363e414141227f4141221c7f494949417f090901013e414151327f0808087f00417f41002040413f017f081422417f404040407f0204027f7f0408107f3e4141413e7f090909063e4151215e7f09192946464949493101017f01013f4040403f1f2040201f7f2018207f631408146303047804036151494543007f41410002040810200041417f0004020102044040404040000102040020545454787f484444383844444420384444487f3854545418087e0901020c5252523e7f0804047800447d40002040443d007f1028440000417f40007c041804787c0804047838444444387c14141408081414187c7c080404084854545420043f4440203c4040207c1c2040201c3c4030403c44281028440c5050503c4464544c44000836410000007f000000413608000804081008";
-const EXTRA = "ÇĞİÖŞÜçğıöşü°";
-const EXTRA_HEX = "1e21612112384546553000447d4400384544453822256525193c4140413c1c22622210081556553c00447c40003846444638242a6a2a103c4240227c0006090906";
-const cols5 = (hex: string, i: number): number[] => Array.from({ length: 5 }, (_, k) => parseInt(hex.slice(i * 10 + k * 2, i * 10 + k * 2 + 2), 16));
+const ROWS_OF = new Map<string, number[]>(), B32 = "0123456789abcdefghijklmnopqrstuv";
+/** The rows (bit 4 = the leftmost column, 8 rows: row 7 descenders) of `ch` in PixelFont's 5×7 drawings, the one LED
+ *  font of March; a letter with an unknown mark falls back to its base letter (é → e). */
+function fontRows(ch: string): number[] | undefined {
+  if (!ROWS_OF.size) for (let i = 0; i + 9 <= GLYPHS_5X7.length; i += 9) ROWS_OF.set(GLYPHS_5X7[i]!, [...GLYPHS_5X7.slice(i + 1, i + 9)].map((c) => B32.indexOf(c)));
+  return ROWS_OF.get(ch) ?? ROWS_OF.get(ch.normalize("NFD").replace(/[̀-ͯ]/g, ""));
+}
 
 /** The 5 columns of `ch` (bit 0 = the top row): your glyphs first, then the font; an unknown character is a box. */
 export function glyphOf(ch: string, own?: Readonly<Record<string, DotGlyph>>): number[] {
@@ -81,11 +84,12 @@ export function glyphOf(ch: string, own?: Readonly<Record<string, DotGlyph>>): n
     if (typeof g[0] === "string") return Array.from({ length: 5 }, (_, c) => (g as readonly string[]).reduce((b, row, r) => b | ((row[c] ?? " ") !== " " && row[c] !== "." ? 1 << r : 0), 0));
     return Array.from({ length: 5 }, (_, c) => Number(g[c]) & 127);
   }
-  const code = ch.charCodeAt(0);
-  if (ch.length === 1 && code >= 32 && code <= 126) return cols5(ASCII, code - 32);
-  const x = ch.length === 1 ? EXTRA.indexOf(ch) : -1;
-  if (x >= 0) return cols5(EXTRA_HEX, x);
-  return [0x7f, 0x41, 0x41, 0x41, 0x7f];
+  if (ch === " ") return [0, 0, 0, 0, 0];
+  const rows = fontRows(ch);
+  if (!rows) return [0x7f, 0x41, 0x41, 0x41, 0x7f];
+  // 7 rows here: a descender (g, y, ç) moves the glyph up one row when its top row is empty
+  const top = rows[7] && !rows[0] ? 1 : 0;
+  return Array.from({ length: 5 }, (_, c) => { let b = 0; for (let r = 0; r < ROWS; r++) if ((rows[r + top]! >> (4 - c)) & 1) b |= 1 << r; return b; });
 }
 
 /** The dot columns of a text: each character's 5 columns, `spacing` empty columns between characters. */

@@ -22,6 +22,13 @@ test("glyphs: the 5×7 font, Turkish letters, your own glyphs (rows or columns),
   const heart = [".#.#.", "#####", "#####", ".###.", "..#..", ".....", "....."];
   assert.deepEqual(glyphOf("♥", { "♥": heart }), [0b0110, 0b1111, 0b11110, 0b1111, 0b0110]);
   assert.deepEqual(glyphOf("x", { x: [1, 2, 3, 4, 5] }), [1, 2, 3, 4, 5]);
+  assert.deepEqual(glyphOf(" "), [0, 0, 0, 0, 0]);
+  // PixelFont's drawings (the one LED font): € and ₺ are there; a mark it does not draw falls back to the base letter;
+  // a descender (g) moves up a row so it fits 7 rows
+  assert.notDeepEqual(glyphOf("€"), glyphOf("☺"));
+  assert.notDeepEqual(glyphOf("₺"), glyphOf("☺"));
+  assert.deepEqual(glyphOf("é"), glyphOf("e"));
+  assert.ok(glyphOf("g").every((c) => c < 128) && glyphOf("g").some((c) => c & 64), "g's tail on the 7th row");
   assert.equal(textColumns("AB").length, 11, "5 + 1 + 5");
   assert.equal(textColumns("AB", 0).length, 10);
 });
