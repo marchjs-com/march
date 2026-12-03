@@ -116,3 +116,17 @@ test("gl: half floats", async () => {
   assert.equal(toHalf(-2), 0xc000);
   assert.equal(toHalf(65504), 0x7bff);
 });
+
+test("loadImage: a data: URL is decoded here, never fetched (a page's connect-src cannot block a demo photo)", async () => {
+  const fetchWas = globalThis.fetch, bitmapWas = globalThis.createImageBitmap;
+  let fetched = 0, got = null;
+  globalThis.fetch = () => { fetched++; throw new Error("no network"); };
+  globalThis.createImageBitmap = async (b) => { got = b; return { width: 2, height: 1 }; };
+  try {
+    const r = await I.loadImage("data:image/png;base64,iVBORw0KGgo=");
+    assert.equal(fetched, 0);
+    assert.equal(r.type, "image/png");
+    assert.equal(r.bytes, 8, "the decoded bytes, not the text");
+    assert.equal(got.size, 8);
+  } finally { globalThis.fetch = fetchWas; globalThis.createImageBitmap = bitmapWas; }
+});

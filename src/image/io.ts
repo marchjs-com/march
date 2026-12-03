@@ -92,6 +92,16 @@ function parseTiff(v: DataView, base: number): ImageMeta {
 
 const isUrl = (x: unknown): x is string | URL => typeof x === "string" || x instanceof URL;
 
+/** A data: URL as a Blob (base64 or percent-encoded). */
+function dataBlob(url: string): Blob {
+  const comma = url.indexOf(","), head = url.slice(5, comma), body = url.slice(comma + 1);
+  const type = head.split(";")[0] || "application/octet-stream";
+  if (!/;base64$/i.test(head)) return new Blob([decodeURIComponent(body)], { type });
+  const bin = atob(body), bytes = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+  return new Blob([bytes], { type });
+}
+
 /**
  * Load and decode an image: a File / Blob (drop, paste, picker), a URL (fetched with CORS so the pixels can be read;
  * the server must allow it, and the page's CSP must allow it in connect-src / img-src), or something already decoded.
@@ -100,10 +110,13 @@ export async function loadImage(input: ImageInput, opts: { signal?: AbortSignal 
   let blob: Blob | null = null, name = "";
   if (isUrl(input)) {
     const url = String(input);
-    const res = await fetch(url, { mode: "cors", credentials: "omit", signal: opts.signal ?? null });
-    if (!res.ok) throw new Error(`loadImage: ${res.status} ${url}`);
-    blob = await res.blob();
-    name = decodeURIComponent(url.split(/[?#]/)[0]!.split("/").pop() ?? "");
+    if (url.startsWith("data:")) blob = dataBlob(url); // decoded here: no request, so a page's connect-src never blocks it
+    else {
+      const res = await fetch(url, { mode: "cors", credentials: "omit", signal: opts.signal ?? null });
+      if (!res.ok) throw new Error(`loadImage: ${res.status} ${url}`);
+      blob = await res.blob();
+      name = decodeURIComponent(url.split(/[?#]/)[0]!.split("/").pop() ?? "");
+    }
   } else if (typeof Blob !== "undefined" && input instanceof Blob) { blob = input; name = (input as File).name ?? ""; }
   if (blob) {
     const meta = await readMeta(blob).catch(() => ({}));
