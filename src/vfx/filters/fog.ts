@@ -42,9 +42,9 @@ vec4 fx(vec2 uv){
   }
   f /= tw;
   float top = p_height * 1.2;
-  float hm = 1.0 - smoothstep(top - 0.45, top + 0.1, uv.y);
-  hm = mix(1.0, hm, p_falloff);
-  float veil = clamp(p_density * hm * (0.35 + 0.85 * f), 0.0, 0.96);
+  float heightMask = 1.0 - smoothstep(top - 0.45, top + 0.1, uv.y);
+  heightMask = mix(1.0, heightMask, p_falloff);
+  float veil = clamp(p_density * heightMask * (0.35 + 0.85 * f), 0.0, 0.96);
   vec3 lit = p_color * (0.75 + 0.35 * luma(o.rgb));
   return vec4(mix(o.rgb, lit, veil), o.a);
 }`,

@@ -5,7 +5,7 @@
 import { defineAudioEffect, glide } from "../effect.ts";
 import { release } from "../lfo.ts";
 
-export interface ExciterParams { frequency: number; drive: number; even: number; mix: number }
+export type ExciterParams = { frequency: number; drive: number; even: number; mix: number };
 
 /**
  * The saturator curve (n points over −1…1): tanh(k·x)/k − x (odd harmonics only, no straight part) plus even·(tanh(k·x)/k)²·k/2.

@@ -6,7 +6,7 @@ import { crush } from "./bitcrusher.ts";
 import { biquad, series, wobble } from "./tone-kit.ts";
 import { blockEffect } from "./voice-kit.ts";
 
-export interface LofiParams { bits: number; downsample: number; bandwidth: number; wow: number; noise: number }
+export type LofiParams = { bits: number; downsample: number; bandwidth: number; wow: number; noise: number };
 
 /** One block: crush every channel, add seeded hiss (state: start with {}). */
 export function lofiDsp(ins: readonly Float32Array[], outs: Float32Array[], n: number, p: LofiParams, st: { c?: Float32Array[]; z?: Float32Array; s?: number }, sr: number, h: { crush: typeof crush }): void {

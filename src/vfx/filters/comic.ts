@@ -6,9 +6,9 @@ import { fontOf, layerCache, measurer, paint, wrap, type Drawn } from "../overla
 
 /** A speech balloon. @tr Bir konuşma balonu. */
 export interface Balloon { text: string; at: readonly [number, number]; tail?: readonly [number, number] | undefined }
-interface ComicParams {
+type ComicParams = {
   style: "cmyk" | "mono"; dots: number; halftone: number; levels: number; ink: number; paper: string; balloons: readonly Balloon[];
-}
+};
 
 const cache = layerCache(4);
 /** The balloons drawn over a frame-sized transparent canvas (cached per text, place and frame size). */

@@ -6,7 +6,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { envelopeEffect, type Envelope } from "./envelope.ts";
 
-export interface LevelerParams { target: number; range: number; speed: number; gate: number }
+export type LevelerParams = { target: number; range: number; speed: number; gate: number };
 interface LevelerState { ms: number; g: number; w: number; q: number; gl: Float32Array }
 
 /** One block of leveling; returns the lowest gain in dB of the block. State in `st` (start with {}). */

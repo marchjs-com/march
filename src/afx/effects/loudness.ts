@@ -133,7 +133,7 @@ export function lufsMeter(sampleRate: number): LufsMeter {
   };
 }
 
-export interface LoudnessParams { target: number; mode: "integrated" | "short-term"; maxGain: number; speed: number }
+export type LoudnessParams = { target: number; mode: "integrated" | "short-term"; maxGain: number; speed: number };
 interface LoudnessState { m: LufsMeter; g: number; want: number }
 
 /** One block: measure the input, glide the gain toward target − loudness (dB, at most +maxGain, at least −30), apply it. Returns the gain in dB. */

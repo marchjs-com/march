@@ -6,7 +6,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { blockEffect, type ArTools } from "../ar.ts";
 
-export interface DeclickParams { sensitivity: number; width: number; smooth: number }
+export type DeclickParams = { sensitivity: number; width: number; smooth: number };
 interface ClickState { a: Float64Array; r: Float64Array; t: Float64Array; f: Float64Array; b: Float64Array; ef: Float32Array; eb: Float32Array; m: Float32Array; done: number }
 
 /** Repair the clicks of the middle block of `buf` (3·B samples) in place; returns the samples repaired. */

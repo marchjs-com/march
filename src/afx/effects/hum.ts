@@ -4,7 +4,7 @@
 import { defineAudioEffect, type EffectNode } from "../effect.ts";
 import { eq, type EqParams } from "./eq.ts";
 
-export interface HumParams { mains: "50" | "60"; harmonics: number; q: number }
+export type HumParams = { mains: "50" | "60"; harmonics: number; q: number };
 
 /** The notch bands of a hum setting (as EQ bands). @tr Bir uğultu ayarının çentik bantları. */
 export const humBands = (p: HumParams): EqParams => {

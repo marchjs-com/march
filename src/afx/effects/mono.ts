@@ -7,7 +7,7 @@ import { channels, release } from "../lfo.ts";
 import { clamp } from "../../core/util.ts";
 
 export type MonoMode = "stereo" | "mono" | "left-only" | "right-only" | "swap";
-export interface MonoParams { mode: MonoMode; balance: number }
+export type MonoParams = { mode: MonoMode; balance: number };
 
 /**
  * The matrix [ll, rl, lr, rr]: out L = ll·L + rl·R, out R = lr·L + rr·R (balance applied). Pure.

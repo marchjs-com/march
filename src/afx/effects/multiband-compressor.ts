@@ -9,7 +9,7 @@ import { clamp } from "../../core/util.ts";
 
 /** One band's compression. @tr Bir bandın sıkıştırması. */
 export interface MbBand { threshold: number; ratio: number; attack: number; release: number; gain: number; solo?: boolean | undefined }
-export interface MultibandParams { crossovers: number[]; bands: MbBand[]; knee: number; output: number }
+export type MultibandParams = { crossovers: number[]; bands: MbBand[]; knee: number; output: number };
 
 const band = (threshold: number, ratio: number, attack: number, rel: number): MbBand => ({ threshold, ratio, attack, release: rel, gain: 0 });
 /** Crossover frequencies used when a list is short. */

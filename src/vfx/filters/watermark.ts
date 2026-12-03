@@ -2,10 +2,10 @@
 import { defineVideoFilter, type FilterContext } from "../filter.ts";
 import { fontOf, imageFrom, layerCache, LAYER, measurer, paint, placeIn, sourceSize, type Drawn } from "../overlay-kit.ts";
 
-interface WatermarkParams {
+type WatermarkParams = {
   mode: "tiled" | "corner"; text: string; image: string; bitmap: ImageBitmap | HTMLImageElement | HTMLCanvasElement | null;
   size: number; color: string; opacity: number; angle: number; spacing: number; corner: "top-left" | "top-right" | "bottom-left" | "bottom-right";
-}
+};
 const cache = layerCache(4);
 function textTile(p: WatermarkParams, ctx: FilterContext): Drawn | null {
   if (!p.text) return null;

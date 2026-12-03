@@ -10,7 +10,7 @@ import { envelope, type Envelope } from "./envelope.ts";
 import { limiterDsp, type LimiterParams } from "./limiter.ts";
 import { lufsMeter, type LufsMeter } from "./loudness.ts";
 
-export interface EarSafetyParams { maxLevel: number; average: number; calibration: number; release: number }
+export type EarSafetyParams = { maxLevel: number; average: number; calibration: number; release: number };
 /** Helpers the core is handed (it never names a module function). */
 export type EarHelpers = Envelope & { limiterDsp: typeof limiterDsp; lufsMeter: typeof lufsMeter };
 interface EarState { m: LufsMeter; g: number; lim: object; lp: LimiterParams; t: Float32Array[]; M: number }

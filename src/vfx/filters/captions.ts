@@ -5,10 +5,10 @@ import { fontOf, layerCache, layerUniforms, LAYER, LAYER_DECL, measurer, paint, 
 
 /** One caption: from `start` to `end` seconds. @tr Bir altyazı: `start` ile `end` saniye arası. */
 export interface CaptionCue { start: number; end: number; text: string }
-interface CaptionParams {
+type CaptionParams = {
   cues: readonly CaptionCue[]; size: number; weight: string; family: string; color: string; outline: number; outlineColor: string;
   box: boolean; boxColor: string; boxOpacity: number; position: "bottom" | "top"; margin: number; width: number;
-}
+};
 /** The text showing at a time (overlapping cues stacked; simple markup tags removed). */
 export function captionAt(cues: readonly CaptionCue[] | undefined, time: number): string {
   if (!Array.isArray(cues)) return "";

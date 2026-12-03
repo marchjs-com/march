@@ -5,7 +5,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { workletNode } from "../worklet.ts";
 
-export interface LoopSlicerParams { beats: string; hold: boolean; bpm: number; fade: number }
+export type LoopSlicerParams = { beats: string; hold: boolean; bpm: number; fade: number };
 interface SliceState {
   C: number; cap: number; FM: number; ring: Float32Array[]; loop: Float32Array[]; w: number; have: number;
   on: boolean; len: number; got: number; F: number; pos: number; mix: number;

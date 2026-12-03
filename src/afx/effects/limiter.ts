@@ -5,7 +5,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { envelopeEffect, type Envelope } from "./envelope.ts";
 
-export interface LimiterParams { ceiling: number; release: number; lookahead: number; truePeak: boolean }
+export type LimiterParams = { ceiling: number; release: number; lookahead: number; truePeak: boolean };
 interface LimiterState {
   L: number; C: number; d: Float32Array[]; dp: number; hx: Float32Array; tc: Float64Array;
   qv: Float64Array; qi: Float64Array; qh: number; qt: number; bx: Float64Array; bp: number; r: number; t: number;

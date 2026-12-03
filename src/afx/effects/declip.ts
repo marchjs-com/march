@@ -5,7 +5,7 @@
 import { defineAudioEffect, glide, dbToGain } from "../effect.ts";
 import { blockEffect } from "../ar.ts";
 
-export interface DeclipParams { auto: boolean; threshold: number; headroom: number }
+export type DeclipParams = { auto: boolean; threshold: number; headroom: number };
 interface ClipState { lvl: number; done: number }
 
 /** Redraw the clipped runs of the middle block of `buf` (3·B samples) in place; returns the samples redrawn. */

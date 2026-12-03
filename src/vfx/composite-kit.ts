@@ -29,7 +29,7 @@ vec4 fx(vec2 uv){ vec2 d = ${dir} * (${radius}) / 3.2307692;
 }
 
 /** Params of a key's background (transparent | a named input | a blur of the kept picture | a colour). */
-export interface KeyBackParams { bg: "transparent" | "input" | "blur" | "color"; background: string; color: string; bgBlur: number }
+export type KeyBackParams = { bg: "transparent" | "input" | "blur" | "color"; background: string; color: string; bgBlur: number };
 export const KEY_BACK_DEFAULTS: KeyBackParams = { bg: "transparent", background: "background", color: "#101418", bgBlur: 0.5 };
 export const KEY_BACK_PARAMS: { readonly [K in keyof KeyBackParams]: VideoParam } = {
   bg: { kind: "choice", options: ["transparent", "input", "blur", "color"], labels: ["Transparent", "Input", "Blur", "Colour"], label: "Background" },

@@ -2,7 +2,7 @@
 // coefficients are fixed, so a new cutoff builds a new filter and crossfades to it.
 import { defineAudioEffect, glide } from "../effect.ts";
 
-export interface DcOffsetParams { frequency: number }
+export type DcOffsetParams = { frequency: number };
 
 /** IIR coefficients of the one-pole high-pass: H(z) = g(1 − z⁻¹) / (1 − a z⁻¹), g = (1 + a) / 2. */
 export function dcCoefs(freq: number, sr: number): { feedforward: number[]; feedback: number[] } {

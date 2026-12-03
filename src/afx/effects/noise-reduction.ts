@@ -8,7 +8,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { spectralEffect } from "../spectral.ts";
 
-export interface NoiseReductionParams { amount: number; oversub: number; smoothing: number; mode: "auto" | "learned" }
+export type NoiseReductionParams = { amount: number; oversub: number; smoothing: number; mode: "auto" | "learned" };
 interface NrState {
   K: number; t: number; S: Float64Array; nz: Float64Array; prof: Float64Array; acc: Float64Array; an: number; learning: boolean; has: boolean;
   gp: Float64Array; yp: Float64Array; g: Float64Array; cmd: { cmd: string; on?: boolean } | undefined; info: Record<string, unknown>;

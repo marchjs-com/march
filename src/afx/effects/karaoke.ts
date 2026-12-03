@@ -6,7 +6,7 @@ import { channels, release } from "../lfo.ts";
 import { biquad } from "./tone-kit.ts";
 import { clamp } from "../../core/util.ts";
 
-export interface KaraokeParams { amount: number; low: number; high: number }
+export type KaraokeParams = { amount: number; low: number; high: number };
 
 /** RBJ Butterworth low / high-pass coefficients [b0, b1, b2, a1, a2]. */
 function butter(type: "lowpass" | "highpass", f: number, sr: number): number[] {

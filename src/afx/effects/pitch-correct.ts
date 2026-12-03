@@ -7,7 +7,7 @@ import { blockEffect, voiceKit, type GrainState, type VoiceKit } from "./voice-k
 export const KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 export type Key = (typeof KEYS)[number];
 export type Scale = "major" | "minor" | "chromatic";
-export interface PitchCorrectParams { key: Key; scale: Scale; speed: number; mix: number }
+export type PitchCorrectParams = { key: Key; scale: Scale; speed: number; mix: number };
 interface PcState { sr: number; W: number; hist: Float32Array; d: Float64Array; cnt: number; r: number; g: GrainState[]; read: { hz: number; note: string } }
 
 /** One block of pitch correction (state: start with {}). */

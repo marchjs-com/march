@@ -12,7 +12,7 @@ export interface DynBand {
   type: "peaking" | "lowshelf" | "highshelf"; freq: number; q: number; gain: number;
   threshold: number; ratio: number; range: number; attack: number; release: number; on?: boolean | undefined;
 }
-export interface DynEqParams { bands: DynBand[]; output: number }
+export type DynEqParams = { bands: DynBand[]; output: number };
 interface BandState { d: Float64Array; f: Float64Array; e: Float64Array; lv: Float32Array; dc: Float64Array; fc: Float64Array; g: number }
 interface DynEqState { k: BandState[] }
 

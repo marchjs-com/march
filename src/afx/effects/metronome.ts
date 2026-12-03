@@ -6,7 +6,7 @@ import { defineAudioEffect, glide, dbToGain } from "../effect.ts";
 import { release } from "../lfo.ts";
 
 export type ClickSound = "beep" | "wood" | "click";
-export interface MetronomeParams { bpm: number; meter: number; volume: number; accent: boolean; sound: ClickSound }
+export type MetronomeParams = { bpm: number; meter: number; volume: number; accent: boolean; sound: ClickSound };
 /** A scheduled tick: time (s, audio clock), beat in the bar (0 = downbeat), accented. @tr Planlanmış bir vuruş. */
 export interface Tick { time: number; beat: number; accent: boolean }
 

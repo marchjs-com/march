@@ -3,7 +3,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { envelopeEffect, type Envelope } from "./envelope.ts";
 
-export interface GateParams { threshold: number; range: number; attack: number; hold: number; release: number; hysteresis: number }
+export type GateParams = { threshold: number; range: number; attack: number; hold: number; release: number; hysteresis: number };
 interface GateState { lv: Float32Array; g: Float32Array; e: Float64Array; open: number; hold: number; gain: number }
 
 /** One block of gating; returns the deepest gain in dB (≤ 0). State lives in `st` (start with {}). */

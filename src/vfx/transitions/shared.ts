@@ -9,7 +9,7 @@ export const EASES = ["linear", "smooth", "expo", "back"] as const;
 export type Ease = (typeof EASES)[number];
 
 /** Params every transition has. @tr Her geçişin parametreleri. */
-export interface TransitionParams { progress: number; to: string; ease: Ease }
+export type TransitionParams = { progress: number; to: string; ease: Ease };
 
 /** GLSL helpers of every transition (after `uniform sampler2D t_to;`). */
 export const TRANSITION_DECL = `

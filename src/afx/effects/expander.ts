@@ -3,7 +3,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { envelopeEffect, type Envelope } from "./envelope.ts";
 
-export interface ExpanderParams { threshold: number; ratio: number; range: number; attack: number; release: number }
+export type ExpanderParams = { threshold: number; ratio: number; range: number; attack: number; release: number };
 interface ExpanderState { lv: Float32Array; e: Float64Array }
 
 /** One block of expansion; returns the deepest gain in dB (≤ 0). */

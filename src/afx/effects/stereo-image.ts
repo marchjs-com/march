@@ -6,7 +6,7 @@ import { lr4Bands } from "../crossover.ts";
 import { release } from "../lfo.ts";
 import { stereoWidth } from "./stereo-width.ts";
 
-export interface StereoImageParams { low: number; mid: number; high: number; lowFreq: number; highFreq: number }
+export type StereoImageParams = { low: number; mid: number; high: number; lowFreq: number; highFreq: number };
 type WidthNode = EffectNode<{ width: number; bassMono: number }>;
 
 export const stereoImage = defineAudioEffect<StereoImageParams>({

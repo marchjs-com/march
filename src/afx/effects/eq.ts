@@ -7,7 +7,7 @@ import { defineAudioEffect, glide, dbToGain } from "../effect.ts";
 export type EqType = "peaking" | "lowshelf" | "highshelf" | "highpass" | "lowpass" | "notch" | "bandpass";
 /** One EQ band (q: linear; shelves have the Web Audio fixed slope). @tr Bir EQ bandı. */
 export interface EqBand { type: EqType; freq: number; gain: number; q: number; on?: boolean | undefined }
-export interface EqParams { bands: EqBand[]; output: number }
+export type EqParams = { bands: EqBand[]; output: number };
 /** A named EQ setting. @tr Adlı bir EQ ayarı. */
 export interface EqPreset { name: string; bands: readonly EqBand[]; output?: number | undefined }
 

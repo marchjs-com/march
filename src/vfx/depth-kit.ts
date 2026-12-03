@@ -4,7 +4,7 @@
 // (x_hasdepth 0) or an all-black map (a few samples) → the input unchanged.
 import type { FilterContext, TexSource } from "./filter.ts";
 
-export interface DepthParams { depth: string }
+export type DepthParams = { depth: string };
 const inputOf = (p: DepthParams, ctx: FilterContext): TexSource => ctx.input(p.depth || "depth");
 export const depthUniforms = { decl: "uniform float x_hasdepth;", set: (p: DepthParams, ctx: FilterContext) => ({ x_hasdepth: inputOf(p, ctx) ? 1 : 0 }) };
 export const depthTextures = { depth: (p: DepthParams, ctx: FilterContext): TexSource => inputOf(p, ctx) };

@@ -56,8 +56,8 @@ vec4 fx(vec2 uv){
     vec2 hc = vec2(0.15 + 0.7 * hash1(hl * 1.7), 0.15 + 0.7 * hash1(hl * 2.9));
     vec2 hp = rot((q - hc) * a, hash1(hl * 8.1) * TAU);
     float hd = abs(hp.y - 0.018 * sin(hp.x * 40.0 + hl) - 0.6 * hp.x * hp.x);
-    float hm = (1.0 - smoothstep(0.0, 1.6 / u_res.y, hd)) * (1.0 - smoothstep(0.05, 0.08, abs(hp.x)));
-    y = mix(y, 0.05, hm * 0.8);
+    float hairMask = (1.0 - smoothstep(0.0, 1.6 / u_res.y, hd)) * (1.0 - smoothstep(0.05, 0.08, abs(hp.x)));
+    y = mix(y, 0.05, hairMask * 0.8);
   }
   // iris: a soft circle closing in
   float rad = mix(1.25, 0.42, p_iris);

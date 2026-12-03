@@ -69,7 +69,7 @@ export function silenceSpans(buffer: { numberOfChannels: number; sampleRate: num
   return d.spans().map((s) => ({ start: s.start, end: Math.min(s.end, end) }));
 }
 
-export interface SilenceSkipParams { threshold: number; minSilence: number }
+export type SilenceSkipParams = { threshold: number; minSilence: number };
 
 const PROC = `class extends AudioWorkletProcessor {
   constructor(o) {

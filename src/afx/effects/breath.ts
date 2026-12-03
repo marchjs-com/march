@@ -5,7 +5,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { spectralEffect } from "../spectral.ts";
 
-export interface BreathParams { amount: number; threshold: number; sensitivity: number }
+export type BreathParams = { amount: number; threshold: number; sensitivity: number };
 interface BrState { sp: number; g: number; sm: Float64Array; info: Record<string, unknown> }
 
 /** One STFT frame of breath ducking; returns the gain applied in dB (≤ 0). */

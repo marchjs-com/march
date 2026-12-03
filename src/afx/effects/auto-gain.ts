@@ -6,7 +6,7 @@ import { defineAudioEffect } from "../effect.ts";
 import { workletNode } from "../worklet.ts";
 import { lufsMeter, type LufsMeter } from "./loudness.ts";
 
-export interface AutoGainParams { target: number; maxBoost: number; maxCut: number; speed: number; gate: number }
+export type AutoGainParams = { target: number; maxBoost: number; maxCut: number; speed: number; gate: number };
 interface AutoGainState { m: LufsMeter; g: number; want: number }
 
 /** One block: measure, glide the gain toward the target, apply it. Returns the gain in dB. State: { m: lufsMeter(sr), g: 0, want: 0 }. */

@@ -46,12 +46,14 @@ for (const [key, target] of Object.entries(pkg.exports)) {
   // component, so a page loads the components it uses and what they share (march/ui and the other barrels load every
   // component they export: no tree-shaking in a browser)
   if (key.includes("*")) {
-    // image/ops/<name>: one entry per image op (each filter loads alone)
-    if (key === "./image/ops/*") {
-      const dir = join(root, "src/image/ops");
+    // a folder of modules (image/ops/<name>, vfx/filters/<name>, afx/effects/<name>…): one entry per module, so each
+    // op, filter or effect loads alone
+    const folder = /^\.\/src\/([a-z0-9/-]+)\/\*\.ts$/.exec(file);
+    if (folder && !key.startsWith("./icons/")) {
+      const dir = join(root, "src", folder[1]);
       for (const f of existsSync(dir) ? readdirSync(dir).filter((f) => /^[a-z0-9-]+\.ts$/.test(f) && f !== "index.ts") : []) {
         const id = f.slice(0, -3);
-        entries.push({ spec: `march/image/ops/${id}`, in: join(dir, f), out: `image/ops/${id}` });
+        entries.push({ spec: `march/${key.slice(2).replace("*", id)}`, in: join(dir, f), out: key.slice(2).replace("*", id) });
       }
       continue;
     }

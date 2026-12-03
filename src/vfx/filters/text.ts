@@ -3,10 +3,10 @@
 import { defineVideoFilter, type FilterContext } from "../filter.ts";
 import { fontOf, layerCache, layerUniforms, LAYER, LAYER_DECL, measurer, paint, placeIn, rgba, roundRect, wrap, type Drawn } from "../overlay-kit.ts";
 
-interface TextParams {
+type TextParams = {
   text: string; size: number; weight: string; family: string; color: string; pill: boolean; pillColor: string; pillOpacity: number;
   position: [number, number]; align: "left" | "center" | "right"; shadow: number; opacity: number;
-}
+};
 const cache = layerCache();
 function layer(p: TextParams, ctx: FilterContext): Drawn | null {
   if (!p.text) return null;

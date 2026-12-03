@@ -5,7 +5,7 @@ import { defineAudioEffect } from "../effect.ts";
 import { blockEffect, voiceKit, type GrainState, type VoiceKit } from "./voice-kit.ts";
 
 export type PitchQuality = "fast" | "balanced" | "smooth";
-export interface PitchShiftParams { semitones: number; cents: number; quality: PitchQuality }
+export type PitchShiftParams = { semitones: number; cents: number; quality: PitchQuality };
 
 /** One block of pitch shifting (state: start with {}). */
 export function pitchShiftDsp(ins: readonly Float32Array[], outs: Float32Array[], n: number, p: PitchShiftParams, st: { g?: GrainState[] }, sr: number, h: VoiceKit): void {

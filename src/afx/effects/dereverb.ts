@@ -5,7 +5,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { spectralEffect } from "../spectral.ts";
 
-export interface DereverbParams { amount: number; time: number; early: number }
+export type DereverbParams = { amount: number; time: number; early: number };
 interface DrState { K: number; E: Float64Array; g: Float64Array }
 
 /** One STFT frame of late-reverb suppression; returns the frame's reduction in dB (≤ 0). */

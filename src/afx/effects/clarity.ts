@@ -6,7 +6,7 @@ import { defineAudioEffect, glide, dbToGain } from "../effect.ts";
 import { eq, type EqBand } from "./eq.ts";
 import { clamp } from "../../core/util.ts";
 
-export interface ClarityParams { amount: number; lowCut: number; highCut: number; presence: number }
+export type ClarityParams = { amount: number; lowCut: number; highCut: number; presence: number };
 
 /** The EQ bands of a clarity setting (the effect plays exactly these). @tr Bir netlik ayarının EQ bantları. */
 export function clarityBands(p: ClarityParams): EqBand[] {

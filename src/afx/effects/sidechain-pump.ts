@@ -9,7 +9,7 @@ import { clamp } from "../../core/util.ts";
 
 /** Duck curve shapes. @tr Bastırma eğrisi biçimleri. */
 export type PumpShape = "exp" | "linear" | "smooth" | "hard";
-export interface PumpParams { bpm: number; rate: string; depth: number; shape: PumpShape; release: number; mode: "tempo" | "trigger" }
+export type PumpParams = { bpm: number; rate: string; depth: number; shape: PumpShape; release: number; mode: "tempo" | "trigger" };
 
 /**
  * One period of the duck amount (0 open … 1 ducked), n samples: a short attack (`attack` fraction), then back to open

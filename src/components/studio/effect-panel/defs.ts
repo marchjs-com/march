@@ -6,7 +6,7 @@ import { videoFilterDef, videoFilterTypes } from "../../../vfx/filter.ts";
 /** Which engine an effect UI edits. @tr Bir efekt arayüzünün düzenlediği motor. */
 export type FxKind = "audio" | "video";
 /** A step of either chain. @tr İki zincirden birinin adımı. */
-export interface FxStep { type: string; params: Record<string, unknown>; id?: string | undefined; on?: boolean | undefined; mix?: number | undefined; [k: string]: unknown }
+export interface FxStep { type: string; params: Record<string, unknown>; id?: string | undefined; on?: boolean | undefined; mix?: number | undefined }
 /** A param spec in the shape both engines share. @tr İki motorun paylaştığı biçimde bir parametre tanımı. */
 export interface FxParam {
   kind?: string | undefined; min?: number; max?: number; step?: number | undefined; unit?: string | undefined; centered?: boolean | undefined;

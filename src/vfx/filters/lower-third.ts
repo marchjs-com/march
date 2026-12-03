@@ -6,11 +6,11 @@ import { defineVideoFilter, type FilterContext } from "../filter.ts";
 import { fontOf, layerCache, layerUniforms, LAYER, measurer, paint, placeIn, rgba, roundRect, type Drawn } from "../overlay-kit.ts";
 import { clamp } from "../../core/util.ts";
 
-interface LowerThirdParams {
+type LowerThirdParams = {
   name: string; title: string; style: "bar" | "glass" | "underline"; accent: string; color: string; size: number; family: string;
   position: [number, number]; transition: "slide" | "wipe" | "fade"; timing: "time" | "progress"; inAt: number; outAt: number; duration: number;
   progress: number; opacity: number;
-}
+};
 const cache = layerCache(6);
 const light = (hex: string): boolean => { const n = parseInt(String(hex).replace("#", "").padEnd(6, "f").slice(0, 6), 16) || 0; return ((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150; };
 

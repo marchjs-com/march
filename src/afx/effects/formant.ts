@@ -4,7 +4,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { blockEffect, voiceKit, type FormantState, type VoiceKit } from "./voice-kit.ts";
 
-export interface FormantParams { shift: number }
+export type FormantParams = { shift: number };
 
 /** One block of formant shifting by `shift` semitones (state: start with {}). */
 export function formantDsp(ins: readonly Float32Array[], outs: Float32Array[], n: number, p: FormantParams, st: { f?: FormantState[] }, sr: number, h: VoiceKit): void {

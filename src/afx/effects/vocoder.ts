@@ -5,7 +5,7 @@ import { defineAudioEffect } from "../effect.ts";
 import { blockEffect } from "./voice-kit.ts";
 
 export type VocoderCarrier = "chord" | "saw" | "noise";
-export interface VocoderParams { note: number; carrier: VocoderCarrier; bands: number; release: number }
+export type VocoderParams = { note: number; carrier: VocoderCarrier; bands: number; release: number };
 interface VocState { B: number; sr: number; c: Float64Array; z: Float64Array; e: Float64Array; ph: Float64Array; seed: number }
 
 /** One block of vocoding (state: start with {}). Mono out on every channel. */

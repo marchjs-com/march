@@ -5,7 +5,7 @@ import { defineAudioEffect, glide } from "../effect.ts";
 import { release } from "../lfo.ts";
 import { clamp } from "../../core/util.ts";
 
-export interface DjFilterParams { position: number; resonance: number; glide: number }
+export type DjFilterParams = { position: number; resonance: number; glide: number };
 
 const DEAD = 0.02;
 

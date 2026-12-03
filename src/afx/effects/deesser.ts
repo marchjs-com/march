@@ -3,7 +3,7 @@
 import { defineAudioEffect } from "../effect.ts";
 import { envelopeEffect, type Envelope } from "./envelope.ts";
 
-export interface DeesserParams { frequency: number; threshold: number; range: number; listen: boolean }
+export type DeesserParams = { frequency: number; threshold: number; range: number; listen: boolean };
 interface DeesserState { f: number; c: Float64Array; z: Float64Array; hb: Float32Array; lb: Float32Array; lv: Float32Array; e: Float64Array }
 
 /** One block of de-essing; returns the deepest band reduction in dB (≤ 0). */

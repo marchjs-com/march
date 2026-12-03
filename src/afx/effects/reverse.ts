@@ -8,7 +8,7 @@ import { impulseBuffer } from "./reverb.ts";
 import { blockEffect } from "./voice-kit.ts";
 
 export type ReverseMode = "echo" | "reverb";
-export interface ReverseParams { mode: ReverseMode; length: number; feedback: number }
+export type ReverseParams = { mode: ReverseMode; length: number; feedback: number };
 
 /** A sound backwards (new arrays). Pure. @tr Bir sesi tersten (yeni diziler). */
 export function reverseBuffer(channels: readonly Float32Array[]): Float32Array<ArrayBuffer>[] {
