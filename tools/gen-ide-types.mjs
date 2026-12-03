@@ -32,8 +32,12 @@ const target = (v) => (typeof v === "string" ? v : v?.types ?? v?.import ?? v?.d
 const COMP = join(ROOT, "src/components");
 const folders = readdirSync(COMP, { withFileTypes: true }).filter((d) => d.isDirectory())
   .flatMap((c) => readdirSync(join(COMP, c.name), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(COMP, c.name, d.name, "index.ts"))).map((d) => `${c.name}/${d.name}`));
-const entries = [...Object.values(pkg.exports).map(target).filter((v) => typeof v === "string" && /\.tsx?$/.test(v)).map((v) => join(ROOT, v.replace(/^\.\//, ""))),
-  ...folders.map((f) => join(COMP, f, "index.ts"))];
+// a wildcard export of modules (./image/ops/* → src/image/ops/*.ts): every module of its folder is an entry
+const WILD = Object.entries(pkg.exports).filter(([k, v]) => k.includes("*") && typeof target(v) === "string" && /\*\.tsx?$/.test(target(v)));
+const wildFiles = WILD.flatMap(([, v]) => { const t = target(v).replace(/^\.\//, ""), dir = join(ROOT, dirname(t));
+  return readdirSync(dir).filter((f) => /^[a-z][\w-]*\.tsx?$/.test(f) && !/^index\./.test(f)).map((f) => join(dir, f)); });
+const entries = [...Object.values(pkg.exports).map(target).filter((v) => typeof v === "string" && /\.tsx?$/.test(v) && !v.includes("*")).map((v) => join(ROOT, v.replace(/^\.\//, ""))),
+  ...wildFiles, ...folders.map((f) => join(COMP, f, "index.ts"))];
 const program = ts.createProgram(entries, {
   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.Preserve,
   declaration: true, emitDeclarationOnly: true, allowImportingTsExtensions: true, skipLibCheck: true, strict: true, noEmitOnError: false,
@@ -49,6 +53,7 @@ const exportsOut = Object.fromEntries(Object.entries(pkg.exports).filter(([k]) =
 // a component by its folder name (as MarchIDE resolves it) or by category/name; an icon pack by its id
 for (const f of folders) { const t = { types: `./src/components/${f}/index.d.ts` }; exportsOut[`./components/${f}`] = t; exportsOut[`./components/${f.split("/")[1]}`] ??= t; }
 exportsOut["./icons/*"] = { types: "./src/icons/packs/*/index.d.ts" };
+for (const [k, v] of WILD) exportsOut[k] = { types: dts(target(v)) };
 // the packs' own declarations (12–224 KB each) are files of their own beside the JSON: the worker reads one when code
 // imports that pack (march-icons/<id>.d.ts)
 const PACKS = join(ROOT, "src/icons/packs");
