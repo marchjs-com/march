@@ -1,0 +1,26 @@
+/* VideoFx: the filtered picture fills its box; controls float over it. */
+.m-video-fx {
+  position: relative; margin: 0; display: grid; overflow: hidden; isolation: isolate;
+  aspect-ratio: var(--m-vfx-ratio, 16 / 9); border-radius: var(--m-radius-3); background: var(--m-scrim);
+}
+.m-vfx-video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
+.m-vfx-stage, .m-video-fx .m-before-after { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; min-block-size: 0; }
+.m-vfx-stage { display: grid; place-items: center; }
+.m-vfx-canvas { inline-size: 100%; block-size: 100%; object-fit: contain; display: block; }
+.m-vfx-cover .m-vfx-canvas, .m-vfx-cover .m-vfx-video { object-fit: cover; }
+/* in the split, the original video is shown as the "before" side */
+.m-video-fx .m-before-after .m-vfx-video { position: static; opacity: 1; }
+.m-vfx-warn { position: absolute; inset-block-start: 10px; inset-inline: 10px; z-index: 2; display: flex; justify-content: center; pointer-events: none; }
+.m-vfx-warn > * { pointer-events: auto; max-inline-size: 36rem; }
+.m-vfx-stats {
+  position: absolute; inset-block-end: 10px; inset-inline-end: 10px; z-index: 2; padding: 3px 8px; border-radius: 999px;
+  font: 600 11px/1.4 var(--m-font-mono); color: var(--m-on-scrim);
+  background: color-mix(in oklab, var(--m-scrim) 55%, transparent); backdrop-filter: blur(8px);
+}
+.m-vfx-play {
+  position: absolute; inset-block-end: 12px; inset-inline-start: 12px; z-index: 2;
+  opacity: 0.85; transition: opacity var(--m-dur-fast), transform var(--m-dur-fast) var(--m-ease-out);
+}
+.m-vfx-play:hover { opacity: 1; transform: scale(1.06); }
+.m-vfx-nogl { position: absolute; inset-block-end: 0; inset-inline: 0; margin: 0; padding: 8px 12px; font-size: var(--m-text-sm); color: var(--m-on-scrim); background: color-mix(in oklab, var(--m-scrim) 70%, transparent); }
+@media (prefers-reduced-motion: reduce) { .m-vfx-play { transition: none; } }

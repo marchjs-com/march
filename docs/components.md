@@ -255,6 +255,14 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | VideoPlayer | experimental | A video with the March controls: a chrome that fades away while it plays, Seekbar with chapters, ranges, marks and sprite thumbnails, captions (CaptionOverlay, language menu, caption style), quality and loop settings, picture-in-picture and full screen on the root; double tap ±10 s with a ripple, swipe to scrub, hold for 2×, the player keys; every region a slot and the handle in context (usePlayer). | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [CaptionOverlay](#captionoverlay), [CaptionSettings](#captionsettings), [IconButton](#iconbutton), [Menu](#menu), [Spinner](#spinner), [Button](#button) |
 | VolumeControl | experimental | Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer. | [IconButton](#iconbutton), [Slider](#slider), [Popover](#popover), [Toggle](#toggle), [Knob](#knob) |
 
+### Studio — `march/studio`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| EffectChain | experimental | An ordered rack of audio effects (march/afx) or video filters (march/vfx): drag or arrow rows to reorder, bypass, dry / wet, an EffectPanel under the open row, an add menu grouped by family, presets (built-in, saved on the device, copied as JSON), A / B compare and gain-reduction meters. The value is the chain itself: plain JSON for effectChain() or videoFx(). | [EffectPanel](#effectpanel), [RowTools](#rowtools), [Toggle](#toggle), [Slider](#slider), [Segmented](#segmented), [Menu](#menu), [Button](#button), [CopyButton](#copybutton) |
+| EffectPanel | experimental | The controls of one audio effect or video filter, built from its definition: a slider per number with its unit, a ChoicePicker per choice, a Toggle per switch, a ColorInput per colour, two sliders per point. Double click resets a control with a glide; any param can get your own control or be hidden. | [Slider](#slider), [ChoicePicker](#choicepicker), [Toggle](#toggle), [ColorInput](#colorinput), [TextInput](#textinput), [Button](#button) |
+| VideoFx | experimental | A video, camera or any frame source with a live GPU filter chain (march/vfx): before / after split, a photosensitivity guard that warns and softens flashing filters (WCAG 2.3.1), quality that follows the device, off-screen stop, frame rate badge. Composes with VideoPlayer through its video element. | [BeforeAfter](#beforeafter), [Alert](#alert), [IconButton](#iconbutton) |
+
 ### Motion — `march/motion`
 
 | Component | Status | What | Composed of |
@@ -1405,6 +1413,30 @@ Composed of: [PanelHeader](#panelheader)
 ```
 
 Full page: src/components/composite/editor-frame/docs.md
+
+## EffectChain
+
+An ordered rack of audio effects (march/afx) or video filters (march/vfx), one row per step: drag a row by its grip (or move it with the arrow buttons) to reorder, switch a step off (bypass), set its dry / wet, and open it to edit its params in an EffectPanel. The add menu lists every loaded effect of the kind grouped by family with a description under each; the presets menu applies ready-made chains (march/afx/presets has VOICE_PRESETS and MASTERING_PRESETS in this shape), saves your own on the device and the copy button puts the chain on the clipboard as JSON. A / B keeps two versions to switch between, and audio dynamics rows draw their gain reduction live. The value is the chain itself: plain JSON, ready for `effectChain()` (march/afx) or `videoFx()` (march/vfx).
+
+Composed of: [EffectPanel](#effectpanel), [RowTools](#rowtools), [Toggle](#toggle), [Slider](#slider), [Segmented](#segmented), [Menu](#menu), [Button](#button), [CopyButton](#copybutton)
+
+```tsx
+<EffectChain kind="audio" bind:value={$fx} chain={running} presets={VOICE_PRESETS} storageKey="my-voice-presets" />
+```
+
+Full page: src/components/studio/effect-chain/docs.md
+
+## EffectPanel
+
+The controls of one audio effect (march/afx) or video filter (march/vfx), built from its definition: a Slider per number with its value and unit beside it ("-18 dB", "40 %"), a ChoicePicker per choice, a Toggle per switch, a ColorInput per colour, two sliders (X, Y) per point and a TextInput per text param. A dot marks a param moved away from its default; a double click on a row (or "Reset all") glides it back. The rows rise in when the panel opens. Its value is one step of a chain (`{ type, params }`), so it edits a step of an EffectChain or a single effect on its own.
+
+Composed of: [Slider](#slider), [ChoicePicker](#choicepicker), [Toggle](#toggle), [ColorInput](#colorinput), [TextInput](#textinput), [Button](#button)
+
+```tsx
+<EffectPanel kind="audio" bind:value={$step} />          // $step = compressor({ threshold: -20 })
+```
+
+Full page: src/components/studio/effect-panel/docs.md
 
 ## Empty
 
@@ -4147,6 +4179,18 @@ Composed of: [Overlay](#overlay), [IconButton](#iconbutton)
 ```
 
 Full page: src/components/landing/video-background/docs.md
+
+## VideoFx
+
+A video, a camera or any frame source with a live filter chain drawn on the GPU (march/vfx, WebGL 2). The chain is plain JSON (`[{ type, params, on?, mix? }]`), so an EffectChain edits it live. `compare` adds a before / after split with a draggable handle; the photosensitivity guard watches the output for flashes, warns and softens flashing filters; the render scale follows the device (`quality`), and off screen nothing is drawn. The video stays a real element: give VideoFx a VideoPlayer's video as `source`, or a `src` and it plays its own (muted, looping) with a play button.
+
+Composed of: [BeforeAfter](#beforeafter), [Alert](#alert), [IconButton](#iconbutton)
+
+```tsx
+<VideoFx src="/media/clip.webm" filters={[vhs()]} compare />
+```
+
+Full page: src/components/studio/video-fx/docs.md
 
 ## VideoPlayer
 

@@ -560,6 +560,22 @@
   "march/player": {
    "limit": 266240,
    "why": "the player category barrel: every player part in one entry (pages use the per-component entries) (measured 258.1 KB, 3 Dec 2026)"
+  },
+  "march/components/studio/effect-chain": {
+   "limit": 56320,
+   "why": "An effect rack: rows with RowTools, Toggle, Slider, an EffectPanel under the open row (Slider, ChoicePicker, Toggle, ColorInput, TextInput), Menu popovers for add / presets, Segmented A / B, CopyButton, and the march/afx and march/vfx definition registries: its weight is its job (measured 52.8 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/effect-panel": {
+   "limit": 37888,
+   "why": "The controls of any effect built from its definition: Slider, ChoicePicker (segmented, chips or combobox by the options), Toggle, ColorInput, TextInput, Button, the reset glide on the motion engine and both engines' definition registries: its weight is its job (measured 35.2 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/video-fx": {
+   "limit": 44032,
+   "why": "A filtered video: the march/vfx WebGL2 renderer (shader builder, passes, history and feedback buffers, adaptive quality), the photosensitivity guard, BeforeAfter, Alert and IconButton: its weight is its job (measured 41.2 KB, 4 Dec 2026)"
+  },
+  "march/studio": {
+   "limit": 81920,
+   "why": "the studio category barrel: EffectChain, EffectPanel and VideoFx in one entry (pages use the per-component entries) (measured 76.9 KB, 4 Dec 2026)"
   }
  }
 }

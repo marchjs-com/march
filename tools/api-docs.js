@@ -38,6 +38,9 @@ export const MD_PENDING = new Set([
   "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast", "march/av/sync", "march/captions", "march/captions/ass", "march/captions/cue-sheet", "march/captions/lrc", "march/captions/lyrics-json", "march/captions/microdvd", "march/captions/playlist", "march/captions/sami", "march/captions/sbv", "march/captions/scc", "march/captions/srt", "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
   // the photo family and its image engine: their pages come next
   "march/photo", "march/image", "march/image/looks", "march/image/samples", "march/image/ops",
+  // the studio family (effect chains, filter panels) and its engines: video filters, audio effects, media out: their pages come next
+  "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
+  "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

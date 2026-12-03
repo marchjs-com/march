@@ -2111,5 +2111,135 @@
   "VideoPlayer": "Video oynatıcı: kaynaklar ve kalite, altyazı izleri, bölümler, küçük resimler, katman ve yan panel.",
   "VolumeControl": "Sessize alma düğmesi ve ses çubuğu; `compact` ile çubuk üstüne gelince açılır.",
   "wrapText": "Metni `cols` LED'den geniş olmayan satırlara böler (boşluklardan; satırdan uzun sözcük kesilir). Dar ekranda metni sayfalamak ve dikey kaydırma için."
+ },
+ "march/vfx": {
+  "at": "Zamanla değişebilen (anahtar kareli) bir değeri saniye cinsinden bir anda çözer: değer ya da zamanın bir işlevi.",
+  "defineVideoFilter": "Bir video süzgeci kaydeder (modülü içe aktarılınca bunu yapar); değer yapan `name(params?)` işlevini döndürür.",
+  "ensureVideoFilters": "Bir zincirin gerektirdiği her süzgeç uygulamasını yükler.",
+  "fragmentFor": "Bir süzgecin `index` numaralı geçişinin parça gölgelendiricisini (fragment shader) kurar.",
+  "hexRgb": "\"#rrggbb\" / \"#rgb\" renk metnini 0–1 aralığında [r, g, b] dizisine çevirir.",
+  "inertFilter": "Bu adım böyle ayarlıyken etkisiz mi (kapalı, mix 0, bilinmeyen tür ya da etkisiz ayar)?",
+  "maskUniforms": "Bir süzgeç maskesinin uniform değerleri (şekil 0 = maske yok).",
+  "onVideoFilter": "Bir süzgeç türü kaydedilince çağrılır (tembel yüklenen bir süzgeci bekleyen çizici yeniden çizer).",
+  "parseShaderLog": "GLSL günlüğündeki hataları süzgecin kendi kodunda sayılan satırlarıyla verir.",
+  "PRELUDE": "Her süzgecin çağırabildiği GLSL yardımcıları (luma, hash, vnoise, fbm, rgb2hsv…).",
+  "uniformType": "Bir parametrenin uniform'unun GLSL türü (null: uniform değil).",
+  "uniformValue": "Bir parametrenin uniform değeri (seçim → sıra, bool → 0/1, renk → rgb, nokta → [x, 1 − y]).",
+  "videoFilterDef": "Bir süzgeç türünün kayıtlı uygulaması.",
+  "videoFilterLoader": "Kayıtlı JSON'da rastlanan bir süzgeç türünün nasıl yükleneceğini motora söyler.",
+  "videoFilterTypes": "Kayıtlı her video süzgeci türü.",
+  "videoFx": "Bir süzgeç zincirini her karede WebGL2 ile bir tuvale çizer (hareket motorunun saatinde; ekran dışında durur)."
+ },
+ "march/vfx/analysis": {
+  "blackFrame": "Kare (neredeyse) siyah mı: piksellerin en az `ratio` kadarının parlaklığı `threshold` altında mı?",
+  "flashGuard": "WCAG 2.3.1'e (Üç Yanıp Sönme) göre ışığa duyarlılık koruması: örneklenen çıktı karelerinde yanıp sönmeleri sayar, riski ve yumuşatma gücünü (`safe`) bildirir.",
+  "frameStats": "Bir karenin istatistikleri (parlaklık, kontrast, doygunluk, histogram).",
+  "frozenDetector": "Donmuş görüntü algılayıcı: kare `seconds` boyunca değişmezse true döner.",
+  "histogramDistance": "İki histogramın farkı: 0 (aynı) … 1 (hiç örtüşmüyor).",
+  "sceneDetector": "Sahne kesmesi algılayıcı: histogram farkı ve parlaklık sıçramasından bir puan; geri sarma da kesme sayılır."
+ },
+ "march/vfx/stabilize": {
+  "estimateMotion": "İki parlaklık karesi arasındaki genel kamera hareketini bulur (saf; Worker'da da çalışır).",
+  "sampleLuma": "Bir görüntünün (video, tuval) 2D tuval üzerinden küçük RGBA örneği: sabitleyicinin girdisi.",
+  "stabilizer": "Kamera sarsıntısı sabitleyici: küçük kareler verilir, düzeltmeleri `stabilize` süzgeciyle uygulanır.",
+  "toLuma": "RGBA (ya da zaten parlaklık) baytlarını 0–255 parlaklığa çevirir."
+ },
+ "march/vfx/time": {
+  "boomerang": "Bumerang: kısa bir parçayı tutar ve sonsuza dek ileri geri oynatır.",
+  "rampRate": "Bir hız rampasının medya zamanı `t` anındaki oynatma hızı.",
+  "rateControl": "Bir videoyu sıfırdan büyük her hızda sürer: 1/16–4 arası yerel, dışında kare atlayarak.",
+  "reverse": "Tersine oynatma: video ileri oynarken kareleri tutar, sonra onları geriye doğru gösterir.",
+  "slowMotion": "`rate` hızında ağır çekim (1'den küçük; 1/16'nın altında kare kare).",
+  "speedRamp": "Hız rampası: oynatma hızı medya zaman çizelgesindeki noktalar arasında yumuşakça değişir (perde korunur).",
+  "timeLapse": "`rate` hızında hızlandırılmış çekim (1'den büyük; 4'ün üstünde atlayarak, sessiz)."
+ },
+ "march/vfx/visualizer": {
+  "crossfade": "Hazır ayar değişirken iki süzgeç listesini harmanlar (t 0 → a, 1 → b).",
+  "parsePath": "Bir görselleştirici hazır ayarının tepki yolunu (`react`) çözer.",
+  "visualize": "Bir hazır ayar için bu karenin süzgeç listesi: ses bantları ve vuruş, ayarın `react` ile adlandırdığı parametrelere eklenir.",
+  "VISUALIZER_PRESETS": "Müzik görselleştiricisinin hazır ayarları.",
+  "visualizerState": "Görselleştirici için yeni, boş bir durum."
+ },
+ "march/vfx/demo": {
+  "demoDepth": "Aynı tohumla \"portrait\" (ya da \"city\") sahnesine uyan derinlik haritası (yakın = beyaz).",
+  "demoMask": "Aynı tohumla \"portrait\"/\"greenscreen\" sahnesine uyan kişi maskesi (siyah üstüne beyaz).",
+  "demoScene": "Bir tuvalde hareketli örnek görüntü (2D, hareket motorunun saatinde); ödünç video yok.",
+  "demoScenes": "Örnek sahneler, menü sırasıyla.",
+  "demoTime": "Ortak örnek saatinin saniyesi (bir örnek sahne canlıyken işler).",
+  "drawDemoScene": "Bir sahnenin `t` saniyedeki karesini çizer; saf: aynı girdi aynı görüntüyü verir."
+ },
+ "march/afx": {
+  "audioEffectDef": "Bir ses efekti türünün kayıtlı uygulaması.",
+  "audioEffectLoader": "Kayıtlı JSON'da rastlanan bir efekt türünün nasıl yükleneceğini motora söyler.",
+  "audioEffectTypes": "Kayıtlı her ses efekti türü.",
+  "dbToGain": "Desibeli doğrusal kazanca çevirir.",
+  "defineAudioEffect": "Bir ses efekti kaydeder (modülü içe aktarılınca bunu yapar); değer yapan `name(params?)` işlevini döndürür.",
+  "effectChain": "İki Web Audio düğümü arasında bir listeyle eş tutulan efekt zinciri (bir erişimci verilirse onu izler).",
+  "ensureAudioEffects": "Bir zincirin gerektirdiği her efekt uygulamasını yükler.",
+  "gainToDb": "Doğrusal kazancı desibele çevirir (0 için −Infinity).",
+  "glide": "Bir AudioParam'ı bir değere kaydırır (setTargetAtTime; ramp 0 ise hemen).",
+  "loadProcessor": "Bir AudioWorklet işlemcisini bağlam başına bir kez yükler.",
+  "processorSource": "Bir işlemci modülünün kaynağı: yardımcı işlevler, ardından `registerProcessor(name, …)`.",
+  "workletNode": "Bir işlemcinin worklet düğümünü yapar (önce işlemciyi yükleyerek)."
+ },
+ "march/afx/presets": {
+  "MASTERING_PRESETS": "Yaygın teslim hedefleri için mastering zincirleri (ses yüksekliği LOUDNESS_TARGETS'tan).",
+  "PODCAST_VOICE": "Podcast sesi zinciri: gürültü azaltma, ses EQ'su, sıkıştırma, de-esser, −16 LUFS, −1 dBTP.",
+  "VOICE_PRESETS": "Ses kaydı için hazır efekt zincirleri."
+ },
+ "march/afx/ab": {
+  "abSwitch": "İki düğüm arasında eşit güçle geçiş; B, A ile aynı yükseklikte duyulsun diye kısılır. A'dan başlar.",
+  "integratedLoudness": "Bütün bir arabelleğin bütünleşik ses yüksekliği (LUFS, BS.1770).",
+  "matchLoudness": "B'nin bütünleşik ses yüksekliği A'nınkine eşit olsun diye B'ye uygulanacak kazanç (dB)."
+ },
+ "march/afx/stretch": {
+  "offline": "Zincirler için not: gerçek zamanlı hız değişimi bir efekt değil, medya öğesinin playbackRate + preservesPitch ayarıdır.",
+  "stretch": "Bir sesin hızını perdesini koruyarak değiştirir: `rate` 2 iki kat hızlı, 0.5 yarı hız. Saf."
+ },
+ "march/afx/demo": {
+  "beatSeconds": "`bpm` temposunda bir vuruşun saniyesi.",
+  "demoSound": "Web Audio düğümlerinden kurulan bir örnek ses; `output` bir yere bağlanır, sonra `start()`.",
+  "demoSounds": "Örnek sesler, menü sırasıyla.",
+  "DRUMS_BPM": "\"drums\" örnek sesinin temposu (dakikada vuruş).",
+  "drumScore": "\"drums\" notası: 120 BPM'de 4 ölçü (8 s), son ölçüde bir dolgu.",
+  "MUSIC_BPM": "\"music\" örnek sesinin temposu (dakikada vuruş).",
+  "musicScore": "\"music\" notası: 100 BPM'de 4/4'lük 4 ölçü (9,6 s), la minör.",
+  "renderDemo": "Bir örnek sesin `seconds` saniyesini çevrimdışı oluşturur (yalnız tarayıcıda): önce/sonra önizlemeleri ve analiz için.",
+  "voiceScore": "\"voice\" notası: inen bir perde çizgisi ve duraklarla üç hece öbeği (saniyede ~4,5 hece)."
+ },
+ "march/media-out": {
+  "bestCover": "Kare dizinlerini kapak olarak en iyiden başlayarak sıralar.",
+  "coverMetrics": "RGBA piksellerin kapak ölçüleri (netlik, pozlama, renklilik, kontrast, konu).",
+  "coverScore": "RGBA piksellerin kapak görseli olarak ne kadar iyi olduğu, 0–1.",
+  "decodeWav": "Bir WAV dosyasını düzlemsel float PCM'e çözer (okuyamadığı dosyada hata atar).",
+  "encodeGif": "RGBA kareleri hareketli GIF olarak kodlar (saf; tuval gerekmez).",
+  "encodeVideo": "Kareleri (ve sesi) WebCodecs ile kare kare WebM videoya kodlar; hiçbir kare düşmez.",
+  "encodeWav": "PCM'i WAV dosyası olarak yazar (16 / 24 bit tam sayı, 32 bit float).",
+  "grabFrames": "Bir videonun belirli anlarındaki kareleri alır (ayrık bir kopya sarılır; sayfadaki videoya dokunulmaz).",
+  "loopPoints": "En iyi döngü noktaları, en dikişsizi önce (en az `minLength` aralıklı kare çiftleri).",
+  "lzw": "Palet dizinlerinin GIF LZW sıkıştırması (veri alt blokları halinde).",
+  "medianCut": "RGBA piksellerden medyan kesimle en çok `colors` renkli bir palet çıkarır.",
+  "opusHead": "WebM'in CodecPrivate olarak tuttuğu Opus kimlik başlığı.",
+  "pcmOf": "Bir AudioBuffer'ın ya da PcmData'nın düzlemsel PCM'i (kopyasız).",
+  "pixelsOf": "Bir bit eşleminin (ya da görselin) bir genişliğe ölçeklenmiş RGBA pikselleri.",
+  "quantize": "RGBA pikselleri palet dizinlerine eşler (isteğe bağlı titreklemeyle).",
+  "recordCanvas": "Bir tuvali MediaRecorder ile gerçek zamanlı kaydeder.",
+  "recordType": "Bu tarayıcının kaydedebildiği ilk kayıt türü (yalnız video istenirse ses kodeki düşer).",
+  "renderOffline": "Bir sesi efekt zincirinden gerçek zamandan hızlı geçirir; işlenmiş AudioBuffer ile çözülür.",
+  "supports": "Bu tarayıcının neyi kodlayıp kaydedebildiğini bildirir.",
+  "webmMuxer": "Bir WebM birleştirici: kodlanmış parçalar eklenir, finish() dosya baytlarını döndürür."
+ },
+ "march/studio": {
+  "controlOf": "Bir efekt parametresinin aldığı denetim türü (number, choice, bool, color, point, text…).",
+  "decimalsOf": "Bir adımı gösteren ondalık basamak sayısı (0.01 → 2).",
+  "EffectChain": "Sıralı efekt zinciri düzenleyici: sürükle, devre dışı bırak, kuru/ıslak, panel, hazır ayarlar, A/B: `<EffectChain kind=\"video\" bind:value={$filters} />`.",
+  "EffectPanel": "Tek bir ses efektinin ya da video süzgecinin denetimleri, tanımından kurulur: `<EffectPanel kind=\"video\" bind:value={$filter} />`.",
+  "formatParam": "Bir değeri birimiyle yazar (\"-12.5 dB\", \"40 %\", \"4:1\").",
+  "fxDef": "Bir ses efekti ya da video süzgeci türünün ortak biçimdeki tanımı (modülü yüklenene dek undefined).",
+  "fxTypes": "Bir motordaki (audio / video) kayıtlı her tür.",
+  "humanize": "camelCase / kebab bir anahtarı sözcüklere çevirir (\"preDelay\" → \"Pre delay\").",
+  "isDefault": "Bir parametre varsayılan değerinde mi?",
+  "VideoFx": "GPU'da canlı süzgeçli video: önce/sonra bölmesi, ışığa duyarlılık koruması: `<VideoFx src={url} filters={$chain} compare />`.",
+  "withParam": "Bir parametresi değişmiş yeni bir adım (zincirler kimliğe göre karşılaştırır)."
  }
 }
