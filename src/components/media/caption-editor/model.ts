@@ -3,6 +3,7 @@
 // (shift, scale, fps), find and replace, snapping, reading speed, and tap-to-sync stamping. No DOM here.
 import type { Cue, CueTrack, CueWord } from "../../../captions/model.ts";
 import { spreadWords } from "../lyrics-view/syllables.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Shortest cue a drag or a stamp leaves, seconds. @tr Bir sürüklemenin ya da damganın bıraktığı en kısa ipucu (sn). */
 export const MIN_CUE = 0.1;
@@ -137,7 +138,7 @@ export function splitCue(track: CueTrack, i: number, at?: number | null, caret?:
   const words = c.words?.length ? c.words : null;
   let cut: number, time: number, wl: CueWord[] | undefined, wr: CueWord[] | undefined;
   if (caret != null) {
-    cut = Math.max(0, Math.min(text.length, caret));
+    cut = clamp(caret, 0, text.length);
     if (words) {
       // the first word starting at or after the caret (counting the words' letters)
       let pos = 0, k = 0;
@@ -185,7 +186,7 @@ export function mergeCues(track: CueTrack, i: number): CueTrack {
  */
 export function insertCue(track: CueTrack, at: number, o: { duration?: number | undefined; text?: string | undefined; speaker?: string | undefined } = {}): { track: CueTrack; index: number } {
   const s = ms(Math.max(0, at)), next = track.cues.find((c) => c.start > s + MIN_CUE);
-  const e = ms(Math.max(s + MIN_CUE, Math.min(s + (o.duration ?? 2), next ? next.start : Infinity)));
+  const e = ms(clamp(s + (o.duration ?? 2), s + MIN_CUE, next ? next.start : Infinity));
   const cue: Cue = { start: s, end: e, text: o.text ?? "", ...(o.speaker ? { speaker: o.speaker } : {}) };
   const cues = [...track.cues, cue].sort(byStart);
   return { track: put(track, cues), index: cues.indexOf(cue) };

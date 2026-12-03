@@ -5,11 +5,12 @@ import "./cassette.css";
 import { computed, effect, untrack } from "../../../../core/reactive.ts";
 import { h } from "../../../../dom/h.ts";
 import { Meta, Transport, Tools, type Ctx } from "../shared.ts";
+import { clamp } from "../../../../core/util.ts";
 
 const HUB = 15, FULL = 46, TAPE = 34; // px in the 320 × 200 drawing; TAPE: px of tape per second of audio (look only)
 
 /** Radius of a tape pack holding `share` (0–1) of the tape: the area grows linearly with the tape on it. */
-const radius = (share: number): number => Math.sqrt(HUB * HUB + (FULL * FULL - HUB * HUB) * Math.max(0, Math.min(1, share)));
+const radius = (share: number): number => Math.sqrt(HUB * HUB + (FULL * FULL - HUB * HUB) * clamp(share, 0, 1));
 
 export function cassette(ctx: Ctx): Element {
   const p = ctx.player;

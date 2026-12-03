@@ -103,7 +103,7 @@ test("JogWheel: centre, ticks, grooves, size and texts can change; disabled does
   const [a, b, c] = el.querySelectorAll(".m-jog");
   assert.equal(a.querySelector(".mine").textContent, "t=5");
   assert.equal(a.querySelector(".m-jog-tick"), null);
-  assert.ok(a.querySelector(".m-jog-platter").classList.contains("no-grooves"));
+  assert.ok(a.querySelector(".m-jog-platter").classList.contains("is-plain"));
   assert.equal(a.style.getPropertyValue("--m-jog-size"), "200px");
   assert.equal(a.querySelector("[role=slider]").getAttribute("aria-valuetext"), "5 saniye");
   assert.equal(a.querySelector("[role=slider]").getAttribute("aria-valuemax"), null, "no end without a duration");

@@ -1,7 +1,7 @@
 /* March — ListenTogether. Imported by its component module; tokens.css provides the variables. */
 .m-lt { position: relative; display: flex; flex-direction: column; gap: .625rem; padding: .75rem .875rem; border: 1px solid var(--m-border);
   border-radius: var(--m-radius-xl, 1rem); background: var(--m-surface); color: var(--m-text); isolation: isolate; }
-.m-lt.is-in-sync { border-color: color-mix(in oklab, var(--m-success, #2f9e5b) 45%, var(--m-border)); }
+.m-lt.is-in-sync { border-color: color-mix(in oklab, var(--m-success) 45%, var(--m-border)); }
 .m-lt-main { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .m-lt-text { display: flex; flex-direction: column; min-inline-size: 0; flex: 1; }
 .m-lt-count { font-weight: 600; font-size: var(--m-text-sm); }
@@ -11,7 +11,7 @@
 .m-lt-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .m-lt-burst { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 2; }
 .m-lt-pop { position: absolute; inset-block-end: 40%; display: flex; flex-direction: column; align-items: center; gap: .125rem; will-change: transform, opacity; }
-.m-lt-pop-emoji { font-size: 1.75rem; line-height: 1; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
+.m-lt-pop-emoji { font-size: 1.75rem; line-height: 1; filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--m-scrim) 25%, transparent)); }
 .m-lt-pop.is-me .m-lt-pop-emoji { font-size: 2rem; }
 .m-lt-pop-name { font-size: var(--m-text-xs); padding: 0 .375rem; border-radius: var(--m-radius-full); background: var(--m-surface); color: var(--m-muted); white-space: nowrap; }
 .m-lt-live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

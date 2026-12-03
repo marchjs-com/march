@@ -123,7 +123,7 @@ export function JogWheel(props: JogWheelProps): Element {
     if (typeof ce === "function") return (ce as (s: number) => unknown)(time());
     return ce ?? h("span", { class: "m-jog-time" }, fmt(time()));
   };
-  const platter = h("div", { class: () => cx("m-jog-platter", props.grooves === false && "no-grooves"), style: () => ({ rotate: `${(angle() % 360).toFixed(2)}deg` }) },
+  const platter = h("div", { class: () => cx("m-jog-platter", props.grooves === false && "is-plain"), style: () => ({ rotate: `${(angle() % 360).toFixed(2)}deg` }) },
     h("span", { class: "m-jog-marker" })) as HTMLElement;
 
   const dial = h("div", {

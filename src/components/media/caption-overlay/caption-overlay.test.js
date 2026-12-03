@@ -81,7 +81,7 @@ test("CaptionOverlay: onWord makes each word a button with the bare word, the cu
   const m = mount(() => h(CaptionOverlay, { tracks, time: 1, motion: false, storageKey: false, onWord: (w, c, l) => got.push([w, c.start, l]) }));
   const words = [...m.el.querySelectorAll("button.m-cap-word")];
   assert.deepEqual(words.map((b) => b.textContent), ["Merhaba", "dünya,"]);
-  assert.ok(m.el.querySelector(".m-cap").classList.contains("has-words"));
+  assert.ok(m.el.querySelector(".m-cap").classList.contains("is-interactive"));
   words[1].click();
   assert.deepEqual(got, [["dünya", 0, "tr"]]);
   m.dispose();

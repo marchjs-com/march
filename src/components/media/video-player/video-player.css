@@ -1,6 +1,6 @@
 /* March — VideoPlayer. Imported by its component module; tokens.css provides the variables. Motion runs on the engine
    (fades, ripples, pops); the CSS holds the end states and short state transitions. */
-.m-vp { --m-vp-bg: #000; --m-vp-bar: 3.5rem; --m-vp-radius: var(--m-radius-lg, .75rem);
+.m-vp { --m-vp-bg: var(--m-scrim); --m-vp-bar: 3.5rem; --m-vp-radius: var(--m-radius-lg, .75rem);
   position: relative; container-type: inline-size; inline-size: 100%; outline: none; -webkit-tap-highlight-color: transparent; }
 .m-vp-stage { position: relative; inline-size: 100%; overflow: hidden; isolation: isolate; border-radius: var(--m-vp-radius); background: var(--m-vp-bg); }
 .m-vp-video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; display: block; background: var(--m-vp-bg); }
@@ -34,7 +34,7 @@
 /* the middle: big play (paused, or touch with the chrome shown) */
 .m-vp-center { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; transition: opacity var(--m-dur) var(--m-ease), visibility var(--m-dur); }
 .m-vp-center > * { pointer-events: auto; }
-.m-vp.is-playing:not(.is-touch) .m-vp-center, .m-vp.is-playing.m-vp-idle .m-vp-center, .m-vp.is-waiting .m-vp-center, .m-vp.is-error .m-vp-center, .m-vp.has-end .m-vp-center { opacity: 0; visibility: hidden; }
+.m-vp.is-playing:not(.is-touch) .m-vp-center, .m-vp.is-playing.m-vp-idle .m-vp-center, .m-vp.is-waiting .m-vp-center, .m-vp.is-error .m-vp-center, .m-vp.is-end-screen .m-vp-center { opacity: 0; visibility: hidden; }
 
 /* status: spinner, pills, error */
 .m-vp-status { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
@@ -54,7 +54,7 @@
 .m-vp-end { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: color-mix(in srgb, var(--m-scrim) 55%, transparent); color: var(--m-on-scrim); }
 
 /* the chrome: scrim, top bar, control bar (light on the picture) */
-.m-vp-chrome { --m-text: var(--m-on-scrim); color: var(--m-on-scrim); transition: visibility 0s; }
+.m-vp-chrome { --m-text: var(--m-on-scrim); color: var(--m-on-scrim); transition: none; }
 .m-vp-idle .m-vp-chrome { opacity: 0; pointer-events: none; }
 .m-vp-idle, .m-vp-idle .m-vp-surface { cursor: none; }
 .m-vp-scrim { position: absolute; inset: 0; z-index: 8; pointer-events: none;
@@ -83,15 +83,15 @@
 
 /* the caption style sheet and the panel slot: inside the root, so they stay in full screen */
 .m-vp-sheet { position: absolute; inset-inline-end: .75rem; inset-block-end: calc(var(--m-vp-bar) + .5rem); z-index: 10; inline-size: min(22rem, calc(100% - 1.5rem));
-  max-block-size: calc(100% - var(--m-vp-bar) - 1.5rem); overflow: auto; padding: .75rem; border-radius: var(--m-radius-lg, .75rem);
-  background: var(--m-surface); color: var(--m-text); box-shadow: var(--m-shadow-3, 0 12px 32px rgb(0 0 0 / .35)); }
+  max-block-size: calc(100% - var(--m-vp-bar) - 1.5rem); overflow: auto; padding: .75rem; border-radius: var(--m-radius-3);
+  background: var(--m-surface); color: var(--m-text); box-shadow: var(--m-shadow-3); }
 .m-vp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block-end: .5rem; }
 .m-vp-panel { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 11; inline-size: min(22rem, 45%); overflow: auto;
   background: color-mix(in srgb, var(--m-surface) 94%, transparent); color: var(--m-text); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-inline-start: 1px solid var(--m-border); }
 @container (max-width: 560px) {
   .m-vp-panel { inset-inline: 0; inset-block-start: auto; inline-size: auto; block-size: 62%; border-inline-start: 0; border-block-start: 1px solid var(--m-border);
-    border-start-start-radius: var(--m-radius-lg, .75rem); border-start-end-radius: var(--m-radius-lg, .75rem); }
+    border-start-start-radius: var(--m-radius-3); border-start-end-radius: var(--m-radius-lg, .75rem); }
 }
 
 /* the safe embed (YouTube / Vimeo) and its link fallback */

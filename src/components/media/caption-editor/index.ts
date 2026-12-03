@@ -422,7 +422,7 @@ export function CaptionEditor(props: CaptionEditorProps): Element {
   const block = (i: number): HTMLElement => {
     const c = (): Cue => cues()[i] ?? { start: 0, end: 0, text: "" };
     const el = h("div", {
-      class: () => cx("m-ce-cue", isSel(i) && "is-selected", issuesAt().has(i) && "has-issue", tapAt()?.cue === i && "is-next", now() >= c().start && now() < c().end && "is-now"),
+      class: () => cx("m-ce-cue", isSel(i) && "is-selected", issuesAt().has(i) && "is-issue", tapAt()?.cue === i && "is-next", now() >= c().start && now() < c().end && "is-now"),
       style: () => ({ "--m-ce-x": px(c().start), "--m-ce-w": px(Math.max(0, c().end - c().start)) }),
       role: "group", "aria-roledescription": () => t`cue`, tabindex: () => (primary() === i || (primary() < 0 && i === 0) ? "0" : "-1"),
       "aria-label": () => t`Cue ${i + 1}: ${c().text}`, "aria-description": () => t`${M.fieldTime(c().start)} to ${M.fieldTime(c().end)}`,
@@ -527,7 +527,7 @@ export function CaptionEditor(props: CaptionEditorProps): Element {
     const c = (): Cue | undefined => cues()[i];
     const hit = (): boolean => { const re = finder(); return !!re && panel() === "find" && !!c() && new RegExp(re.source, re.flags.replace("g", "")).test(c()!.text); };
     const el = h("div", {
-      class: () => cx("m-ce-row", isSel(i) && "is-selected", tapAt()?.cue === i && "is-next", issuesAt().has(i) && "has-issue", hit() && "is-match", !!c() && now() >= c()!.start && now() < c()!.end && "is-now"),
+      class: () => cx("m-ce-row", isSel(i) && "is-selected", tapAt()?.cue === i && "is-next", issuesAt().has(i) && "is-issue", hit() && "is-match", !!c() && now() >= c()!.start && now() < c()!.end && "is-now"),
       role: "row", "aria-rowindex": String(i + 2), "aria-selected": () => String(isSel(i)),
       onFocusIn: () => { if (!untrack(sel).includes(i)) select(i); },
       onPointerDown: (e: PointerEvent) => { if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); select(i, e); } },

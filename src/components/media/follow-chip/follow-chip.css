@@ -4,4 +4,4 @@
 .m-follow-chip.is-bottom, .m-follow-chip.is-top { position: absolute; inset-inline: 0; z-index: 2; }
 .m-follow-chip.is-bottom { inset-block-end: .75rem; }
 .m-follow-chip.is-top { inset-block-start: .75rem; }
-.m-follow-chip > * { pointer-events: auto; box-shadow: var(--m-shadow-2, 0 4px 14px rgb(0 0 0 / .18)); }
+.m-follow-chip > * { pointer-events: auto; box-shadow: var(--m-shadow-2); }

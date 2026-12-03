@@ -2,15 +2,15 @@
    from paletteVars() on the card. */
 .m-lyric { display: inline-flex; flex-direction: column; gap: .75rem; inline-size: var(--m-lyric-w, 20rem); max-inline-size: 100%; }
 .m-lyric-card { position: relative; margin: 0; overflow: hidden; container-type: inline-size; aspect-ratio: 1; border-radius: var(--m-radius-xl, 1.25rem);
-  color: var(--m-cover-fg); background: var(--m-cover-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 18px 40px -18px rgb(0 0 0 / .45);
-  transition: background-color var(--m-dur-slow, .4s), color var(--m-dur-slow, .4s); }
+  color: var(--m-cover-fg); background: var(--m-cover-bg); box-shadow: var(--m-shadow-3);
+  transition: background-color var(--m-dur-slow), color var(--m-dur-slow); }
 .m-lyric-story { aspect-ratio: 9 / 16; }
 .m-lyric-wide { aspect-ratio: 16 / 9; }
-.m-lyric-card.has-gradient { background:
+.m-lyric-card.is-gradient { background:
   radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--m-cover-accent) 55%, transparent), color-mix(in oklab, var(--m-cover-accent) 12%, transparent) 55%, transparent 95%),
-  linear-gradient(to bottom, transparent 55%, color-mix(in oklab, #000 28%, transparent)),
+  linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--m-scrim) 28%, transparent)),
   var(--m-cover-bg); }
-.m-lyric-card.is-light.has-gradient { background:
+.m-lyric-card.is-light.is-gradient { background:
   radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--m-cover-accent) 55%, transparent), color-mix(in oklab, var(--m-cover-accent) 12%, transparent) 55%, transparent 95%),
   var(--m-cover-bg); }
 .m-lyric-grain { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: .16; mix-blend-mode: overlay; pointer-events: none; }

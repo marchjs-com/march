@@ -6,9 +6,9 @@
 .m-tc-spot { position: absolute; inset-block-end: 0; transform: translateX(-50%); z-index: 1; }
 .m-tc-spot:dir(rtl) { transform: translateX(50%); }
 .m-tc-spot.is-open, .m-tc-spot.is-popped { z-index: 3; }
-.m-tc-pin.m-icon-btn { padding: 0; border-radius: 50%; background: var(--m-surface); box-shadow: 0 0 0 2px var(--m-surface), 0 2px 6px rgb(0 0 0 / .18);
-  transition: transform var(--m-dur-fast, .15s) var(--m-ease-out, ease-out), box-shadow var(--m-dur-fast, .15s); }
-.m-tc-pin.m-icon-btn:hover, .m-tc-spot.is-open .m-tc-pin { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)), 0 4px 10px rgb(0 0 0 / .22); }
+.m-tc-pin.m-icon-btn { padding: 0; border-radius: 50%; background: var(--m-surface); box-shadow: 0 0 0 2px var(--m-surface), var(--m-shadow-1);
+  transition: transform var(--m-dur-fast) var(--m-ease-out), box-shadow var(--m-dur-fast); }
+.m-tc-pin.m-icon-btn:hover, .m-tc-spot.is-open .m-tc-pin { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)), var(--m-shadow-2); }
 .m-tc-spot.is-popped .m-tc-pin { box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)), 0 0 0 6px color-mix(in oklab, var(--m-accent, var(--m-primary)) 25%, transparent); }
 .m-tc-spot::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-start: 100%; inline-size: 1px; block-size: .3rem; background: color-mix(in oklab, var(--m-text) 30%, transparent); }
 .m-tc-bubble-at { position: absolute; inset-block-end: calc(100% + .5rem); inset-inline-start: 50%; inline-size: 0; display: flex; justify-content: center; pointer-events: none; }
@@ -16,7 +16,7 @@
 .m-tc-bubble-at.is-end { inset-inline-start: auto; inset-inline-end: -.25rem; justify-content: flex-end; }
 .m-tc-bubble { flex: none; inline-size: max-content; max-inline-size: min(18rem, 80vw);
   display: grid; gap: .5rem; padding: .625rem .75rem; border-radius: var(--m-radius-lg, .75rem); background: var(--m-surface); color: var(--m-text);
-  border: 1px solid var(--m-border); box-shadow: 0 10px 30px -10px rgb(0 0 0 / .35); transform-origin: 50% 100%; }
+  border: 1px solid var(--m-border); box-shadow: var(--m-shadow-3); transform-origin: 50% 100%; }
 .m-tc-comment { display: flex; gap: .5rem; align-items: flex-start; }
 .m-tc-body { min-inline-size: 0; }
 .m-tc-who { display: flex; gap: .375rem; align-items: baseline; font-size: var(--m-text-xs); }

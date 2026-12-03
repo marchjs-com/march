@@ -134,8 +134,11 @@ export interface AudioPlayerProps {
   onQueue?: Handler<[queue: Queue]> | undefined;
   /** The item changed. @tr Öğe değişti. */
   onTrackChange?: Handler<[item: MediaItem | null]> | undefined;
+  /** Playback started. @tr Çalma başladı. */
   onPlay?: Handler<[]> | undefined;
+  /** Playback paused. @tr Çalma duraklatıldı. */
   onPause?: Handler<[]> | undefined;
+  /** The item played to its end. @tr Öğe sonuna kadar çaldı. */
   onEnded?: Handler<[]> | undefined;
   /** Time in seconds while playing. @tr Çalarken saniye cinsinden zaman. */
   onTimeUpdate?: Handler<[seconds: number]> | undefined;

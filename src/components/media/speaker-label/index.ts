@@ -38,6 +38,8 @@ export function SpeakerLabel(props: SpeakerLabelProps): Element {
   return h("span", {
     ...rest(props, ["name", "variant", "color", "lang", "class"]),
     class: () => cx("m-spk", `m-spk-${variant()}`, val(props.class)),
-    style: () => ({ "--m-spk": `var(--m-${color()})`, "--m-spk-text": `var(--m-${color()}-text, var(--m-${color()}))` }),
+    style: () => ({ "--m-spk": `var(--m-${color()})`, "--m-spk-text": `var(--m-${color()}-text, var(--m-${color()}))`,
+      // the chip's text: the colour's own "on" token (--m-on-cat-3, --m-on-danger-fill …), else light
+      "--m-spk-on": `var(--m-on-${color()}, var(--m-on-${color()}-fill, var(--m-on-scrim)))` }),
   }, () => (variant() === "label" ? `[${name().toLocaleUpperCase(val(props.lang) || undefined)}]` : name()));
 }

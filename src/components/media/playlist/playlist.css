@@ -30,7 +30,7 @@
 .m-pl-row:hover .m-pl-row-in { background: var(--m-surface-2); }
 .m-pl-row.is-current .m-pl-row-in { background: var(--m-accent-soft, var(--m-primary-soft)); }
 .m-pl-row.is-current .m-listrow-title { color: var(--m-accent-text, var(--m-primary-text)); font-weight: 600; }
-.m-pl-row.is-dragging .m-pl-row-in { box-shadow: var(--m-shadow-2, 0 6px 18px rgb(0 0 0 / .18)); background: var(--m-surface-2); }
+.m-pl-row.is-dragging .m-pl-row-in { box-shadow: var(--m-shadow-2); background: var(--m-surface-2); }
 .m-pl.is-sorting { cursor: grabbing; }
 .m-pl-item { flex: 1 1 auto; min-inline-size: 0; }
 .m-pl-trail { display: inline-flex; align-items: center; gap: var(--m-space-2); }
@@ -38,13 +38,13 @@
 .m-pl-tools { flex: none; opacity: .55; transition: opacity var(--m-dur-fast) var(--m-ease); }
 .m-pl-row:hover .m-pl-tools, .m-pl-row:focus-within .m-pl-tools { opacity: 1; }
 .m-pl-swipe { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-inline: var(--m-space-4);
-  border-radius: inherit; background: var(--m-danger); color: var(--m-on-danger-fill, #fff); opacity: 0; }
+  border-radius: inherit; background: var(--m-danger); color: var(--m-on-danger-fill); opacity: 0; }
 .m-pl-row.is-swiping .m-pl-swipe { opacity: 1; }
 
 /* cover thumb + equalizer bars (still bars at varied heights when motion is off) */
 .m-pl-thumb { position: relative; display: inline-flex; flex: none; }
 .m-pl-eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 22% 20%;
-  border-radius: var(--m-radius-1); background: rgb(0 0 0 / .45); color: #fff; }
+  border-radius: var(--m-radius-1); background: color-mix(in srgb, var(--m-scrim) 45%, transparent); color: var(--m-on-scrim); }
 .m-pl-eq-own { align-items: center; padding: 0; }
 .m-pl-eq-bar { inline-size: 3px; block-size: 100%; border-radius: 2px; background: currentColor; transform-origin: 50% 100%; transform: scaleY(.45); }
 .m-pl-eq-bar:nth-child(2) { transform: scaleY(.8); }

@@ -1,6 +1,7 @@
 // Work on parsed tracks: retime (shift / scale / fps), find the cue at a time, check and fix timing. Pure functions.
 import type { Cue, CueTrack } from "./model.ts";
 import { t } from "../core/i18n.ts";
+import { clamp } from "../core/util.ts";
 
 /** Every time in a track mapped through `f` (cues, words, chapters, thumbnails): a new track. @tr Bir parçadaki bütün zamanları `f` ile dönüştürür. */
 export function mapTimes(track: CueTrack, f: (sec: number) => number): CueTrack {
@@ -156,7 +157,7 @@ export function fixCues(track: CueTrack, issues?: CueIssue[] | ValidateOptions):
     const after = next[i + 1], limit = after ? after.start - o.minGap : Infinity;
     if (has(c, "too-short") || has(c, "too-fast")) {
       const need = c.start + Math.max(o.minDuration, c.text.replace(/\s+/g, " ").trim().length / o.maxCps);
-      c.end = Math.max(c.end, Math.min(need, limit));
+      c.end = clamp(need, c.end, limit);
     }
     if (after && has(after, "overlap") && limit > c.start && c.end > limit) c.end = limit;
     if (has(c, "long-line")) c.text = balance(c.text);

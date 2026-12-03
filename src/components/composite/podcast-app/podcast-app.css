@@ -18,16 +18,16 @@
 .m-pod-show { min-inline-size: 0; }
 .m-pod-show-tile { inline-size: 100%; border-radius: var(--m-radius-3, 14px); padding: var(--m-space-2); }
 .m-pod-cover { position: relative; display: block; inline-size: 100%; aspect-ratio: 1; border-radius: var(--m-radius-3, 14px); overflow: hidden;
-  background: var(--m-surface-2); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 8px 24px -10px rgb(0 0 0 / .35);
+  background: var(--m-surface-2); box-shadow: var(--m-shadow-2);
   transition: transform var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease); }
-.m-pod-show-tile:hover .m-pod-cover, .m-pod-show-tile:focus-visible .m-pod-cover { transform: translateY(-3px) scale(1.015); box-shadow: 0 2px 4px rgb(0 0 0 / .1), 0 16px 32px -12px rgb(0 0 0 / .45); }
+.m-pod-show-tile:hover .m-pod-cover, .m-pod-show-tile:focus-visible .m-pod-cover { transform: translateY(-3px) scale(1.015); box-shadow: var(--m-shadow-3); }
 .m-pod-cover img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
 .m-pod-count { position: absolute; inset-block-start: var(--m-space-2); inset-inline-end: var(--m-space-2); }
 
 /* hero (show and episode) */
 .m-pod-hero { display: grid; grid-template-columns: minmax(6rem, 11rem) 1fr; gap: var(--m-space-4); align-items: start; }
 .m-pod-hero-art { display: block; aspect-ratio: 1; border-radius: var(--m-radius-3, 14px); overflow: hidden; background: var(--m-surface-2);
-  box-shadow: 0 12px 36px -14px rgb(0 0 0 / .5); }
+  box-shadow: var(--m-shadow-4); }
 .m-pod-hero-art img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
 .m-pod-hero-text { display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; }
 .m-pod-author, .m-pod-ep-meta { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; }

@@ -412,7 +412,7 @@ export function TranscriptView(props: TranscriptViewProps): Element {
 
   const root = h("div", {
     ...rest(props, OWN),
-    class: () => cx("m-tr", val(props.highlight) === false && "no-hl", val(props.class)),
+    class: () => cx("m-tr", val(props.highlight) === false && "is-plain", val(props.class)),
     role: "region", "aria-label": L("region", () => t`Transcript`),
   }, bar, h("div", { class: "m-tr-stage" }, body,
     props.follow === false ? null : h(FollowChip, {

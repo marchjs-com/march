@@ -4,6 +4,7 @@
 import { play, type Played } from "../../../motion/play.ts";
 import { setStyle } from "../../../motion/env.ts";
 import type { AudioPlayerAnimation, AudioPlayerAnimationName } from "./types.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Tonearm angles: resting beside the record, and on the groove. */
 export const ARM_REST = 0, ARM_PLAY = 25;
@@ -18,7 +19,7 @@ export const DEFAULT_ANIMATIONS: Record<AudioPlayerAnimationName, AudioPlayerAni
   reels: (el, o) => setStyle(el, { rotate: `${o.angle ?? 0}deg` }),
   // now-playing: the cover follows a level 0–1, or breathes slowly while it plays
   breathe: (el, o): Played | void => {
-    if (o.level != null) { setStyle(el, { scale: String(1 + 0.07 * Math.max(0, Math.min(1, o.level))) }); return; }
+    if (o.level != null) { setStyle(el, { scale: String(1 + 0.07 * clamp(o.level, 0, 1)) }); return; }
     if (!o.on) return void play(el, [{ scale: "1.03" }, { scale: "1" }], { duration: 500, easing: "out", fill: "forwards" });
     return play(el, [{ scale: "1" }, { scale: "1.035" }], { duration: 2600, iterations: Infinity, direction: "alternate", easing: "in-out" });
   },

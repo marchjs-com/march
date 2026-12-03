@@ -23,13 +23,13 @@
   background: linear-gradient(135deg, color-mix(in oklab, var(--m-accent, var(--m-primary)) 70%, var(--m-ap-bg)), color-mix(in oklab, var(--m-accent, var(--m-primary)) 30%, var(--m-ap-bg)));
   box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--m-accent, var(--m-primary)) 60%, transparent); }
 .m-ap-cover .m-ap-cover-img, .m-ap-cover img, .m-ap-cover .m-picture { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.m-ap-cover-none { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--m-on-accent, #fff); opacity: .9; }
+.m-ap-cover-none { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--m-on-accent, var(--m-on-primary-fill)); opacity: .9; }
 .m-ap-cover-none .m-svg { inline-size: 42%; block-size: 42%; }
 .m-ap-cover-xs { inline-size: 1.75rem; border-radius: var(--m-radius-full); }
 .m-ap-cover-sm { inline-size: 2.75rem; border-radius: var(--m-radius-2); }
 .m-ap-cover-md { inline-size: 4rem; }
 .m-ap-cover-lg { inline-size: 6.5rem; border-radius: var(--m-radius-3); }
-.m-ap-cover-xl { inline-size: min(68vw, 20rem); border-radius: var(--m-radius-4); box-shadow: 0 30px 60px -24px rgb(0 0 0 / .55); will-change: scale; }
+.m-ap-cover-xl { inline-size: min(68vw, 20rem); border-radius: var(--m-radius-4); box-shadow: var(--m-shadow-4); will-change: scale; }
 .m-ap-cover-fill { position: absolute; inset: 0; inline-size: auto; aspect-ratio: auto; border-radius: inherit; box-shadow: none; }
 
 /* title / artist */
@@ -44,8 +44,8 @@
 .m-ap-transport { display: flex; align-items: center; justify-content: center; gap: var(--m-space-3); }
 .m-ap-back, .m-ap-fwd { position: relative; }
 .m-ap-back::before, .m-ap-fwd::before { content: ""; position: absolute; inset: 18%; border: 2px solid currentColor; border-radius: 50%; opacity: .85;
-  -webkit-mask: conic-gradient(from 40deg, #000 0 85%, transparent 85%); mask: conic-gradient(from 40deg, #000 0 85%, transparent 85%); }
-.m-ap-fwd::before { -webkit-mask: conic-gradient(from -50deg, transparent 0 15%, #000 15%); mask: conic-gradient(from -50deg, transparent 0 15%, #000 15%); }
+  -webkit-mask: conic-gradient(from 40deg, black 0 85%, transparent 85%); mask: conic-gradient(from 40deg, black 0 85%, transparent 85%); }
+.m-ap-fwd::before { -webkit-mask: conic-gradient(from -50deg, transparent 0 15%, black 15%); mask: conic-gradient(from -50deg, transparent 0 15%, black 15%); }
 .m-ap-skip-n { font-size: .62rem; font-weight: var(--m-weight-bold); font-variant-numeric: tabular-nums; }
 .m-ap-seek { display: flex; flex-direction: column; gap: var(--m-space-1); min-inline-size: 0; }
 .m-ap-times { display: flex; justify-content: space-between; color: var(--m-ap-muted); }

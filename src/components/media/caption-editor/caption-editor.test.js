@@ -92,12 +92,12 @@ test("CaptionEditor: rows, blocks, roles; inline issues with a one-click fix; CP
   assert.equal(grip.getAttribute("role"), "slider");
   assert.equal(grip.getAttribute("aria-valuetext"), "0:01.00");
   const rows = m.el.querySelectorAll(".m-ce-row[aria-selected]");
-  assert.ok(rows[3].classList.contains("has-issue"));
+  assert.ok(rows[3].classList.contains("is-issue"));
   assert.ok(rows[3].querySelector(".m-ce-issue-text").textContent.length > 5);
   const meter = rows[3].querySelector("[role=meter]");
   assert.ok(meter.classList.contains("is-over"));
   rows[3].querySelector(".m-ce-fix").click();
-  assert.ok(!m.el.querySelectorAll(".m-ce-row[aria-selected]")[3].classList.contains("has-issue"));
+  assert.ok(!m.el.querySelectorAll(".m-ce-row[aria-selected]")[3].classList.contains("is-issue"));
   m.dispose();
 });
 

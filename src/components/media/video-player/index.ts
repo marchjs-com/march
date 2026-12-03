@@ -163,6 +163,7 @@ export interface VideoPlayerProps {
   onReady?: Handler<[handle: VideoHandle]> | undefined;
   /** The time (every frame while playing). @tr Zaman (oynarken her karede). */
   onTimeUpdate?: Handler<[seconds: number]> | undefined;
+  /** The video played to its end. @tr Video sonuna kadar oynadı. */
   onEnded?: Handler<[]> | undefined;
   /** The chapter under the time changed. @tr Zamanın altındaki bölüm değişti. */
   onChapter?: Handler<[chapter: Chapter | null]> | undefined;
@@ -170,7 +171,9 @@ export interface VideoPlayerProps {
   onCue?: Handler<[cues: Cue[]]> | undefined;
   /** The chrome showed (true) or hid (false). @tr Denetimler göründü ya da gizlendi. */
   onControlsVisibleChange?: Handler<[visible: boolean]> | undefined;
+  /** Full screen turned on (true) or off (false). @tr Tam ekran açıldı (true) ya da kapandı (false). */
   onFullscreenChange?: Handler<[on: boolean]> | undefined;
+  /** Picture-in-picture turned on (true) or off (false). @tr Resim içinde resim açıldı (true) ya da kapandı (false). */
   onPipChange?: Handler<[on: boolean]> | undefined;
   /** A playback or stream error (its text). @tr Oynatma ya da yayın hatası (metni). */
   onError?: Handler<[message: string]> | undefined;
@@ -618,7 +621,7 @@ export function VideoPlayer(props: VideoPlayerProps): Element {
   root = h("div", {
     ...rest(props, OWN),
     class: () => cx("m-vp", !active() && "m-vp-idle", player.playing() && "is-playing", touch() && "is-touch", fs() && "is-fullscreen m-overlay-scope", inPip() && "is-pip",
-      spin() && "is-waiting", player.ended() && "is-ended", player.ended() && props.end != null && "has-end", !!error() && "is-error", val(props.fit) === "cover" && "is-cover", sheet() && "has-sheet", val(props.class)),
+      spin() && "is-waiting", player.ended() && "is-ended", player.ended() && props.end != null && "is-end-screen", !!error() && "is-error", val(props.fit) === "cover" && "is-cover", sheet() && "has-sheet", val(props.class)),
     role: "region", "aria-label": () => L.region ?? val(props.title) ?? t`Video player`, tabindex: "-1",
     onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse") { touch.set(false); wake(); } },
     onPointerLeave: (e: PointerEvent) => { if (e.pointerType === "mouse" && untrack(player.playing) && !busy()) { clearTimeout(idleTimer); active.set(false); } },

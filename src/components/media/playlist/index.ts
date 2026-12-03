@@ -40,6 +40,7 @@ import { Disclosure } from "../../layout/disclosure/index.ts";
 import { SectionLabel } from "../../typography/section-label/index.ts";
 import { toast } from "../../overlays/toast/index.ts";
 import tr from "./tr.ts";
+import { clamp } from "../../../core/util.ts";
 
 messages("tr", tr);
 
@@ -374,7 +375,7 @@ export function Playlist(props: PlaylistProps): Element {
           if (p.clientY > b.top + b.height / 2) n++;
         }
         if (Number.isFinite(first)) n += first - (d.to < first ? 1 : 0);
-        n = Math.max(0, Math.min(list.length - 1, n));
+        n = clamp(n, 0, list.length - 1);
         if (n !== d.to) withFlip(() => drag.set({ ...d, to: n }));
       },
       onEnd: (_p, cancelled) => {

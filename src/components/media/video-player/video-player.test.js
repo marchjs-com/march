@@ -340,6 +340,6 @@ test("VideoPlayer: onTimeUpdate, onChapter, onEnded and the end slot", async () 
   assert.deepEqual(chapters.slice(0, 2), ["A", "B"]);
   assert.equal(ended, 1);
   assert.ok(root.querySelector(".m-vp-end .s-endscreen"));
-  assert.ok(root.classList.contains("has-end"));
+  assert.ok(root.classList.contains("is-end-screen"));
   m.dispose();
 });

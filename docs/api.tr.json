@@ -637,7 +637,90 @@
   "throttleLabel": "Bir ağın kısa adını verir: eşleşen hazır ayarın etiketi ya da \"1.2 Mb/s · 300 ms\" gibi gelen hız ve gecikme özeti. Varsayılan şimdiki ağdır.",
   "formatSpeed": "Kbit/s cinsinden bir bant genişliğini \"400 kb/s\", \"1.4 Mb/s\" ya da sınır yoksa \"∞\" gibi kısa metne çevirir; NetworkThrottle panelinin kullandığı biçimdir.",
   "LanguagePicker": "Site ya da uygulamanın dil seçicisi: uygulamanın sahip olduğu dilleri (ya da verdiğin listeyi) kendi adlarıyla gösterir, seçimi uygular ve hatırlar, ilk ziyarette tarayıcının dilini seçer; üst çubuk menüsü, seçim kutusu ya da altbilgi satırı.",
-  "_resetLanguagePicker": "Testler için: bir LanguagePicker'ın başlangıç dilini zaten uyguladığını unutturur; sonraki seçici yeniden algılar."
+  "_resetLanguagePicker": "Testler için: bir LanguagePicker'ın başlangıç dilini zaten uyguladığını unutturur; sonraki seçici yeniden algılar.",
+  "AudioPlayer": "Ses oynatıcı: tek parça, liste, plak/mini/sesli mesaj görünümleri, kapak temalı ve yapışkan mini kip.",
+  "avoidShift": "Kutunun bütün dikdörtgenlerden uzak durmak için ne kadar kayması gerektiği (eksi yukarı); sığmazsa 0.",
+  "bareWord": "Bir parçanın çıplak kelimesi.",
+  "beats": "`span`'e kadar her `60 / bpm` saniyede vuruş zamanları.",
+  "buildParagraphs": "İpuçlarını paragraflara toplar: konuşan değişince, `gap` saniyeden uzun duraklamada ya da `max` saniye dolunca yeni paragraf.",
+  "canSpeak": "Sistem seslendirebiliyorsa true.",
+  "CAPTION_DEFAULTS": "Altyazı varsayılanları: yüzde 75 siyah kutu üstünde beyaz sans yazı.",
+  "CAPTION_FONTS": "Adlandırılmış altyazı yazı tiplerinin yazı tipi yığınları.",
+  "CaptionEditor": "Altyazı ve şarkı sözü düzenleyici: ipuçlarını sürükle, böl, birleştir, vuruşla senkronla; klavye kısayolları ve geri al/yinele ile.",
+  "CaptionOverlay": "Videonun üstüne altyazıyı çizer: çok dil, ikinci dil, tıklanabilir kelimeler, konuşan etiketi ve ayarlara uyan görünüm.",
+  "captionPrefs": "`key` için kayıtlı altyazı ayarları (anahtar başına tek sinyal); `false` kaydedilmeyen yeni bir sinyal verir.",
+  "CaptionSettings": "Altyazı görünüm ayarları paneli (boyut, kenar, renk…): kaydedilen ayar her CaptionOverlay'e uygulanır.",
+  "captionVars": "Ayarların --m-cap-* değişkenleri.",
+  "cleanPrefs": "Denetlenmiş ve varsayılanla tamamlanmış ayarlar.",
+  "clockText": "Saniye cinsinden zamanı saat metni yapar; gerektiğinde (ya da `hours` ile) saat gösterir. Seekbar da kullanır.",
+  "closeStickyPlayer": "Yapışkan mini oynatıcıyı kapat (ve durdur).",
+  "clusterComments": "Üst üste binecek yorumları toplar.",
+  "connectLive": "Bir kaynağa bağlanır; `push` her iletiyi alır. Durdurma işlevini döndürür.",
+  "cps": "Bir ipucunun saniyedeki karakter sayısı.",
+  "cueSpeaker": "Bir ipucunun konuşanı ve \"AD:\" öneki çıkarılmış metni.",
+  "deleteCues": "`indexes` sıralarındaki ipuçları silinmiş parça.",
+  "detectTextBands": "Bir video karesindeki gömülü yazı bantları; kare okunamıyorsa (başka kökenli video) null.",
+  "drawLyricCard": "Kartı `w` × `h` piksellik bir 2B bağlama çizer.",
+  "edgeShadow": "Bir kenar türünün text-shadow değeri.",
+  "feedKey": "Bir podcast beslemesinin kararlı anahtarını verir; abonelikleri ve durumu beslemeye göre eşlemek için kullanılır.",
+  "fieldTime": "Düzenleme alanı için zaman: \"1:23.40\".",
+  "finder": "`find` için eşleyici.",
+  "FollowChip": "Okuyucu kendi kaydırdığında beliren \"şimdiye dön\" çipi: çalan yerin yönünü gösterir, tıklayınca takibe döner.",
+  "hasStickyPlayer": "Bu anahtarla açık bir yapışkan mini oynatıcı var mı?",
+  "heatPath": "0–1 değerlerinden `w`×`hh` kutuda yumuşak (Catmull-Rom, kübik Bézier) bir yol çizer; `area` altını kapatır.",
+  "insertCue": "`at` anına bir ipucu ekler (varsayılan 2 sn, sonrakinin başında biter); yeni sırayı döndürür.",
+  "isSoundCue": "İpucu bir ses mi?",
+  "itemTitle": "Satırın gösterdiği başlık.",
+  "JogWheel": "DJ tarzı arama çarkı: döndürerek oynatıcıda ileri geri sarar (`secondsPerTurn` tur başına saniye).",
+  "KaraokeScore": "Karaoke puanı: mikrofon perdesini melodiyle karşılaştırıp puan, seri ve nota çubuğunu gösterir.",
+  "Knob": "Döner kontrol: sürükle, tekerlek, tuşlar; çift tıklayınca sıfırlanır.",
+  "linesFromCues": "Aralıkla örtüşen ipuçlarının satırları.",
+  "linesToTrack": "Zamansız satırları ikişer saniye arayla ipucu yapar.",
+  "ListenTogether": "listenTogether() dönüşü.",
+  "loadCaptionTrack": "loadCaptions'ın eski adı.",
+  "lookupWord": "Bir kelimeyi arar (sözlük, dil çifti ve kelime başına bir kez; hata bilinmiyor sayılır, sonra yeniden denenir).",
+  "LYRIC_CARD_SIZES": "Her düzenin ölçek 1'deki piksel boyutu.",
+  "LyricCard": "Şarkı sözü kartı: seçilen satırlar, başlık, sanatçı ve kapakla paylaşılabilir görsel olarak çizilir.",
+  "lyricCardImage": "Kartı tuvale çizip Blob döndürür.",
+  "LyricsView": "Senkronlu şarkı sözü görünümü: çalan satır ve kelime vurgulanır; kaydırma ya da top animasyonu, konuşan renkleri, romanizasyon ve geri sayım araları.",
+  "mergeCues": "`i`. ipucunu sonrakiyle birleştirir.",
+  "MIN_CUE": "Bir sürüklemenin ya da damganın bıraktığı en kısa ipucu (sn).",
+  "MomentShare": "Çalan anı paylaşma düğmesi ve paneli: o ana giden bağlantıyı üretir.",
+  "moveCue": "`i`. ipucunu süresini koruyarak `start`'a taşır.",
+  "notesNodes": "Bölüm notlarını güvenli DOM olarak çizer; \"12:34\" atlama düğmesi olur.",
+  "patchCue": "Yeni alanlarla bir ipucu.",
+  "placeStyle": "Konumlandırılmış bir ipucunun gideceği yer (stil nesnesi); normal akış için null.",
+  "PlayButton": "Oynat/duraklat düğmesi: cam gibi görünümler, boyutlar, özel simgeler ve geçiş hareketi.",
+  "Playlist": "Ayrıştırılmış çalma listesi.",
+  "PodcastApp": "Eksiksiz podcast uygulaması: besleme listesi, bölümler, oynatıcı, bölüm notları ve döküm; abonelik ve indirme bağlanabilir.",
+  "replaceText": "Her ipucunun metninde `find`'ı `replace` ile değiştirir; kaç tane değiştiğini döndürür.",
+  "retimeCue": "`i`. ipucuna yeni başlangıç ve / veya bitiş verir; kelime zamanları içinde kalır.",
+  "retimeCues": "`indexes` sıralarındaki (null: hepsi) ipuçlarının bütün zamanlarını `f` ile dönüştürür.",
+  "rollLines": "Bir iletiyi kayan satırlara katar: ara metin açık satırı değiştirir, son metin satırı kapatır; son `max` satır kalır.",
+  "scrollFollower": "Oynayan bir zamanın etkin öğesini izleyen kaydırma alanı; okuyucunun kaydırması `back()`'e dek durdurur.",
+  "Seekbar": "Arama çubuğu: bölümler, işaretler, ön izleme küçük resmi, canlı yayın ve yoğunluk haritası destekler.",
+  "seekToMoment": "Sayfa açılırken oynatıcıyı adresteki ana (`#t=1:23`) götürür; saniyeyi ya da null döndürür.",
+  "setCue": "`i`. ipucu `patch` ile değişmiş parça.",
+  "setWordTime": "`i`. ipucunda `w`. kelimeden önceki sınırı `at`'e taşır (w = 0 ipucunun başını da taşır).",
+  "snapTo": "`t`'ye `within` saniyeden yakın en yakın hedef; yoksa null.",
+  "speakerColor": "Bir konuşanın tema rengi.",
+  "SpeakerLabel": "Konuşan etiketi: adı kararlı bir renkle rozet, etiket ya da düz metin olarak gösterir.",
+  "speakerSlot": "Bir konuşan adı için kararlı renk yuvası (1–8).",
+  "SpeedControl": "Oynatma hızı: hazır değerler, ince adımlar, perdeyi koruma ve akıllı hız.",
+  "splitCue": "`i`. ipucunu bir zamanda (`at`) ya da metin konumunda (`caret`) ikiye böler; ikinci ipucunun sırasını döndürür.",
+  "spreadWords": "Kelime zamanı olmayan bir satır için zamanlar: metin hecelere (`lang` \"tr\") ya da kelimelere ayrılır, süre harf sayısına göre dağıtılır; parça başına en çok `perPart` saniye (varsayılan 0,45).",
+  "stamp": "İnsanlar için zaman damgası (\"1:23\").",
+  "syllables": "Bir metni hecelere ayırır: Türkçede ünlü tabanlı kurallarla (sa-at, a-ra-ba, kar-deş), diğer dillerde kelime kelime; parçalar birleşince metin geri gelir.",
+  "systemSpeak": "Metni sistem sesiyle söyler (önceki konuşmayı keser); bitince çözülür. Ses yoksa hemen çözülür.",
+  "tapStamp": "Dokun-eşle'nin bir dokunuşu: satır kipinde ipucu şimdi başlar, önceki biter; kelime kipinde kelime şimdi başlar.",
+  "TimedComments": "Zamana bağlı yorumlar: çubukta iğnelenir, yorumlara tıklayınca o ana gidilir, yenisi eklenir.",
+  "TimeDisplay": "Geçen/toplam ya da kalan süreyi gösterir (dokununca değişir); canlı yayında CANLI rozeti çıkar.",
+  "timeWords": "Kelime zamanı olmayan ipucuna zaman verir.",
+  "transcriptText": "Dökümün düz metni.",
+  "TranscriptView": "Konuşana göre paragraflara ayrılmış döküm: kelimeye tıklayınca atlar, konuşulan kelime vurgulanır; arama, kopyalama ve dışa aktarma vardır.",
+  "VideoPlayer": "Video oynatıcı: kaynaklar ve kalite, altyazı izleri, bölümler, küçük resimler, katman ve yan panel.",
+  "VolumeControl": "Sessize alma düğmesi ve ses çubuğu; `compact` ile çubuk üstüne gelince açılır.",
+  "wrapText": "Metni `cols` LED'den geniş olmayan satırlara böler (boşluklardan; satırdan uzun sözcük kesilir). Dar ekranda metni sayfalamak ve dikey kaydırma için."
  },
  "march/table": {
   "CellEditor": "Hücre düzenleme sırasında çıkan satır içi düzenleyiciyi kurar: sütun türüne uygun girdi, doğrulama iletisi, Enter ile kaydet, Escape ile vazgeç. `<Table>` ve `DataGrid` bunu kendisi kullanır.",
@@ -1873,5 +1956,158 @@
   "thumbOf": "Bir raster'ın `px` × `px` kare, ortalanmış kesitini verir (küçük resimler).",
   "ToolRail": "Araçları dikey bir şerit olarak listeler ve seçileni bağlar: `<ToolRail tools={TOOLS} bind:value={$tool} />`.",
   "ZoomPan": "İçeriği yakınlaştırıp kaydırmayı sağlar: `<ZoomPan bind:zoom={$zoom}><Picture src={url} alt=\"\" /></ZoomPan>`."
+ },
+ "march/captions": {
+  "activeWord": "`t` anındaki kelimenin sırası.",
+  "captionFormats": "Bilinen biçim adları.",
+  "convertCaptions": "Bir altyazı dosyasını herhangi bir biçimden `to` biçimine çevirir.",
+  "convertFps": "`from` kare hızlı videoya göre yapılmış parçayı `to` kare hızına uyarlar.",
+  "cueAt": "`t` anında görünen bütün ipuçları (üst üste binenler dahil); ipuçları başlangıca göre sıralı olmalı.",
+  "cueIndexAt": "`t` anında görünen (en son başlayan) ipucunun sırası; yoksa -1.",
+  "cueNodes": "Bir ipucunun DOM düğümlerini güvenle kurar (sınıflar, denetlenmiş renkler, ruby, satır sonları).",
+  "decodeString": "Yalnız metni döndüren `decodeText`.",
+  "decodeText": "Altyazı dosyasının baytlarını çözer; karakter kümesini (BOM, UTF-8, UTF-16, Türkçe windows-1254…) kendisi bulur.",
+  "detectFormat": "Bir altyazı dosyasının biçimini metninden (yoksa dosya adından) tahmin eder; bilinmiyorsa null.",
+  "fillEnds": "Bitişi olmayan satırlar bir sonrakinin başında biter; sonuncusu `lastEnd` ya da başlangıç + 5 sn.",
+  "fixCues": "Bütün güvenli düzeltmeleri uygular (boşları siler, sıralar, kısa/hızlıları uzatır, çakışmaları kırpar, uzun satırı böler).",
+  "formatTime": "Saniyeyi zaman damgası olarak yazar (biçime göre).",
+  "loadCaptionCodec": "Bir biçimin kodlayıcısını yükler (modül bir kez gelir).",
+  "loadCaptions": "`src` adresindeki parça (adres başına tek istek; hata unutulur, sonraki çağrı yeniden dener).",
+  "mapTimes": "Bir parçadaki bütün zamanları `f` ile dönüştürür.",
+  "parseCaptions": "Bir altyazı ya da şarkı sözü dosyasını (metin ya da bayt) CueTrack'e okur: çözer, biçimi bulur, kodlayıcıyı yükler.",
+  "parseTime": "Bir zaman damgasını saniyeye çevirir (bütün yaygın biçimler); zaman değilse NaN.",
+  "registerCaptionFormat": "Bir biçim ekler ya da değiştirir: `loader` modülünü döndürür; `sniff` onu tanıtır (yerleşik biçimlerden önce).",
+  "safeColor": "Yalnız açıkça renk olan bir CSS rengi.",
+  "scaleCues": "Bütün zamanları `factor` ile çarpar.",
+  "shiftCues": "Bütün zamanları `sec` saniye kaydırır (eksi: daha erken).",
+  "validateCues": "Bir parçanın zamanlamasını ve metnini denetler; her sorunun okunur iletisi ve güvenliyse `fix()` düzeltmesi vardır.",
+  "writeCaptions": "Bir parçayı bir biçimin metni olarak yazar (kodlayıcı gerektiğinde yüklenir)."
+ },
+ "march/captions/srt": {
+  "parse": "SubRip metnini bir parçaya okur.",
+  "write": "Bir parçayı SubRip olarak yazar."
+ },
+ "march/captions/vtt": {
+  "parse": "WebVTT metnini bir parçaya okur.",
+  "write": "Bir parçayı WebVTT olarak yazar (yalnız bölüm ya da küçük resim varsa onları)."
+ },
+ "march/captions/lrc": {
+  "parse": "LRC metnini bir parçaya okur (satır bir sonrakinin başında biter).",
+  "write": "Bir parçayı LRC olarak yazar: düz ya da kelime zamanlı."
+ },
+ "march/captions/ass": {
+  "parse": "ASS ya da SSA metnini bir parçaya okur.",
+  "parseAss": "ASS ya da SSA metnini bir parçaya okur.",
+  "write": "Bir parçayı ASS (v4.00+) olarak yazar."
+ },
+ "march/captions/ttml": {
+  "parse": "TTML ya da DFXP metnini bir parçaya okur.",
+  "write": "Bir parçayı TTML olarak yazar."
+ },
+ "march/captions/sbv": {
+  "parse": "SBV metnini bir parçaya okur.",
+  "write": "Bir parçayı SBV olarak yazar."
+ },
+ "march/captions/sami": {
+  "parse": "SAMI metnini bir parçaya okur (`lang` ile dil sınıfı seçilir).",
+  "write": "Bir parçayı SAMI olarak yazar (tek dil sınıfı)."
+ },
+ "march/captions/microdvd": {
+  "parse": "MicroDVD metnini bir parçaya okur.",
+  "write": "Bir parçayı MicroDVD olarak yazar (ilk satırda \"{1}{1}fps\")."
+ },
+ "march/captions/scc": {
+  "parse": "SCC metnini bir parçaya okur (1. kanal).",
+  "write": "Bir parçayı SCC (açılır altyazı) olarak yazar."
+ },
+ "march/captions/whisper": {
+  "parse": "Whisper JSON'unu bir parçaya okur.",
+  "write": "Bir parçayı Whisper verbose_json olarak yazar."
+ },
+ "march/captions/lyrics-json": {
+  "parse": "Şarkı sözü JSON'unu (Spotify, Musixmatch, kanonik) bir parçaya okur.",
+  "write": "Bir parçayı kanonik JSON ya da Spotify tarzı söz olarak yazar."
+ },
+ "march/captions/tags": {
+  "coverUrl": "Kapak görseli için bir blob: URL'si (işin bitince URL.revokeObjectURL ile bırak).",
+  "readTags": "Bir dosyanın baytlarından etiketleri okur. Asla hata fırlatmaz.",
+  "readTagsFrom": "Bir URL'den (önce Range isteği) ya da Blob'dan etiketleri okur.",
+  "writeId3": "En küçük bir ID3v2.4 etiketi üretir (metin alanları, USLT, SYLT, APIC)."
+ },
+ "march/captions/playlist": {
+  "parsePlaylist": "M3U / M3U8 / PLS listesini okur; göreli adresler `base`e göre çözülür.",
+  "writePlaylist": "Öğeleri genişletilmiş M3U (varsayılan) ya da PLS listesi olarak yazar."
+ },
+ "march/captions/cue-sheet": {
+  "parseCueSheet": "Bir CUE dosyasını okur; okunamayan satırlar `warnings`e gider.",
+  "writeCueSheet": "Öğelerden bir CUE dosyası yazar (src'ye göre FILE blokları)."
+ },
+ "march/av": {
+  "connectQueue": "Oynatıcıyı sıradan yönet: biten öğe sonrakine geçer, \"one\" başa sarar, \"all\" döner.",
+  "formatTime": "Saniyeyi saat gibi yaz.",
+  "isMediaPlayer": "mediaPlayer() ile yapılmış bir oynatıcı mı.",
+  "mediaPlayer": "Bir <audio> / <video> öğesi üzerinde tek denetleyici; öğesiz de çalışır.",
+  "momentUrl": "Ana işaretli bağlantı.",
+  "parseMoment": "Paylaşılan bağlantının gösterdiği an (saniye) ya da null.",
+  "parseTime": "Saat metnini saniyeye çevir.",
+  "playerContext": "Bu kodun içinde durduğu oynatıcı.",
+  "queue": "Çalma sırası: düzen, karıştır (çalan başta kalır), tekrar, sıradakine / sona ekle, taşı, sıradakiler.",
+  "repeatEach": "Her ipucunu sonrakine geçmeden `n` kez çal (\"her satır 3×\").",
+  "usePlayer": "Bu bileşenin içinde çizildiği oynatıcı (dışında null)."
+ },
+ "march/av/playback": {
+  "crossfade": "Öğeler arasında çapraz geçiş: son `duration` saniyede sonraki öğe ikinci bir öğede başlar, sesler eğriyle geçer.",
+  "fadeCurve": "Yükselen sesin `p` anındaki düzeyi; azalan için `1 - p`.",
+  "gapless": "Boşluksuz çalma: sonraki öğe gizli bir öğede önceden yüklenir, bitişte yer değiştirir.",
+  "mediaKeys": "Bilinen oynatıcı tuşları (HotkeyManager üzerinden).",
+  "mediaSession": "Öğeyi kilit ekranında göster ve kulaklık / klavye ortam tuşlarını al (Media Session).",
+  "resumePosition": "Her öğenin kaldığı yeri hatırla ve bir dahaki sefere oradan başlat.",
+  "sleepTimer": "Oynatıcıyı birkaç dakika sonra ya da öğe bitince, sesi azaltarak duraklat."
+ },
+ "march/av/palette": {
+  "coverPalette": "Kapak görselinin renkleri; kontrastı güvenli, hiç reddetmez (yedek palet).",
+  "FALLBACK_PALETTE": "Kapak okunamayınca kullanılan palet.",
+  "paletteFromPixels": "Ham RGBA piksellerinin paleti.",
+  "paletteVars": "Paleti `style` nesnesi için CSS özel özellikleri olarak ver."
+ },
+ "march/av/sync": {
+  "listenTogether": "Birlikte dinle: `player`'ı odadaki herkesle aynı anda tutar.",
+  "roomFromUrl": "Bağlantıdaki oda adı ya da null."
+ },
+ "march/av/pitch": {
+  "centsOff": "`midi`'den `hz`'e sent (+ tiz). `octaveFree` ile oktav yok sayılır (−600…+600): bir oktav aşağıdan söyleyen de doğru perdededir.",
+  "demoSinger": "Hayali bir şarkıcı: `notes`'u `time` boyunca küçük, tekrarlanabilir hatalarla söyleyen bir PitchSource (vibratolu sinüs). Demolar ve testler mikrofonsuz çalışır.",
+  "detectPitch": "`buf` içindeki perde (tek kanal örnekler −1…1); sessizlik ya da periyot yoksa null. YIN; `out` verilirse çağrı başına bellek ayırmaz.",
+  "hzToMidi": "Hz → MIDI numarası (kesirli; 440 → 69).",
+  "midiToHz": "MIDI numarası → Hz (69 → 440).",
+  "midiToName": "MIDI numarası → ad (\"A4\"; yuvarlanır; `flats` \"A#3\" yerine \"Bb3\" yazar).",
+  "nameToMidi": "Ad → MIDI numarası; okunamazsa NaN.",
+  "parseNoteTrack": "JSON'dan ya da metinden bir melodi. Metin satırları: `başlangıç bitiş nota` (`bitiş` `+süre` olabilir) ya da `@başlangıç A4:0.5 C5:0.5 r:0.25 E5:1` (uç uca notalar, `r` es). `bpm 120` satırı sonraki zamanları vuruş yapar.",
+  "scorer": "Bir sesi bir melodiye göre puanlar."
+ },
+ "march/av/podcast": {
+  "decodeXml": "XML ve yaygın HTML varlıklarını çöz.",
+  "episodeItem": "Bölümü oynatıcılar için MediaItem'a çevirir.",
+  "loadChapters": "Bölümün bölüm başlıkları; ağ hatasında [].",
+  "loadFeed": "Beslemeyi march/net ile getirip ayrıştırır.",
+  "loadTranscript": "Bölümün dökümünü TranscriptView için yükler.",
+  "parseChapters": "JSON bölüm başlıklarını Chapter[]'e çevirir.",
+  "parseDate": "Tarih → ms.",
+  "parseDuration": "itunes:duration saniyesi.",
+  "parseFeed": "RSS 2.0 / iTunes / Podcasting 2.0 ya da Atom beslemesini ayrıştırır; asla hata atmaz.",
+  "parseOpml": "OPML abonelik listesindeki bütün beslemeler.",
+  "parseTranscriptJson": "Podcasting 2.0 JSON dökümünü CueTrack'e çevirir.",
+  "pickTranscript": "Bölümün en iyi zamanlı dökümü.",
+  "readXml": "XML'i ağaca oku; bozuk beslemeleri bağışlar, ad alanı öneklerini standartlaştırır.",
+  "writeOpml": "Abonelikleri OPML 2.0 olarak yazar.",
+  "xmlChild": "Bu adlı ilk alt öğe.",
+  "xmlChildren": "Bu adlı bütün alt öğeler.",
+  "xmlText": "Öğenin içindeki metin."
+ },
+ "march/managers/audio": {
+  "audio": "Ses yöneticisi (ilk çağrıda kurulur).",
+  "audioManager": "Ses yöneticisi (get, configure, dispose).",
+  "configureAudio": "Ses yöneticisinin seçeneklerini ayarla.",
+  "disposeAudio": "Ses yöneticisini durdur."
  }
 }

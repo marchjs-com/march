@@ -27,6 +27,7 @@ import { SpeakerLabel } from "../speaker-label/index.ts";
 import { Popover } from "../../overlays/popover/index.ts";
 import { IconButton } from "../../actions/icon-button/index.ts";
 import tr from "./tr.ts";
+import { clamp } from "../../../core/util.ts";
 
 messages("tr", tr);
 
@@ -177,7 +178,7 @@ export function placeStyle(pos: CuePosition | undefined): Record<string, string>
     else if (al === "end" || al === "right") s["right"] = `${100 - x}%`;
     else { s["left"] = `${x}%`; tx = "-50%"; }
   }
-  if (pos.size != null) s["width"] = `${Math.max(5, Math.min(100, pos.size))}%`;
+  if (pos.size != null) s["width"] = `${clamp(pos.size, 5, 100)}%`;
   if (pos.align) s["textAlign"] = pos.align === "start" ? "start" : pos.align === "end" ? "end" : pos.align;
   s["transform"] = `translate(${tx}, ${ty})`;
   return s;
@@ -367,12 +368,17 @@ export function CaptionOverlay(props: CaptionOverlayProps): Element {
   const firstCache = new Map<Cue, HTMLElement>(), secondCache = new Map<Cue, HTMLElement>();
   // a change of look settings that changes the drawing (speaker style, SDH, words, colors) redraws the cues
   const look = computed(() => [val(props.speakers), sdh().speakers, sdh().sounds, val(props.colors), props.soundIcon, val(props.hints), sayOn()].join("|"));
-  effect(() => {
-    look();
-    untrack(() => { for (const m of [firstCache, secondCache]) { for (const el of m.values()) el.remove(); m.clear(); } });
-  });
-  effect(() => { look(); const c = firstCues(); untrack(() => sync(c, firstCache, firstBlock, false, langOf(firstTrack(), first()))); });
-  effect(() => { look(); const c = secondCues(); untrack(() => sync(c, secondCache, secondBlock, true, langOf(secondTrack(), second()))); });
+  // each block clears its own cache in the same effect that draws it: two effects could run in either order, and a
+  // clear after the draw left the overlay empty
+  const drawn = { first: "", second: "" };
+  const redraw = (key: "first" | "second", lk: string, cache: Map<Cue, HTMLElement>): void => {
+    if (drawn[key] === lk) return;
+    drawn[key] = lk;
+    for (const el of cache.values()) el.remove();
+    cache.clear();
+  };
+  effect(() => { const lk = look(); const c = firstCues(); untrack(() => { redraw("first", lk, firstCache); sync(c, firstCache, firstBlock, false, langOf(firstTrack(), first())); }); });
+  effect(() => { const lk = look(); const c = secondCues(); untrack(() => { redraw("second", lk, secondCache); sync(c, secondCache, secondBlock, true, langOf(secondTrack(), second())); }); });
 
   // ── live captions ─────────────────────────────────────────────────────────────────────────────────────────────────
   const lines = signal<LiveLine[]>([]);
@@ -438,7 +444,7 @@ export function CaptionOverlay(props: CaptionOverlayProps): Element {
   let shift = 0;
   const root = h("div", {
     ...rest(props, OWN),
-    class: () => cx("m-cap", `is-${prefs().position}`, val(props.inline) && "is-inline", props.onWord && "has-words", val(props.class)),
+    class: () => cx("m-cap", `is-${prefs().position}`, val(props.inline) && "is-inline", props.onWord && "is-interactive", val(props.class)),
     style: () => captionVars(prefs()),
     role: "region", "aria-label": L("region", () => t`Captions`),
     "aria-live": () => (val(props.announce) ? "polite" : null),

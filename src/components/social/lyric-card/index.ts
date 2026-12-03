@@ -356,7 +356,7 @@ export function LyricCard(props: LyricCardProps): Element {
   const textBox = h("div", { class: "m-lyric-lines" }, lineEls) as HTMLElement;
   const card = h("figure", {
     class: () => cx("m-lyric-card", `m-lyric-${layout()}`, val(props.align) === "center" && "is-center", palette().dark ? "is-dark" : "is-light",
-      length() > 160 ? "is-long" : length() > 70 ? "is-mid" : "is-short", val(props.gradient) !== false && "has-gradient"),
+      length() > 160 ? "is-long" : length() > 70 ? "is-mid" : "is-short", val(props.gradient) !== false && "is-gradient"),
     style: () => ({ ...paletteVars(palette()), ...(val(props.font) ? { "font-family": val(props.font) } : {}) }),
     role: "img", "aria-label": () => `${L().card ?? t`Lyric card`}: ${lines().join(" / ")}${val(props.title) ? ` — ${val(props.title)}` : ""}${val(props.artist) ? `, ${val(props.artist)}` : ""}`,
   },

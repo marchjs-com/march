@@ -151,11 +151,12 @@ const OWN = ["feeds", "loadFeed", "player", "virtual", "view", "onNavigate", "ad
   "row", "notes", "miniPlayer", "header", "motion", "animations", "labels", "class"];
 const fill = (s: string, ...v: unknown[]): string => v.reduce<string>((acc, x, i) => acc.replace(`{${i}}`, String(x)), s);
 const DAY = 86_400_000;
+/** A feed's stable key (its URL, else its guid, else its title), for subscriptions and saved state. @tr Bir beslemenin kalıcı anahtarı (adresi, yoksa guid'i, yoksa başlığı); abonelikler ve kayıtlı durum için. */
 export const feedKey = (f: PodcastFeed): string => f.url || f.guid || f.title;
 
 const STAMP = /(?<![\d:])(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)(?![\d:])/g;
 /**
- * Show notes as safe DOM: HTML through the sanitizer (allowlisted tags, checked links, never innerHTML), plain text and
+ * Show notes as safe DOM: HTML through the sanitizer (allowlisted tags, checked links, never assigned as markup), plain text and
  * Markdown through markdownNodes. With `onSeek`, every "12:34" / "1:02:03" outside links becomes a seek button.
  * @tr Bölüm notlarını güvenli DOM olarak çizer; "12:34" atlama düğmesi olur.
  */

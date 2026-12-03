@@ -1,3 +1,4 @@
+import { clamp } from "../core/util.ts";
 // march/av/pitch: what note is being sung, and how well it matches a melody. No Web Audio and no motion engine here:
 // it works on any Float32Array (an AudioSource's waveform from march/audio, a decoded file, a test buffer).
 //   const hit = detectPitch(buf, 48000)            // { hz: 440.1, clarity: 0.97 } or null (silence / noise)
@@ -94,7 +95,7 @@ export function detectPitch(input: ArrayLike<number>, rate: number, o: PitchOpti
   }
   const r = out ?? { hz: 0, clarity: 0 };
   r.hz = sampleRate / tau;
-  r.clarity = Math.max(0, Math.min(1, 1 - d[best]!));
+  r.clarity = clamp(1 - d[best]!, 0, 1);
   return r;
 }
 
