@@ -1,0 +1,40 @@
+/* March — AdjustSlider. Imported by its component module; tokens.css provides the variables. */
+.m-adj { --m-adj-accent: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-1); min-inline-size: 0; }
+.m-adj-head { display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 1.5rem; }
+.m-adj-label { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--m-text); font-size: var(--m-text-sm); cursor: default; user-select: none; }
+/* the value: tabular digits; rolls in on reset (transform / opacity only) */
+.m-adj-value-box { overflow: hidden; display: inline-flex; }
+.m-adj-value { display: inline-block; font-variant-numeric: tabular-nums; font-size: var(--m-text-sm); color: var(--m-muted); transition: color var(--m-dur-fast) var(--m-ease); }
+.m-adj.is-changed .m-adj-value { color: var(--m-text); }
+.m-adj.is-dragging .m-adj-value { color: var(--m-adj-accent); }
+/* the reset waits in its place (no jump when it appears) */
+.m-adj-reset { transition: opacity var(--m-dur-fast) var(--m-ease), scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-adj-reset.is-idle { opacity: 0; scale: .6; pointer-events: none; }
+
+/* the track: a thin rail, the fill from the neutral point, a notch at the neutral point */
+.m-adj .m-slider-wrap { gap: 0; }
+.m-adj .m-slider-track { block-size: .375rem; background: var(--m-surface-3); transition: block-size var(--m-dur-fast) var(--m-ease); }
+.m-adj:hover .m-slider-track, .m-adj.is-dragging .m-slider-track { block-size: .5rem; }
+.m-adj-paint { position: absolute; inset: 0; background: var(--m-adj-grad, none); }
+/* the run sits half a thumb inside each end, so the fill ends under the thumb's centre */
+.m-adj-run { position: absolute; inset-block: 0; inset-inline: .5625rem; }
+.m-adj-fill { position: absolute; inset: 0 auto 0 0; inline-size: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--m-adj-accent); border-radius: var(--m-radius-full); }
+.m-adj-tick { position: absolute; inset-block: -1px; inline-size: 2px; margin-inline-start: -1px; background: var(--m-faint); border-radius: 1px; }
+.m-adj.is-changed .m-adj-tick { background: var(--m-muted); }
+:dir(rtl) .m-adj-paint { scale: -1 1; }
+
+/* painted tracks: the scale itself is the colour (the fill becomes a light glaze, the thumb takes the track's colour) */
+.m-adj.is-gradient .m-slider-track { block-size: .5rem; }
+.m-adj.is-gradient .m-adj-fill { background: color-mix(in srgb, var(--m-surface) 45%, transparent); }
+.m-adj.is-gradient .m-adj-tick { background: color-mix(in srgb, var(--m-surface) 85%, transparent); }
+/* the gradient tracks are the photo scales themselves (colour temperature, tint, the hue wheel), not UI colours */
+.m-adj-g-temperature { --m-adj-grad: linear-gradient(to right, hsl(221 100% 62%), hsl(216 100% 81%), hsl(42 35% 93%), hsl(40 100% 74%), hsl(35 100% 55%)); }
+.m-adj-g-tint { --m-adj-grad: linear-gradient(to right, hsl(131 61% 47%), hsl(119 49% 81%), hsl(300 12% 94%), hsl(310 74% 80%), hsl(307 65% 54%)); }
+.m-adj-g-hue { --m-adj-grad: linear-gradient(to right, hsl(3 100% 59%), hsl(35 100% 50%), hsl(48 100% 50%), hsl(135 59% 49%), hsl(177 100% 39%), hsl(211 100% 50%), hsl(280 68% 60%), hsl(349 100% 59%)); }
+.m-adj-g-saturation { --m-adj-grad: linear-gradient(to right, hsl(0 0% 54%), hsl(15 31% 60%), hsl(13 79% 57%), hsl(11 100% 50%)); }
+.m-adj-g-light { --m-adj-grad: linear-gradient(to right, hsl(0 0% 2%), hsl(0 0% 43%), hsl(0 0% 98%)); }
+.m-adj .m-slider-own::-webkit-slider-thumb { transition: scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-adj.is-dragging .m-slider-own::-webkit-slider-thumb { scale: 1.15; }
+.m-adj.is-locked .m-adj-label { color: var(--m-muted); }
+
+.m-adj.is-still .m-adj-reset, .m-adj.is-still .m-slider-track, .m-adj.is-still .m-adj-value, .m-adj.is-still .m-slider-own::-webkit-slider-thumb { transition: none; }

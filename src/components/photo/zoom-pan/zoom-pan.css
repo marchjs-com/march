@@ -1,0 +1,29 @@
+/* March — ZoomPan. Imported by its component module; tokens.css provides the variables. */
+.m-zp { --m-zp-accent: var(--m-accent, var(--m-primary)); position: relative; display: flex; min-inline-size: 0; block-size: 100%; min-block-size: 12rem; border-radius: var(--m-radius-3, .75rem); overflow: hidden;
+  background: var(--m-surface-2); }
+.m-zp-view { position: relative; flex: 1; min-inline-size: 0; overflow: hidden; touch-action: none; user-select: none; outline: none; cursor: zoom-in;
+  background-color: var(--m-surface-2); background-image: radial-gradient(color-mix(in srgb, var(--m-text) 9%, transparent) 1px, transparent 1.5px); background-size: 16px 16px; }
+.m-zp-view:focus-visible { box-shadow: inset 0 0 0 3px var(--m-focus); }
+.m-zp-view.is-grab { cursor: grab; }
+.m-zp-view.is-busy { cursor: grabbing; }
+/* the content: its natural size, moved and scaled from the top-left corner as one compositor layer */
+/* physical left: the pan is measured in screen px from the view's left edge in every writing direction */
+.m-zp-layer { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; will-change: transform; box-shadow: 0 12px 40px -12px color-mix(in srgb, var(--m-inverse-bg) 45%, transparent); }
+.m-zp-layer > * { display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; pointer-events: none; -webkit-user-drag: none; }
+.m-zp-view.is-pixels .m-zp-layer > *, .m-zp-view.is-pixels .m-zp-layer img, .m-zp-view.is-pixels .m-zp-layer canvas { image-rendering: pixelated; }
+/* the pixel grid (8× and more): one-screen-pixel lines on the content's pixel borders */
+.m-zp-grid { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity var(--m-dur) var(--m-ease);
+  --m-zp-line: calc(1px / var(--m-zp-z, 8));
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--m-surface) 45%, transparent) var(--m-zp-line), transparent var(--m-zp-line)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--m-surface) 45%, transparent) var(--m-zp-line), transparent var(--m-zp-line));
+  background-size: 1px 1px; }
+.m-zp-view.is-grid .m-zp-grid { opacity: 1; }
+
+/* the zoom bar: frosted, at the bottom end corner */
+.m-zp-bar.m-toolbar { position: absolute; z-index: 1; inset-block-end: var(--m-space-3); inset-inline-end: var(--m-space-3); padding: 2px; gap: 0; border-radius: var(--m-radius-full);
+  background: color-mix(in srgb, var(--m-surface) 82%, transparent); backdrop-filter: blur(12px) saturate(1.4); box-shadow: var(--m-shadow-2), inset 0 0 0 1px color-mix(in srgb, var(--m-text) 8%, transparent); }
+.m-zp-bar .m-toolbar-start { gap: 0; align-items: center; }
+.m-zp-bar .m-icon-btn, .m-zp-bar .m-btn { border-radius: var(--m-radius-full); }
+.m-zp-pct.m-btn { min-inline-size: 4.25rem; justify-content: center; font-variant-numeric: tabular-nums; }
+.m-zp-actual.m-btn { font-variant-numeric: tabular-nums; }
+.m-zp.is-still .m-zp-grid { transition: none; }

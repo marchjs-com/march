@@ -1,0 +1,21 @@
+/* March — ImageHistogram. Imported by its component module; tokens.css provides the variables. The canvas reads the
+   channel colours from --m-ih-r / -g / -b / -l (computed: theme tokens resolve) when a shape starts to draw. */
+.m-ih { --m-ih-r: var(--m-danger); --m-ih-g: var(--m-success); --m-ih-b: var(--m-info); --m-ih-l: var(--m-text-2);
+  inline-size: 100%; color: var(--m-text); }
+/* tones run dark → light from left to right in every writing direction */
+.m-ih-plot { position: relative; direction: ltr; block-size: var(--m-ih-height, 96px); border-radius: var(--m-radius-2);
+  background: linear-gradient(to right, color-mix(in srgb, var(--m-text) 7%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--m-text) 4%, transparent)), var(--m-surface-2);
+  box-shadow: inset 0 0 0 1px var(--m-border-subtle); overflow: hidden; }
+.m-ih-canvas { display: block; inline-size: 100%; block-size: 100%; }
+.m-ih-channels .m-ih-plot { block-size: var(--m-ih-height, 132px); }
+
+/* clipping warnings: quiet until an end clips, then lit; pressed = the overlay is on */
+.m-ih-clip.m-icon-btn { position: absolute; inset-block-start: .25rem; color: var(--m-faint); opacity: .55;
+  transition: opacity var(--m-dur-fast) ease, color var(--m-dur-fast) ease, transform var(--m-dur-fast) var(--m-ease-spring); }
+.m-ih-clip-low.m-icon-btn { inset-inline-start: .25rem; }
+.m-ih-clip-high.m-icon-btn { inset-inline-end: .25rem; }
+.m-ih-clip.m-icon-btn:hover, .m-ih-clip.m-icon-btn:focus-visible { opacity: 1; }
+.m-ih-clip.is-clipped.m-icon-btn { color: var(--m-warn); opacity: 1; }
+.m-ih-clip-low.is-clipped.m-icon-btn { color: var(--m-info); }
+.m-ih-clip.is-pressed.m-icon-btn { color: var(--m-on-primary-fill); background: var(--m-accent, var(--m-primary)); opacity: 1; transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .m-ih-clip.m-icon-btn { transition: none; } }

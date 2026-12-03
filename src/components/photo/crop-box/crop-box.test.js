@@ -1,0 +1,86 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+locale.set("en");
+const { raster } = await import("../../../image/raster.ts");
+const { CropBox, fitCrop, resizeCrop, frameCoverScale, cropParams } = await import("./index.ts");
+
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg ?? ""} ${a} ≈ ${b}`);
+const key = (el, k, extra = {}) => el.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: k, bubbles: true, ...extra }));
+
+test("crop geometry: fit keeps the aspect around the centre and inside; handles resize from the opposite side", () => {
+  const f = fitCrop({ x: 0.8, y: -0.2, w: 0.5, h: 0.5, angle: 0 }, { aspect: 2, ratio: 1 });
+  near(f.w / f.h, 2, "2:1 in a square content");
+  assert.ok(f.x >= 0 && f.x + f.w <= 1 + 1e-9 && f.y >= 0, "inside the content");
+  const tiny = fitCrop({ x: 0.5, y: 0.5, w: 0.01, h: 0.01, angle: 60 }, { min: 0.1 });
+  assert.deepEqual([tiny.w, tiny.h, tiny.angle], [0.1, 0.1, 45], "min size; angle limited to ±45°");
+  const s = { x: 0.2, y: 0.2, w: 0.4, h: 0.4, angle: 0 };
+  const r = resizeCrop(s, 1, 1, 0.2, 0.05, { aspect: 1, ratio: 1 });
+  near(r.x, 0.2, "top-left stays"); near(r.w, r.h, "aspect kept"); near(r.w, 0.6, "the bigger move wins");
+  const e = resizeCrop(s, -1, 0, -0.1, 0, {});
+  near(e.x, 0.1); near(e.w, 0.5); near(e.h, 0.4, "an edge changes one side only");
+  near(frameCoverScale(400, 300, 0), 1);
+  const p = cropParams({ x: 0.1, y: 0.2, w: 0.5, h: 0.4, angle: 0 }, 400, 300, "circle");
+  near(p.x, 0.1); near(p.y, 0.2); near(p.w, 0.5); assert.equal(p.shape, "circle");
+  const q = cropParams({ x: 0.25, y: 0.25, w: 0.5, h: 0.5, angle: 10 }, 400, 300);
+  near(q.x + q.w / 2, 0.5, "a centred frame stays centred when turned"); assert.ok(q.w < 0.5, "the grown content: a smaller cut of the image");
+  assert.ok(frameCoverScale(400, 300, 10) > 1, "a turned picture grows to stay covered");
+});
+
+test("CropBox: labelled frame with 8 named handles; arrows move, Shift+arrows resize, [ ] turn; commit fires", () => {
+  const v = signal({ x: 0.1, y: 0.1, w: 0.5, h: 0.5, angle: 0 });
+  const commits = [];
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  const dispose = render(() => h(CropBox, { "bind:value": v, onCommit: (r) => commits.push(r), motion: false }, h("div", { class: "pic" })), el);
+  const frame = el.querySelector(".m-cb-frame");
+  assert.equal(frame.getAttribute("aria-label"), "Crop frame: 50% × 50%");
+  assert.equal(el.querySelectorAll(".m-cb-h").length, 8);
+  assert.equal(el.querySelector(".m-cb-h-ts").getAttribute("aria-label"), "Top left corner");
+  key(frame, "ArrowRight");
+  near(v().x, 0.11, "moved 1%");
+  key(frame, "ArrowDown", { shiftKey: true });
+  near(v().h, 0.51, "resized 1%"); near(v().y, 0.1, "top stays");
+  key(frame, "]");
+  assert.equal(v().angle, 0.5);
+  assert.equal(commits.length, 3);
+  assert.ok(el.querySelector(".pic"), "the content is inside");
+  dispose();
+});
+
+test("CropBox: aspect presets fit the frame, circle hides them, straighten only with a source, readonly locks", async () => {
+  const v = signal({ x: 0, y: 0, w: 1, h: 0.5, angle: 0 });
+  const shape = signal("rect");
+  const ro = signal(false);
+  const flat = raster(32, 32);
+  for (let i = 3; i < flat.data.length; i += 4) flat.data[i] = 1;
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  const dispose = render(() => h(CropBox, { "bind:value": v, shape, source: flat, motion: false, get readonly() { return ro(); } }, "x"), el);
+  const radios = el.querySelectorAll(".m-cb-aspects [role=radio]");
+  assert.deepEqual(radios.map((b) => b.textContent), ["Free", "1:1", "4:5", "4:3", "3:2", "16:9", "9:16"]);
+  radios[1].click();
+  await new Promise((r) => setTimeout(r, 0));
+  near(v().w, v().h, "1:1 fitted");
+  const straighten = el.querySelectorAll("button").find((b) => b.textContent.includes("Straighten"));
+  assert.ok(straighten, "the straighten button is there with a source");
+  straighten.click();
+  assert.equal(v().angle, 0, "a flat picture is already level");
+  shape.set("circle");
+  assert.equal(el.querySelector(".m-cb-aspects"), null, "circle: always 1:1");
+  assert.ok(el.querySelector(".m-cb-frame").className.includes("m-cb-circle"));
+  ro.set(true);
+  const before = v();
+  key(el.querySelector(".m-cb-frame"), "ArrowLeft");
+  assert.equal(v(), before, "readonly: keys do nothing");
+  dispose();
+  const el2 = document.createElement("div");
+  const d2 = render(() => h(CropBox, { controls: ["reset"] }, "x"), el2);
+  assert.equal(el2.querySelector(".m-cb-straighten"), null);
+  assert.equal(el2.querySelector(".m-cb-aspects"), null);
+  assert.ok(el2.querySelectorAll("button").find((b) => b.getAttribute("aria-label") === "Reset crop"));
+  d2();
+});

@@ -23,10 +23,10 @@ export async function categories(root = ROOT) {
 }
 
 /**
- * Categories reachable only through their own subpath (march/landing), not through the ui barrel: a website's
+ * Categories reachable only through their own subpath (march/landing, march/photo), not through the ui barrel: a website's
  * blocks are a page of their own, and a barrel re-export would put them in the static graph of every ui page.
  */
-const OUTSIDE_UI = new Set(["landing"]);
+const OUTSIDE_UI = new Set(["landing", "photo"]);
 
 /** Subpaths that existed before the categories: their module index re-exports the category barrel instead. */
 const OWN_MODULE = { forms: "src/forms/index.ts", data: "src/data/index.ts", motion: "src/motion/index.ts" };

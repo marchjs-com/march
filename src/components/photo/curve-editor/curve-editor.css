@@ -1,0 +1,44 @@
+/* March — CurveEditor. Imported by its component module; tokens.css provides the variables. */
+.m-ce { --m-ce-rgb: var(--m-text); --m-ce-r: var(--m-danger); --m-ce-g: var(--m-success); --m-ce-b: var(--m-info);
+  --m-ce-c: var(--m-ce-rgb);
+  display: flex; flex-direction: column; gap: var(--m-space-2); inline-size: 100%; max-inline-size: 26rem; }
+.m-ce.is-ch-r { --m-ce-c: var(--m-ce-r); }
+.m-ce.is-ch-g { --m-ce-c: var(--m-ce-g); }
+.m-ce.is-ch-b { --m-ce-c: var(--m-ce-b); }
+.m-ce-bar { display: flex; align-items: center; gap: var(--m-space-2); }
+.m-ce-spacer { flex: 1; }
+
+/* the plot: a square; inputs run left → right in every writing direction (dark → light) */
+.m-ce-frame { position: relative; padding: .5rem; border-radius: var(--m-radius-3, var(--m-radius-2)); background: var(--m-surface-2);
+  box-shadow: inset 0 0 0 1px var(--m-border-subtle); direction: ltr; }
+.m-ce-plot { display: block; inline-size: 100%; aspect-ratio: 1; overflow: visible; touch-action: none; cursor: crosshair; user-select: none; }
+.m-ce.is-readonly .m-ce-plot { cursor: default; }
+.m-ce.is-disabled { opacity: .55; }
+.m-ce-plot :is(line, path) { vector-effect: non-scaling-stroke; }
+.m-ce-zone { fill: var(--m-bg-subtle); stroke: var(--m-border); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.m-ce-grid { stroke: var(--m-border-subtle); stroke-width: 1px; }
+.m-ce-diag { stroke: var(--m-border-strong); stroke-width: 1px; stroke-dasharray: 3 4; opacity: .7; }
+.m-ce-hist { fill: var(--m-ce-c); stroke: none; opacity: .16; transition: opacity var(--m-dur-fast) ease; }
+.m-ce-ghost { fill: none; stroke-width: 1.25px; opacity: .45; }
+.m-ce-ghost.is-ch-rgb { stroke: var(--m-ce-rgb); }
+.m-ce-ghost.is-ch-r { stroke: var(--m-ce-r); }
+.m-ce-ghost.is-ch-g { stroke: var(--m-ce-g); }
+.m-ce-ghost.is-ch-b { stroke: var(--m-ce-b); }
+.m-ce-curve { fill: none; stroke: var(--m-ce-c); stroke-width: 2.25px; stroke-linecap: round; stroke-linejoin: round; }
+.m-ce-curve-glow { fill: none; stroke: var(--m-ce-c); stroke-width: 9px; stroke-linecap: round; stroke-linejoin: round; opacity: .14; }
+.m-ce.is-dragging .m-ce-curve-glow { opacity: .26; }
+
+/* points: a dot of fixed pixel size (zero-length line, round caps) with a ring of the surface around it */
+.m-ce-ring, .m-ce-knob { stroke-linecap: round; transition: stroke-width var(--m-dur-fast) var(--m-ease-spring); }
+.m-ce-ring { stroke: var(--m-surface); stroke-width: 15px; pointer-events: none; }
+.m-ce-knob { stroke: var(--m-ce-c); stroke-width: 10px; cursor: grab; outline: none; }
+.m-ce.is-dragging .m-ce-knob { cursor: grabbing; }
+.m-ce.is-readonly .m-ce-knob { cursor: default; }
+.m-ce-point:hover .m-ce-knob, .m-ce-point.is-active .m-ce-knob { stroke-width: 13px; }
+.m-ce-point:hover .m-ce-ring, .m-ce-point.is-active .m-ce-ring { stroke-width: 18px; }
+.m-ce-point:has(.m-ce-knob:focus-visible) .m-ce-ring { stroke: var(--m-focus); stroke-width: 20px; }
+.m-ce-points { transition: opacity var(--m-dur-fast) ease; }
+.m-ce-points.is-gliding { opacity: 0; }
+
+.m-ce-readout { align-self: flex-end; color: var(--m-text-2); font: var(--m-text-xs) var(--m-font-mono); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .m-ce-ring, .m-ce-knob, .m-ce-points, .m-ce-hist { transition: none; } }
