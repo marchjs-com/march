@@ -154,7 +154,8 @@ export function renderTest(fn: () => unknown, opts: RenderTestOptions = {}): Tes
     },
     async press(key, target = doc.activeElement) {
       const init: KeyboardEventInit = { key, bubbles: true, cancelable: true, ctrlKey: /ctrl|mod/i.test(key), metaKey: false, shiftKey: /shift/i.test(key) };
-      init.key = key.split("+").pop() as string;
+      // the key after the modifiers: "Ctrl+s" → "s"; a "+" itself is a key too ("+", "Shift++")
+      init.key = key.endsWith("+") ? "+" : (key.split("+").pop() as string);
       // a KeyboardEvent: a plain Event drops `key` in a browser (the fake DOM's KeyboardEvent keeps the init too)
       (target as Element).dispatchEvent(new KeyboardEvent("keydown", init));
       await s.flush();
