@@ -384,7 +384,7 @@ export interface PitchSource {
   /** Keep the readings fresh while `el` is on screen (AudioSource). @tr `el` ekrandayken okumaları güncel tut. */
   use?(el: Element): () => void;
   /** Run `fn` after each fresh reading (AudioSource). @tr Her yeni okumadan sonra `fn`'i çalıştır. */
-  onUpdate?(fn: (s: never) => void): () => void;
+  onUpdate?(fn: () => void): () => void;
 }
 
 export interface DemoSingerOptions {
@@ -412,7 +412,7 @@ export interface DemoSingerOptions {
  * @tr Hayali bir şarkıcı: `notes`'u `time` boyunca küçük, tekrarlanabilir hatalarla söyleyen bir PitchSource (vibratolu
  * sinüs). Demolar ve testler mikrofonsuz çalışır.
  */
-export function demoSinger(o: DemoSingerOptions): PitchSource & { active(): boolean } {
+export function demoSinger(o: DemoSingerOptions): PitchSource & { active(): boolean; start(): void; stop(): void } {
   const sr = o.sampleRate ?? 48000, spread = o.cents ?? 18, miss = o.miss ?? 0.1, late = o.late ?? 0.04, oct = o.octave ?? 0;
   let on = false, seed = (o.seed ?? 1) >>> 0;
   const rnd = (): number => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
