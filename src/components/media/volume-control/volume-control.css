@@ -1,0 +1,49 @@
+/* March — VolumeControl. Imported by its component module; tokens.css provides the variables. The speaker's waves
+   fade and grow out of the cone (compositor properties only); the slider's own track is a fill to 100 % and a boost
+   part past it (warning tint). Vertical: the slider box is turned a quarter, so the native range keeps its keys. */
+.m-vol { --m-vol-len: 6.5rem; --m-vol-fill: var(--m-accent, var(--m-primary)); display: inline-flex; align-items: center; gap: var(--m-space-1); min-inline-size: 0; }
+.m-vol-v { flex-direction: column-reverse; }
+.m-vol-icon { inline-size: 1.25rem; block-size: 1.25rem; overflow: visible; }
+.m-vol-sm .m-vol-icon { inline-size: 1.0625rem; block-size: 1.0625rem; }
+.m-vol-cone { fill: currentColor; }
+.m-vol-wave, .m-vol-cross { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; transform-box: view-box; transform-origin: 12px 12px; }
+.m-vol-wave { opacity: 0; scale: .55; transition: opacity var(--m-dur) var(--m-ease), scale var(--m-dur) var(--m-ease-spring); }
+.m-vol-wave.is-on { opacity: 1; scale: 1; }
+.m-vol-wave-2 { transition-delay: calc(var(--m-dur-fast) * .2); }
+.m-vol-wave-3 { transition-delay: calc(var(--m-dur-fast) * .4); }
+.m-vol-cross { opacity: 0; scale: .3; transform-origin: 18.8px 12px; transition: opacity var(--m-dur-fast) var(--m-ease), scale var(--m-dur) var(--m-ease-spring); }
+.m-vol-icon.is-muted .m-vol-cross { opacity: 1; scale: 1; }
+.m-vol-icon.is-muted .m-vol-cone { opacity: .7; }
+.m-vol.is-boost .m-vol-mute { color: var(--m-warn-text, var(--m-warn)); }
+
+.m-vol-slider { display: inline-flex; align-items: center; inline-size: var(--m-vol-len); min-inline-size: 0; }
+.m-vol-slider .m-slider-wrap { flex: 1; }
+.m-vol-slider .m-slider-value { min-inline-size: 4ch; font-size: var(--m-text-sm); }
+.m-vol-track { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--m-text) 12%, transparent); }
+.m-vol-fill, .m-vol-boost { position: absolute; inset-block: 0; transform-origin: left center; transition: scale var(--m-dur-fast) var(--m-ease-out); }
+:dir(rtl) .m-vol-fill, :dir(rtl) .m-vol-boost { transform-origin: right center; }
+.m-vol-fill { inset-inline: 0; border-radius: inherit; background: linear-gradient(to var(--m-vol-end, right), color-mix(in srgb, var(--m-vol-fill) 70%, var(--m-surface)), var(--m-vol-fill)); }
+:dir(rtl) .m-vol-fill { --m-vol-end: left; }
+.m-vol-boost { background: linear-gradient(to var(--m-vol-end, right), var(--m-warn), var(--m-danger, var(--m-warn))); }
+.m-vol-mark { position: absolute; inset-block: -1px; inline-size: 2px; translate: -1px 0; background: var(--m-surface); opacity: .9; }
+.m-vol .m-slider-own { --m-slider-thumb: var(--m-vol-fill); }
+.m-vol.is-boost .m-slider-own { --m-slider-thumb: var(--m-warn); }
+.m-vol.is-muted .m-vol-fill { opacity: .4; }
+.m-vol.is-still .m-vol-wave, .m-vol.is-still .m-vol-cross, .m-vol.is-still .m-vol-fill, .m-vol.is-still .m-vol-boost { transition: none; }
+
+/* vertical: a box as tall as the slider is long; the slider inside it turned a quarter (bottom = 0) */
+.m-vol-slider.is-vertical { position: relative; inline-size: 2rem; block-size: var(--m-vol-len); }
+.m-vol-slider.is-vertical .m-slider-wrap { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: var(--m-vol-len); translate: -50% -50%; rotate: -90deg; }
+:dir(rtl) .m-vol-slider.is-vertical .m-slider-wrap { translate: 50% -50%; rotate: 90deg; }
+.m-vol-slider.is-vertical .m-slider-value { display: none; }
+
+/* compact: the popover holds only the slider */
+.m-vol-pop .m-popover-body { padding: var(--m-space-2) var(--m-space-3); }
+.m-vol-pop.is-vertical .m-popover-body { padding: var(--m-space-3) var(--m-space-1); }
+.m-vol-adv-body { display: flex; align-items: center; gap: var(--m-space-4); padding-block: var(--m-space-1); }
+
+/* on dark media */
+.m-vol.is-inverse { --m-vol-fill: var(--m-on-scrim); }
+.m-vol.is-inverse .m-vol-track { background: color-mix(in srgb, var(--m-on-scrim) 28%, transparent); }
+.m-vol.is-inverse .m-slider-value { color: var(--m-on-scrim); }
+@media (prefers-reduced-motion: reduce) { .m-vol-wave, .m-vol-cross, .m-vol-fill, .m-vol-boost { transition: none; } }

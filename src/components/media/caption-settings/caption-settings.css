@@ -1,0 +1,17 @@
+/* March — CaptionSettings. Imported by its component module; tokens.css provides the variables. The preview draws a
+   caption with the same classes and --m-cap-* variables as CaptionOverlay (styled here too, so it stands alone). */
+.m-capset { display: grid; gap: .9rem; min-inline-size: 0; }
+.m-capset-preview { border-radius: var(--m-radius-3, 12px); overflow: hidden; aspect-ratio: 16 / 7; position: relative;
+  background: radial-gradient(120% 90% at 20% 15%, #f6c177 0%, transparent 55%), radial-gradient(90% 80% at 85% 30%, #6d8bff 0%, transparent 60%),
+  linear-gradient(180deg, #2a3557 0%, #142038 60%, #0b1322 100%); container-type: inline-size; }
+.m-capset-stage { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 6%; text-align: center;
+  --m-cap-base: clamp(13px, 4.6cqi, 30px); }
+.m-capset-stage.is-top { align-items: flex-start; }
+.m-capset-controls { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.m-capset-swatches { display: flex; flex-wrap: wrap; gap: .4rem; }
+.m-capset-aa { font-size: 1.25rem; font-weight: 600; line-height: 1; }
+.m-capset-aa.is-edge { color: #fff; background: linear-gradient(135deg, #5b6b8c, #2a3350); padding: .2em .35em; border-radius: var(--m-radius-1, 6px); }
+.m-capset-reset { justify-self: start; }
+.m-capset-stage .m-cap-cue { font-family: var(--m-cap-font, var(--m-font, system-ui, sans-serif)); font-size: var(--m-cap-size, var(--m-cap-base, 20px)); line-height: 1.45;
+  color: var(--m-cap-color, #fff); text-shadow: var(--m-cap-edge, none); font-weight: 500; }
+.m-capset-stage .m-cap-box { background: var(--m-cap-bg, rgb(0 0 0 / .75)); padding: .06em .38em; border-radius: .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

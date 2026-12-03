@@ -1,0 +1,43 @@
+/* March — LyricCard. Imported by its component module; tokens.css provides the variables. The --m-cover-* colors come
+   from paletteVars() on the card. */
+.m-lyric { display: inline-flex; flex-direction: column; gap: .75rem; inline-size: var(--m-lyric-w, 20rem); max-inline-size: 100%; }
+.m-lyric-card { position: relative; margin: 0; overflow: hidden; container-type: inline-size; aspect-ratio: 1; border-radius: var(--m-radius-xl, 1.25rem);
+  color: var(--m-cover-fg); background: var(--m-cover-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 18px 40px -18px rgb(0 0 0 / .45);
+  transition: background-color var(--m-dur-slow, .4s), color var(--m-dur-slow, .4s); }
+.m-lyric-story { aspect-ratio: 9 / 16; }
+.m-lyric-wide { aspect-ratio: 16 / 9; }
+.m-lyric-card.has-gradient { background:
+  radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--m-cover-accent) 55%, transparent), color-mix(in oklab, var(--m-cover-accent) 12%, transparent) 55%, transparent 95%),
+  linear-gradient(to bottom, transparent 55%, color-mix(in oklab, #000 28%, transparent)),
+  var(--m-cover-bg); }
+.m-lyric-card.is-light.has-gradient { background:
+  radial-gradient(circle at 12% 8%, color-mix(in oklab, var(--m-cover-accent) 55%, transparent), color-mix(in oklab, var(--m-cover-accent) 12%, transparent) 55%, transparent 95%),
+  var(--m-cover-bg); }
+.m-lyric-grain { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: .16; mix-blend-mode: overlay; pointer-events: none; }
+.m-lyric-inner { position: relative; display: flex; flex-direction: column; block-size: 100%; box-sizing: border-box; padding: 8.9cqi; gap: 0; }
+.m-lyric-head { display: flex; align-items: center; gap: 3cqi; margin-block-end: 5.5cqi; min-inline-size: 0; }
+.m-lyric-cover { inline-size: 12.2cqi; block-size: 12.2cqi; flex: none; border-radius: 1.9cqi; object-fit: cover; }
+.m-lyric-meta { display: flex; flex-direction: column; min-inline-size: 0; gap: .4cqi; }
+.m-lyric-title { font-size: 3.9cqi; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-lyric-artist { font-size: 3cqi; color: var(--m-cover-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-lyric-quote { display: block; block-size: 11cqi; font: 800 20cqi/1 Georgia, "Times New Roman", serif; color: var(--m-cover-accent); }
+.m-lyric-lines { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: 2.6cqi; }
+.m-lyric-line { margin: 0; font-size: 7.8cqi; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+.is-mid .m-lyric-line { font-size: 6.2cqi; }
+.is-long .m-lyric-line { font-size: 4.8cqi; }
+.m-lyric-story .m-lyric-line { font-size: 8.9cqi; }
+.m-lyric-story.is-mid .m-lyric-line { font-size: 7.4cqi; }
+.m-lyric-story.is-long .m-lyric-line { font-size: 6cqi; }
+.m-lyric-wide .m-lyric-line { font-size: 4.2cqi; }
+.m-lyric-wide.is-long .m-lyric-line { font-size: 3cqi; }
+.m-lyric-wide .m-lyric-inner { padding: 5cqi; }
+.m-lyric-wide .m-lyric-cover { inline-size: 6.9cqi; block-size: 6.9cqi; }
+.m-lyric-wide .m-lyric-title { font-size: 2.2cqi; }
+.m-lyric-wide .m-lyric-artist { font-size: 1.7cqi; }
+.m-lyric-wide .m-lyric-quote { font-size: 11.5cqi; block-size: 6.2cqi; }
+.m-lyric-card.is-center .m-lyric-inner { text-align: center; }
+.m-lyric-card.is-center .m-lyric-head { justify-content: center; }
+.m-lyric-brand { display: flex; flex-direction: column; gap: 1.2cqi; margin-block-start: auto; padding-block-start: 3cqi; font-size: 2.6cqi; font-weight: 600; color: var(--m-cover-muted); }
+.m-lyric-brand::before { content: ""; inline-size: 5.2cqi; block-size: .55cqi; background: var(--m-cover-accent); border-radius: 1px; }
+.m-lyric-card.is-center .m-lyric-brand { align-items: center; }
+.m-lyric-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

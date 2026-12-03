@@ -1,0 +1,93 @@
+/* March — Seekbar. Imported by its component module; tokens.css provides the variables. */
+.m-seek { --m-seek-h: 4px; --m-seek-hit: 1.375rem; --m-seek-gap: 3px; --m-seek-knob: .875rem; --m-seek-fill: var(--m-accent, var(--m-primary));
+  --m-seek-rest: color-mix(in srgb, var(--m-text) 14%, transparent); --m-seek-buf: color-mix(in srgb, var(--m-text) 26%, transparent);
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; inline-size: 100%; min-inline-size: 6rem;
+  outline: none; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.m-seek-sm { --m-seek-h: 3px; --m-seek-knob: .75rem; --m-seek-hit: 1.125rem; }
+.m-seek-lg { --m-seek-h: 6px; --m-seek-knob: 1.125rem; --m-seek-hit: 1.75rem; }
+.m-seek.is-off { cursor: default; }
+
+/* the rail: the hit area; the track sits in its middle and swells under the pointer */
+.m-seek-rail { position: relative; display: block; block-size: var(--m-seek-hit); }
+.m-seek-track { position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: var(--m-seek-h); margin-block-start: calc(var(--m-seek-h) / -2); overflow: hidden;
+  border-radius: var(--m-radius-full); transform: scaleY(1); transition: transform var(--m-dur) var(--m-ease-spring, var(--m-ease)); }
+.m-seek.is-hover:not(.is-off) .m-seek-track { transform: scaleY(1.6); }
+.m-seek-track > span { position: absolute; inset-block: 0; display: block; }
+.m-seek-bg { inset-inline: 0; background: var(--m-seek-rest); }
+.m-seek-buffered { background: var(--m-seek-buf); transition: inline-size var(--m-dur) var(--m-ease); }
+.m-seek-range { background: color-mix(in srgb, var(--m-info, var(--m-seek-fill)) 45%, transparent); }
+.m-seek-range-intro { background: color-mix(in srgb, var(--m-info) 45%, transparent); }
+.m-seek-range-recap { background: color-mix(in srgb, var(--m-warn) 50%, transparent); }
+.m-seek-range-credits { background: color-mix(in srgb, var(--m-text) 32%, transparent); }
+.m-seek-loop { background: color-mix(in srgb, var(--m-seek-fill) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-seek-fill) 60%, transparent); }
+.m-seek-hoverfill, .m-seek-played { inset-inline: 0; transform-origin: 0 50%; }
+.m-seek.is-rtl .m-seek-hoverfill, .m-seek.is-rtl .m-seek-played { transform-origin: 100% 50%; }
+.m-seek-hoverfill { background: color-mix(in srgb, var(--m-text) 22%, transparent); }
+.m-seek-played { background: var(--m-seek-fill); }
+.m-seek[data-m-color] { --m-seek-fill: var(--m-accent); }
+
+/* marks: small dots on the track, A-B pins */
+.m-seek-dots { position: absolute; inset: 0; pointer-events: none; }
+.m-seek-mark { position: absolute; inset-block-start: 50%; inline-size: .5rem; block-size: .5rem; margin-block-start: -.25rem; margin-inline-start: -.25rem; border-radius: 50%;
+  background: var(--m-surface); box-shadow: 0 0 0 2px var(--m-warn); pointer-events: auto; cursor: pointer; transition: transform var(--m-dur-fast) var(--m-ease); }
+.m-seek-mark[data-m-color] { box-shadow: 0 0 0 2px var(--m-accent); }
+.m-seek-mark:hover { transform: scale(1.35); }
+.m-seek-loop-pin { position: absolute; inset-block: 15%; inline-size: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--m-seek-fill); }
+.m-seek-loop-pin::before { content: attr(data-pin); position: absolute; inset-block-end: 100%; inset-inline-start: 50%; transform: translateX(-50%); padding: 0 .2rem;
+  border-radius: var(--m-radius-1); background: var(--m-seek-fill); color: var(--m-on-accent, var(--m-on-primary)); font-size: .5625rem; font-weight: 700; line-height: .875rem; }
+
+/* the thumb */
+.m-seek-thumb { position: absolute; inset-block-start: 50%; inline-size: 0; block-size: 0; pointer-events: none; }
+.m-seek-knob { position: absolute; inset-inline-start: calc(var(--m-seek-knob) / -2); inset-block-start: calc(var(--m-seek-knob) / -2); display: grid; place-items: center;
+  inline-size: var(--m-seek-knob); block-size: var(--m-seek-knob); border-radius: 50%; background: var(--m-seek-fill);
+  box-shadow: 0 0 0 2px var(--m-surface), var(--m-shadow-2); transform: scale(1); }
+.m-seek-knob:not(:empty) { background: none; box-shadow: none; }
+.m-seek:focus-visible .m-seek-knob { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 5px color-mix(in srgb, var(--m-seek-fill) 45%, transparent); }
+.m-seek:focus-visible .m-seek-track { box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-seek-fill) 35%, transparent); }
+.m-seek.is-off .m-seek-thumb { display: none; }
+
+/* art above the track: heat line, waveform, faces */
+.m-seek-heat { position: absolute; inset-inline: 0; inset-block-end: calc(var(--m-seek-hit) / 2 + var(--m-seek-h)); inline-size: 100%; block-size: 2rem; pointer-events: none;
+  opacity: 0; transform: translateY(4px); transition: opacity var(--m-dur) var(--m-ease), transform var(--m-dur) var(--m-ease); }
+.m-seek.is-rtl .m-seek-heat, .m-seek.is-rtl .m-seek-peaks svg { scale: -1 1; }
+.m-seek.is-hover .m-seek-heat, .m-seek-heat.is-always { opacity: 1; transform: none; }
+.m-seek-heat-area { fill: color-mix(in srgb, var(--m-seek-fill) 18%, transparent); }
+.m-seek-heat-line { fill: none; stroke: color-mix(in srgb, var(--m-seek-fill) 70%, transparent); stroke-width: 1.5; stroke-linejoin: round; }
+.m-seek-wave { position: relative; display: block; block-size: 2.25rem; margin-block-end: .125rem; }
+.m-seek-wave > svg { display: block; inline-size: 100%; block-size: 100%; }
+.m-seek-peaks-played { position: absolute; inset: 0; display: block; }
+.m-seek-peaks-base { fill: var(--m-seek-buf); }
+.m-seek-peaks-on { fill: var(--m-seek-fill); }
+.m-seek-faces { position: relative; display: block; block-size: 1.5rem; }
+.m-seek-face { position: absolute; inset-block-end: 0; transform: translateX(-50%); display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 0 2px var(--m-surface); transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-seek.is-rtl .m-seek-face { transform: translateX(50%); }
+.m-seek-face:hover { transform: translateX(-50%) translateY(-2px) scale(1.15); z-index: 1; }
+.m-seek.is-rtl .m-seek-face:hover { transform: translateX(50%) translateY(-2px) scale(1.15); }
+.m-seek-face[data-m-color] { box-shadow: 0 0 0 2px var(--m-accent); }
+
+/* the bubble: follows the pointer above the bar */
+.m-seek-bubble-layer { position: absolute; inset-block-end: calc(100% - var(--m-seek-hit) / 2 + var(--m-seek-knob)); inset-inline-start: 0; inline-size: 0; block-size: 0; pointer-events: none; z-index: 2; }
+.m-seek.is-heat .m-seek-bubble-layer { inset-block-end: calc(100% - var(--m-seek-hit) / 2 + 2.25rem); }
+.m-seek-bubble { position: absolute; inset-block-end: 0; inset-inline-start: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .25rem;
+  transform: translateX(-50%) translateY(4px) scale(.94); transform-origin: 50% 100%; opacity: 0; white-space: nowrap;
+  border-radius: var(--m-radius-2, var(--m-radius)); background: var(--m-surface); color: var(--m-text); box-shadow: var(--m-shadow-3); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border));
+  transition: opacity var(--m-dur-fast) var(--m-ease), transform var(--m-dur) var(--m-ease-spring, var(--m-ease)); }
+.m-seek-bubble:not(.is-pic) { padding: .25rem .5rem; }
+.m-seek-bubble.is-shown { opacity: 1; transform: translateX(-50%); }
+.m-seek.is-rtl .m-seek-bubble { transform: translateX(50%) translateY(4px) scale(.94); }
+.m-seek.is-rtl .m-seek-bubble.is-shown { transform: translateX(50%); }
+.m-seek-pic { display: block; direction: ltr; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--m-radius-2, var(--m-radius)) - 2px); background: var(--m-surface-3) center / cover no-repeat; }
+.m-seek-pic.is-sprite { aspect-ratio: auto; position: relative; }
+.m-seek-sprite { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: block; transform-origin: 0 0; background-repeat: no-repeat; }
+.m-seek-name { max-inline-size: 12rem; overflow: hidden; text-overflow: ellipsis; font-size: var(--m-text-xs); font-weight: 600; color: var(--m-text); }
+.m-seek-bubble .m-seek-time { font-weight: 600; }
+.m-seek-bubble.is-pic .m-seek-time { padding-block-end: .125rem; }
+
+/* live: a full bar, nothing to move */
+.m-seek.is-live .m-seek-played { background: var(--m-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-seek-track, .m-seek-heat, .m-seek-bubble, .m-seek-face, .m-seek-mark { transition: none; }
+}
+.m-seek.is-still .m-seek-track, .m-seek.is-still .m-seek-heat, .m-seek.is-still .m-seek-bubble, .m-seek.is-still .m-seek-face { transition: none; }

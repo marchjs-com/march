@@ -1,0 +1,12 @@
+{
+  "lyrics": {
+    "syncType": "LINE_SYNCED",
+    "language": "tr",
+    "lines": [
+      { "startTimeMs": "1000", "words": "Üsküdar'a gider iken", "syllables": [], "endTimeMs": "0" },
+      { "startTimeMs": "4200", "words": "aldı da bir yağmur", "syllables": [], "endTimeMs": "0" },
+      { "startTimeMs": "7600", "words": "♪", "syllables": [], "endTimeMs": "0" },
+      { "startTimeMs": "11000", "words": "Kâtibimin setresi uzun", "syllables": [], "endTimeMs": "15000" }
+    ]
+  }
+}

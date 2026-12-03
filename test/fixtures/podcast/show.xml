@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Our own sample show for march/av/podcast tests: "Kıyıdaki Sesler" (Sounds by the Shore). Every text is ours. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:pc="https://podcastindex.org/namespace/1.0"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:psc="http://podlove.org/simple-chapters">
+  <channel>
+    <title>Kıyıdaki Sesler</title>
+    <link>https://shore.example.test/</link>
+    <atom:link href="https://shore.example.test/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Şehrin kıyısında duyduğumuz sesler &amp; hikâyeleri.</description>
+    <language>tr</language>
+    <itunes:author>Deniz &amp; Ece</itunes:author>
+    <itunes:owner><itunes:name>Deniz Kaya</itunes:name><itunes:email>deniz@shore.example.test</itunes:email></itunes:owner>
+    <itunes:image href="cover.jpg"/>
+    <itunes:category text="Society &amp; Culture"><itunes:category text="Places &amp; Travel"/></itunes:category>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <pc:guid>8f0c2b1e-0000-4c00-9000-000000000001</pc:guid>
+    <pc:medium>podcast</pc:medium>
+    <pc:funding url="https://shore.example.test/support">Bizi destekleyin</pc:funding>
+    <pc:person role="host" img="https://shore.example.test/deniz.jpg">Deniz Kaya</pc:person>
+    <pc:person role="host">Ece Arı</pc:person>
+    <item>
+      <title>Vapur Düdükleri</title>
+      <guid isPermaLink="false">shore-2</guid>
+      <pubDate>Tue, 24 Nov 2026 08:00:00 +0300</pubDate>
+      <enclosure url="/media/ep2.mp3" length="4123456" type="audio/mpeg"/>
+      <itunes:duration>1:02:03</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episode>2</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <pc:season name="İlk Kıyı">1</pc:season>
+      <pc:episode>2</pc:episode>
+      <description>Kısa özet.</description>
+      <content:encoded><![CDATA[<p>İskeleye yürüyoruz. <b>12:34</b> vapur düdüğü, 1:02:00 kapanış.</p><script>alert(1)</script><p><a href="javascript:alert(1)">kötü</a> <a href="https://shore.example.test/notes">notlar</a></p>]]></content:encoded>
+      <pc:chapters url="ep2.chapters.json" type="application/json+chapters"/>
+      <pc:transcript url="ep2.vtt" type="text/vtt" language="tr"/>
+      <pc:transcript url="ep2.html" type="text/html"/>
+      <pc:transcript url="ep2.json" type="application/json"/>
+      <pc:person role="guest" group="cast" href="https://example.test/selin">Selin Yıldız</pc:person>
+      <pc:soundbite startTime="754.0" duration="30.5">Düdük</pc:soundbite>
+      <pc:alternateEnclosure type="audio/opus" length="2000000" bitrate="64000" title="Küçük">
+        <pc:source uri="https://cdn.shore.example.test/ep2.opus"/>
+      </pc:alternateEnclosure>
+    </item>
+    <item>
+      <title>Martılar</title>
+      <guid>shore-1</guid>
+      <pubDate>Sun, 15 Nov 2026 08:00:00 GMT</pubDate>
+      <enclosure url="https://shore.example.test/ep1.mp3" type="audio/mpeg" length="100"/>
+      <itunes:duration>1503</itunes:duration>
+      <itunes:image href="https://shore.example.test/ep1.jpg"/>
+      <description>Martıların &lt;i&gt;sabah&lt;/i&gt; korosu</description>
+      <psc:chapters version="1.2">
+        <psc:chapter start="00:00:00.000" title="Giriş"/>
+        <psc:chapter start="00:05:30" title="Liman" href="https://example.test/port" image="port.jpg"/>
+      </psc:chapters>
+    </item>
+  </channel>
+</rss>

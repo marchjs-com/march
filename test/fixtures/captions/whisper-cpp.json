@@ -1,0 +1,26 @@
+{
+  "systeminfo": "AVX = 1",
+  "model": { "type": "base" },
+  "params": { "model": "models/ggml-base.bin", "language": "tr", "translate": false },
+  "result": { "language": "tr" },
+  "transcription": [
+    {
+      "timestamps": { "from": "00:00:00,000", "to": "00:00:01,800" },
+      "offsets": { "from": 0, "to": 1800 },
+      "text": " Günaydın herkese.",
+      "tokens": [
+        { "text": "[_BEG_]", "timestamps": { "from": "00:00:00,000", "to": "00:00:00,000" }, "offsets": { "from": 0, "to": 0 }, "id": 50364, "p": 0.9 },
+        { "text": " Gün", "offsets": { "from": 0, "to": 400 }, "id": 1, "p": 0.8 },
+        { "text": "ay", "offsets": { "from": 400, "to": 600 }, "id": 2, "p": 0.8 },
+        { "text": "dın", "offsets": { "from": 600, "to": 900 }, "id": 3, "p": 0.8 },
+        { "text": " herkese", "offsets": { "from": 1000, "to": 1600 }, "id": 4, "p": 0.8 },
+        { "text": ".", "offsets": { "from": 1600, "to": 1700 }, "id": 5, "p": 0.8 }
+      ]
+    },
+    {
+      "timestamps": { "from": "00:00:02,000", "to": "00:00:03,500" },
+      "offsets": { "from": 2000, "to": 3500 },
+      "text": " Nasılsınız?"
+    }
+  ]
+}

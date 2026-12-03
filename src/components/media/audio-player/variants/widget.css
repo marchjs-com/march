@@ -1,0 +1,16 @@
+/* AudioPlayer "widget": home-screen widget looks, s (square), m (wide), l (tall). */
+.m-ap-widget { border-radius: 1.6rem; overflow: hidden; box-shadow: var(--m-shadow-2); }
+.m-ap-widget-s { inline-size: 10rem; aspect-ratio: 1; }
+.m-ap-widget-m { inline-size: min(100%, 21rem); }
+.m-ap-widget-l { inline-size: min(100%, 21rem); }
+.m-ap-w-s { position: relative; block-size: 100%; padding: 0; justify-content: flex-end; }
+.m-ap-w-s-foot { position: relative; display: flex; align-items: flex-end; gap: var(--m-space-2); padding: var(--m-space-3);
+  background: linear-gradient(transparent, rgb(0 0 0 / .65)); color: #fff; }
+.m-ap-w-s-foot .m-ap-title, .m-ap-w-s-foot .m-ap-artist { color: #fff; }
+.m-ap-w-s-foot .m-ap-title { font-size: var(--m-text-sm); }
+.m-ap-w-m { flex-direction: row; align-items: center; }
+.m-ap-w-buttons { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); }
+.m-ap-w-l .m-ap-cover-lg { inline-size: 100%; }
+.m-ap-w-next { display: flex; flex-direction: column; gap: var(--m-space-1); padding-block-start: var(--m-space-2); border-block-start: 1px solid var(--m-ap-line); }
+.m-ap-w-next-title { font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: var(--m-tracking-caps); color: var(--m-ap-muted); }
+.m-ap-w-thumb { inline-size: 2rem; block-size: 2rem; border-radius: var(--m-radius-1); object-fit: cover; }

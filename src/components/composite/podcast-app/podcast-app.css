@@ -1,0 +1,76 @@
+/* March — PodcastApp. Imported by its component module; tokens.css provides the variables. No @keyframes: page changes
+   run on the motion engine (play). */
+.m-pod { position: relative; display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; color: var(--m-text); }
+.m-pod-media { display: none; }
+.m-pod-bar { display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 2.5rem; }
+.m-pod-nav { flex: 0 1 auto; }
+.m-pod-back:dir(rtl) svg { transform: scaleX(-1); }
+.m-pod-main { min-inline-size: 0; }
+.m-pod-stage { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-pod-page { display: flex; flex-direction: column; gap: var(--m-space-4); min-inline-size: 0; }
+.m-pod-heading { margin: 0; font-size: var(--m-text-xl, 1.5rem); font-weight: 750; letter-spacing: -.02em; line-height: 1.15; outline: none; text-wrap: balance; }
+.m-pod-loading { display: flex; align-items: center; gap: var(--m-space-2); color: var(--m-muted); font-size: var(--m-text-sm); padding: var(--m-space-3); }
+
+/* library */
+.m-pod-add { display: flex; gap: var(--m-space-2); align-items: center; }
+.m-pod-add-input { flex: 1 1 14rem; min-inline-size: 0; }
+.m-pod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--m-space-4) var(--m-space-3); margin: 0; padding: 0; list-style: none; }
+.m-pod-show { min-inline-size: 0; }
+.m-pod-show-tile { inline-size: 100%; border-radius: var(--m-radius-3, 14px); padding: var(--m-space-2); }
+.m-pod-cover { position: relative; display: block; inline-size: 100%; aspect-ratio: 1; border-radius: var(--m-radius-3, 14px); overflow: hidden;
+  background: var(--m-surface-2); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 8px 24px -10px rgb(0 0 0 / .35);
+  transition: transform var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease); }
+.m-pod-show-tile:hover .m-pod-cover, .m-pod-show-tile:focus-visible .m-pod-cover { transform: translateY(-3px) scale(1.015); box-shadow: 0 2px 4px rgb(0 0 0 / .1), 0 16px 32px -12px rgb(0 0 0 / .45); }
+.m-pod-cover img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.m-pod-count { position: absolute; inset-block-start: var(--m-space-2); inset-inline-end: var(--m-space-2); }
+
+/* hero (show and episode) */
+.m-pod-hero { display: grid; grid-template-columns: minmax(6rem, 11rem) 1fr; gap: var(--m-space-4); align-items: start; }
+.m-pod-hero-art { display: block; aspect-ratio: 1; border-radius: var(--m-radius-3, 14px); overflow: hidden; background: var(--m-surface-2);
+  box-shadow: 0 12px 36px -14px rgb(0 0 0 / .5); }
+.m-pod-hero-art img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.m-pod-hero-text { display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; }
+.m-pod-author, .m-pod-ep-meta { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; }
+.m-pod-show-link { align-self: flex-start; font-size: var(--m-text-sm); font-weight: 600; }
+.m-pod-chips, .m-pod-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2); align-items: center; }
+@media (max-width: 36rem) { .m-pod-hero { grid-template-columns: 6rem 1fr; gap: var(--m-space-3); } }
+
+/* toolbar and episodes */
+.m-pod-toolbar { display: flex; flex-wrap: wrap; gap: var(--m-space-2); align-items: center; }
+.m-pod-count-text { font-size: var(--m-text-sm); font-weight: 650; margin-inline-end: auto; }
+.m-pod-search { flex: 1 1 12rem; max-inline-size: 18rem; }
+.m-pod-eps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.m-pod-ep { position: relative; display: flex; align-items: center; gap: var(--m-space-2); padding-inline-end: var(--m-space-2);
+  border-radius: var(--m-radius-2); transition: background-color var(--m-dur-fast) var(--m-ease); }
+.m-pod-ep:hover { background: var(--m-surface-2); }
+.m-pod-ep.is-current { background: var(--m-accent-soft, var(--m-primary-soft)); }
+.m-pod-ep.is-current .m-listrow-title { color: var(--m-accent-text, var(--m-primary-text)); }
+.m-pod-ep.is-played .m-pod-ep-row { opacity: .62; }
+.m-pod-ep-row { flex: 1 1 auto; min-inline-size: 0; background: transparent; }
+.m-pod-ep-row h3 { margin: 0; font-size: var(--m-text-md); font-weight: 650; }
+.m-pod-ep-art { inline-size: 3.5rem; block-size: 3.5rem; border-radius: var(--m-radius-2); object-fit: cover; }
+.m-pod-ep-tools { display: flex; align-items: center; gap: .125rem; flex: none; }
+.m-pod-ep-progress { position: absolute; inset-inline: var(--m-space-2); inset-block-end: 0; }
+
+/* notes */
+.m-pod-notes { display: flex; flex-direction: column; gap: var(--m-space-3); line-height: 1.6; overflow-wrap: anywhere; }
+.m-pod-notes p { margin: 0; }
+.m-pod-notes img { max-inline-size: 100%; block-size: auto; border-radius: var(--m-radius-2); }
+.m-pod-stamp { font-variant-numeric: tabular-nums; font-weight: 650; }
+.m-pod-sub { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-pod-sub h3 { margin: 0; font-size: var(--m-text-sm); font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .06em; }
+.m-pod-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; }
+.m-pod-ext { color: var(--m-muted); }
+
+/* chapters */
+.m-pod-chapters { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.m-pod-chapter-art { inline-size: 3rem; block-size: 3rem; border-radius: var(--m-radius-1, 6px); object-fit: cover; }
+.m-pod-chapter-n { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--m-radius-1, 6px);
+  background: var(--m-surface-2); color: var(--m-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.m-pod-chapter-time { font-size: var(--m-text-xs); color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.m-pod-transcript { --m-tr-height: 24rem; }
+
+/* the mini player stays at the bottom of the app */
+.m-pod-mini { position: sticky; inset-block-end: 0; z-index: 2; padding-block-start: var(--m-space-2);
+  background: linear-gradient(to bottom, transparent, var(--m-bg, var(--m-surface)) 35%); }
+.m-pod-mini[hidden] { display: none; }

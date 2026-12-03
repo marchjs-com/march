@@ -1,0 +1,10 @@
+{
+  "format": "json",
+  "lang": "tr",
+  "meta": { "title": "Kendi biçimimiz" },
+  "cues": [
+    { "start": 2, "end": 4, "text": "İkinci", "speaker": "Ece" },
+    { "start": 0.5, "end": 1.5, "text": "Birinci", "words": [ { "start": 0.5, "end": 1.5, "text": "Birinci" } ] },
+    { "start": "x", "end": 9, "text": "bozuk" }
+  ]
+}

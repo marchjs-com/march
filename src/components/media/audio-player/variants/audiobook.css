@@ -1,0 +1,13 @@
+/* AudioPlayer "audiobook": a book cover, the current chapter, controls, then chapters and bookmarks side by side. */
+.m-ap-cover-book { inline-size: 5.5rem; aspect-ratio: 2 / 3; border-radius: .3rem .6rem .6rem .3rem;
+  box-shadow: inset 4px 0 0 rgb(0 0 0 / .18), 0 14px 28px -16px rgb(0 0 0 / .55); }
+.m-ap-book-chapter { font-size: var(--m-text-sm); color: var(--m-accent, var(--m-primary)); font-weight: var(--m-weight-medium); }
+.m-ap-book-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--m-space-4); }
+.m-ap-book-panel { display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; }
+.m-ap-book-h { margin: 0; font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: var(--m-tracking-caps); color: var(--m-ap-muted); }
+.m-ap-book-h-row { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); }
+.m-ap-book-list { display: flex; flex-direction: column; gap: .125rem; max-block-size: 16rem; overflow: auto; }
+.m-ap-book-empty { margin: 0; font-size: var(--m-text-sm); color: var(--m-ap-muted); }
+.m-ap-mark { display: flex; align-items: center; gap: var(--m-space-1); }
+.m-ap-mark-time { flex: none; font-variant-numeric: tabular-nums; }
+.m-ap-mark-note { flex: 1 1 auto; min-inline-size: 0; }

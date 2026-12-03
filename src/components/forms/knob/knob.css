@@ -1,0 +1,30 @@
+/* March — Knob. Imported by its component module; tokens.css provides the variables. The dial is a square box: the
+   SVG draws the track, the value arc and the ticks; the cap (a soft dome) turns with `rotate`, set by the engine. */
+.m-knob { --m-knob-size: 56px; display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-1); min-inline-size: var(--m-knob-size); user-select: none; -webkit-user-select: none; }
+.m-knob-dial { position: relative; inline-size: var(--m-knob-size); block-size: var(--m-knob-size); flex: none; border-radius: 50%; cursor: ns-resize; touch-action: none; outline: none; }
+.m-knob-svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.m-knob-track, .m-knob-arc { fill: none; stroke-linecap: round; stroke-width: 7; }
+.m-knob-track { stroke: color-mix(in srgb, var(--m-text) 12%, transparent); }
+.m-knob-arc { stroke: var(--m-accent, var(--m-primary)); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--m-accent, var(--m-primary)) 45%, transparent)); }
+.m-knob-tick { stroke: color-mix(in srgb, var(--m-text) 22%, transparent); stroke-width: 2.5; stroke-linecap: round; transition: stroke var(--m-dur-fast) var(--m-ease); }
+.m-knob-tick.is-on { stroke: var(--m-accent, var(--m-primary)); }
+.m-knob-cap { position: absolute; inset: 19%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--m-surface) 80%, white) 0, var(--m-surface) 45%, color-mix(in srgb, var(--m-surface) 82%, var(--m-text)) 100%);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 55%, transparent) inset, 0 -1px 2px color-mix(in srgb, var(--m-text) 12%, transparent) inset, 0 2px 6px color-mix(in srgb, var(--m-text) 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--m-text) 10%, transparent);
+  transition: scale var(--m-dur-fast) var(--m-ease-spring), box-shadow var(--m-dur-fast) var(--m-ease); will-change: rotate; }
+.m-knob-pointer { position: absolute; inset-inline-start: 50%; background: var(--m-accent, var(--m-primary)); translate: -50% 0; }
+.m-knob-pointer-line { inset-block-start: 9%; inline-size: max(2px, 7%); block-size: 30%; border-radius: 99px; }
+.m-knob-pointer-dot { inset-block-start: 12%; inline-size: 14%; block-size: 14%; border-radius: 50%; box-shadow: 0 0 6px color-mix(in srgb, var(--m-accent, var(--m-primary)) 60%, transparent); }
+.m-knob-dial:hover .m-knob-cap { box-shadow: 0 1px 0 color-mix(in srgb, white 55%, transparent) inset, 0 -1px 2px color-mix(in srgb, var(--m-text) 12%, transparent) inset, 0 3px 10px color-mix(in srgb, var(--m-text) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--m-accent, var(--m-primary)) 40%, transparent); }
+.is-dragging .m-knob-cap { scale: .96; }
+.m-knob-dial:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-focus)); }
+.m-knob-value { font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; font-weight: var(--m-weight-medium); color: var(--m-text); line-height: 1.2; }
+.m-knob-label { font-size: var(--m-text-xs); color: var(--m-muted); letter-spacing: var(--m-tracking-caps); text-transform: uppercase; line-height: 1.2; text-align: center; }
+.m-knob-sm .m-knob-track, .m-knob-sm .m-knob-arc { stroke-width: 8; }
+.m-knob-lg .m-knob-track, .m-knob-lg .m-knob-arc { stroke-width: 6; }
+.m-knob-lg .m-knob-value { font-size: var(--m-text-md); }
+.m-knob.is-circular .m-knob-dial { cursor: grab; }
+.m-knob.is-circular.is-dragging .m-knob-dial { cursor: grabbing; }
+.m-knob.is-locked .m-knob-dial { cursor: not-allowed; }
+.m-knob:has([aria-disabled="true"]) { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .m-knob-cap, .m-knob-tick { transition: none; } }

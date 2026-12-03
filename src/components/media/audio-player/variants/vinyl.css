@@ -1,0 +1,20 @@
+/* AudioPlayer "vinyl": a plinth with the record (a JogWheel) and the tonearm pivoting at its top corner. */
+.m-ap-vinyl .m-ap-deck { display: grid; place-items: center; padding-block: var(--m-space-2); }
+.m-ap-plinth { position: relative; padding: 1.25rem 3.25rem 1.25rem 1.25rem; border-radius: var(--m-radius-4);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--m-ap-fg) 7%, var(--m-ap-bg)), color-mix(in oklab, var(--m-ap-fg) 14%, var(--m-ap-bg)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent), 0 18px 40px -22px rgb(0 0 0 / .5); }
+.m-ap-record .m-jog-label { display: none; }
+.m-ap-record .m-jog-center { inset: 31%; }
+.m-ap-label-wrap, .m-ap-label { display: grid; place-items: center; inline-size: 100%; block-size: 100%; border-radius: 50%; overflow: hidden; }
+.m-ap-label .m-picture, .m-ap-label img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-ap-label::after { content: ""; position: absolute; inline-size: 9%; block-size: 9%; border-radius: 50%; background: var(--m-ap-bg); box-shadow: inset 0 1px 2px rgb(0 0 0 / .5); }
+.m-ap-label-text { padding: 12%; font-size: .62rem; font-weight: var(--m-weight-bold); text-align: center; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.m-ap-arm { position: absolute; inset-block-start: .25rem; inset-inline-end: .15rem; inline-size: 3.6rem; block-size: 12rem; overflow: visible; pointer-events: none;
+  transform-origin: 50% 12%; transform-box: view-box; filter: drop-shadow(0 6px 6px rgb(0 0 0 / .35)); }
+.m-ap-arm-base { fill: color-mix(in oklab, var(--m-ap-fg) 22%, var(--m-ap-bg)); }
+.m-ap-arm-pivot { fill: color-mix(in oklab, var(--m-ap-fg) 55%, var(--m-ap-bg)); }
+.m-ap-arm-rod { fill: none; stroke: color-mix(in oklab, var(--m-ap-fg) 62%, var(--m-ap-bg)); stroke-width: 4; stroke-linecap: round; }
+.m-ap-arm-head { fill: var(--m-accent, var(--m-primary)); }
+.m-ap-vinyl .m-ap-plinth:dir(rtl) { padding: 1.25rem 1.25rem 1.25rem 3.25rem; }
+.m-ap-vinyl .m-ap-plinth:dir(rtl) .m-ap-arm { scale: -1 1; }

@@ -1,0 +1,29 @@
+<SAMI>
+<HEAD>
+<TITLE>İki Dilli Örnek</TITLE>
+<STYLE TYPE="text/css">
+<!--
+P { font-family: Arial; text-align: center; color: white; }
+.TRCC { Name: Türkçe; lang: tr-TR; SAMIType: CC; }
+.ENCC { Name: English; lang: en-US; SAMIType: CC; }
+-->
+</STYLE>
+</HEAD>
+<BODY>
+<SYNC Start=1000>
+  <P Class=TRCC>Günaydın<br>dünya
+  <P Class=ENCC>Good morning<br>world
+<SYNC Start=3500>
+  <P Class=TRCC>&nbsp;
+  <P Class=ENCC>&nbsp;
+<SYNC Start=4000>
+  <P Class=TRCC><i>Kuşlar</i> ötüyor, <font color="#ffcc00">güneş</font> doğuyor.
+  <P Class=ENCC><i>Birds</i> sing, the <font color="#ffcc00">sun</font> rises.
+<SYNC Start=6000>
+  <P Class=TRCC>Çay &amp; simit
+  <P Class=ENCC>Tea &amp; bagel
+<SYNC Start=8000>
+  <P Class=TRCC>&nbsp;
+  <P Class=ENCC>&nbsp;
+</BODY>
+</SAMI>

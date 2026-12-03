@@ -1,0 +1,11 @@
+/* March — TimeDisplay. Imported by its component module; tokens.css provides the variables. */
+.m-time-display { display: inline-flex; align-items: center; gap: .25rem; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; white-space: nowrap;
+  color: var(--m-text); font-size: var(--m-text-sm); font-weight: 500; letter-spacing: .01em; line-height: 1; }
+.m-time-display.m-btn { min-width: 0; padding-inline: .5rem; border-radius: var(--m-radius-full); }
+.m-time-display .m-time-digits { display: inline-flex; align-items: center; }
+.m-time-display .m-time-sep { padding-inline: .15em; color: var(--m-muted); }
+.m-time-display .m-time-total { color: var(--m-muted); }
+.m-time-display.m-time-sm { font-size: var(--m-text-xs); }
+.m-time-display.m-time-lg { font-size: var(--m-text-lg); font-weight: 600; }
+.m-time-display .m-time-live { letter-spacing: .08em; font-weight: 700; }
+.m-time-display.is-live.m-btn { cursor: default; }

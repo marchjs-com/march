@@ -1,0 +1,11 @@
+/* AudioPlayer "stack": a pile of cards; the next ones peek out under the top card. */
+.m-ap-pile { position: relative; display: grid; padding-block-end: 1.5rem; inline-size: min(100%, 19rem); margin-inline: auto; }
+.m-ap-card { grid-area: 1 / 1; border-radius: var(--m-radius-4); background: var(--m-ap-bg); border: 1px solid var(--m-ap-line); }
+.m-ap-card-top { position: relative; z-index: 2; display: flex; flex-direction: column; gap: var(--m-space-3); padding: var(--m-space-3); touch-action: pan-y; cursor: grab;
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / .45); }
+.m-ap-card-top:active { cursor: grabbing; }
+.m-ap-card-back { overflow: hidden; transform-origin: 50% 100%; box-shadow: var(--m-shadow-1); }
+.m-ap-card-1 { z-index: 1; translate: 0 .8rem; scale: .94; opacity: .8; }
+.m-ap-card-2 { z-index: 0; translate: 0 1.5rem; scale: .88; opacity: .55; }
+.m-ap-card-art { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; filter: saturate(.8); }
+.m-ap-cover-card { inline-size: 100%; border-radius: var(--m-radius-3); }

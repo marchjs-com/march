@@ -1,0 +1,15 @@
+/* AudioPlayer "now-playing": blurred cover backdrop, big breathing cover, controls, lyrics beside (below on a phone). */
+.m-ap-now-playing { overflow: hidden; isolation: isolate; min-block-size: 32rem; --m-ap-fg: var(--m-on-scrim); --m-ap-muted: color-mix(in srgb, var(--m-on-scrim) 70%, transparent);
+  background: var(--m-cover-bg, color-mix(in oklab, var(--m-accent, var(--m-primary)) 35%, #0b0d12)); color: var(--m-ap-fg); border: 0; }
+.m-ap-np-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m-space-6); padding: var(--m-space-6) var(--m-space-5); min-block-size: inherit; }
+@container (min-width: 48rem) { .m-ap-np-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+@media (min-width: 52rem) { .m-ap-np-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+.m-ap-backdrop { z-index: -1; scale: 1.25; filter: blur(48px) saturate(1.5) brightness(.62); opacity: .95; }
+.m-ap-np-main { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-4); min-inline-size: 0; }
+.m-ap-np-main .m-ap-seek { inline-size: min(100%, 26rem); }
+.m-ap-np-main .m-ap-meta { align-items: center; text-align: center; inline-size: min(100%, 26rem); }
+.m-ap-now-playing .m-icon-btn, .m-ap-now-playing .m-btn { color: var(--m-ap-fg); }
+.m-ap-lyrics { min-inline-size: 0; max-block-size: 28rem; overflow: hidden; border-radius: var(--m-radius-4); padding: var(--m-space-3);
+  -webkit-mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+/* light text over the darkened backdrop, with or without cover colours (the accent still comes from the cover) */
+.m-ap.m-ap-now-playing.m-ap-now-playing { --m-ap-fg: var(--m-on-scrim); --m-ap-muted: color-mix(in srgb, var(--m-on-scrim) 70%, transparent); --m-ap-line: rgb(255 255 255 / .14); --m-text: var(--m-ap-fg); --m-muted: var(--m-ap-muted); --m-border: rgb(255 255 255 / .2); --m-border-subtle: rgb(255 255 255 / .12); --m-surface-2: rgb(255 255 255 / .12); }

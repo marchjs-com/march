@@ -1,0 +1,25 @@
+// Turkish texts of KaraokeScore. English source → Turkish.
+const tr: Record<string, string> = {
+  "Karaoke score": "Karaoke puanı",
+  "Pitch lane: the melody's notes and your voice": "Perde şeridi: melodinin notaları ve sesiniz",
+  "Score": "Puan",
+  "Start microphone": "Mikrofonu aç",
+  "Stop microphone": "Mikrofonu kapat",
+  "Listening": "Dinleniyor",
+  "Microphone permission denied": "Mikrofon izni verilmedi",
+  "No microphone available": "Mikrofon bulunamadı",
+  "{0} in a row": "art arda {0}",
+  "Perfect!": "Mükemmel!",
+  "Great!": "Harika!",
+  "Good": "İyi",
+  "Okay": "Fena değil",
+  "Missed": "Kaçtı",
+  "{0}: {1} points": "{0}: {1} puan",
+  "Final score: {0}": "Son puan: {0}",
+  "Your score": "Puanınız",
+  "Sing again": "Yeniden söyle",
+  "Notes hit": "Tutan notalar",
+  "Accuracy": "İsabet",
+  "Best streak": "En uzun seri",
+};
+export default tr;

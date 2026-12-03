@@ -1,0 +1,30 @@
+/* March — JogWheel. Imported by its component module; tokens.css provides the variables. Detent ticks ring the
+   platter; the platter (grooves + a marker) turns with `rotate` (engine-driven: spin follows the time, a fling
+   coasts); the sheen stays put, so the grooves seem to glide under the light. Light theme: a dark record; dark theme:
+   a pale metal platter (both from the text colour). */
+.m-jog { --m-jog-size: 160px; --m-jog-ink: color-mix(in oklab, var(--m-text) 92%, var(--m-surface)); --m-jog-line: color-mix(in oklab, var(--m-surface) 14%, transparent);
+  display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-2); user-select: none; -webkit-user-select: none; }
+.m-jog-dial { position: relative; inline-size: var(--m-jog-size); block-size: var(--m-jog-size); flex: none; border-radius: 50%; cursor: grab; touch-action: none; outline: none; }
+.m-jog.is-dragging .m-jog-dial { cursor: grabbing; }
+.m-jog-ticks { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.m-jog-tick { stroke: color-mix(in srgb, var(--m-text) 24%, transparent); stroke-width: .8; stroke-linecap: round; }
+.m-jog-tick.is-major { stroke: color-mix(in srgb, var(--m-accent, var(--m-primary)) 75%, var(--m-text)); stroke-width: 1.2; }
+.m-jog-platter { position: absolute; inset: 7%; border-radius: 50%; will-change: rotate;
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 2px, var(--m-jog-line) 2px 3px), radial-gradient(circle at 50% 50%, var(--m-jog-ink) 0 60%, color-mix(in oklab, var(--m-jog-ink) 86%, var(--m-surface)) 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-text) 18%, transparent), 0 6px 18px color-mix(in srgb, var(--m-text) 26%, transparent), inset 0 0 0 3px color-mix(in oklab, var(--m-jog-ink) 80%, var(--m-surface));
+  transition: scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-jog-platter.no-grooves { background: radial-gradient(circle at 50% 50%, var(--m-jog-ink) 0 60%, color-mix(in oklab, var(--m-jog-ink) 86%, var(--m-surface)) 100%); }
+.m-jog-marker { position: absolute; inset-block-start: 5%; inset-inline-start: 50%; inline-size: 6%; block-size: 6%; translate: -50% 0; border-radius: 50%;
+  background: var(--m-accent, var(--m-primary)); box-shadow: 0 0 8px color-mix(in srgb, var(--m-accent, var(--m-primary)) 70%, transparent); }
+.m-jog-sheen { position: absolute; inset: 7%; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 30deg, transparent 0 8%, color-mix(in srgb, var(--m-surface) 22%, transparent) 14%, transparent 22% 58%, color-mix(in srgb, var(--m-surface) 16%, transparent) 64%, transparent 72%); }
+.m-jog-center { position: absolute; inset: 33%; display: grid; place-items: center; border-radius: 50%; overflow: hidden; pointer-events: none;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--m-accent, var(--m-primary)) 78%, var(--m-surface)), var(--m-accent, var(--m-primary)));
+  color: var(--m-on-accent, var(--m-on-scrim)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--m-jog-ink) 70%, var(--m-surface)); }
+.m-jog-center > img, .m-jog-center > picture, .m-jog-center .m-picture { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-jog-time { font-variant-numeric: tabular-nums; font-weight: var(--m-weight-semibold); font-size: calc(var(--m-jog-size) * .085); letter-spacing: -.01em; }
+.m-jog.is-dragging .m-jog-platter { scale: .985; }
+.m-jog-dial:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-focus)); }
+.m-jog-label { font-size: var(--m-text-xs); color: var(--m-muted); letter-spacing: var(--m-tracking-caps); text-transform: uppercase; }
+.m-jog.is-locked .m-jog-dial { cursor: not-allowed; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .m-jog-platter { transition: none; } }

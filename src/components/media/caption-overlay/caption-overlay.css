@@ -1,0 +1,57 @@
+/* March — CaptionOverlay. Imported by its component module; tokens.css provides the variables.
+   The look comes from --m-cap-size, --m-cap-color, --m-cap-bg, --m-cap-edge, --m-cap-font (VideoPlayer may set them). */
+.m-cap { position: absolute; inset: 0; pointer-events: none; container-type: inline-size; z-index: 1; overflow: hidden;
+  --m-cap-base: clamp(14px, 3.4cqi, 46px); }
+.m-cap.is-inline { position: relative; inset: auto; min-block-size: 3em; overflow: visible; }
+.m-cap-flow { position: absolute; inset-inline: 4%; inset-block-end: 6%; display: flex; flex-direction: column; align-items: center; gap: .2em; text-align: center; }
+.m-cap.is-top .m-cap-flow { inset-block-end: auto; inset-block-start: 6%; }
+.m-cap.is-inline .m-cap-flow { position: static; padding-block: .5em; }
+.m-cap-block { display: flex; flex-direction: column; align-items: center; gap: .15em; }
+.m-cap-block:empty { display: none; }
+.m-cap-placed { position: absolute; inset: 0; }
+
+.m-cap-cue { font-family: var(--m-cap-font, var(--m-font, system-ui, sans-serif)); font-size: var(--m-cap-size, var(--m-cap-base, 20px)); line-height: 1.45;
+  color: var(--m-cap-color, #fff); text-shadow: var(--m-cap-edge, none); font-weight: 500; letter-spacing: .005em; max-inline-size: 100%;
+  overflow-wrap: anywhere; white-space: pre-line; }
+.m-cap-placed .m-cap-cue { position: absolute; max-inline-size: 90%; }
+.m-cap-box { background: var(--m-cap-bg, rgb(0 0 0 / .75)); padding: .06em .38em; border-radius: .18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.m-cap-cue.is-second { font-size: calc(var(--m-cap-size, var(--m-cap-base, 20px)) * .82); color: var(--m-cap-second-color, #ffe9a3); opacity: .96; }
+.m-cap-cue.is-sound .m-cap-text { font-style: italic; }
+.m-cap-glyph { font-style: normal; margin-inline-end: .3em; }
+.m-cap-cue.is-vertical-rl { writing-mode: vertical-rl; }
+.m-cap-cue.is-vertical-lr { writing-mode: vertical-lr; }
+.m-cap-line.is-partial .m-cap-text { font-weight: 300; opacity: .78; }
+
+/* speaker names (SpeakerLabel) sit before the text */
+.m-cap-cue .m-spk-chip { margin-inline-end: .35em; }
+
+/* file styles (march/captions cueNodes) */
+.m-cap-cue .m-cue-b { font-weight: 700; } .m-cap-cue .m-cue-i { font-style: italic; }
+.m-cap-cue .m-cue-u { text-decoration: underline; } .m-cap-cue .m-cue-s { text-decoration: line-through; }
+.m-cap-cue ruby rt { font-size: .5em; }
+
+/* word buttons (onWord): text until hovered or focused */
+.m-cap.has-words .m-cap-cue { pointer-events: auto; }
+.m-cap-word { all: unset; cursor: pointer; border-radius: .2em; padding-inline: .02em; transition: background-color var(--m-dur-fast, .12s) var(--m-ease-out, ease-out), color var(--m-dur-fast, .12s); }
+.m-cap-word:hover { background: color-mix(in srgb, var(--m-cap-color, #fff) 22%, transparent); }
+.m-cap-word:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 1px; }
+.m-cap-word[aria-expanded="true"], .m-cap-word.is-on { background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill, #fff); text-shadow: none; }
+
+.m-cap-word.is-said { background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill, #fff); text-shadow: none; }
+.m-cap-say.m-icon-btn { pointer-events: auto; margin-inline-start: .3em; vertical-align: middle; color: inherit; opacity: .8; }
+.m-cap-say.m-icon-btn:hover, .m-cap-say.m-icon-btn:focus-visible { opacity: 1; }
+
+/* inline glosses: a small line over each word (ruby) */
+.m-cap-cue .m-hint { ruby-position: over; }
+.m-cap-cue .m-hint-gloss { font-size: .48em; font-weight: 500; letter-spacing: .01em; opacity: .85; font-style: normal; }
+.m-cap-cue .m-hint.is-empty .m-hint-gloss { visibility: hidden; }
+
+/* the gloss popover */
+.m-gloss { display: grid; gap: .35rem; min-inline-size: 12rem; max-inline-size: 18rem; }
+.m-gloss-head { display: flex; align-items: center; gap: .5rem; min-block-size: 1.5rem; }
+.m-gloss-ipa { font-family: var(--m-font-mono, ui-monospace, monospace); font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-gloss-pos { font-size: var(--m-text-xs); font-style: italic; color: var(--m-muted); }
+.m-gloss-say { margin-inline-start: auto; }
+.m-gloss-text { margin: 0; font-size: var(--m-text-lg); font-weight: 600; }
+.m-gloss-wait, .m-gloss-none { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); }
+.m-gloss-ex { margin: 0; padding-inline-start: 1.1rem; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-text)); }
