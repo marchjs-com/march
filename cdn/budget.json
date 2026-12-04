@@ -692,6 +692,18 @@
   "march/components/video/theater-player": {
    "limit": 132096,
    "why": "VideoPlayer (116.8 KB) with TimedComments, UpNext, ListRow, Toggle and Picture: its weight is its job (measured 127.0 KB, 4 Dec 2026)"
+  },
+  "march/image/doc": {
+   "limit": 174080,
+   "why": "measured 4 Dec 2026 at 166,638 bytes: the photo editor's headless document core (tiled 8/16/32-bit layers, 27 blend modes, compositor, selections, history, the brush engine, 60+ tools, text layout, vector shapes, smart objects, layer styles, colour management, export encoders) as one entry for scripts and workers; the editor's own entry loads it, other pages never do"
+  },
+  "march/photo-editor": {
+   "limit": 332800,
+   "why": "measured 4 Dec 2026 at 317,310 bytes: a complete layered photo editor (menus, toolbar, options bar, docked panels, canvas view) on march/image/doc, which the canvas needs from the first stroke; its 19 panels and 11 dialog modules load on first use, and only pages that show the editor load this entry"
+  },
+  "march/components/photo/photo-editor": {
+   "limit": 332800,
+   "why": "measured 4 Dec 2026 at 317,310 bytes: a complete layered photo editor (menus, toolbar, options bar, docked panels, canvas view) on march/image/doc, which the canvas needs from the first stroke; its 19 panels and 11 dialog modules load on first use, and only pages that show the editor load this entry"
   }
  }
 }

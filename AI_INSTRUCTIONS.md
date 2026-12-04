@@ -693,6 +693,21 @@ Components change the project only through studio operations (one undo step per 
 Sampler, StepSequencer, PianoKeys, Metronome, Tuner, SoundPad, AmbientMixer, GranularPad) take an injected engine or
 voice and work without Web Audio (silent, no crash).
 
+## 17d. Photo editor (march/photo-editor, march/image/doc)
+
+`<PhotoEditor />` (its own entry, `march/photo-editor`) is a complete layered editor; `march/image/doc` is its headless
+document core (layers, masks, selections, history, tools, the brush engine, text, vectors, export), usable in scripts and
+workers; `march/image/doc/transform` holds the geometry (free transform, warp, puppet, liquify, canvas size, crop) and
+`march/image/psd` reads and writes PSD/PSB. Adjustments and filters are march/image ops (one engine): a new one is a
+`defineOp`, never a filter of the editor's own. Every document change goes through `doc.change(label, fn)` (one undo
+step).
+```tsx
+import { PhotoEditor, type Editor } from "march/photo-editor";
+let editor: Editor | null = null;
+<PhotoEditor documents={[file]} workspace="photography" api={(ed) => (editor = ed)} onExport={(blob, name) => upload(blob, name)} />
+editor?.run("image.autoTone");   // every menu entry is a command id
+```
+
 ## 18. Speed (rules for changing March itself)
 
 March must stay faster and smaller than the other libraries in the site's comparison (marchjs.com › Hız). When you change
@@ -770,6 +785,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | IconButton | stable | Icon-only button: the label is required and becomes its accessible name and title; four sizes, danger / solid / raised variants, round shape, a pressed toggle state, an inverse look for dark media, and href to draw a link. | — |
 | MadeWithMarch | stable | Optional credit line "Developed with MarchJS and 💗": text, badge or small; the link is one constant (MARCH_URL). | — |
 | Menu | stable | Trigger button with a floating menu of items, links and action()s (separators, shortcuts, danger, permissions) and the full menu keyboard model; Dropdown floats any content. | Button, IconButton, Popover, ListRow, CheckMark, Kbd, Divider |
+| MenuBar | experimental | Application menu bar (File, Edit, View…): Menu entries with nested submenus, one Tab stop, arrow keys across menus and into submenus (RTL mirrored), Alt + first letter, hover switching while open. | Button, Popover, ListRow, Chevron, Menu |
 | OverflowToolbar | experimental | Toolbar whose items that do not fit go to a More menu (lowest priority first); command ids from the Command manager, toggles, separators, roving focus. | Button, IconButton, Divider, Menu, Tooltip |
 | ScrollToTop | stable | Back-to-top button: shows after the page is scrolled down, scrolls back on the motion engine; puts itself into BottomRightControls. | IconButton, BottomRightControls |
 | UndoRedo | experimental | The undo / redo button pair of an editor (IconButtons): fed by an undo stack or four props; the tooltip names the step and the shortcut. | IconButton |
@@ -946,6 +962,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | ImageView, CropBox, FilterStrip, AdjustSlider, ToolRail, UndoRedo, Button, Chip |
 | ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | IconButton |
 | ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original, optional zoom and pan (ZoomPan). | BeforeAfter, Badge, ZoomPan |
+| PhotoEditor | experimental | A complete photo editor on march/image/doc: layers with 27 blend modes, masks and styles, selections, 60+ tools with a pressure brush engine, transforms, type, adjustment layers from march/image, menus, dockable panels, history, PSD and export; shortcuts, touch, collaboration and plugins. | MenuBar, Tabs, DockLayout, StatusBar, Window, IconButton, Button, Segmented, NumberInput, Slider, Select, Toggle, Checkbox, ColorInput, TextInput, Textarea, SearchBox, Swatch, ListRow, Kbd, Popover, Menu, ContextMenu, Disclosure, SectionLabel, Empty, Spinner, Progress, Dialog, FileUpload, ColorPicker, GradientEditor, FontPicker, AdjustSlider, CurveEditor, ImageHistogram |
 | ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | IconButton, Tooltip, Badge |
 | ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, IconButton, Button |
 

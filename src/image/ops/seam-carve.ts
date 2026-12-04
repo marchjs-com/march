@@ -160,6 +160,12 @@ export function seamCarveRaster(r: Raster, width: number, height: number, protec
     const y0 = Math.max(0, Math.floor(protect.y * H)), y1 = Math.min(H, Math.ceil((protect.y + protect.h) * H));
     for (let y = y0; y < y1; y++) mask.fill(1, y * W + x0, y * W + x1);
   }
+  return seamCarveMasked(r, width, height, mask);
+}
+
+/** Content-aware resize with a per-pixel mask of what to keep (1 = never cut; row-major, width × height). */
+export function seamCarveMasked(r: Raster, width: number, height: number, mask: Uint8Array): Raster {
+  const W = r.width, H = r.height;
   let wk: Work = { r, mask };
   if (width && Math.round(width) !== W) wk = carveWidth(wk, width);
   if (height && Math.round(height) !== H) wk = transpose(carveWidth(transpose(wk), height));

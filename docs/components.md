@@ -49,6 +49,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | IconButton | stable | Icon-only button: the label is required and becomes its accessible name and title; four sizes, danger / solid / raised variants, round shape, a pressed toggle state, an inverse look for dark media, and href to draw a link. | — |
 | MadeWithMarch | stable | Optional credit line "Developed with MarchJS and 💗": text, badge or small; the link is one constant (MARCH_URL). | — |
 | Menu | stable | Trigger button with a floating menu of items, links and action()s (separators, shortcuts, danger, permissions) and the full menu keyboard model; Dropdown floats any content. | [Button](#button), [IconButton](#iconbutton), [Popover](#popover), [ListRow](#listrow), [CheckMark](#checkmark), [Kbd](#kbd), Divider |
+| MenuBar | experimental | Application menu bar (File, Edit, View…): Menu entries with nested submenus, one Tab stop, arrow keys across menus and into submenus (RTL mirrored), Alt + first letter, hover switching while open. | [Button](#button), [Popover](#popover), [ListRow](#listrow), [Chevron](#chevron), [Menu](#menu) |
 | OverflowToolbar | experimental | Toolbar whose items that do not fit go to a More menu (lowest priority first); command ids from the Command manager, toggles, separators, roving focus. | [Button](#button), [IconButton](#iconbutton), Divider, [Menu](#menu), [Tooltip](#tooltip) |
 | ScrollToTop | stable | Back-to-top button: shows after the page is scrolled down, scrolls back on the motion engine; puts itself into BottomRightControls. | [IconButton](#iconbutton), [BottomRightControls](#bottomrightcontrols) |
 | UndoRedo | experimental | The undo / redo button pair of an editor (IconButtons): fed by an undo stack or four props; the tooltip names the step and the shortcut. | [IconButton](#iconbutton) |
@@ -225,6 +226,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | [ImageView](#imageview), [CropBox](#cropbox), [FilterStrip](#filterstrip), [AdjustSlider](#adjustslider), [ToolRail](#toolrail), [UndoRedo](#undoredo), [Button](#button), [Chip](#chip) |
 | ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | [IconButton](#iconbutton) |
 | ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original, optional zoom and pan (ZoomPan). | [BeforeAfter](#beforeafter), [Badge](#badge), [ZoomPan](#zoompan) |
+| PhotoEditor | experimental | A complete photo editor on march/image/doc: layers with 27 blend modes, masks and styles, selections, 60+ tools with a pressure brush engine, transforms, type, adjustment layers from march/image, menus, dockable panels, history, PSD and export; shortcuts, touch, collaboration and plugins. | [MenuBar](#menubar), [Tabs](#tabs), [DockLayout](#docklayout), [StatusBar](#statusbar), [Window](#window), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [NumberInput](#numberinput), [Slider](#slider), [Select](#select), [Toggle](#toggle), [Checkbox](#checkbox), [ColorInput](#colorinput), [TextInput](#textinput), [Textarea](#textarea), [SearchBox](#searchbox), [Swatch](#swatch), [ListRow](#listrow), [Kbd](#kbd), [Popover](#popover), [Menu](#menu), [ContextMenu](#contextmenu), [Disclosure](#disclosure), [SectionLabel](#sectionlabel), [Empty](#empty), [Spinner](#spinner), [Progress](#progress), [Dialog](#dialog), [FileUpload](#fileupload), [ColorPicker](#colorpicker), [GradientEditor](#gradienteditor), [FontPicker](#fontpicker), [AdjustSlider](#adjustslider), [CurveEditor](#curveeditor), [ImageHistogram](#imagehistogram) |
 | ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | [IconButton](#iconbutton), [Tooltip](#tooltip), [Badge](#badge) |
 | ZoomPan | experimental | Zoom and pan view for a photo or canvas: wheel / pinch zoom at the cursor, drag, space + drag and middle-button pan, double-click fit ↔ 100 %, keys + − 0 1 and arrows, spring glides on the motion engine, pixel grid from 8×, a zoom bar. | Toolbar, [IconButton](#iconbutton), [Button](#button) |
 
@@ -2630,6 +2632,23 @@ Composed of: [Button](#button), [IconButton](#iconbutton), [Popover](#popover), 
 
 Full page: src/components/actions/menu/docs.md
 
+## MenuBar
+
+An application menu bar: File, Edit, View… along the top of an editor. Every entry is a Menu entry (`label`, `onSelect`, `icon`, `shortcut`, `checked` / `radio`, `disabled`, `hidden`, `danger`, an `action()`, or a separator `"-"`); an entry with `items` opens a **submenu**, as deep as you need. The panels are Menu's shared panel, so entries look and behave exactly like a Menu's.
+
+Composed of: [Button](#button), [Popover](#popover), [ListRow](#listrow), [Chevron](#chevron), [Menu](#menu)
+
+```tsx
+<MenuBar menus={[
+  { label: "File", items: [{ label: "New…", shortcut: "mod+n", onSelect: create }, "-", { label: "Export", items: [
+    { label: "PNG", onSelect: () => save("png") }, { label: "JPEG", onSelect: () => save("jpeg") },
+  ] }] },
+  { label: "View", items: [{ label: "Rulers", checked: () => $rulers, onSelect: () => { $rulers = !$rulers } }] },
+]} />
+```
+
+Full page: src/components/actions/menu-bar/docs.md
+
 ## Metronome
 
 A metronome with a Knob for the tempo, nudge buttons and tap tempo, time signatures from 2/4 to 9/8 with their groupings (aksak 9/8 is 2+2+2+3), accents, subdivisions, sound on or off, a speed trainer and a count-in. Clicks are scheduled ahead on the audio clock (`march/studio/clock`); the swinging pendulum and the beat dots follow the same clock on the motion engine. Reduced motion (or `motion={false}`) shows the dots only.
@@ -3005,6 +3024,23 @@ normalizePhone("0 (532) 111-22-33", "+90") // "+905321112233"
 ```
 
 Full page: src/components/forms/phone-input/docs.md
+
+## PhotoEditor
+
+A complete photo editor: the familiar workflows and habits of a professional image editor (layers, masks, selections, a toolbox with tool groups, menus with the usual shortcuts, dockable panels, history), built on March's headless document core `march/image/doc` and the `march/image` engine (every adjustment and filter is an engine op). Its own entry: pages that do not show it never load it.
+
+Composed of: [MenuBar](#menubar), [Tabs](#tabs), [DockLayout](#docklayout), [StatusBar](#statusbar), [Window](#window), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [NumberInput](#numberinput), [Slider](#slider), [Select](#select), [Toggle](#toggle), [Checkbox](#checkbox), [ColorInput](#colorinput), [TextInput](#textinput), [Textarea](#textarea), [SearchBox](#searchbox), [Swatch](#swatch), [ListRow](#listrow), [Kbd](#kbd), [Popover](#popover), [Menu](#menu), [ContextMenu](#contextmenu), [Disclosure](#disclosure), [SectionLabel](#sectionlabel), [Empty](#empty), [Spinner](#spinner), [Progress](#progress), [Dialog](#dialog), [FileUpload](#fileupload), [ColorPicker](#colorpicker), [GradientEditor](#gradienteditor), [FontPicker](#fontpicker), [AdjustSlider](#adjustslider), [CurveEditor](#curveeditor), [ImageHistogram](#imagehistogram)
+
+```tsx
+import { PhotoEditor } from "march/photo-editor";
+
+<PhotoEditor documents={[file]} workspace="photography" onSave={(bytes, doc) => upload(bytes)} api={(ed) => (editor = ed)} />
+// scripting
+editor.api.doc?.layers.add("Notes");
+editor.run("image.autoTone");
+```
+
+Full page: src/components/photo/photo-editor/docs.md
 
 ## PianoKeys
 
