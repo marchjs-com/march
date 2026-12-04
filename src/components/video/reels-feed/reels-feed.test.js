@@ -84,7 +84,8 @@ test("ReelsFeed: a tap pauses (play button), a double tap likes once and counts 
   const reel = m.el.querySelector("article.m-reel");
   const stage = reel.querySelector(".m-reel-stage");
   stage.click();
-  await wait(300);
+  // a single tap acts after the double-tap window (260 ms): wait for it, not a fixed time (a busy runner fires later)
+  for (let k = 0; k < 100 && !reel.classList.contains("is-paused"); k++) await wait(20);
   assert.ok(reel.classList.contains("is-paused"));
   const playBtn = reel.querySelector(".m-reel-play");
   assert.equal(playBtn.getAttribute("aria-label"), "Play");
