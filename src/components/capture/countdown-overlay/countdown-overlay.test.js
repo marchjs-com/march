@@ -38,7 +38,7 @@ test("CountdownOverlay: own animation function, no ring, no veil, no label, clas
   const root = el.querySelector(".m-countdown");
   assert.ok(root.classList.contains("mine"));
   assert.ok(!root.classList.contains("is-veiled"));
-  assert.equal(root.querySelector(".m-countdown-label"), null);
+  assert.equal(!!root.querySelector(".m-countdown-label"), false);
   assert.equal(root.querySelector(".m-countdown-ring").hasAttribute("hidden"), true);
   count.set(4);
   assert.deepEqual(seen, [["5", 300], ["4", 300]]);

@@ -23,7 +23,7 @@ test("Camera: a canvas source is live; the dial, the looks and a photo with its 
   try {
     const root = m.el.querySelector(".m-cam");
     assert.equal(root.getAttribute("aria-label"), "Camera");
-    assert.equal(root.querySelector(".m-cam-empty"), null, "live at once");
+    assert.equal(!!root.querySelector(".m-cam-empty"), false, "live at once");
     assert.equal(CAMERA_MODES.length, 7);
     assert.ok(root.querySelectorAll(".m-cam-look").length >= 6, "the built-in looks");
     root.querySelectorAll(".m-cam-look button")[1].click();
@@ -45,9 +45,9 @@ test("Camera: QR mode reads a code through the hook and shows it; parts off", as
     detectCode: async () => ({ text: "https://example.com", points: [{ x: 10, y: 10 }, { x: 100, y: 10 }, { x: 100, y: 100 }, { x: 10, y: 100 }] }), onCode: (t) => { code = t; } }));
   try {
     const root = m.el.querySelector(".m-cam");
-    assert.equal(root.querySelector(".m-cam-flash-btn"), null);
-    assert.equal(root.querySelector(".m-cam-level-btn"), null);
-    assert.equal(root.querySelector(".m-cam-looks"), null);
+    assert.equal(!!root.querySelector(".m-cam-flash-btn"), false);
+    assert.equal(!!root.querySelector(".m-cam-level-btn"), false);
+    assert.equal(!!root.querySelector(".m-cam-looks"), false);
     await until(() => code);
     assert.equal(code, "https://example.com");
     await until(() => root.querySelector(".m-cam-code"));

@@ -47,8 +47,8 @@ test("Teleprompter: controlled playing, mirror, parts off and own texts", () => 
   const root = m.el.querySelector(".m-tp");
   assert.ok(root.classList.contains("mine") && root.classList.contains("is-mirrored") && root.classList.contains("is-playing"));
   assert.equal(root.getAttribute("aria-label"), "Prompter");
-  assert.equal(root.querySelector(".m-tp-bar"), null);
-  assert.equal(root.querySelector(".m-tp-marker"), null);
+  assert.equal(!!root.querySelector(".m-tp-bar"), false);
+  assert.equal(!!root.querySelector(".m-tp-marker"), false);
   on.set(false);
   assert.ok(!root.classList.contains("is-playing"));
   m.dispose();

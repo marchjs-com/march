@@ -10,8 +10,8 @@ march_locale.set("en");
 // a 2D context that records what is drawn (the test DOM has no canvas)
 const draws = [];
 const ctx = new Proxy({ draws }, {
-  get: (o, k) => (k in o ? o[k] : k === "measureText" ? () => ({ width: 10 }) : k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} })
-    : k === "drawImage" ? (...a) => draws.push(a) : () => {}),
+  get: (o, k) => (k in o ? o[k] : k === "measureText" ? () => ({ width: 10 }) : String(k).startsWith("create") ? () => ({ addColorStop() {} })
+    : k === "drawImage" ? (...a) => { if (draws.on) draws.push(a); } : () => {}),
   set: (o, k, v) => { o[k] = v; return true; },
 });
 const proto = Object.getPrototypeOf(document.createElement("canvas"));
@@ -64,7 +64,7 @@ test("PhotoBooth: countdown with prompt and counter, announced; Escape cancels a
   assert.equal(root.querySelector(".m-countdown-label").textContent, "Cheese!");
   key(root, "Escape");
   assert.ok(root.classList.contains("is-idle"));
-  assert.equal(root.querySelector(".m-booth-badge"), null);
+  assert.equal(!!root.querySelector(".m-booth-badge"), false);
   assert.equal(reset, 1);
   m.dispose();
 });
@@ -77,29 +77,31 @@ test("PhotoBooth: parts off, texts replaced, the api starts it", async () => {
   const root = m.el.querySelector(".m-booth");
   assert.ok(root.classList.contains("mine"));
   assert.equal(root.getAttribute("aria-label"), "Kabin");
-  assert.equal(root.querySelector(".m-booth-filters"), null);
-  assert.equal(root.querySelector(".m-booth-side"), null);
-  assert.equal(root.querySelector(".m-capture-btn"), null);
+  assert.equal(!!root.querySelector(".m-booth-filters"), false);
+  assert.equal(!!root.querySelector(".m-booth-side"), false);
+  assert.equal(!!root.querySelector(".m-capture-btn"), false);
   await api.start();
   await until(() => done);
   assert.match(liveOf(root).textContent, /Hazır!/);
-  assert.equal(root.querySelector(".m-booth-retake"), null);
-  assert.equal(root.querySelector(".m-booth-download"), null);
-  assert.equal(root.querySelector(".m-booth-share"), null);
+  assert.equal(!!root.querySelector(".m-booth-retake"), false);
+  assert.equal(!!root.querySelector(".m-booth-download"), false);
+  assert.equal(!!root.querySelector(".m-booth-share"), false);
   m.dispose();
 });
 
 test("PhotoBooth: no camera in this browser → the status message and Use demo", async () => {
   const m = mount(() => h(PhotoBooth, { source: "camera" }));
-  const root = m.el.querySelector(".m-booth");
-  assert.match(root.querySelector(".m-booth-hint").textContent, /Press the button/);
-  root.querySelector(".m-capture-btn").click();
-  await until(() => root.querySelector(".m-booth-off"));
-  assert.match(root.querySelector(".m-booth-off-msg").textContent, /no camera support/);
-  root.querySelector(".m-booth-demo").click();
-  assert.equal(root.querySelector(".m-booth-off"), null);
-  assert.ok(root.querySelector(".m-booth-view canvas.m-booth-feed"), "the demo scene is shown");
-  m.dispose();
+  try {
+    const root = m.el.querySelector(".m-booth");
+    assert.match(root.querySelector(".m-booth-hint").textContent, /Press the button/);
+    root.querySelector(".m-capture-btn").click();
+    await until(() => root.querySelector(".m-booth-off"));
+    assert.match(root.querySelector(".m-booth-off-msg").textContent, /no camera support/);
+    root.querySelector(".m-booth-demo").click();
+    // the drawn stand-in loads lazily: the off state goes once it is there
+    await until(() => !root.querySelector(".m-booth-off"), 30000);
+    await until(() => !!root.querySelector(".m-booth-view canvas.m-booth-feed"), 30000);
+  } finally { m.dispose(); }
 });
 
 test("PhotoBooth: kiosk resets itself after resetAfter idle seconds", async () => {
@@ -125,7 +127,7 @@ test("drawStrip / stripGeometry: layouts, empty slots, frames, brand colours", (
   assert.equal(p.cells[0].w, p.cells[0].h, "square photos");
   assert.equal(stripGeometry("strip", 9).cells.length, 6, "at most 6");
   const c = document.createElement("canvas");
-  draws.length = 0;
+  draws.length = 0; draws.on = true; // count only what drawStrip draws (live previews draw every frame)
   drawStrip(c, [feed()], { count: 4, frame: "night", title: "HADİ", date: "1 Ocak" });
   assert.equal(c.width, s.w);
   assert.equal(draws.length, 1, "one photo drawn, three empty slots");

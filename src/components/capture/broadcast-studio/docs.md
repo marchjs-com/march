@@ -36,7 +36,7 @@ import { slide } from "march/vfx/transitions/slide";
 | `destinations` | `{ id, name, url?, on? }[]` | | the Output tab's switches |
 | `onGoLive` | `(stream, destinations) => stop` | | shows Go live |
 | `onRecording` | `(file, { duration }) => void` | | Record / Stop recording |
-| `replaySeconds`, `onReplay` | number, `(clip) => void` | `30` | Save replay |
+| `replaySeconds`, `onReplay` | number, `(clip) => void` | `30` | Save replay (the buffer runs only with `onReplay`) |
 | `onProgramChange` | `(sceneId) => void` | | |
 | `width`, `height` | px | `1280`, `720` | |
 | `title` | string | "Broadcast studio" | |

@@ -118,7 +118,7 @@ export interface BroadcastStudioProps {
   onGoLive?: ((stream: MediaStream, destinations: StudioDestination[]) => (() => void) | void | Promise<(() => void) | void>) | undefined;
   /** A recording of the program is ready. @tr Programın bir kaydı hazır. */
   onRecording?: ((file: Blob, meta: { duration: number }) => void) | undefined;
-  /** Seconds the replay buffer keeps (0 = none). Default 30. @tr Tekrar tamponunun tuttuğu saniye (0 = yok). Varsayılan 30. */
+  /** Seconds the replay buffer keeps (0 = none; it runs only with onReplay). Default 30. @tr Tekrar tamponunun tuttuğu saniye (0 = yok; yalnız onReplay ile çalışır). Varsayılan 30. */
   replaySeconds?: number | undefined;
   /** "Save replay" was pressed: the last seconds. @tr "Tekrarı kaydet"e basıldı: son saniyeler. */
   onReplay?: ((clip: ReplayClip) => void) | undefined;
@@ -358,8 +358,9 @@ export function BroadcastStudio(props: BroadcastStudioProps): Element {
   const recFor = (): string => formatDuration(rec()?.elapsed() ?? 0);
   const output = (): MediaStream | null => mix.output();
   const startReplay = (): void => {
+    // the buffer keeps recorders running all the time: only when someone takes the clips (onReplay)
     const n = props.replaySeconds ?? 30, out = output();
-    if (n <= 0 || !out || replay.peek()) return;
+    if (n <= 0 || !props.onReplay || !out || replay.peek()) return;
     const rb = runWithOwner(owner, () => replayBuffer(out, { seconds: n }))!;
     if (rb.supported) { rb.start(); replay.set(rb); }
   };

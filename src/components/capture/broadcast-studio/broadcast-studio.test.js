@@ -44,7 +44,7 @@ test("BroadcastStudio: start screen, no camera → the message and Use demo", as
     assert.match(root.querySelector(".m-bs-start-title").textContent, /no camera/);
     root.querySelector(".m-bs-demo").click();
     await until(() => root.classList.contains("is-started"));
-    assert.equal(root.querySelector(".m-bs-start"), null);
+    assert.equal(!!root.querySelector(".m-bs-start"), false);
   } finally { m.dispose(); }
 });
 
