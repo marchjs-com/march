@@ -316,11 +316,11 @@
    "hash": "21267a3d514ecbd68fb68eefe1c51b17"
   },
   "Debugger": {
-   "frozen": "2026-11-20",
+   "frozen": "2026-12-04",
    "paths": [
     "src/components/composite/debugger"
    ],
-   "hash": "0d06ede809739347988da4393d20a025"
+   "hash": "50de73c71d8764e46bbce9c98a74dbdd"
   },
   "DevicePicker": {
    "frozen": "2026-11-20",
@@ -1140,6 +1140,13 @@
     "src/components/social/story-ring"
    ],
    "hash": "3e5ce744c94bc22002112e8e0667bf81"
+  },
+  "StoryViewer": {
+   "frozen": "2026-12-04",
+   "paths": [
+    "src/components/composite/story-viewer"
+   ],
+   "hash": "13a5703b00af4c97292af94c540b528b"
   },
   "Swatch": {
    "frozen": "2026-11-20",
@@ -6062,6 +6069,12 @@
    "name": "StoryViewer",
    "what": "thaw",
    "reason": "Video stories: an item may be a video that runs for its own length, pauses with the viewer and moves on at its end; a mute button joins the header (video experiences family)"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "Debugger",
+   "what": "thaw",
+   "reason": "Custom sections (panels prop): MediaInspector's mediaPanel(video) adds a Media section"
   }
  ]
 }

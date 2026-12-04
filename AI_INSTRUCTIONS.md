@@ -901,6 +901,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | Skeleton | stable | Placeholder lines or a block in the shape of the content on its way, so nothing jumps when it arrives; brand or single-colour shimmer. | — |
 | Spinner | stable | A turning ring while something loads: three sizes, one colour or the theme's several (brand), an accessible label. | — |
 | StatusDot | experimental | A small dot in a tone or theme colour, still or pulsing (ring / blink); an image with a label, decoration without one. | — |
+| TransferRow | experimental | One upload or download: thumbnail or kind icon, name, progress bar, bytes · speed · time left, state badge, pause / resume / cancel / retry / remove, and a check that pops when it is done. | Progress, IconButton, Badge, CheckMark, OverflowText |
 
 ### Overlays — `march/overlays`
 
@@ -1044,6 +1045,22 @@ March must stay faster and smaller than the other libraries in the site's compar
 | Teleprompter | experimental | A script that scrolls by itself at reading speed past a reading line: big type on dark glass, the paragraph at the line lit, scene notes as cue pills, speed, text size, mirror for beam-splitter glass, drag or wheel to place it; Space, arrows, + / − and Home. | IconButton, Slider |
 | ViewfinderGrid | experimental | Composition guides over a viewfinder: thirds, golden ratio, centred square, crosshair or diagonals; 1 px SVG lines at any size that fade between kinds. | — |
 | ZoomControl | experimental | Camera zoom pills (.5 · 1× · 2 · 3) that pop on a tap; press and drag opens a log-scale fine dial (also a keyboard slider); pinchZoom() for two-finger pinch on a viewfinder. | — |
+
+### Library — `march/library`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| CodecSupport | experimental | Codec capability matrix of this device: play, decode, encode and record per codec, hardware marked, the best codec ribbon, video / audio filter and a copyable report. | StatusDot, Badge, ChoicePicker, CopyButton, IconButton |
+| DownloadQueue | experimental | The offline library: running downloads with progress, speed and time left (pause, resume, cancel, retry), saved media with poster and size (open, remove), sort, a quota bar with a persisted badge or Make persistent, an empty state. | TransferRow, Progress, Empty, Badge, Button, Segmented |
+| FlashReport | experimental | Photosensitivity check (WCAG 2.3.1 / 2.3.2) for a video or a canvas animation: a risk strip that fills while the analysis sweeps, peak flashes per second, a live meter while playing, and a warning gate before a risky clip plays (play anyway / safe version: slower, lower contrast). | Alert, Badge, Button, Progress |
+| MediaInspector | experimental | Live stats of a video / audio element or a MediaPlayer: codec chip, resolution, frame rate, estimated bitrate, dropped frames, buffer ahead and buffered ranges, network and ready state, stalls, audio latency; rolling numbers, live graphs, Copy as JSON; a panel, a translucent overlay toggled by Shift+I, or a Debugger section (mediaPanel). | StatTile, Sparkline, Badge, CountRoll, CopyButton, IconButton |
+| MediaLibrary | experimental | The media library every editor shares: images, videos and sounds in a virtual grid, list or masonry wall; folders (drag media onto them), tags, live search, sort, a details pane that plays the media, a duplicates finder, drop / paste / button import with progress, delete with Undo; openMediaPicker() shows it in a dialog. | SearchBox, Segmented, Menu, Button, IconButton, Toolbar, TreeView, Chip, VirtualList, Badge, Media, TextInput, Empty, Progress, Spinner, OverflowText, Dialog, Toast |
+| OfflineButton | experimental | Download-for-offline toggle for any media URL: a progress ring fills around the icon (press to pause or resume), a drawn check when saved; long press or right click for remove / retry; runs on the OfflineManager. | IconButton, Button, ProgressRing, CheckMark, Menu |
+| QualityCompare | experimental | A / B quality check for images, videos and sounds: split slider, side by side, SSIM heat map and flicker views; PSNR / SSIM (audio: SNR, spectral distance) with a verdict and a gliding meter, SSIM per video frame, level-matched A / B listening and "same quality, 40% smaller" advice. | BeforeAfter, Segmented, Picture, Badge, Sparkline, Button, Alert, Progress |
+| SafeEmbed | experimental | Privacy-friendly video embed in two steps: a poster and a notice first (nothing loads from the provider), the player on its privacy host only after a click; consent manager, CSP fallback link. | IconButton, Button, Checkbox, Picture, Spinner |
+| ShareOutputs | experimental | One picture or video → every share size at once: live crop tiles (story, posts, covers, video, sending) with safe-area overlays, a draggable focal point all crops follow, cover / contain / blur-fill, one Create all with a ring per output, then download, share (Web Share files) or save to the media library. | Card, Button, IconButton, ChoicePicker, ProgressRing, Badge, Media |
+| SizeTarget | experimental | Compress a photo, video or sound to a size: target presets or your own size, a gauge of the file against the target, live progress, before / after for images, download and save to library. | FileUpload, ChoicePicker, NumberInput, Button, ProgressRing, BeforeAfter, Picture, Card, Badge |
+| UploadQueue | experimental | The upload queue on screen: a summary (3 of 5 · 42 MB/s · 0:12 left) with pause / resume / cancel all and clear finished, a TransferRow per file; a list, a compact list or a floating tray that folds into a progress ring. Follows the upload manager or any task list. | TransferRow, IconButton, Progress, ProgressRing |
 
 ### Studio — `march/studio`
 

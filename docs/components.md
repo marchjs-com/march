@@ -165,6 +165,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Skeleton | stable | Placeholder lines or a block in the shape of the content on its way, so nothing jumps when it arrives; brand or single-colour shimmer. | — |
 | Spinner | stable | A turning ring while something loads: three sizes, one colour or the theme's several (brand), an accessible label. | — |
 | StatusDot | experimental | A small dot in a tone or theme colour, still or pulsing (ring / blink); an image with a label, decoration without one. | — |
+| TransferRow | experimental | One upload or download: thumbnail or kind icon, name, progress bar, bytes · speed · time left, state badge, pause / resume / cancel / retry / remove, and a check that pops when it is done. | [Progress](#progress), [IconButton](#iconbutton), [Badge](#badge), [CheckMark](#checkmark), [OverflowText](#overflowtext) |
 
 ### Overlays — `march/overlays`
 
@@ -308,6 +309,22 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Teleprompter | experimental | A script that scrolls by itself at reading speed past a reading line: big type on dark glass, the paragraph at the line lit, scene notes as cue pills, speed, text size, mirror for beam-splitter glass, drag or wheel to place it; Space, arrows, + / − and Home. | [IconButton](#iconbutton), [Slider](#slider) |
 | ViewfinderGrid | experimental | Composition guides over a viewfinder: thirds, golden ratio, centred square, crosshair or diagonals; 1 px SVG lines at any size that fade between kinds. | — |
 | ZoomControl | experimental | Camera zoom pills (.5 · 1× · 2 · 3) that pop on a tap; press and drag opens a log-scale fine dial (also a keyboard slider); pinchZoom() for two-finger pinch on a viewfinder. | — |
+
+### Library — `march/library`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| CodecSupport | experimental | Codec capability matrix of this device: play, decode, encode and record per codec, hardware marked, the best codec ribbon, video / audio filter and a copyable report. | [StatusDot](#statusdot), [Badge](#badge), [ChoicePicker](#choicepicker), [CopyButton](#copybutton), [IconButton](#iconbutton) |
+| DownloadQueue | experimental | The offline library: running downloads with progress, speed and time left (pause, resume, cancel, retry), saved media with poster and size (open, remove), sort, a quota bar with a persisted badge or Make persistent, an empty state. | [TransferRow](#transferrow), [Progress](#progress), [Empty](#empty), [Badge](#badge), [Button](#button), [Segmented](#segmented) |
+| FlashReport | experimental | Photosensitivity check (WCAG 2.3.1 / 2.3.2) for a video or a canvas animation: a risk strip that fills while the analysis sweeps, peak flashes per second, a live meter while playing, and a warning gate before a risky clip plays (play anyway / safe version: slower, lower contrast). | [Alert](#alert), [Badge](#badge), [Button](#button), [Progress](#progress) |
+| MediaInspector | experimental | Live stats of a video / audio element or a MediaPlayer: codec chip, resolution, frame rate, estimated bitrate, dropped frames, buffer ahead and buffered ranges, network and ready state, stalls, audio latency; rolling numbers, live graphs, Copy as JSON; a panel, a translucent overlay toggled by Shift+I, or a Debugger section (mediaPanel). | [StatTile](#stattile), [Sparkline](#sparkline), [Badge](#badge), [CountRoll](#countroll), [CopyButton](#copybutton), [IconButton](#iconbutton) |
+| MediaLibrary | experimental | The media library every editor shares: images, videos and sounds in a virtual grid, list or masonry wall; folders (drag media onto them), tags, live search, sort, a details pane that plays the media, a duplicates finder, drop / paste / button import with progress, delete with Undo; openMediaPicker() shows it in a dialog. | [SearchBox](#searchbox), [Segmented](#segmented), [Menu](#menu), [Button](#button), [IconButton](#iconbutton), Toolbar, [TreeView](#treeview), [Chip](#chip), [VirtualList](#virtuallist), [Badge](#badge), [Media](#media), [TextInput](#textinput), [Empty](#empty), [Progress](#progress), [Spinner](#spinner), [OverflowText](#overflowtext), [Dialog](#dialog), [Toast](#toast) |
+| OfflineButton | experimental | Download-for-offline toggle for any media URL: a progress ring fills around the icon (press to pause or resume), a drawn check when saved; long press or right click for remove / retry; runs on the OfflineManager. | [IconButton](#iconbutton), [Button](#button), [ProgressRing](#progressring), [CheckMark](#checkmark), [Menu](#menu) |
+| QualityCompare | experimental | A / B quality check for images, videos and sounds: split slider, side by side, SSIM heat map and flicker views; PSNR / SSIM (audio: SNR, spectral distance) with a verdict and a gliding meter, SSIM per video frame, level-matched A / B listening and "same quality, 40% smaller" advice. | [BeforeAfter](#beforeafter), [Segmented](#segmented), [Picture](#picture), [Badge](#badge), [Sparkline](#sparkline), [Button](#button), [Alert](#alert), [Progress](#progress) |
+| SafeEmbed | experimental | Privacy-friendly video embed in two steps: a poster and a notice first (nothing loads from the provider), the player on its privacy host only after a click; consent manager, CSP fallback link. | [IconButton](#iconbutton), [Button](#button), [Checkbox](#checkbox), [Picture](#picture), [Spinner](#spinner) |
+| ShareOutputs | experimental | One picture or video → every share size at once: live crop tiles (story, posts, covers, video, sending) with safe-area overlays, a draggable focal point all crops follow, cover / contain / blur-fill, one Create all with a ring per output, then download, share (Web Share files) or save to the media library. | [Card](#card), [Button](#button), [IconButton](#iconbutton), [ChoicePicker](#choicepicker), [ProgressRing](#progressring), [Badge](#badge), [Media](#media) |
+| SizeTarget | experimental | Compress a photo, video or sound to a size: target presets or your own size, a gauge of the file against the target, live progress, before / after for images, download and save to library. | [FileUpload](#fileupload), [ChoicePicker](#choicepicker), [NumberInput](#numberinput), [Button](#button), [ProgressRing](#progressring), [BeforeAfter](#beforeafter), [Picture](#picture), [Card](#card), [Badge](#badge) |
+| UploadQueue | experimental | The upload queue on screen: a summary (3 of 5 · 42 MB/s · 0:12 left) with pause / resume / cancel all and clear finished, a TransferRow per file; a list, a compact list or a floating tray that folds into a progress ring. Follows the upload manager or any task list. | [TransferRow](#transferrow), [IconButton](#iconbutton), [Progress](#progress), [ProgressRing](#progressring) |
 
 ### Studio — `march/studio`
 
@@ -1199,6 +1216,19 @@ Composed of: [CopyButton](#copybutton), [Button](#button), [IconButton](#iconbut
 
 Full page: src/components/typography/code-view/docs.md
 
+## CodecSupport
+
+What this device can do with each codec, as a matrix: rows are codecs (H.264 Baseline / Main / High, HEVC, VP8, VP9, AV1, Opus, AAC, MP3, FLAC), columns play / decode / encode / record. Each cell is a dot (green: yes, amber: "maybe", grey: no) with a ⚡ mark when hardware does it. A ribbon names the best codec for this device (`pickCodec`), a picker filters video / audio and a button copies the report as text. The probe (`codecSupport()` from `march/media-tools/codecs`) is cached; the dots blink while it runs and pop in on the motion engine when it answers.
+
+Composed of: [StatusDot](#statusdot), [Badge](#badge), [ChoicePicker](#choicepicker), [CopyButton](#copybutton), [IconButton](#iconbutton)
+
+```tsx
+<CodecSupport />
+<CodecSupport filter="video" best="record" prefer={["h264"]} columns={["play", "record"]} />
+```
+
+Full page: src/components/library/codec-support/docs.md
+
 ## ColorInput
 
 A color as `#rrggbb`: the native swatch picker and a text field side by side, kept in sync (typing a valid hex moves the swatch; picking a swatch writes the text).
@@ -1626,6 +1656,21 @@ An LED dot-matrix display: the destination board of a bus, a stock ticker, a sco
 
 Full page: src/components/data/dot-matrix/docs.md
 
+## DownloadQueue
+
+The offline library of an app: what is downloading now (progress, speed, time left; pause, resume, cancel, retry) and what is saved on this device (poster, size, date; open, remove), sorted by date, name or size. A quota bar shows the media saved and the storage left, with a "Persisted" badge or a Make persistent button that asks the browser not to clear the files under pressure; an empty state says what will appear. It reads the OfflineManager (`march/managers/offline`), so OfflineButtons anywhere in the app fill it. Every line is a TransferRow, the same row UploadQueue uses.
+
+Composed of: [TransferRow](#transferrow), [Progress](#progress), [Empty](#empty), [Badge](#badge), [Button](#button), [Segmented](#segmented)
+
+```tsx
+import { DownloadQueue } from "march/library";
+
+<DownloadQueue onOpen={(item) => player.open(item.url)} clearButton />
+<DownloadQueue group="Season 1" sort="name" quota={false} labels={{ title: "Episodes on this device" }} />
+```
+
+Full page: src/components/library/download-queue/docs.md
+
 ## Drawer
 
 A sheet that slides in from an edge: `start` / `end` (mirrored in right-to-left layouts), `top` or `bottom`. It can be dragged toward its edge to close, rest on snap points, and be modal (scrim, focus trap, the page inert) or non-modal (the page stays usable).
@@ -1818,6 +1863,18 @@ import { look } from "march/image/looks";
 ```
 
 Full page: src/components/photo/filter-strip/docs.md
+
+## FlashReport
+
+Checks a video or a canvas animation for flashes that can cause seizures in people with photosensitive epilepsy (WCAG 2.3.1 general and red flash thresholds, 2.3.2 three flashes), with `march/media-tools/flash`, and stands in front of a risky clip until the viewer chooses. A risk strip fills in green, amber and red while the analysis sweeps through the clip; the peak flashes per second and where they happen; a live meter while it plays; a warning card that explains the risk and offers "Play anyway" or "Show safe version" (slower, lower contrast). `media` gates any video element: one not on the page yet is shown inside, one placed elsewhere keeps its place and is paused when it tries to play.
+
+Composed of: [Alert](#alert), [Badge](#badge), [Button](#button), [Progress](#progress)
+
+```tsx
+<FlashReport src={clipBlob} onReport={(r) => console.log(r.safe, r.maxPerSecond, r.segments)} />
+```
+
+Full page: src/components/library/flash-report/docs.md
 
 ## FlipClock
 
@@ -2787,6 +2844,42 @@ Composed of: [Skeleton](#skeleton), [CornerMark](#cornermark), [Picture](#pictur
 
 Full page: src/components/social/media-grid/docs.md
 
+## MediaInspector
+
+The "stats" panel of a playing video or audio: a header with the codec chip, the resolution and the live frame rate; tiles of numbers that roll as they change (estimated bitrate, frames per second, dropped / total frames, seconds buffered ahead, speed, network and ready state, stalls, audio latency, volume); live graphs of the buffer, the bitrate, dropped frames and the audio latency; the buffered ranges as a bar under the playhead; Copy as JSON. As an overlay it is the translucent "stats for nerds" layer over the video, shown and hidden with Shift+I.
+
+Composed of: [StatTile](#stattile), [Sparkline](#sparkline), [Badge](#badge), [CountRoll](#countroll), [CopyButton](#copybutton), [IconButton](#iconbutton)
+
+```tsx
+import { MediaInspector, mediaPanel } from "march/library";
+import { Debugger } from "march/ui";
+
+<div class="player">                      {/* position: relative */}
+  <video ref={(v) => $video = v} src={url} controls />
+  <MediaInspector media={() => $video} variant="overlay" />
+</div>
+<MediaInspector media={() => $video} fields={["resolution", "bitrate", "fps", "buffer"]} graphs={["buffer", "bitrate"]} />
+<Debugger panels={[mediaPanel(() => $video)]} sections={["media", "output"]} />
+```
+
+Full page: src/components/library/media-inspector/docs.md
+
+## MediaLibrary
+
+The one media library every editor shares: images, videos and sounds from a `MediaLibrary` (march/media-lib) in a virtual grid, a list or a masonry wall. Folders in a tree (drag media onto a folder to move them), tag chips, live search, sort, a details pane that plays the media and edits its name and tags, a duplicates finder ("keep best, remove others"), import by drop, paste or button with progress per file, and delete with Undo. `openMediaPicker(library, opts)` shows it in a dialog; `library.pick()` loads it from here.
+
+Composed of: [SearchBox](#searchbox), [Segmented](#segmented), [Menu](#menu), [Button](#button), [IconButton](#iconbutton), Toolbar, [TreeView](#treeview), [Chip](#chip), [VirtualList](#virtuallist), [Badge](#badge), [Media](#media), [TextInput](#textinput), [Empty](#empty), [Progress](#progress), [Spinner](#spinner), [OverflowText](#overflowtext), [Dialog](#dialog), [Toast](#toast)
+
+```tsx
+import { MediaLibrary, openMediaPicker } from "march/library";
+import { createMediaLibrary } from "march/media-lib";
+const lib = createMediaLibrary({ store: "memory" });
+<MediaLibrary library={lib} select="multiple" bind:value={$ids} onOpen={(a) => edit(a)} />
+const [photo] = await openMediaPicker(lib, { kind: "image" });
+```
+
+Full page: src/components/library/media-library/docs.md
+
 ## MediaTimeline
 
 The multi-track editing timeline of the video editor, the audio editor and the recording studio. It draws a `march/studio` project (tracks, clips, markers) and edits it only through `studio.do(...)`: every edit is one undo step and one co-editing operation. Clips are drawn per kind (a Waveform for audio with peaks, a filmstrip of Pictures or a gradient for video, the text of text clips, a neutral lane for any other kind), dragged with the select, roll, slip and slide tools, cut with the blade, and snap magnetically to clip edges, the playhead, markers, beats and the grid. The playhead follows a `transport`; only the clips inside the visible time range are in the page.
@@ -3038,6 +3131,22 @@ Composed of: [CountRoll](#countroll)
 ```
 
 Full page: src/components/data/odometer/docs.md
+
+## OfflineButton
+
+A download-for-offline toggle for any media URL: a video, a podcast episode, a song, a lesson. Idle it shows a cloud with an arrow; pressed, a ring fills around the icon while the file downloads (press again to pause, once more to resume); when the file is saved the ring closes and a check is drawn. Long press, right click or the context-menu key open a menu with pause, resume, cancel, retry or remove. It runs on the OfflineManager (`march/managers/offline`), so every button and every DownloadQueue for the same URL shows the same download, and a saved file plays offline through the app's service worker (`offlineMediaHandler`) or `offline().objectUrl(url)`.
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [ProgressRing](#progressring), [CheckMark](#checkmark), [Menu](#menu)
+
+```tsx
+import { OfflineButton } from "march/library";
+
+<OfflineButton src="/media/talk.mp4" title="Keynote" poster="/media/talk.jpg" />
+<OfflineButton src={episode.url} title={episode.title} variant="chip" size="sm" group="Season 1" />
+<OfflineButton src={song.url} variant="button" labels={{ download: "Save offline" }} motion={false} />
+```
+
+Full page: src/components/library/offline-button/docs.md
 
 ## OptionList
 
@@ -3599,6 +3708,18 @@ Composed of: [Picture](#picture)
 
 Full page: src/components/data/qr-code/docs.md
 
+## QualityCompare
+
+Is the copy as good as the original? Give an original `a` and a copy `b` (images, videos or sounds) and QualityCompare scores them with `march/media-tools/quality`: PSNR and SSIM for pictures and video frames, SNR and spectral distance for sound, each turned into a verdict (identical, excellent, good, visible difference, poor) on a meter whose needle glides in. Look at the pair four ways: a split slider, side by side, a heat map of where B differs (SSIM per 8×8 window) and a flicker that swaps them in place. Videos get an SSIM-per-frame line and a jump to the worst frame; sounds get A / B buttons that switch at the same moment and play both at the same loudness. When B is the smaller file, a banner says what it costs: "Same quality, 40% smaller".
+
+Composed of: [BeforeAfter](#beforeafter), [Segmented](#segmented), [Picture](#picture), [Badge](#badge), [Sparkline](#sparkline), [Button](#button), [Alert](#alert), [Progress](#progress)
+
+```tsx
+<QualityCompare a={originalBlob} b={compressedBlob} onResult={(r) => console.log(r.ssim, r.suggestion?.text)} />
+```
+
+Full page: src/components/library/quality-compare/docs.md
+
 ## QualityMenu
 
 The quality picker of a video player. A gear button (light, for over video; a small HD / 4K tag on it says what plays) opens a menu of the sources, highest first, tagged HD (720p and up) or 4K (2160p and up), and "Auto (720p)" on top, which names what auto would play on this network right now.
@@ -3788,6 +3909,20 @@ Composed of: [IconButton](#iconbutton)
 ```
 
 Full page: src/components/forms/row-tools/docs.md
+
+## SafeEmbed
+
+A video from a video site, embedded without giving the visitor away. Step 1 loads nothing from the provider, not even a thumbnail: a poster (a gradient card made from the video id with its title, length and where it is from, or your own image), a short notice ("Playing loads content from YouTube; it may set cookies.") with the provider's privacy link, and a Play button. Step 2, on a click, Enter or Space: the player frame is created on the provider's privacy host (`www.youtube-nocookie.com`, `player.vimeo.com` with `dnt=1`), crossfades in and plays. When the page's CSP does not allow the frame, a "Watch on …" link to the video's page takes its place.
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Checkbox](#checkbox), [Picture](#picture), [Spinner](#spinner)
+
+```tsx
+import { SafeEmbed } from "march/library";
+<SafeEmbed url="https://www.youtube.com/watch?v=aqz-KE-bpKQ" title="Big Buck Bunny" duration={635} />
+<SafeEmbed url="https://vimeo.com/1084537" title="Big Buck Bunny" consent="remember" thumbnail="provider" />
+```
+
+Full page: src/components/library/safe-embed/docs.md
 
 ## Sampler
 
@@ -4010,6 +4145,19 @@ The native `<select>`, so phones show their own picker. Option values keep their
 
 Full page: src/components/forms/select/docs.md
 
+## ShareOutputs
+
+One picture or video, every size it gets shared in, at once. Each size is a live tile that shows its own crop, grouped as stories, posts, covers, video and sending; drag the focal point on the source and every crop glides after it. Pick cover, contain (bars) or blur-fill (a blurred copy behind), turn on the safe areas to see what an app's own buttons cover, then one "Create all" button renders every chosen size with a ring per output. The results can be downloaded, shared through the system share sheet (files, Web Share level 2) or saved back to the media library with the source as attribution. The rendering is `march/media-lib/share` (canvas for images, canvas + MediaRecorder for videos).
+
+Composed of: [Card](#card), [Button](#button), [IconButton](#iconbutton), [ChoicePicker](#choicepicker), [ProgressRing](#progressring), [Badge](#badge), [Media](#media)
+
+```tsx
+<ShareOutputs source={blob} library={mediaLibrary()} bind:selected={$ids} bind:focus={$focus} onDone={(outs) => console.log(outs)} />
+const outs = await renderOutputs(blob, ["story", "post-square"], { focus: { x: 0.4, y: 0.3 }, mode: "blur-fill" })
+```
+
+Full page: src/components/library/share-outputs/docs.md
+
 ## SiteFooter
 
 The end of a website: brand and a short line about the product, link columns, social links, an optional Newsletter and a bottom row (copyright, legal links, back to top). Columns fold to two per row on tablets and stack on phones; an optional big wordmark fills the last line.
@@ -4053,6 +4201,19 @@ Composed of: [SectionHead](#sectionhead)
 ```
 
 Full page: src/components/landing/site-section/docs.md
+
+## SizeTarget
+
+Make a file fit a size. Drop or choose a photo, video or sound, pick a target (messaging 16 MB, e-mail 25 MB, chat image 1 MB, web image 200 KB, or type your own) and a big gauge shows the file against it: the arc fills to the file's size, a tick marks the target, green under it and red over it. Compress runs `compressTo` from `march/media-tools/compress` (images: quality then size; video / audio: bitrate from the duration, WebCodecs into WebM or MediaRecorder) with a live progress ring and Cancel; the gauge glides down to the new size, images get a before / after slider and a result card shows the saving with Download and, given a `library`, Save to library.
+
+Composed of: [FileUpload](#fileupload), [ChoicePicker](#choicepicker), [NumberInput](#numberinput), [Button](#button), [ProgressRing](#progressring), [BeforeAfter](#beforeafter), [Picture](#picture), [Card](#card), [Badge](#badge)
+
+```tsx
+<SizeTarget />
+<SizeTarget file={photo} target="chat-image" library={mediaLibrary()} onDone={(r) => send(r.blob)} />
+```
+
+Full page: src/components/library/size-target/docs.md
 
 ## Skeleton
 
@@ -4903,6 +5064,21 @@ Composed of: [SearchBox](#searchbox), [IconButton](#iconbutton), [Button](#butto
 
 Full page: src/components/player/transcript-view/docs.md
 
+## TransferRow
+
+One file on its way up or down: a thumbnail (or its kind's icon), the name, a progress bar, "12 MB of 40 MB · 3.2 MB/s · 0:12 left", a state badge and the buttons the state allows (pause ⇄ resume, cancel, retry, remove). When it is done a check pops on the thumbnail. It reads a task-like object whose fields are values or accessors, so an upload task of `march/managers/upload` fits as it is; UploadQueue is a list of these.
+
+Composed of: [Progress](#progress), [IconButton](#iconbutton), [Badge](#badge), [CheckMark](#checkmark), [OverflowText](#overflowtext)
+
+```tsx
+<TransferRow task={uploads().upload(file)} />
+<TransferRow task={{ name: "lecture.mp4", kind: "video", state: $state, progress: $p, loaded: $got, total: size, speed: $bps, eta: $left }}
+  direction="down" onPause={pause} onResume={resume} onCancel={stop} />
+<TransferRow task={task} variant="compact" badge={false} actions={["cancel"]} doneMotion="fade" />
+```
+
+Full page: src/components/feedback/transfer-row/docs.md
+
 ## Tree
 
 An expandable tree for small hierarchies (file lists, settings sections). Every node can carry an icon and a trailing meta text; long labels scroll with OverflowText instead of ending in an ellipsis. For thousands of nodes, lazy children or drag and drop use TreeView.
@@ -5043,6 +5219,24 @@ Composed of: [Card](#card), [Picture](#picture), [Progress](#progress), [Button]
 ```
 
 Full page: src/components/video/up-next/docs.md
+
+## UploadQueue
+
+The upload queue on screen: a header with the summary ("3 of 5 · 42 MB/s · 0:12 left"), a thin overall bar, pause all / resume all / cancel all / clear finished, and a TransferRow per file (thumbnail, bar, speed, time left, its own buttons). Without `tasks` it follows the upload manager (`march/managers/upload`); with `tasks` it shows any list of task-like objects (downloads too, with `direction="down"`). `variant="floating"` is a tray in a corner that folds into a progress ring with the number of files left.
+
+Composed of: [TransferRow](#transferrow), [IconButton](#iconbutton), [Progress](#progress), [ProgressRing](#progressring)
+
+```tsx
+import { uploads, configureUploads } from "march/managers/upload";
+import { memoryAdapter } from "march/media-lib/storage";
+configureUploads({ adapter: memoryAdapter(), concurrency: 2 });
+for (const file of chosen) uploads().upload(file);          // from FileUpload, a drop zone, the library…
+<UploadQueue />
+<UploadQueue variant="floating" placement="bottom-start" bind:collapsed={$folded} />
+<UploadQueue tasks={$downloads} direction="down" title="Downloads" actions={["cancelAll"]} onClear={(done) => forget(done)} />
+```
+
+Full page: src/components/library/upload-queue/docs.md
 
 ## VerifiedMark
 

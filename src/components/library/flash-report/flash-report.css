@@ -1,0 +1,44 @@
+/* March — FlashReport. Imported by its component module; tokens.css provides the variables. */
+.m-fr { display: grid; gap: var(--m-space-2); min-inline-size: 0; }
+
+/* the player: the clip with the warning card over it while it is gated */
+.m-fr-player { position: relative; border-radius: var(--m-radius-3, 12px); overflow: hidden; background: var(--m-surface-2); }
+.m-fr-frame { display: grid; }
+.m-fr-frame > video, .m-fr-video { display: block; inline-size: 100%; max-block-size: 22rem; background: var(--m-inverse-bg); }
+.m-fr-player.is-gated .m-fr-frame { filter: blur(14px) saturate(.4); opacity: .55; }
+.m-fr-player.is-gated .m-fr-frame > video { pointer-events: none; }
+.m-fr-player > .m-fr-card { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--m-space-3); overflow: auto; }
+.m-fr-card .m-alert { max-inline-size: 30rem; box-shadow: var(--m-shadow-3, 0 10px 30px color-mix(in srgb, black 20%, transparent)); }
+.m-fr-card p { margin: 0; }
+.m-fr-hints { margin: var(--m-space-2) 0 0; padding-inline-start: 1.1rem; font-size: var(--m-text-sm); }
+
+/* the risk strip: one cell per 1/120 of the clip, the sweep while analysing, the playhead while playing */
+.m-fr-strip { position: relative; block-size: .75rem; border-radius: 99px; overflow: hidden; background: var(--m-surface-2); }
+.m-fr-cells { display: block; inline-size: 100%; block-size: 100%; }
+[dir="rtl"] .m-fr-cells { transform: scaleX(-1); }
+.m-fr-cell { transition: fill var(--m-dur) var(--m-ease); }
+.m-fr-pending { fill: transparent; }
+.m-fr-safe { fill: color-mix(in srgb, var(--m-success) 55%, var(--m-surface)); }
+.m-fr-caution { fill: var(--m-warn-solid); }
+.m-fr-danger { fill: var(--m-danger-solid); }
+.m-fr-sweep, .m-fr-head { position: absolute; inset: 0; pointer-events: none; transform: translateX(0%); }
+.m-fr-sweep { opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.m-fr-sweep.is-on { opacity: 1; }
+.m-fr-sweep::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1.5rem; inline-size: 1.5rem;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--m-accent, var(--m-primary)) 70%, transparent)); }
+[dir="rtl"] .m-fr-sweep::before { background: linear-gradient(to left, transparent, color-mix(in srgb, var(--m-accent, var(--m-primary)) 70%, transparent)); }
+.m-fr-head::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1px; inline-size: 2px; background: var(--m-text); box-shadow: 0 0 0 1px var(--m-surface); }
+
+/* status, peak, live meter */
+.m-fr-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2) var(--m-space-4); font-size: var(--m-text-sm); }
+.m-fr-note { color: var(--m-faint); }
+.m-fr-peak { color: var(--m-faint); font-variant-numeric: tabular-nums; }
+.m-fr-progress { flex: 1 1 10rem; max-inline-size: 16rem; }
+.m-fr-live { display: inline-flex; align-items: center; gap: var(--m-space-2); }
+.m-fr-live-label { color: var(--m-faint); font-size: var(--m-text-xs); }
+.m-fr-live-track { position: relative; inline-size: 6rem; block-size: .4rem; border-radius: 99px; background: var(--m-surface-2); overflow: hidden; }
+.m-fr-live-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); transition: transform var(--m-dur-fast) linear; background: var(--m-success-solid); }
+[dir="rtl"] .m-fr-live-fill { transform-origin: right center; }
+.m-fr-live-fill.m-fr-caution { background: var(--m-warn-solid); }
+.m-fr-live-fill.m-fr-danger { background: var(--m-danger-solid); }
+.m-fr-live-value { font-variant-numeric: tabular-nums; min-inline-size: 2ch; }

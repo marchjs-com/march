@@ -27,6 +27,10 @@ export const PENDING = new Set([
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
   // the photo editor's document core, transforms, PSD and the editor (classes with many members)
   "march/image/doc", "march/image/doc/transform", "march/image/psd", "march/photo-editor", "march/components/photo/photo-editor",
+  // the media library family (library, storage, uploads, offline, embeds, share outputs, media tools): its pages come next
+  "march/library", "march/media-lib", "march/media-lib/storage", "march/media-lib/embed", "march/media-lib/share",
+  "march/media-tools/codecs", "march/media-tools/compress", "march/media-tools/quality", "march/media-tools/flash", "march/media-tools/stats",
+  "march/managers/upload", "march/managers/offline", "march/managers/offline/sw", "march/managers/offline/simulate",
 ]);
 /** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
  *  missing doc of any other subpath, and when a listed subpath is already complete. A new subpath gets its docs with its
@@ -56,6 +60,10 @@ export const MD_PENDING = new Set([
   "march/capture", "march/capture/core", "march/capture/record", "march/capture/compose", "march/capture/peer", "march/capture/demo", "march/capture/filters",
   // the QR encoder (QrCode draws it; tickets and two-factor codes use it): its pages come next
   "march/qr",
+  // the media library family (library, storage, uploads, offline, embeds, share outputs, media tools): its pages come next
+  "march/library", "march/media-lib", "march/media-lib/storage", "march/media-lib/embed", "march/media-lib/share",
+  "march/media-tools/codecs", "march/media-tools/compress", "march/media-tools/quality", "march/media-tools/flash", "march/media-tools/stats",
+  "march/managers/upload", "march/managers/offline", "march/managers/offline/sw", "march/managers/offline/simulate",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

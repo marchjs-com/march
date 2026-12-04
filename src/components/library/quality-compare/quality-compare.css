@@ -1,0 +1,67 @@
+/* March — QualityCompare. Imported by its component module; tokens.css provides the variables. */
+.m-qc { display: grid; gap: var(--m-space-3); grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.m-qc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-qc-audio { display: none; }
+
+/* the stage keeps the picture's aspect, so switching views never moves what is around it */
+.m-qc-stage { position: relative; aspect-ratio: var(--m-qc-ratio, 16 / 9); max-block-size: 32rem; min-inline-size: 0; border-radius: var(--m-radius-3, 12px); overflow: hidden; background: var(--m-surface-2); }
+.m-qc-placeholder { position: absolute; inset: 0; background: linear-gradient(100deg, var(--m-surface-2) 30%, var(--m-bg-subtle) 50%, var(--m-surface-2) 70%); }
+.m-qc-media { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.m-qc-media.m-picture { inline-size: 100%; block-size: 100%; }
+.m-qc-split { block-size: 100%; }
+.m-qc-split .m-ba-layer > * { inline-size: 100%; block-size: 100%; }
+
+/* side by side: two figures; on a phone one under the other */
+.m-qc-stage-side { aspect-ratio: auto; max-block-size: none; background: none; overflow: visible; }
+.m-qc-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-2); }
+@media (max-width: 40rem) { .m-qc-side { grid-template-columns: minmax(0, 1fr); } }
+.m-qc-fig { position: relative; margin: 0; display: grid; gap: var(--m-space-1); min-inline-size: 0; }
+.m-qc-side .m-qc-fig > .m-qc-media { aspect-ratio: var(--m-qc-ratio, 16 / 9); border-radius: var(--m-radius-2, 8px); background: var(--m-surface-2); }
+.m-qc-fig figcaption { display: flex; align-items: center; gap: var(--m-space-2); font-size: var(--m-text-xs); color: var(--m-muted, var(--m-faint)); }
+
+/* difference: B with the SSIM heat stretched over it */
+.m-qc-diff { block-size: 100%; grid-template-rows: minmax(0, 1fr) auto; }
+.m-qc-frame { position: relative; min-block-size: 0; }
+.m-qc-heat { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; pointer-events: none; }
+.m-qc-diff figcaption { padding: var(--m-space-1) var(--m-space-2); }
+.m-qc-legend { inline-size: 3rem; block-size: .5rem; border-radius: 99px; background: linear-gradient(to right, transparent, var(--m-warn-solid), var(--m-danger-solid)); box-shadow: inset 0 0 0 1px var(--m-border); }
+[dir="rtl"] .m-qc-legend { background: linear-gradient(to left, transparent, var(--m-warn-solid), var(--m-danger-solid)); }
+
+/* flicker: A and B in one place, B shown or hidden at once (no fade: the eye catches the jump) */
+.m-qc-flicker { position: absolute; inset: 0; cursor: pointer; outline: none; }
+.m-qc-flicker:focus-visible { box-shadow: inset 0 0 0 3px var(--m-focus); }
+.m-qc-layer { position: absolute; inset: 0; }
+.m-qc-lb { opacity: 0; }
+.m-qc-flicker.is-b .m-qc-lb { opacity: 1; }
+.m-qc-which { position: absolute; inset-block-start: var(--m-space-2); inset-inline-start: var(--m-space-2); pointer-events: none; }
+
+/* scores */
+.m-qc-side-panel { display: flex; flex-wrap: wrap; gap: var(--m-space-3) var(--m-space-5); align-items: flex-start; }
+.m-qc-scores { display: grid; gap: var(--m-space-2); flex: 1 1 18rem; min-inline-size: 0; }
+.m-qc-status { min-block-size: 1.5rem; display: flex; align-items: center; }
+.m-qc-busy { color: var(--m-faint); font-size: var(--m-text-sm); }
+.m-qc-failed { color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm); }
+.m-qc-verdict { font-weight: 600; }
+.m-qc-stats { display: flex; flex-wrap: wrap; gap: var(--m-space-1) var(--m-space-4); margin: 0; }
+.m-qc-stat { display: grid; gap: 0; }
+.m-qc-stat dt { font-size: var(--m-text-2xs); text-transform: uppercase; letter-spacing: .04em; color: var(--m-faint); }
+.m-qc-stat dd { margin: 0; font-size: var(--m-text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* the meter: five zones poor → identical, a needle that glides to the score */
+.m-qc-meter { position: relative; padding-block-start: .55rem; }
+.m-qc-zones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.m-qc-zone { block-size: 1.35rem; display: grid; place-items: center; font-size: var(--m-text-2xs); color: var(--m-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline: 2px; }
+.m-qc-zone:first-child { border-start-start-radius: 99px; border-end-start-radius: 99px; }
+.m-qc-zone:last-child { border-start-end-radius: 99px; border-end-end-radius: 99px; }
+.m-qc-zone-poor { background: var(--m-danger-soft); }
+.m-qc-zone-visible { background: var(--m-warn-soft); }
+.m-qc-zone-good { background: var(--m-info-soft); }
+.m-qc-zone-excellent { background: var(--m-success-soft); }
+.m-qc-zone-identical { background: color-mix(in srgb, var(--m-success) 24%, var(--m-surface)); }
+.m-qc-needle { position: absolute; inset-block: 0; inset-inline: 0; pointer-events: none; transform: translateX(0%); will-change: transform; }
+.m-qc-needle::before { content: ""; position: absolute; inset-block: 0 -.2rem; inset-inline-start: -2px; inline-size: 4px; border-radius: 4px; background: var(--m-text); box-shadow: 0 0 0 2px var(--m-surface); }
+.m-qc-needle::after { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: -.4rem; border: .4rem solid transparent; border-block-end: 0; border-block-start-color: var(--m-text); }
+
+.m-qc-chart { display: grid; gap: var(--m-space-1); justify-items: start; color: var(--m-accent, var(--m-primary)); }
+.m-qc-progress { max-inline-size: 20rem; }
+.m-qc-suggestion { margin: 0; }

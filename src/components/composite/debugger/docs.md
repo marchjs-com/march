@@ -25,6 +25,17 @@ const session = createDebugSession({ persist: "my-ide.debug" });   // evaluate: 
   then). **Scope**: local, closure and module names with their values then. **Call stack**: a frame shows its own place
   and scope.
 - **Your look**: `sections` (which, in which order), `timeline`, `options`, `depth`, `labels` (every text), `icons`.
+- **Your sections**: `panels` adds sections of your own, `{ id, title, body, count? }`; their ids go in `sections`,
+  `layout` and `open` like the built-in ones. MediaInspector's `mediaPanel(video)` is one: a "Media" section with the
+  live stats of a video.
+
+```tsx
+import { Debugger } from "march/ui";
+import { mediaPanel } from "march/library";
+
+<Debugger panels={[mediaPanel(video), { id: "net", title: "Network", body: () => <NetLog />, count: () => $requests.length }]}
+  sections={["media", "net", "output"]} layout={[["media", "net"], "output"]} />
+```
 - The page cannot freeze itself and stay usable, so the code is not halted: what you see is the recording at that step.
   The session keeps `maxSteps` steps (default 20000).
 - In march-app-ui, `debuggerPlugin()` puts the panel, the editor's gutter and the commands together.
@@ -57,7 +68,8 @@ While it runs (Continue past the last stop) the output shows every line written;
 | `onStart` | Start / Restart (F5): the host builds with the debugger's calls and runs; no button without it. |
 | `onStop` | Stop (Shift+F5); default `session.end()`. |
 | `onReveal` | `(file, line)`: a frame, a breakpoint or an output line was pressed. |
-| `sections` | Which sections, in which order: `watch`, `scope`, `stack`, `breakpoints`, `output` (reactive). |
+| `sections` | Which sections, in which order: `watch`, `scope`, `stack`, `breakpoints`, `output` and the ids of `panels` (reactive; default all of them). |
+| `panels` | Sections of your own: `{ id, title, body, count? }` (`body` draws it, `count` a badge by the title); `mediaPanel(video)` makes a media one. |
 | `layout` | The rows: a section, or two side by side with a divider to drag: `[["watch", "scope"], ["breakpoints", "stack"], "output"]` (default). A section the layout leaves out gets a row of its own. |
 | `outputLines` | Lines of the output box (default 4): it does not grow, it scrolls with the newest line in view; its copy button copies every line. |
 | `open` | The sections open at first (default all). |
