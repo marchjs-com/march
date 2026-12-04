@@ -122,7 +122,7 @@ test("compiler: m:parts names become the components themselves; other expression
   // on a native element: a scope for everything inside it
   assert.match(c(`import { Avatar } from "./parts.js"\nconst a = <div m:parts={{ Avatar: { size: "sm" } }}><Avatar /></div>`), /_\$mp\(\(\) => \(new Map/);
   assert.throws(() => c(`const a = <Post m:parts={{ Nope: { size: "lg" } }} />`), /m:parts: "Nope" is not a component in scope/);
-  assert.throws(() => c(`import { Avatar } from "./parts.js"\nconst a = <Post m:parts={{ ...more, Avatar: {} }} />`), /m:parts: write \{ Name: \{ … \} \} entries/);
+  assert.throws(() => c(`import { Avatar } from "./parts.js"\nconst a = <Post m:parts={{ ...more, Avatar: {} }} />`), /M1023: m:parts: the object has a spread/);
   assert.throws(() => c(`const a = <Post m:parts={{ avatar: {} }} />`), /"avatar" is not a component name/);
   assert.throws(() => c(`const a = <Post m:parts />`), /m:parts needs a value/);
   // typecheck mode keeps it as a prop

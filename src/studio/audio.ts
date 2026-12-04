@@ -22,6 +22,7 @@
 //   REACT transport playing / seek → play | stop | reschedule
 //   FETCH audio (default load, cached per src)
 //   CLEANUP nodes, effects, sources
+import { merr } from "../core/err.ts";
 import { clamp } from "../core/util.ts";
 import { signal, effect, untrack, onCleanup, getOwner, type Accessor } from "../core/reactive.ts";
 import type { Project, Track, Bus, Clip, EffectRef, Fade, FadeCurve } from "./model.ts";
@@ -373,7 +374,7 @@ export function bufferLoader(ctx: BaseAudioContext): BufferLoader {
     let p = cache.get(src);
     if (!p) {
       p = (async () => {
-        if (typeof fetch !== "function") throw new Error("march/studio/audio: no fetch");
+        if (typeof fetch !== "function") throw merr("M3122", globalThis.__MARCH_DEV__ !== false && "there is no fetch() to load the audio. Fix: run in a browser, or pass your own loader ({ load })");
         const res = await fetch(src);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return ctx.decodeAudioData(await res.arrayBuffer());
@@ -493,7 +494,7 @@ export async function renderOffline(p: Project, o: RenderOptions = {}): Promise<
   const length = Math.max(1, Math.ceil((to - from) * rate));
   const G = globalThis as { OfflineAudioContext?: typeof OfflineAudioContext };
   const ctx = o.context ? o.context(ch, length, rate) : G.OfflineAudioContext ? new G.OfflineAudioContext(ch, length, rate) : null;
-  if (!ctx) throw new Error("march/studio/audio: OfflineAudioContext unsupported");
+  if (!ctx) throw merr("M3123", globalThis.__MARCH_DEV__ !== false && "this browser has no OfflineAudioContext to render the mix. Fix: render in a browser with Web Audio, or pass { context: (channels, length, rate) => … }");
   const g = graph(ctx, { effects: o.effects });
   g.sync(p);
   const list = await loadAll(playable(p, from, to, false), o.load ?? bufferLoader(ctx));

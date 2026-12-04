@@ -158,7 +158,7 @@ test("menu items, command: props and CommandButton show the same command and sta
   assert.equal(plain.hasAttribute("aria-busy"), false);
   $dirty.set(false);
   assert.equal(plain.disabled, true, "when → disabled");
-  assert.throws(() => render(() => h("button", { "command:nope": true }), document.createElement("div")), /no such command/);
+  assert.throws(() => render(() => h("button", { "command:nope": true }), document.createElement("div")), /M3031: no command "nope"/);
   off();
 });
 

@@ -14,6 +14,7 @@
 import { signal, computed, effect, untrack, getOwner, runWithOwner, onCleanup, DEV } from "../../core/reactive.ts";
 import { registerNamespace } from "../../dom/props.ts";
 import { defineManager, emit } from "../manager.ts";
+import { mwarn } from "../../core/err.ts";
 
 /** Built-in categories. Apps may add their own ids. */
 export type ConsentCategory = "necessary" | "preferences" | "analytics" | "marketing" | "thirdParty";
@@ -160,7 +161,7 @@ function create(cfg: ConsentConfig): Consent {
 
   const known = (cat: string): boolean => {
     if (ids.has(cat)) return true;
-    if (DEV.enabled) DEV.warn(`consent: unknown category "${cat}" (${[...ids].join(", ")}); treated as not granted.`);
+    if (DEV.enabled) DEV.warn(mwarn("M3038", `unknown consent category "${cat}" (treated as not granted). Fix: use one of ${[...ids].join(", ")}, or declare it in the categories`));
     return false;
   };
   // one computed per category: bindings re-run only when that category flips, not on every decision

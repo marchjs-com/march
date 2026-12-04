@@ -26,6 +26,7 @@
 //   TRANSLATE text (labels), FORMAT time (timecode)
 //   EMIT ready, proxyChange, guideModeChange, scaleChange
 //   CLEANUP renderer, timers
+import { merr } from "../../../core/err.ts";
 import "./video-viewer.css";
 import { signal, computed, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
@@ -143,7 +144,7 @@ const typing = (el: EventTarget | null): boolean => {
 /** `<VideoViewer studio={s} transport={tp} effects={vfxEffects()} aspect="9:16" />` */
 export function VideoViewer(props: VideoViewerProps): Element {
   const s = props.studio;
-  if (!s) throw new Error("March: <VideoViewer> needs a studio.");
+  if (!s) throw merr("M5011", globalThis.__MARCH_DEV__ !== false && "<VideoViewer> has no studio. Fix: pass the studio it shows: <VideoViewer studio={createStudio(project)} />");
   const L = (): VideoViewerLabels => props.labels ?? {};
   const own = !props.transport;
   const tp = props.transport ?? makeTransport({ duration: () => s.duration() });

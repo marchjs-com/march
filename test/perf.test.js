@@ -24,6 +24,8 @@ async function buildApp(files) {
   const r = await esbuild.build({
     absWorkingDir: dir, entryPoints: [join(dir, "main.tsx")], bundle: true, format: "esm", splitting: true, minify: true, write: true,
     outdir: join(outdir, "assets"), entryNames: "[name]-[hash]", chunkNames: "chunks/[name]-[hash]", metafile: true, logLevel: "silent", plugins: [march()],
+    // measured as `march build` ships it: production, development-only checks and texts left out (bench/size.js › PROD)
+    define: { "process.env.NODE_ENV": '"production"', "globalThis.__MARCH_DEV__": "false" },
   });
   return { dir, outdir, meta: r.metafile, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }

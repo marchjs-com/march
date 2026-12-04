@@ -14,6 +14,7 @@ import { on } from "../../core/util.ts";
 import { openLayer } from "../../dom/portal.ts";
 import { defineManager } from "../manager.ts";
 import { publisher } from "../publish.ts";
+import { merr } from "../../core/err.ts";
 
 /** What copy() takes: plain text, text + HTML, or a Blob (an image). */
 export type ClipContent = string | { text: string; html?: string } | Blob;
@@ -108,7 +109,7 @@ function create(cfg: ClipboardConfig): Clipboard {
     copy,
     async read() {
       const c = api();
-      if (!c?.readText) throw new Error("March clipboard: reading is not supported here.");
+      if (!c?.readText) throw merr("M3030", globalThis.__MARCH_DEV__ !== false && "reading the clipboard is not supported here. Fix: read pasted data with clipboard().onPaste(el, fn) instead");
       const text = await c.readText();
       pub("read", { length: text.length });
       return text;

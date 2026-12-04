@@ -4,6 +4,7 @@
 // the worker's URL comes from the "march-worker" policy (same origin, .js only): the CSP must list
 // `trusted-types march-worker`.
 import { signal, effect, onCleanup, type Signal } from "../../../core/reactive.ts";
+import { merr, mwarn } from "../../../core/err.ts";
 import type { CodeCompleteContext, CodeCompletion, CodeDoc, CodeSignature, CodeRange, CodeRename, CodeEdit, CodeFix } from "../source-editor/types.ts";
 import { locale } from "../../../core/i18n.ts";
 import { definePlugin, type AppPlugin, type AppFile } from "./kit.ts";
@@ -90,7 +91,7 @@ function scriptUrl(url: string): unknown {
     policy = tt ? tt.createPolicy("march-worker", {
       createScriptURL: (u: string) => {
         const x = new URL(u, globalThis.location.href);
-        if (x.origin !== globalThis.location.origin || !/\.js$/.test(x.pathname)) throw new Error(`march-app-ui: not a script of this site: ${u}`);
+        if (x.origin !== globalThis.location.origin || !/\.js$/.test(x.pathname)) throw merr("M5008", globalThis.__MARCH_DEV__ !== false && `the worker script is not a .js file of this site: ${u}. Fix: serve the TypeScript worker from the app's own origin (Trusted Types allow only same-origin scripts)`);
         return x.href;
       },
     }) : null;
@@ -130,7 +131,7 @@ export function typeScriptPlugin(o: TypeScriptPluginOptions): AppPlugin {
         })
         // the errors in the page's language (tr: TypeScript's own Turkish messages); followed when it changes
         .then(async (ok) => { if (ok) await call("locale", { locale: locale.peek() }).catch(() => undefined); return ok; })
-        .catch((err) => { console.error("march-app-ui: TypeScript did not start", err); return false; });
+        .catch((err) => { console.error(`[march] ${mwarn("M5012", "the TypeScript worker did not start (no suggestions or type errors). Fix: serve ts-worker.js, typescript.js and the lib files where the plugin's worker option points")}`, err); return false; });
       const texts = new Map<string, string>();
       // the file as the service reads it (the host's view, or itself)
       const lastInserts = new Map<string, Inserts>();

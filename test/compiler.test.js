@@ -132,7 +132,14 @@ test("auto imports: runtime names and components; declared names are not importe
 
 test("compile errors point at the source", () => {
   try { c("const a = 1\nconst e = <div><b></div>"); assert.fail("should throw"); }
-  catch (e) { assert.match(e.message, /expected <\/b>/); assert.match(e.message, /:2:/); assert.ok(e.frame.includes(">    2 |")); }
+  catch (e) {
+    assert.match(e.message, /expected <\/b>/); assert.match(e.message, /:2:/); assert.ok(e.frame.includes(">    2 |"));
+    // a stable code, what went wrong, the fix and the docs link
+    assert.equal(e.code, "M1020");
+    assert.match(e.message, /^March compile error in input:2:\d+: M1020: expected <\/b>, found <\/div> \(2:\d+\)\. Fix: close <b> with <\/b>.* → marchjs\.com\/e\/M1020$/);
+    assert.match(e.fix, /close <b> with <\/b>/);
+    assert.equal(e.line, 2);
+  }
 });
 
 test("templates: one effect per clone for its classes, attributes and text parts that cannot create nodes", () => {

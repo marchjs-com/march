@@ -154,7 +154,7 @@ export function compile(source, opts = {}) {
   } catch (e) {
     if (e instanceof SyntaxError || e.marchCompile) {
       const where = e.line ? `${opts.filename ?? "input"}:${e.line}:${e.column}` : opts.filename ?? "input";
-      e.message = `March compile error in ${where}: ${e.message}`;
+      e.message = `March compile error in ${where}: ${e.message}${e.code ? ` → marchjs.com/e/${e.code}` : ""}`;
       e.marchCompile = true;
       e.frame = e.index != null ? codeFrame(source, e.index) : "";
     }
@@ -172,7 +172,8 @@ export function codeFrame(src, i) {
   }).join("\n");
 }
 
-function fail(src, i, msg) { const e = syntax(src, i, msg); e.marchCompile = true; return e; }
+/** A compile error with its stable code (errors/compiler.js): what went wrong and the exact fix. */
+function fail(src, i, code, what, fix) { const e = syntax(src, i, code, what, fix); e.marchCompile = true; return e; }
 
 /** Names declared as `$` signals in this file: `let/const/var $x`, imports of `$x`, `export let $x`. */
 function collectSignals(src) {
@@ -266,7 +267,7 @@ class Transformer {
     const mp = this.opts.props ?? "march/props";
     // m:parts names components: each must be in scope (declared here or auto-imported)
     for (const [name, at] of this.partNames ?? []) {
-      if (!this.declared.has(name) && !Object.prototype.hasOwnProperty.call(auto, name)) throw fail(this.src, at, `m:parts: "${name}" is not a component in scope (import it, or pass a Map of components)`);
+      if (!this.declared.has(name) && !Object.prototype.hasOwnProperty.call(auto, name)) throw fail(this.src, at, "M1025", `m:parts: "${name}" is not a component in scope`, `import ${name} in this file (m:parts names components, not strings), or pass a Map of components`);
     }
     if (this.mParts) lines.push(`import { withParts as ${PARTS_HELPER} } from ${JSON.stringify(mp)};`);
     if (this.mHelper) lines.push(`import { mProps as ${M_HELPER} } from ${JSON.stringify(mp)};`);
@@ -357,7 +358,7 @@ class Transformer {
         this.pos++; prev = { t: "punct", v: c }; continue;
       }
       if (c === ")" || c === "]" || c === "}") {
-        if (!stack.length) { if (stopOnClose) break; throw fail(src, i, `unexpected "${c}"`); }
+        if (!stack.length) { if (stopOnClose) break; throw fail(src, i, "M1006", `unexpected "${c}" (nothing is open here)`, `remove the extra "${c}", or add its opening ${c === ")" ? "(" : c === "]" ? "[" : "{"} where it belongs`); }
         const top = stack.pop();
         if (top.frame) this.asyncFrames--;
         if (c === ")" && forAwait === stack.length) { forAwait = null; if (/^\s*\{/.test(src.slice(i + 1, i + 40))) ownerBrace = stack.length; }
@@ -378,7 +379,7 @@ class Transformer {
       out.push(op); this.pos = i + op.length; prev = { t: "punct", v: op };
       if (op === "=>" && asyncPending !== null && stack.length === asyncPending && !/^\s*\{/.test(src.slice(this.pos, this.pos + 40))) asyncPending = null;
     }
-    if (!stopOnClose && stack.length) throw fail(src, this.pos, `unclosed "${stack[stack.length - 1].ch}"`);
+    if (!stopOnClose && stack.length) { const ch = stack[stack.length - 1].ch; throw fail(src, this.pos, "M1007", `unclosed "${ch}" at the end of the file`, `close it with ${ch === "(" ? ")" : ch === "[" ? "]" : "}"}`); }
     return out.join("");
   }
 
@@ -417,7 +418,7 @@ class Transformer {
     const parts = [];
     for (;;) {
       const m = /^(\s+)(\$[A-Za-z_][\w$]*)\s*/.exec(src.slice(this.pos, this.pos + 120)) ?? /^(\s*)(\$[A-Za-z_][\w$]*)\s*/.exec(src.slice(this.pos, this.pos + 120));
-      if (!m || !this.signals.has(m[2])) throw fail(src, this.pos, "declare $signals in their own let/const statement (do not mix with normal variables)");
+      if (!m || !this.signals.has(m[2])) throw fail(src, this.pos, "M1008", "a $signal declaration mixes signals and normal variables", "declare the $signals in their own let/const statement and the normal variables in another");
       const name = m[2];
       this.pos += m[0].length;
       let init = "undefined", reactive = false, type = "";
@@ -556,19 +557,19 @@ class Transformer {
         strings.push(cur); cur = "";
         this.pos = j + 2;
         const inner = this.parse(src.length, true);
-        if (src[this.pos] !== "}") throw fail(src, j, "unterminated ${ in template");
+        if (src[this.pos] !== "}") throw fail(src, j, "M1005", "unterminated ${ in a template literal", "close the ${ … } with }");
         res += "${" + inner + "}";
         j = this.pos + 1;
         continue;
       }
       res += src[j]; cur += src[j]; j++;
     }
-    if (j >= src.length) throw fail(src, start, "unterminated template literal");
+    if (j >= src.length) throw fail(src, start, "M1004", "unterminated template literal", "close it with a backtick");
     strings.push(cur);
     this.pos = j + 1;
     res += "`";
     if (lastTok === "css") {
-      if (strings.length > 1) throw fail(src, start, "css`` cannot contain ${…}; use classes and design tokens");
+      if (strings.length > 1) throw fail(src, start, "M1009", "css`` cannot contain ${…} (it is extracted to a static stylesheet at build time)", "use a class per variant, a design token (var(--m-…)), or a style/sx prop for the dynamic part");
       this.css.push(strings[0].trim());
       out.pop(); // drop the `css` tag: the stylesheet is extracted at build time
       return '""';
@@ -674,7 +675,7 @@ class Transformer {
     else if (c === "`") i = this.skipTemplate(i);
     else if (c === "<") { const save = this.pos; this.pos = i; this.jsx(true); i = this.pos; this.pos = save; }
     else if (isIdStart(c) || /[0-9]/.test(c)) { while (isIdPart(src[i] ?? "") || (/[0-9.]/.test(src[i] ?? ""))) i++; }
-    else throw fail(src, i, "cannot read the operand of await");
+    else throw fail(src, i, "M1010", "await has no operand the compiler can read", "write the awaited expression right after await (await load()), in parentheses if it is complex");
     for (;;) {
       const save = i;
       ws();
@@ -721,7 +722,7 @@ class Transformer {
       return dry ? "" : `[${kids.map((k) => k.code).join(", ")}]`;
     }
     const nm = /^[A-Za-z_$][\w$.:-]*/.exec(src.slice(this.pos, this.pos + 200));
-    if (!nm) throw fail(src, start, "invalid JSX tag");
+    if (!nm) throw fail(src, start, "M1011", "invalid JSX tag (< is not followed by a tag name)", "write a tag name right after < (<div>, <Card>), or write a literal < in text as {\"<\"} or &lt;");
     const tag = nm[0];
     this.pos += tag.length;
     const isComp = /^[A-Z_$]/.test(tag) || tag.includes(".");
@@ -734,7 +735,7 @@ class Transformer {
         if (ch === "<") depth++;
         else if (ch === ">" && src[i - 1] !== "=") { depth--; if (depth === 0) break; }
       }
-      if (depth !== 0) throw fail(src, this.pos, `unterminated type arguments for <${tag}>`);
+      if (depth !== 0) throw fail(src, this.pos, "M1012", `unterminated type arguments for <${tag}>`, `close every < of the type arguments with > (<${tag}<User> …>)`);
       this.pos = i + 1;
     }
     const attrs = [];
@@ -745,7 +746,7 @@ class Transformer {
       if (c === ">") { this.pos++; break; }
       if (c === "{") attrs.push(this.braceAttr());
       else if (c && isIdStart(c)) attrs.push(this.attr());
-      else throw fail(src, this.pos, `unexpected "${c ?? "end of file"}" in <${tag}>`);
+      else throw fail(src, this.pos, "M1013", `unexpected "${c ?? "end of file"}" in <${tag}>`, c ? `an attribute starts with a letter (name="…", name={…}) or is {...spread}; end the tag with > or />` : `end the tag with > or />`);
     }
     const kids = this.jsxChildren(tag);
     return dry ? "" : this.element(tag, isComp, attrs, kids, start);
@@ -775,7 +776,7 @@ class Transformer {
       return { spread: code.trim() };
     }
     const m = /^(\$?)([A-Za-z_][\w$]*)$/.exec(raw);
-    if (!m) throw fail(src, open, "attribute shorthand must be {name} or {...spread}");
+    if (!m) throw fail(src, open, "M1014", "an attribute written in braces is neither {name} nor {...spread}", "write name={expression}, the shorthand {name} for name={name}, or {...props}");
     this.pos = end + 1;
     const name = m[2];
     if (m[1]) return { name, code: `${raw}()`, dynamic: true };
@@ -807,14 +808,14 @@ class Transformer {
     if (c === "{") {
       this.pos++;
       const end = this.walk(this.pos, () => false);
-      if (src[end] !== "}") throw fail(src, this.pos, `unterminated {…} for ${name}`);
+      if (src[end] !== "}") throw fail(src, this.pos, "M1015", `unterminated {…} for ${name}`, `close the value of ${name} with }`);
       const raw = src.slice(this.pos, end);
       const save = this.pos;
       if (TEXT_ATTRS.has(name)) this.valueTexts(raw.trim());
       let code;
       if (name.startsWith("bind:")) {
         const b = /^\s*(\$[A-Za-z_][\w$]*)\s*$/.exec(raw);
-        if (!b) throw fail(src, save, `${name} needs a $variable, e.g. ${name}={$value}`);
+        if (!b) throw fail(src, save, "M1016", `${name} needs a $variable`, `bind a $ signal: let $value = ""; then ${name}={$value}`);
         code = b[1];
       } else if (name === "sx") {
         code = this.sxLiteral(raw, save);
@@ -829,7 +830,7 @@ class Transformer {
       return { name, code: code.trim(), raw, dynamic: !NO_WRAP.test(name) && !isStaticCode(code.trim()) };
     }
     if (c === "<") { const code = this.jsx(); return { name, code, dynamic: false }; }
-    throw fail(src, this.pos, `invalid value for ${name}`);
+    throw fail(src, this.pos, "M1017", `invalid value for ${name}`, `quote a text value (${name}="…") or put an expression in braces (${name}={…})`);
   }
 
   sxLiteral(raw, at) {
@@ -838,7 +839,13 @@ class Transformer {
       const obj = JSON.parse(json);
       return JSON.stringify(resolveSx(obj));
     } catch (e) {
-      if (/sx /.test(e.message)) throw fail(this.src, at, e.message.replace(/^March: /, ""));
+      if (/sx /.test(e.message)) {
+        // the runtime's sx error, with its own code when it has one (M2xxx; else the compiler's M1018)
+        const [, what, fix] = /^(?:March(?: M\d{4})?: )?(.*?)\.?(?: Fix: (.*?))?(?: → \S+)?$/s.exec(e.message);
+        const err = fail(this.src, at, "M1018", what, fix ?? "use a key and a value from the sx table (marchjs.com/api/sx), or a class");
+        if (e.code) { err.code = e.code; err.message = err.message.replace(/^M1018/, e.code); }
+        throw err;
+      }
       this.pos = at;
       return `${this.helper("sx")}(${this.containerExpr(this.walk(at, () => false))})`;
     }
@@ -905,12 +912,12 @@ class Transformer {
     };
     const flush = () => { const s = jsxText(text); if (s) { kids.push({ code: JSON.stringify(s), dynamic: false, text: true }); said += s; words += s; } text = ""; };
     for (;;) {
-      if (this.pos >= src.length) throw fail(src, this.pos, `missing closing tag </${tag}>`);
+      if (this.pos >= src.length) throw fail(src, this.pos, "M1019", `missing closing tag </${tag}> (the file ends inside <${tag}>)`, tag ? `close it with </${tag}>, or write it self-closing (<${tag} />) when it has no children` : "close the fragment with </>");
       const c = src[this.pos];
       if (c === "<" && src[this.pos + 1] === "/") {
         flush(); say();
         const m = /^<\/\s*([A-Za-z_$][\w$.:-]*)?\s*>/.exec(src.slice(this.pos, this.pos + 200));
-        if (!m || (m[1] ?? "") !== tag) throw fail(src, this.pos, `expected </${tag}>`);
+        if (!m || (m[1] ?? "") !== tag) throw fail(src, this.pos, "M1020", `expected </${tag}>, found ${m ? `</${m[1] ?? ""}>` : "a malformed closing tag"}`, `close <${tag}> with </${tag}> (close the inner elements first)`);
         this.pos += m[0].length;
         return kids;
       }
@@ -973,7 +980,7 @@ class Transformer {
       let value;
       if (a.name.startsWith("use:")) {
         const fn = a.name.slice(4);
-        if (!/^[A-Za-z_$][\w$.]*$/.test(fn)) throw fail(this.src, this.pos, `invalid action name in ${a.name}`);
+        if (!/^[A-Za-z_$][\w$.]*$/.test(fn)) throw fail(this.src, this.pos, "M1021", `invalid action name in ${a.name}`, "name a function in scope after use: (use:tooltip, use:actions.drag), not a dashed or quoted name");
         this.used.add(fn.split(".")[0]);
         value = `[${fn}, ${a.code === "true" && !a.raw ? "undefined" : a.code}]`;
       // a plain thunk: _prop treats any function as live (no reactive() tag to set on every clone)
@@ -1115,7 +1122,7 @@ class Transformer {
     let elseKids = null;
     if (isComp && tag === "If") {
       const i = kids.findIndex((k) => this.elseCodes?.has(k.code));
-      if (kids.some((k, j) => j > i && i >= 0 && this.elseCodes.has(k.code))) throw fail(this.src, this.pos, "an <If> takes one <Else>");
+      if (kids.some((k, j) => j > i && i >= 0 && this.elseCodes.has(k.code))) throw fail(this.src, this.pos, "M1028", "an <If> takes one <Else>", "keep one <Else>; for more branches use <Switch> with a <Match> per case");
       if (i >= 0) { elseKids = this.elseCodes.get(kids[i].code); kids = kids.filter((_, j) => j !== i); }
     }
     // m: common props: a constant on a native element is a plain attribute; the rest is applied by mProps() to the
@@ -1132,13 +1139,13 @@ class Transformer {
         if (!a.name?.startsWith("m:")) return [a];
         const name = a.name.slice(2);
         if (name === "parts") {
-          if (a.literal !== undefined || (a.code === "true" && !a.raw)) throw fail(this.src, this.pos, "m:parts needs a value: m:parts={{ Avatar: { size: \"lg\" } }}");
+          if (a.literal !== undefined || (a.code === "true" && !a.raw)) throw fail(this.src, this.pos, "M1022", "m:parts needs a value", "pass the props by component: m:parts={{ Avatar: { size: \"lg\" } }}");
           const entries = a.code.trim().startsWith("{") ? objectEntries(a.code) : undefined;
-          if (entries === null) throw fail(this.src, this.pos, "m:parts: write { Name: { … } } entries (no spread, no shorthand), or pass a Map of components");
+          if (entries === null) throw fail(this.src, this.pos, "M1023", "m:parts: the object has a spread, a shorthand or a computed key", "write each entry as Name: { … } (m:parts={{ Avatar: { size: \"lg\" } }}), or pass a Map of components");
           let code = a.code;
           if (entries) {
             for (const [k] of entries) {
-              if (!/^[A-Z][\w$]*$/.test(k)) throw fail(this.src, this.pos, `m:parts: "${k}" is not a component name`);
+              if (!/^[A-Z][\w$]*$/.test(k)) throw fail(this.src, this.pos, "M1024", `m:parts: "${k}" is not a component name`, "key each entry by the component's name, capitalised as imported (Avatar, not avatar)");
               this.used.add(k);
               (this.partNames ??= []).push([k, this.pos]);
             }
@@ -1149,10 +1156,10 @@ class Transformer {
         }
         // m:extend={false | ["name"]}: this instance takes no extension / only the named ones (read by the pipeline)
         if (name === "extend") {
-          if (!isComp) throw fail(this.src, this.pos, "m:extend is for components (extensions apply to components)");
+          if (!isComp) throw fail(this.src, this.pos, "M1026", "m:extend is for components, not native elements", "remove m:extend from the element, or put it on the component that draws it");
           return [a];
         }
-        if (!/^[a-z][a-z0-9-]*$/.test(name)) throw fail(this.src, this.pos, `invalid common prop ${a.name}`);
+        if (!/^[a-z][a-z0-9-]*$/.test(name)) throw fail(this.src, this.pos, "M1027", `invalid common prop ${a.name}`, "write m: props in lower-case kebab-case (m:tip, m:theme, m:hide-below), as listed in the m: props table");
         // a text constant on a native element: the attribute itself (m:theme still needs its stylesheet: runtime)
         if (!isComp && M_TEXT[name] && name !== "theme" && !a.dynamic && typeof a.literal === "string" && a.literal) return [{ name: M_TEXT[name], code: JSON.stringify(a.literal), dynamic: false, literal: a.literal }];
         const v = !isComp && M_ATTRS[name] ? mConst(a) : undefined;
@@ -1173,7 +1180,7 @@ class Transformer {
       if (a.name.startsWith("use:")) {
         // use:action={arg} → [action, arg]; the action is a function in scope (or auto-imported, e.g. from march/motion)
         const fn = a.name.slice(4);
-        if (!/^[A-Za-z_$][\w$.]*$/.test(fn)) throw fail(this.src, this.pos, `invalid action name in ${a.name}`);
+        if (!/^[A-Za-z_$][\w$.]*$/.test(fn)) throw fail(this.src, this.pos, "M1021", `invalid action name in ${a.name}`, "name a function in scope after use: (use:tooltip, use:actions.drag), not a dashed or quoted name");
         this.used.add(fn.split(".")[0]);
         props.push(`${key}: [${fn}, ${a.code === "true" && !a.raw ? "undefined" : a.code}]`);
         continue;

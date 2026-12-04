@@ -1,6 +1,7 @@
 // `sx` — design-token shorthands compiled to static utility classes (no inline styles, CSP safe).
 // `sx={{ p: 2, gap: 1, cols: 3 }}` → class "m-p-2 m-gap-1 m-cols-3". The compiler resolves literal objects at build time;
 // at runtime `sx(obj)` does the same for dynamic cases. Every class exists in css/march.css.
+import { merr } from "./err.ts";
 /** The sx scales: each key's number range (`[0, 8]`) or its words; tools read it to offer the values (a playground's sx group). @tr sx ölçekleri: her anahtarın sayı aralığı (`[0, 8]`) ya da sözcükleri; araçlar değerleri sunmak için okur (bir playground'un sx grubu). */
 export const SX = {
   p: [0, 8], px: [0, 8], py: [0, 8], pt: [0, 8], pb: [0, 8],
@@ -23,13 +24,13 @@ export function sx(obj: Sx | Record<string, unknown> | null | undefined): string
   const out: string[] = [];
   for (const [k, raw] of Object.entries(obj ?? {})) {
     const spec: readonly (string | number)[] | undefined = (SX as Record<string, readonly (string | number)[]>)[k];
-    if (!spec) throw new Error(`March: unknown sx key "${k}". Known: ${Object.keys(SX).join(", ")}`);
+    if (!spec) throw merr("M2014", globalThis.__MARCH_DEV__ !== false && `unknown sx key "${k}". Fix: use one of ${Object.keys(SX).join(", ")}`);
     const vals: unknown[] = Array.isArray(raw) ? raw : [raw];
     for (const v of vals) {
       if (v === false || v == null) continue;
       const lo = spec[0], hi = spec[1];
       const ok = typeof lo === "number" ? Number.isInteger(v) && (v as number) >= lo && (v as number) <= (hi as number) : spec.includes((v === true ? lo : v) as string);
-      if (!ok) throw new Error(`March: sx ${k}=${JSON.stringify(v)} is out of range (${typeof lo === "number" ? `${lo}–${hi}` : spec.join(", ")}).`);
+      if (!ok) throw merr("M2015", globalThis.__MARCH_DEV__ !== false && `sx ${k}=${JSON.stringify(v)} is out of range. Fix: use ${typeof lo === "number" ? `${lo}–${hi}` : spec.join(", ")}`);
       out.push(`m-${k}-${String(v === true ? lo : v)}`);
     }
   }

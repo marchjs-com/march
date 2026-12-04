@@ -3,6 +3,7 @@
 // others through events. Everything a plugin adds goes away with it.
 import { signal, untrack, type Signal } from "../../../core/reactive.ts";
 import { command, type CommandSpec } from "../../../managers/command/index.ts";
+import { merr, mwarn } from "../../../core/err.ts";
 import type { DockPanel } from "../dock-layout/index.ts";
 
 /** A file shown in a panel: its path and text (reactive), and how to change it. */
@@ -71,8 +72,8 @@ export interface AppPlugin {
 }
 /** Checks and returns a plugin definition (`definePlugin({ id, activate(ctx) { … } })`). */
 export function definePlugin(p: AppPlugin): AppPlugin {
-  if (!/^[a-z0-9][\w.-]*$/i.test(p.id)) throw new Error(`march-app-ui: plugin id "${p.id}" must be letters, digits, dots, dashes.`);
-  if (typeof p.activate !== "function") throw new Error(`march-app-ui: plugin "${p.id}" needs activate(ctx).`);
+  if (!/^[a-z0-9][\w.-]*$/i.test(p.id)) throw merr("M5002", globalThis.__MARCH_DEV__ !== false && `plugin id "${p.id}" is not letters, digits, dots and dashes. Fix: name it like "my-plugin" or "acme.git"`);
+  if (typeof p.activate !== "function") throw merr("M5003", globalThis.__MARCH_DEV__ !== false && `plugin "${p.id}" has no activate(ctx). Fix: add activate(ctx) { … } (it may return a cleanup function)`);
   return Object.freeze({ ...p });
 }
 
@@ -122,7 +123,7 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
       panel: (x) => own(listAdd(panels, x)),
       command: (spec) => { const c = command(spec); return own(() => c.dispose()); },
       provide: (name, svc) => {
-        if (services.has(name)) console.warn(`march-app-ui: service "${name}" is provided again by "${p.id}"`);
+        if (services.has(name)) console.warn(`[march] ${mwarn("M5004", `service "${name}" is provided again by "${p.id}". Fix: give one of them another name; the newer one wins`)}`);
         services.set(name, svc);
         return own(() => { if (services.get(name) === svc) services.delete(name); });
       },
@@ -140,7 +141,7 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
       if (typeof back === "function") offs.push(back);
     } catch (e) {
       for (const off of offs.reverse()) off();
-      console.error(`march-app-ui: plugin "${p.id}" failed to start`, e);
+      console.error(`[march] ${mwarn("M5005", `plugin "${p.id}" failed to start (its activate() threw; what it added was removed). Fix: see the error below; fix activate() of that plugin`)}`, e);
       return false;
     }
     active.set(p.id, () => { for (const off of offs.reverse()) { try { off(); } catch (e) { console.error(e); } } });
@@ -183,6 +184,6 @@ export function createAppKit(plugins: readonly AppPlugin[] = []): AppKit {
     dispose: () => { for (const id of [...active.keys()].reverse()) remove(id); waiting.clear(); },
   };
   for (const p of plugins) add(p);
-  for (const p of waiting.values()) console.warn(`march-app-ui: plugin "${p.id}" waits for ${(p.requires ?? []).filter((r) => !active.has(r)).join(", ")}`);
+  for (const p of waiting.values()) console.warn(`[march] ${mwarn("M5006", `plugin "${p.id}" waits for ${(p.requires ?? []).filter((r) => !active.has(r)).join(", ")}. Fix: add the plugins it requires to the AppUI's plugins`)}`);
   return kit;
 }

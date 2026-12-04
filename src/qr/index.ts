@@ -4,6 +4,7 @@
 // The mode is picked from the text (numeric, alphanumeric, else UTF-8 bytes), the smallest version (1–40) that holds it
 // at the asked error correction level, Reed–Solomon blocks interleaved, and the mask with the lowest penalty (rules
 // N1–N4) unless one is given. Pure data: drawing (SVG, canvas, a PNG) is up to the caller; QrCode (march/data) draws it.
+import { merr } from "../core/err.ts";
 
 /** Error correction level: L ≈ 7 %, M ≈ 15 %, Q ≈ 25 %, H ≈ 30 % of the code can be damaged (or covered). */
 export type QrEcc = "L" | "M" | "Q" | "H";
@@ -60,7 +61,7 @@ const rawCodewords = (v: number): number => {
   if (v > 1) { const a = (v / 7 | 0) + 2; n -= (25 * a - 10) * a - 55; if (v > 6) n -= 36; }
   return n >> 3;
 };
-const lvl = (ecc: QrEcc): number => { const e = LEVELS.indexOf(ecc); if (e < 0 || ecc.length !== 1) throw new RangeError(`march/qr: unknown ecc "${ecc}"`); return e; };
+const lvl = (ecc: QrEcc): number => { const e = LEVELS.indexOf(ecc); if (e < 0 || ecc.length !== 1) throw merr("M3115", globalThis.__MARCH_DEV__ !== false && `unknown error correction level "${ecc}". Fix: use "L", "M", "Q" or "H"`, RangeError); return e; };
 
 /** Data codewords of a version at a level (what is left for the text after error correction). */
 export function qrDataCodewords(version: number, ecc: QrEcc = "M"): number {
@@ -159,7 +160,7 @@ export function qr(text: string, opts: QrOptions = {}): QrMatrix {
   const maxV = Math.min(40, opts.maxVersion ?? 40);
   let v = Math.max(1, opts.minVersion ?? 1), ccb = 0, cap = 0;
   for (; ; v++) {
-    if (v > maxV) throw new RangeError(`march/qr: the text (${count} ${m === 2 ? "bytes" : "characters"}) does not fit in version ${maxV}-${ecc}`);
+    if (v > maxV) throw merr("M3116", globalThis.__MARCH_DEV__ !== false && `the text (${count} ${m === 2 ? "bytes" : "characters"}) does not fit in version ${maxV}-${ecc}. Fix: shorten the text, lower the error correction level, or allow a larger version`, RangeError);
     ccb = CCB[m]![v < 10 ? 0 : v < 27 ? 1 : 2]!;
     cap = qrDataCodewords(v, ecc) * 8;
     if (count < 2 ** ccb && 4 + ccb + need <= cap) break;
@@ -242,7 +243,7 @@ export function qr(text: string, opts: QrOptions = {}): QrMatrix {
       if (p < low) { low = p; mask = k; }
       apply(k);
     }
-  } else if (!(mask >= 0 && mask < 8)) throw new RangeError(`march/qr: mask ${mask} is not 0–7`);
+  } else if (!(mask >= 0 && mask < 8)) throw merr("M3117", globalThis.__MARCH_DEV__ !== false && `mask ${mask} is not 0–7. Fix: pass a mask from 0 to 7, or leave it out (the best one is chosen)`, RangeError);
   apply(mask); format(mask);
   return { size, modules: mod, version: v, ecc, mask: mask | 0, mode: (["numeric", "alphanumeric", "byte"] as const)[m] };
 }

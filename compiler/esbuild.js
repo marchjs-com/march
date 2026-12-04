@@ -211,7 +211,10 @@ export function march(opts = {}) {
           return { contents, loader: a.path.endsWith(".tsx") ? "ts" : "js", resolveDir: dirname(a.path), warnings: r.warnings.map((text) => ({ text })) };
         } catch (e) {
           if (!e.marchCompile) throw e;
-          return { errors: [{ text: e.message.replace(/^March compile error in [^:]+(:\d+:\d+)?: /, ""), location: { file: a.path, line: e.line ?? 1, column: Math.max(0, (e.column ?? 1) - 1), lineText: source.split("\n")[(e.line ?? 1) - 1] ?? "" }, detail: e.frame }] };
+          // `march build` prints the code first, then the fix and the docs link as a note
+          const text = e.code ? `${e.code}: ${e.what ?? e.message}` : e.message.replace(/^March compile error in .+?(:\d+:\d+)?: /, "");
+          const notes = e.code ? [{ text: `Fix: ${e.fix ?? "see the docs"} → marchjs.com/e/${e.code}` }] : [];
+          return { errors: [{ text, notes, location: { file: a.path, line: e.line ?? 1, column: Math.max(0, (e.column ?? 1) - 1), lineText: source.split("\n")[(e.line ?? 1) - 1] ?? "" }, detail: e.frame }] };
         }
       });
       // generated route tables (plain .js) get the same loader tags

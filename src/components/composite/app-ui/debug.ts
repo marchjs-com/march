@@ -6,6 +6,7 @@
 // in, the session starts for them) and runs what comes back; `run` tells it to build again.
 import { signal, effect, untrack } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
+import { merr } from "../../../core/err.ts";
 import { t, messages } from "../../../core/i18n.ts";
 import { hotkeys } from "../../../managers/hotkey/index.ts";
 import { bug } from "../../../icons/glyphs/bug.ts";
@@ -67,7 +68,7 @@ export function debuggerPlugin(o: DebuggerPluginOptions = {}): AppPlugin {
         stop() { if (!active.peek()) return; active.set(false); session.end(); ctx.emit("debug:stop"); o.run?.(); },
         async prepare(files) {
           const ts = ctx.service<TypeScriptService>("typescript");
-          if (!ts) throw new Error("march-app-ui: the debugger needs the TypeScript plugin (typeScriptPlugin) to instrument the code");
+          if (!ts) throw merr("M5007", globalThis.__MARCH_DEV__ !== false && "the debugger has no TypeScript plugin to instrument the code. Fix: add typeScriptPlugin() to the AppUI's plugins, before debuggerPlugin()");
           const scripts = Object.fromEntries(Object.entries(files).filter(([p]) => SCRIPT.test(p) && !/\.d\.m?ts$/i.test(p)));
           const r = await ts.instrument(scripts);
           session.begin(r.metas);

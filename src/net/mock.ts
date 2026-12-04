@@ -12,6 +12,7 @@
 import { signal } from "../core/reactive.ts";
 import { Net, sleep, type Ctx, type NetResponse, type Transport } from "./core.ts";
 import { setSocketFactory, type SocketLike } from "./ws.ts";
+import { merr } from "../core/err.ts";
 
 // ---------------------------------------------------------------- seeded data
 /** Deterministic random numbers (mulberry32). */
@@ -320,7 +321,7 @@ export function mockSocketServer(delay: () => number = () => 20): MockSocketServ
   return {
     factory: (url) => {
       const s = servers.get(pathOf(url));
-      if (!s) throw new Error(`Mock: no WebSocket at ${pathOf(url)}`);
+      if (!s) throw merr("M3021", globalThis.__MARCH_DEV__ !== false && `no mock WebSocket at ${pathOf(url)}. Fix: declare it with net.mock(…).ws("${pathOf(url)}", …) before connecting`);
       return new MockSocket(s, pathOf(url), delay());
     },
     ws: (path, onConnect, onMessage) => { servers.set(path, { onConnect, onMessage, clients: servers.get(path)?.clients ?? new Set() }); },

@@ -2,6 +2,7 @@
 // transition:, sx, style, DOM properties, attributes, the managers' namespaces). h() and _prop() apply props through
 // setProp; a compiled template wires its plain classes, events and attributes with the smaller helpers of dom/tpl.ts and
 // dom/events.ts, so a page whose templates need nothing else does not load this module.
+import { merr, noSig } from "../core/err.ts";
 import { effect, untrack, batch, onCleanup, type Signal } from "../core/reactive.ts";
 import { LEAVE, detaching, type MarchEl } from "./insert.ts";
 import { _on } from "./events.ts";
@@ -18,7 +19,7 @@ const NS = new Map<string, NamespaceFn>();
 export const registerNamespace = (ns: string, fn: NamespaceFn): void => { NS.set(ns, fn); };
 
 export function setProp(el: MarchEl, tag: string, key: string, value: unknown): void {
-  if (FORBIDDEN_PROPS.has(key)) throw new Error(`March: "${key}" is not supported (security).`);
+  if (FORBIDDEN_PROPS.has(key)) throw merr("M2002", globalThis.__MARCH_DEV__ !== false && `"${key}" is not supported (security). Fix: render children or text instead of HTML`);
   if (key === "ref") {
     if (typeof value === "function") { const s = value as Partial<Signal<Element>> & ((el: Element) => void); if (s.signal && s.set) s.set(el); else s(el); }
     return;
@@ -30,7 +31,7 @@ export function setProp(el: MarchEl, tag: string, key: string, value: unknown): 
   if (key.startsWith("class:")) { const name = key.slice(6); return bindValue(value, (v) => { el.classList.toggle(name, !!v); }); }
   if (key.startsWith("use:")) {
     const [fn, arg] = Array.isArray(value) ? (value as [unknown, unknown]) : [value, undefined];
-    if (typeof fn !== "function") throw new TypeError(`March: ${key} needs an action function.`);
+    if (typeof fn !== "function") throw merr("M2010", globalThis.__MARCH_DEV__ !== false && `${key} needs an action function. Fix: pass (el, arg) => cleanup, or [action, arg]`, TypeError);
     const r = untrack(() => (fn as Action)(el, arg));
     if (typeof r === "function") onCleanup(r as () => void);
     else if (r && typeof (r as { destroy?: unknown }).destroy === "function") onCleanup(() => (r as { destroy: () => void }).destroy());
@@ -40,9 +41,9 @@ export function setProp(el: MarchEl, tag: string, key: string, value: unknown): 
   const ns = NS.get(key.slice(0, key.indexOf(":")));
   if (ns) return ns(el, key.slice(key.indexOf(":") + 1), value);
   // sx: the compiler turns it into classes (a literal at build time, anything else through sxValue()); h() by hand: sx(obj)
-  if (key === "sx") return bindValue(value, (v) => { if (v != null && typeof v !== "string") throw new TypeError("March: sx needs the compiler or sx({...})"); const user = el.__mClass === undefined ? el.getAttribute("class") ?? "" : el.__mUser ?? ""; el.__mClass = v ?? ""; setClass(el, user); });
+  if (key === "sx") return bindValue(value, (v) => { if (v != null && typeof v !== "string") throw merr("M2011", globalThis.__MARCH_DEV__ !== false && "sx needs the compiler. Fix: build with March, or pass sx({…})", TypeError); const user = el.__mClass === undefined ? el.getAttribute("class") ?? "" : el.__mUser ?? ""; el.__mClass = v ?? ""; setClass(el, user); });
   if (key === "style") {
-    if (typeof value === "string") throw new Error("March: string styles are not supported (CSP); use classes, sx or an object.");
+    if (typeof value === "string") throw merr("M2003", globalThis.__MARCH_DEV__ !== false && "string styles are not supported (CSP). Fix: use classes, sx or a style object");
     return bindValue(value, (v) => {
       const obj = (v ?? {}) as Record<string, unknown>;
       for (const k in obj) el.style?.setProperty(k.startsWith("--") ? k : k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`), obj[k] == null ? "" : String(obj[k]));
@@ -60,8 +61,8 @@ function listen(el: Element, key: string, handler: unknown): void {
   const [name = "", ...mods] = key.slice(3).split("|");
   // the modifiers as flags, read once (not on every event)
   const f: Record<string, boolean> = {};
-  for (const m of mods) { if (!MODS.has(m)) throw new Error(`March: unknown event modifier "${m}".`); f[m] = true; }
-  if (typeof handler !== "function") throw new TypeError(`March: ${key} handler must be a function.`);
+  for (const m of mods) { if (!MODS.has(m)) throw merr("M2008", globalThis.__MARCH_DEV__ !== false && `unknown event modifier "${m}". Fix: use ${[...MODS].join(", ")}`); f[m] = true; }
+  if (typeof handler !== "function") throw merr("M2009", globalThis.__MARCH_DEV__ !== false && `${key} handler must be a function. Fix: pass a function: ${key}={() => …}`, TypeError);
   const fn = (e: Event): void => {
     if ((f["self"] && e.target !== el) || (f["trusted"] && !e.isTrusted)) return;
     if (f["prevent"]) e.preventDefault();
@@ -76,7 +77,7 @@ function listen(el: Element, key: string, handler: unknown): void {
 type FormEl = Element & { type?: string; value: string; checked: boolean };
 function bindProp(el: Element, what: string, value: unknown): void {
   const sig = value as Signal<unknown> | undefined;
-  if (!sig?.signal) throw new TypeError(`March: bind:${what} needs a signal ($variable).`);
+  if (!sig?.signal) throw noSig(what);
   const f = el as FormEl;
   if (what === "value") {
     const numeric = f.type === "number" || f.type === "range";
@@ -93,7 +94,7 @@ function bindProp(el: Element, what: string, value: unknown): void {
       else if (f.checked) sig.set(f.value);
     });
   } else if (what === "this") sig.set(el);
-  else throw new Error(`March: unknown binding bind:${what}.`);
+  else throw merr("M2007", globalThis.__MARCH_DEV__ !== false && `unknown binding bind:${what}. Fix: use bind:value, checked, group or this`);
 }
 
 // ------------------------------------------------------------------ transitions
@@ -110,7 +111,7 @@ function transition(el: MarchEl, name: string, opts: unknown): void {
     return;
   }
   const cls = TRANSITIONS[name];
-  if (!cls) throw new Error(`March: unknown transition "${name}" (fade, slide, scale; more in march/motion).`);
+  if (!cls) throw merr("M2012", globalThis.__MARCH_DEV__ !== false && `unknown transition "${name}". Fix: use fade, slide, scale or import march/motion`);
   el.classList.add(`${cls}-in`);
   el[LEAVE] = () => new Promise<void>((resolve) => {
     el.classList.remove(`${cls}-in`);

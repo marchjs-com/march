@@ -1,4 +1,5 @@
 // Keyed list <For> (its own module: a page that only needs If/Try does not pull it into its chunk).
+import { merr } from "../core/err.ts";
 import { getOwner, untrack, onCleanup, effect, runWithOwner, _runIn, _cell, _setCell, _dispose, _OwnerNode, type Accessor, type Cell, type Owner } from "../core/reactive.ts";
 import { insert, removeNode, disposeDetached, LEAVE, doc as document } from "./insert.ts";
 import { val, call } from "./val.ts";
@@ -47,7 +48,7 @@ export function For<T>(props: ForProps<T>): DocumentFragment {
   let order: Row<T>[] = [];
   let fallback: Row<null> | null = null;
   const render: unknown = props.children;
-  if (globalThis.__MARCH_DEV__ !== false && typeof render !== "function") throw new TypeError("March: <For> needs a row function.");
+  if (globalThis.__MARCH_DEV__ !== false && typeof render !== "function") throw merr("M2035", "<For> needs a row function. Fix: <For each={list}>{(item) => …}</For>", TypeError);
   const renderRow = render as ForProps<T>["children"];
   const wantsIndex = renderRow.length !== 1; // `(item) => …` never reads the index: no index signal per row
 

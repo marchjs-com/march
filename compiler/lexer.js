@@ -37,16 +37,16 @@ export function skipString(src, i) {
     const c = src[j];
     if (c === "\\") { j += 2; continue; }
     if (c === q) return j + 1;
-    if (c === "\n" && q !== "`") throw syntax(src, j, "unterminated string");
+    if (c === "\n" && q !== "`") throw syntax(src, j, "M1001", `unterminated string (a ${q} string ends at the end of its line)`, `close it with ${q} on the same line, or use a template literal for text over several lines`);
     j++;
   }
-  throw syntax(src, i, "unterminated string");
+  throw syntax(src, i, "M1001", "unterminated string", `close it with ${q}`);
 }
 
 export function skipComment(src, i) {
   if (src[i + 1] === "/") { const e = src.indexOf("\n", i); return e < 0 ? src.length : e; }
   const e = src.indexOf("*/", i + 2);
-  if (e < 0) throw syntax(src, i, "unterminated comment");
+  if (e < 0) throw syntax(src, i, "M1002", "unterminated comment", "close the /* comment with */");
   return e + 2;
 }
 
@@ -58,16 +58,18 @@ export function skipRegex(src, i) {
     if (c === "[") cls = true;
     else if (c === "]") cls = false;
     else if (c === "/" && !cls) { j++; while (isIdPart(src[j] ?? "")) j++; return j; }
-    else if (c === "\n") throw syntax(src, i, "unterminated regular expression");
+    else if (c === "\n") throw syntax(src, i, "M1003", "unterminated regular expression", "close the regular expression with / on the same line (write a lone / as \\/)");
     j++;
   }
-  throw syntax(src, i, "unterminated regular expression");
+  throw syntax(src, i, "M1003", "unterminated regular expression", "close the regular expression with / on the same line (write a lone / as \\/)");
 }
 
-export function syntax(src, i, msg) {
+/** A compile error with its stable code (errors/compiler.js): `M1004: <what> (line:col). Fix: <fix>`. */
+export function syntax(src, i, code, what, fix) {
   const before = src.slice(0, i);
   const line = before.split("\n").length, col = i - before.lastIndexOf("\n");
-  const e = new SyntaxError(`${msg} (${line}:${col})`);
+  const e = new SyntaxError(`${code}: ${what} (${line}:${col}). Fix: ${fix}`);
+  e.code = code; e.what = what; e.fix = fix;
   e.line = line; e.column = col; e.index = i;
   return e;
 }

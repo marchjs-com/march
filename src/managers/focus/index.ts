@@ -16,6 +16,7 @@ import { registerNamespace } from "../../dom/props.ts";
 import { focusables, trapTab, focusFirst } from "../../ui/focus.ts";
 import { rovingFocus, type RovingOptions } from "../../behaviors/roving-focus/index.ts";
 import { defineManager, emit } from "../manager.ts";
+import { merr } from "../../core/err.ts";
 
 export type Modality = "keyboard" | "pointer";
 
@@ -168,5 +169,5 @@ registerNamespace("focus", (el, name, value) => {
   const owner = getOwner();
   if (name === "trap") queueMicrotask(() => { if (node.isConnected) runWithOwner(owner, () => focus.trap(node)); });
   else if (name === "roving") queueMicrotask(() => runWithOwner(owner, () => focus.roving(node, { orientation: (typeof v === "string" ? v : "vertical") as NonNullable<RovingOptions["orientation"]> })));
-  else throw new Error(`March: focus:${name} — use focus:trap or focus:roving.`);
+  else throw merr("M3034", globalThis.__MARCH_DEV__ !== false && `focus:${name} is not a focus directive. Fix: use focus:trap or focus:roving`);
 });

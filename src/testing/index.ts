@@ -7,6 +7,7 @@
 export { installDom, serialize } from "./dom.ts";
 export type { InstalledDom, FakeWindow } from "./dom.ts";
 import { render } from "../dom/render.ts";
+import { merr } from "../core/err.ts";
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const norm = (s: unknown): string => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -90,7 +91,7 @@ function focusOn(el: HTMLElement): void {
  */
 export function renderTest(fn: () => unknown, opts: RenderTestOptions = {}): TestScreen {
   const doc = globalThis.document;
-  if (!doc) throw new Error("March testing: call installDom() first.");
+  if (!doc) throw merr("M3090", globalThis.__MARCH_DEV__ !== false && "no document. Fix: call installDom() before renderTest()");
   const container = opts.container ?? doc.body.appendChild(doc.createElement("div"));
   const fetchMock = opts.mock ? mockFetch(opts.mock) : null;
   const dispose = render(fn, container);
@@ -121,7 +122,7 @@ export function renderTest(fn: () => unknown, opts: RenderTestOptions = {}): Tes
     wait: async (pred, { timeout = 1000 } = {}) => {
       const end = Date.now() + timeout;
       while (Date.now() < end) { if (typeof pred === "number") { await new Promise((r) => setTimeout(r, pred)); return; } if (pred()) return; await tick(); }
-      throw new Error("March testing: wait() timed out");
+      throw merr("M3091", globalThis.__MARCH_DEV__ !== false && `wait() timed out after ${timeout} ms. Fix: make the condition come true, or pass a longer { timeout }`);
     },
     text: () => norm(container.textContent),
     sees: (text) => norm(root().textContent).includes(norm(text)),
@@ -130,21 +131,21 @@ export function renderTest(fn: () => unknown, opts: RenderTestOptions = {}): Tes
     all,
     async click(target) {
       const el = typeof target === "string" ? (clickable(target) ?? root().querySelector(target)) : target;
-      if (!el) throw new Error(`March testing: nothing to click for "${String(target)}". Visible text: ${norm(root().textContent).slice(0, 200)}`);
+      if (!el) throw merr("M3092", globalThis.__MARCH_DEV__ !== false && `nothing to click for "${String(target)}" (visible text: ${norm(root().textContent).slice(0, 200)}). Fix: use the button's text or label, or wait for it to render`);
       (el as HTMLElement).click();
       await s.flush();
       return el;
     },
     async focus(target) {
       const el = (typeof target === "string" ? (fieldFor(target) ?? byText(target)[0] ?? root().querySelector(target)) : target) as HTMLElement | null;
-      if (!el) throw new Error(`March testing: nothing to focus for "${String(target)}".`);
+      if (!el) throw merr("M3093", globalThis.__MARCH_DEV__ !== false && `nothing to focus for "${String(target)}". Fix: use the element's text or label, or wait for it to render`);
       focusOn(el);
       await s.flush();
       return el;
     },
     async type(target, value) {
       const el = (typeof target === "string" ? (fieldFor(target) ?? root().querySelector(target)) : target) as HTMLInputElement | null;
-      if (!el) throw new Error(`March testing: no field "${String(target)}".`);
+      if (!el) throw merr("M3094", globalThis.__MARCH_DEV__ !== false && `no field "${String(target)}". Fix: use the field's label, placeholder or name`);
       focusOn(el);
       el.value = String(value);
       el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -161,8 +162,8 @@ export function renderTest(fn: () => unknown, opts: RenderTestOptions = {}): Tes
       await s.flush();
     },
     async submit(sel = "form") { (root().querySelector(sel) as Element).dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await s.flush(); },
-    async confirm() { const d = lastDialog(); if (!d) throw new Error("March testing: no open dialog"); const b = d.querySelector("[data-m-ok],.m-btn-primary,.m-btn-danger,button[type=submit]") as HTMLElement; b.click(); await s.flush(); },
-    async cancel() { const d = lastDialog(); if (!d) throw new Error("March testing: no open dialog"); const b = (d.querySelector("[data-m-cancel]") ?? Array.from(d.querySelectorAll("button")).find((x) => /cancel|vazgeç|iptal|abbrechen|annuler/i.test(x.textContent ?? ""))) as HTMLElement; b.click(); await s.flush(); },
+    async confirm() { const d = lastDialog(); if (!d) throw merr("M3095", globalThis.__MARCH_DEV__ !== false && "no open dialog. Fix: open the dialog (and await it) before confirm() or cancel()"); const b = d.querySelector("[data-m-ok],.m-btn-primary,.m-btn-danger,button[type=submit]") as HTMLElement; b.click(); await s.flush(); },
+    async cancel() { const d = lastDialog(); if (!d) throw merr("M3095", globalThis.__MARCH_DEV__ !== false && "no open dialog. Fix: open the dialog (and await it) before confirm() or cancel()"); const b = (d.querySelector("[data-m-cancel]") ?? Array.from(d.querySelectorAll("button")).find((x) => /cancel|vazgeç|iptal|abbrechen|annuler/i.test(x.textContent ?? ""))) as HTMLElement; b.click(); await s.flush(); },
     fetchCalls: () => fetchMock?.calls ?? [],
     dispose() { dispose(); fetchMock?.restore(); container.remove(); },
   };

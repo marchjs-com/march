@@ -5,6 +5,7 @@
 //   subscribe(app.cart, (c) => …)   on(app, "cart.items", fn)   on(app, "users.*.name", fn)   // change events
 //   batch(() => { … })  → listeners get ONE { op: "batch", changes } event
 //   persist(app.prefs, "prefs")  history(app.form)  readonly(app)  snapshot(app)  derive(() => app.cart.items.length)
+import { merr } from "./err.ts";
 import { signal, batch, untrack, computed, afterBatch, isBatching, DEV, _cell, _setCell, type Cell } from "./reactive.ts";
 
 // ------------------------------------------------------------------ types
@@ -178,14 +179,14 @@ function arrayOp(arr: unknown[], m: Meta, op: ChangeOp, args: unknown[]): unknow
 const raw = <T>(v: T): T => ((v && typeof v === "object" && (v as Record<PropertyKey, unknown>)[RAW]) as T) || v;
 const metaOfProxy = (p: object): Meta => {
   const m = (p as Record<PropertyKey, unknown>)[META] as Meta | undefined;
-  if (!m) throw new TypeError("March: expected a store (or a nested object of a store).");
+  if (!m) throw merr("M2022", globalThis.__MARCH_DEV__ !== false && "expected a store. Fix: pass a store() or an object inside one", TypeError);
   return m;
 };
 
 // ------------------------------------------------------------------ public API
 /** Create a store from a plain object or array. Nested objects/arrays become reactive lazily. */
 export function store<T extends object>(initial: T): T {
-  if (!isPlain(initial)) throw new TypeError("March: store() needs a plain object or array.");
+  if (!isPlain(initial)) throw merr("M2023", globalThis.__MARCH_DEV__ !== false && "store() needs a plain object or array. Fix: pass {…} or […]; keep class instances in a signal", TypeError);
   const root: Root = { listeners: new Set(), pending: null, log: (globalThis.__MARCH_DEV__ !== false && DEV.enabled) ? [] : null };
   return wrap(initial, root, []);
 }
@@ -249,6 +250,8 @@ function deepFreeze<T>(v: T): T {
   return v;
 }
 
+const ro = (k: PropertyKey): Error => merr("M2024", globalThis.__MARCH_DEV__ !== false && `store is read-only here (tried to change "${String(k)}"). Fix: change it through the writable store`, TypeError);
+
 /**
  * A live read-only view of a store node: reads stay reactive and see later changes, assignments and `delete` throw a
  * `TypeError`, and so do array methods that write (`push`, `sort`, `splice`...).
@@ -260,11 +263,11 @@ export function readonly<T extends object>(node: T): Readonly<T> {
   const p = new Proxy(node, {
     get(t, k, rec) {
       // an array's push / sort / … would write through the store: here they throw like a set
-      if (Array.isArray(t) && ARRAY_MUTATORS.has(k as string)) return () => { throw new TypeError(`March: store is read-only here (tried to ${String(k)}).`); };
+      if (Array.isArray(t) && ARRAY_MUTATORS.has(k as string)) return () => { throw ro(k); };
       const v = Reflect.get(t, k, rec); return v && typeof v === "object" && (v as Record<PropertyKey, unknown>)[RAW] ? readonly(v as object) : v;
     },
-    set(_t, k) { throw new TypeError(`March: store is read-only here (tried to set "${String(k)}").`); },
-    deleteProperty(_t, k) { throw new TypeError(`March: store is read-only here (tried to delete "${String(k)}").`); },
+    set(_t, k) { throw ro(k); },
+    deleteProperty(_t, k) { throw ro(k); },
   });
   READONLY.set(r, p);
   return p as Readonly<T>;

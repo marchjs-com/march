@@ -20,6 +20,7 @@ import { can as canAccess, type PermCheck } from "../../access/index.ts";
 import { registerCommands, type CommandEntry } from "../../ui/registry.ts";
 import { parseKey } from "../../ui/key-label.ts";
 import { defineManager, emit } from "../manager.ts";
+import { merr, mwarn } from "../../core/err.ts";
 
 type Text = string | (() => string);
 const read = (v: Text): string => (typeof v === "function" ? v() : v);
@@ -163,12 +164,12 @@ function create(cfg: CommandConfig): CommandRegistry {
       },
     };
     const prev = untrack(all).find((c) => c.id === spec.id);
-    if (prev && DEV.enabled) DEV.warn(`command "${spec.id}" registered again: the newer one replaces it.`);
+    if (prev && DEV.enabled) DEV.warn(mwarn("M3032", `command "${spec.id}" registered again (the newer one replaces it). Fix: give each command its own id, or dispose the old one first`));
     all.update((l) => [...l.filter((c) => c.id !== spec.id), cmd as unknown as Command]);
     if (spec.shortcut && DEV.enabled) {
       const k = normalizeShortcut(spec.shortcut);
       const other = untrack(all).find((c) => c !== (cmd as unknown) && c.spec.shortcut && normalizeShortcut(c.spec.shortcut) === k);
-      if (other) DEV.warn(`shortcut ${spec.shortcut} of "${spec.id}" is also used by "${other.id}".`);
+      if (other) DEV.warn(mwarn("M3033", `shortcut ${spec.shortcut} of "${spec.id}" is also used by "${other.id}". Fix: give one of the two commands another shortcut`));
     }
     emit("command", "register", { id: spec.id });
     if (getOwner()) onCleanup(cmd.dispose);
@@ -195,7 +196,7 @@ function create(cfg: CommandConfig): CommandRegistry {
     list: () => all(),
     run: (id, ...args) => {
       const c = untrack(all).find((x) => x.id === id);
-      if (!c) return Promise.reject(new Error(`March: no command "${id}".`));
+      if (!c) return Promise.reject(merr("M3031", globalThis.__MARCH_DEV__ !== false && `no command "${id}". Fix: register it with command({ id, … }) before running it`));
       return c.run(...args);
     },
     conflicts,
@@ -254,7 +255,7 @@ export function pickCommands(pick: CommandPick): Accessor<Command[]> {
 registerNamespace("command", (el, id, value) => {
   const args = (): unknown[] => { const v = typeof value === "function" ? (value as () => unknown)() : value; return Array.isArray(v) ? v : []; };
   const cmd = (): Command | undefined => commands.list().find((c) => c.id === id);
-  if (!untrack(cmd)) throw new Error(`March: command:${id} — no such command (register it before rendering).`);
+  if (!untrack(cmd)) throw merr("M3031", globalThis.__MARCH_DEV__ !== false && `no command "${id}" for command:${id}. Fix: register it with command({ id, … }) before rendering`);
   const b = el as HTMLButtonElement;
   b.addEventListener("click", () => { void untrack(cmd)?.run(...untrack(args)).catch(() => {}); });
   effect(() => {

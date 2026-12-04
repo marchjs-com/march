@@ -7,6 +7,7 @@
 //
 // Every id is validated strictly; a player address always starts with its provider's fixed origin (embedUrl returns
 // null otherwise), so user input never chooses where a frame points.
+import { merr } from "../core/err.ts";
 
 /** The built-in providers; apps add others with registerEmbedProvider. */
 export type EmbedProviderId = "youtube" | "vimeo" | (string & {});
@@ -185,9 +186,9 @@ export function embedOrigins(all = false): string[] {
 
 /** Add a provider (an app's own player host). Returns a function that removes it. The built-in ids cannot be replaced. */
 export function registerEmbedProvider(p: EmbedProvider): () => void {
-  if (BUILT_IN.has(p.id)) throw new Error(`March: embed provider "${p.id}" is built in and cannot be replaced.`);
+  if (BUILT_IN.has(p.id)) throw merr("M3110", globalThis.__MARCH_DEV__ !== false && `embed provider "${p.id}" is built in and cannot be replaced. Fix: register your provider under its own id`);
   const o = new URL(p.origin);
-  if (o.protocol !== "https:" || o.origin !== p.origin) throw new Error(`March: embed provider origin must be an https origin, got "${p.origin}".`);
+  if (o.protocol !== "https:" || o.origin !== p.origin) throw merr("M3111", globalThis.__MARCH_DEV__ !== false && `embed provider origin "${p.origin}" is not an https origin. Fix: pass the origin alone, with https: and no path: "https://player.example.com"`);
   added.set(p.id, p);
   return () => { if (added.get(p.id) === p) added.delete(p.id); };
 }

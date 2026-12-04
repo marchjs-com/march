@@ -9,6 +9,7 @@
 import "./lazy.css";
 import { signal, getOwner, runWithOwner, untrack, onCleanup } from "../core/reactive.ts";
 import { h } from "./h.ts";
+import { merr } from "../core/err.ts";
 import { whenIdle, runLoad } from "./preload.ts";
 import { t } from "../core/i18n.ts";
 import { onVisible, listen } from "../core/util.ts";
@@ -50,7 +51,7 @@ export function lazy<P = Record<string, unknown>>(load: () => Promise<Loaded<P>>
   let pending: Promise<Comp<P>> | null = null;
   const pick = (m: Loaded<P>): Comp<P> => {
     const c = typeof m === "function" ? m : (m as Record<string, unknown>)[opts.pick ?? "default"];
-    if (typeof c !== "function") throw new TypeError(`March lazy(): the module has no ${opts.pick ? `export "${opts.pick}"` : "default export"}`);
+    if (typeof c !== "function") throw merr("M2034", globalThis.__MARCH_DEV__ !== false && `lazy(): the module has no ${opts.pick ? `export "${opts.pick}"` : "default export"}. Fix: export the component, or name it with { pick }`, TypeError);
     return c as Comp<P>;
   };
   const preload = (): Promise<Comp<P>> => {

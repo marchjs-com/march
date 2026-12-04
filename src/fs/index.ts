@@ -11,6 +11,7 @@
 //   const off = fs.watch!("/", (changes) => console.log(changes));
 //   const disk = localFs(await pickFolder());             // a folder on the user's computer (after a click)
 //   for await (const f of walk(disk, "/", { ignore: gitignore(await readText(disk, "/.gitignore")) })) …
+import { mwarn } from "../core/err.ts";
 
 /** What a path is. */
 export type FsType = "file" | "dir" | "symlink";
@@ -311,7 +312,7 @@ export function idbFs(name: string): FileSystem & { ready: Promise<void>; close(
       for (const [k, n] of op.put ?? []) st.put({ ...n }, k);
       await new Promise<void>((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); });
       channel?.postMessage({ put: (op.put ?? []).map(([k, n]) => [k, n.type]), del: op.del ?? [] });
-    }).catch((e: unknown) => console.error("march/fs:", e));
+    }).catch((e: unknown) => console.error(`[march] ${mwarn("M3105", "a change was not saved to IndexedDB (it stays in memory). Fix: see the error below (storage quota, private mode, a deleted database)")}`, e));
   };
   const base = mapFs("idb", map, { persistent: !!g.indexedDB, writable: true, watch: "native" }, persist, w);
   const load = async (): Promise<void> => {
@@ -328,7 +329,7 @@ export function idbFs(name: string): FileSystem & { ready: Promise<void>; close(
     // deleteIdbFs (here or in another tab) waits for every open connection: this one lets go (memory only from then)
     db.onversionchange = () => { db?.close(); db = null; };
     await load();
-  })().catch((e: unknown) => { console.error("march/fs:", e); db = null; });
+  })().catch((e: unknown) => { console.error(`[march] ${mwarn("M3106", "the IndexedDB file system could not open (files stay in memory only). Fix: see the error below; allow site storage, or use a memory file system")}`, e); db = null; });
   if (channel) channel.onmessage = (ev: MessageEvent<{ put: [string, FsType][]; del: string[] }>) => {
     // another tab wrote: read its nodes again, then tell the watchers
     void (async () => {

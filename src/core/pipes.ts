@@ -1,6 +1,7 @@
 // Formatting pipes, used in JSX as `{value | date}` or `{price | money("EUR")}` (the compiler turns them into calls).
 // All pipes are Intl based and follow the active locale. Register your own with `pipe("name", (value, ...args) => …)`.
 import { locale } from "./i18n.ts";
+import { merr } from "./err.ts";
 
 /** A pipe: `(value, ...args) => display value`. */
 export type PipeFn = (value: never, ...args: never[]) => unknown;
@@ -8,7 +9,7 @@ export type PipeFn = (value: never, ...args: never[]) => unknown;
 const registry = new Map<string, PipeFn>();
 /** Register a formatting pipe for JSX: after `pipe("initials", (v) => …)`, `{name | initials}` calls it with the value and any arguments. Registering an existing name replaces it. */
 export function pipe(name: string, fn: PipeFn): void {
-  if (!/^[a-zA-Z_]\w*$/.test(name)) throw new Error(`March: invalid pipe name "${name}".`);
+  if (!/^[a-zA-Z_]\w*$/.test(name)) throw merr("M2020", globalThis.__MARCH_DEV__ !== false && `invalid pipe name "${name}". Fix: use letters, digits and _`);
   registry.set(name, fn);
 }
 /** Built-in pipes that always produce text. */
@@ -18,7 +19,7 @@ export function applyPipe(name: TextPipe, value: unknown, ...args: unknown[]): s
 export function applyPipe(name: string, value: unknown, ...args: unknown[]): unknown;
 export function applyPipe(name: string, value: unknown, ...args: unknown[]): unknown {
   const fn = registry.get(name) as ((value: unknown, ...args: unknown[]) => unknown) | undefined;
-  if (!fn) throw new Error(`March: unknown pipe "${name}" (register it with pipe()).`);
+  if (!fn) throw merr("M2021", globalThis.__MARCH_DEV__ !== false && `unknown pipe "${name}". Fix: register it with pipe()`);
   return fn(value, ...args);
 }
 export const hasPipe = (name: string): boolean => registry.has(name);
