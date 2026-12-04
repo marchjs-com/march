@@ -1,0 +1,33 @@
+/* March — SwipeActions (src/components/touch/swipe-actions). The row slides over its actions; the action sets sit behind
+   it at the start and end edges (logical: mirrored in RTL). Movement comes from the motion engine. */
+.m-swipe { position: relative; overflow: hidden; isolation: isolate; touch-action: pan-y; --m-swipe-bg: var(--m-surface); }
+.m-swipe-row { position: relative; z-index: 1; background: var(--m-swipe-bg); will-change: transform; touch-action: pan-y; }
+.m-swipe.is-dragging .m-swipe-row { user-select: none; cursor: grabbing; }
+.m-swipe.is-leading .m-swipe-row, .m-swipe.is-trailing .m-swipe-row { box-shadow: var(--m-shadow-2); }
+
+/* each side fills the row with its outermost action's colour, so a full swipe stretches that colour across */
+.m-swipe-acts { position: absolute; inset: 0; display: flex; visibility: hidden; background: var(--m-accent); color: var(--m-on-accent); }
+.m-swipe-leading { justify-content: flex-start; }
+.m-swipe-trailing { justify-content: flex-end; }
+.m-swipe.is-leading .m-swipe-leading, .m-swipe.is-trailing .m-swipe-trailing { visibility: visible; }
+.m-swipe-set { display: flex; block-size: 100%; }
+/* the first trailing action is the outermost: at the end edge */
+.m-swipe-trailing .m-swipe-set { flex-direction: row-reverse; }
+
+.m-btn.m-swipe-act { flex-direction: column; justify-content: center; gap: 0.25rem; min-inline-size: 4.75rem; block-size: 100%; margin: 0;
+  padding-inline: var(--m-space-3); border: 0; border-radius: 0; background: var(--m-accent); color: var(--m-on-accent);
+  font-size: var(--m-text-xs, 0.75rem); font-weight: 600; letter-spacing: 0.01em; }
+.m-btn.m-swipe-act .m-svg, .m-btn.m-swipe-act .m-icon { inline-size: 1.25rem; block-size: 1.25rem; }
+.m-btn.m-swipe-act:hover:not(:disabled) { background: color-mix(in oklab, var(--m-accent), var(--m-text) 12%); color: var(--m-on-accent); }
+.m-btn.m-swipe-act:focus-visible { outline: 2px solid var(--m-on-accent); outline-offset: -4px; }
+.m-btn.m-swipe-act:disabled { opacity: 0.55; }
+.m-swipe.is-full .m-swipe-act:first-child { font-weight: 700; }
+
+/* keyboard / screen reader: the same actions in a menu button, shown on focus (and on hover with a mouse) */
+.m-swipe .m-swipe-menu { position: absolute; z-index: 2; inset-inline-end: var(--m-space-2); inset-block-start: 50%; translate: 0 -50%;
+  opacity: 0; pointer-events: none; background: var(--m-swipe-bg); transition: opacity var(--m-dur) var(--m-ease); }
+.m-swipe .m-swipe-menu:focus-visible, .m-swipe .m-swipe-menu[aria-expanded="true"] { opacity: 1; pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .m-swipe:hover:not(.is-open-leading):not(.is-open-trailing):not(.is-dragging) .m-swipe-menu { opacity: 1; pointer-events: auto; }
+}
+.m-swipe.is-disabled .m-swipe-row { cursor: default; }

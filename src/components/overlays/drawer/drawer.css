@@ -7,6 +7,13 @@
 .m-sheet-at-top { justify-content: flex-start; }
 .m-sheet-at-bottom { justify-content: flex-end; }
 
+/* the scrim is its own layer, so its opacity follows the sheet (drag, snap, peek); presses pass to the overlay */
+.m-overlay.m-sheet-dim { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.m-sheet-scrim { position: absolute; inset: 0; background: var(--m-overlay); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+.m-overlay.is-modeless > .m-sheet-scrim { pointer-events: none; }
+/* peek: the page is usable under an undimmed sheet; once dimmed, a press on the page brings the sheet back to its peek */
+.m-overlay.is-modeless.is-dimmed > .m-sheet-scrim { pointer-events: auto; }
+.m-sheet-dim > .m-drawer { z-index: 1; }
 .m-drawer.m-sheet { position: relative; margin: 0; max-width: 100vw; max-height: 100vh; overflow: hidden; will-change: transform; }
 .m-drawer.m-sheet-start, .m-drawer.m-sheet-end { height: 100%; width: var(--m-sheet-size, min(30rem, 100vw)); }
 .m-drawer.m-sheet-start { border-inline-start: 0; border-inline-end: var(--m-border-w, 1px) solid var(--m-border); }

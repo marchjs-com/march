@@ -67,6 +67,8 @@ export const MD_PENDING = new Set([
   "march/qr",
   // the location and time family (maps, seat and region pickers, address search; booking, time zones, recurrence, timers): its pages come next
   "march/location", "march/time",
+  // the entry and touch family (tags, mentions, emoji, calculator, palettes, bulk editing; swipe rows, one-handed mode, gesture hints; haptics): its pages come next
+  "march/entry", "march/touch", "march/behaviors/haptic", "march/components/entry/bulk-edit-table",
   // the media library family (library, storage, uploads, offline, embeds, share outputs, media tools): its pages come next
   "march/library", "march/media-lib", "march/media-lib/storage", "march/media-lib/embed", "march/media-lib/share",
   "march/media-tools/codecs", "march/media-tools/compress", "march/media-tools/quality", "march/media-tools/flash", "march/media-tools/stats",

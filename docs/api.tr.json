@@ -3630,5 +3630,55 @@
   "UsageMeter": "Kota göstergesi: bir ya da birkaç kaynak çubuk, halka ya da parçalı çubuk olarak; eşiklerde uyarı / tehlike tonu, kalan miktar, sıfırlanma satırı ve yükseltme düğmesi.",
   "formatUsage": "Bir kullanım miktarını biçimler: bytes (1,2 GB), count (12 B) ya da number.",
   "usageLevel": "Yüzdeden düzey: ok, warn ya da danger (varsayılan eşikler 75 ve 90)."
+ },
+ "march/behaviors/haptic": {
+  "haptic": "Bir dokunma anı için kısa bir titreşim çalar (`haptic(\"light\")`); eylem olarak (`use:haptic`) öğenin her dokunma / kalem basışında çalar.",
+  "HAPTIC_PATTERNS": "Her türün titreşim deseni (ms açık, kapalı, açık…): darbeler için kısa vuruşlar, sonuçlar için ritimler.",
+  "hapticOf": "Bileşenlerin `haptic` özelliğini türe çevirir: true / tanımsız → varsayılan, false → yok, bir tür → o tür.",
+  "hapticsEnabled": "Dokunsal geri bildirim açık mı (kaydedilen anahtar; varsayılan açık).",
+  "setHapticDriver": "Çalıcıyı değiştirir (yerel bir kabuğun dokunsal motoru); null navigator.vibrate'e döner.",
+  "setHaptics": "Kullanıcının tüm dokunsal geri bildirim anahtarı (localStorage'a kaydedilir)."
+ },
+ "march/components/entry/bulk-edit-table": {
+  "BulkEditTable": "Bir şemanın birçok kaydını birden düzenleyen tablo: Excel / Sheets'ten yapıştırma (tür okunarak), aralık seçimi, aşağı doldurma ve doldurma tutamacı, satır ekle / çoğalt / sil, şema doğrulaması ve hata özeti, geri al / yinele, değişen hücre işaretleri.",
+  "coerceCell": "Yapıştırılan bir hücre metnini alanın türüne çevirir (sayı, tarih, evet / hayır, seçenek); okunamazsa ham metin kalır ve işaretlenir.",
+  "parseCellBool": "Evet / hayır metnini (yes / no, evet / hayır, true / false, 1 / 0, x, ✓) boolean'a çevirir; başka metinde null.",
+  "parseCellDate": "Tarih metnini (ISO, gg.aa.yyyy, gg/aa/yyyy ya da aa/gg/yyyy, Excel seri sayısı) yyyy-aa-gg'ye çevirir.",
+  "parseCellNumber": "Sayı metnini (\"1.234,56\", \"1,234.56\", \"%12\", \"₺1.250\", \"(12)\") ondalık ayırıcıyı belirsizlikte verilene göre okuyarak sayıya çevirir.",
+  "parseTable": "Pano metnini satır ve hücrelere ayırır: sekme varsa TSV (tırnaklı hücreler, \"\" kaçışları, CRLF), yoksa CSV.",
+  "series": "Bir başlangıçtan doldurma serisini sürdürür: sayılar ve tarihler adımıyla artar, diğerleri yinelenir.",
+  "toTSV": "Hücreleri TSV metnine yazar (sekme, satır sonu ya da tırnak içeren hücreler tırnaklanır)."
+ },
+ "march/entry": {
+  "CalcInput": "Hesap makinesi olan sayı alanı: yazılan işlem (+ - * / ^ %, parantez, yerel ondalık) canlı sonuç gösterir; Enter sonucu tutar, Escape bırakır.",
+  "calc": "Bir aritmetik ifadeyi hesaplar (eval olmadan özyinelemeli iniş); sayıları verilen okuyucuyla okur, geçersiz metinde hata fırlatır.",
+  "EMOJI_GROUPS": "Seçicinin kategorileri, Unicode sırasıyla (kategori çubuğu ve bölümler bunu izler).",
+  "EmojiPicker": "Tam emoji klavyesi: İngilizce ve Türkçe ad ve anahtar sözcüklerle arama, kategoriler, ten rengi, son kullanılanlar; veri tembel yüklenir.",
+  "HARMONIES": "Tüm renk uyumları, kip seçicinin sırasıyla.",
+  "MentionInput": "Tetik karakterlerinin (@ kişiler, # konular…) öneri listesi açtığı Textarea; seçilen bahsetmeler yapılı değer olarak tutulur ve vurgulanır.",
+  "PaletteBuilder": "Bir taban renkten palet kurar: uyum kipleri, kilitle / karıştır, kontrast tablosu, CSS / JSON / tema token dışa aktarımı.",
+  "SKIN_TONES": "Beş ten rengi değiştiricisi (açıktan koyuya); 0 varsayılan sarıdır.",
+  "TagInput": "Tek alanda serbest etiketler: öneriler ve eşzamansız arama, ayırıcı ve yapıştırmayla bölme, etiket başına renk, sınır, yinelenme, doğrulama, sürükleyerek ve klavyeyle sıralama.",
+  "colorToHex": "Herhangi bir CSS rengini \"#rrggbb\" yazar (çözülemezse null).",
+  "contrastGrade": "Bir oranın WCAG notu: AAA ≥ 7, AA ≥ 4.5, büyük metinde AA ≥ 3, değilse başarısız.",
+  "contrastRatio": "İki CSS renginin WCAG kontrast oranı (1–21), temanın yardımcısıyla.",
+  "exportPalette": "Paleti metin olarak verir: CSS özel özellikleri, JSON ya da March tema tokenları (defineTheme için ThemeColors parçası).",
+  "fromOklch": "OKLCH'yi \"#rrggbb\" yazar: gam dışı kroma kanallar kırpılmadan azaltılır (ton ve açıklık korunur).",
+  "harmonyColors": "Bir taban renk ve uyumdan paletin renklerini üretir (OKLCH'de; kilitli renkler yerinde kalır).",
+  "jitterOf": "Karıştır için rastgele bir kayma (`random` 0–1, varsayılan Math.random).",
+  "mentionMarkup": "Her bahsetmenin `format` ile yazıldığı metin (varsayılan `@[ad](id)`): saklamak ya da göndermek için.",
+  "oklchOf": "Motorun çözdüğü herhangi bir CSS rengini (hex, rgb(), oklab(), oklch(), adlar) OKLCH'ye çevirir; renk değilse null.",
+  "parseEmoji": "Üretilmiş veri satırlarını emoji gruplarına ve emojiden aramaya çevirir.",
+  "randomBase": "Karıştır için yeni rastgele bir taban renk: her ton, canlı bir renk veren açıklık ve kroma.",
+  "readableOn": "Beyaz ya da koyuya yakın: `bg` üzerinde hangisi daha iyi okunuyorsa.",
+  "shiftMentions": "Metin `prev`'den `next`'e değişince kalan bahsetmeler: düzenlemeden öncekiler kalır, sonrakiler kayar, dokunulan düşer.",
+  "withTone": "Emojiyi ten rengiyle verir (1–5; 0 ya da ten rengi olmayan emoji olduğu gibi kalır)."
+ },
+ "march/touch": {
+  "GESTURE_KINDS": "GestureHint'in gösterdiği tüm hareketler (dokun, çift dokun, basılı tut, kaydır, sürükle, kıstır, kaydırma).",
+  "GestureHint": "Bir hedef öğede hareketi gösteren canlandırılmış parmak (dokun, çift dokun, basılı tut, kaydır, kıstır, sürükle); açıklama, tekrar, bir kez gösterme.",
+  "OneHanded": "Telefon düzenleri için tek el kipi: uygulama başparmak bölgesine kayar; tutamaçla, düğmeyle ya da kaydırarak açılır, başparmak haritası gösterilebilir.",
+  "SwipeActions": "Kaydırınca eylemlerini gösteren satır: baştan ve sondan eylemler, tam kaydırmayla en dıştakini çalıştırma, dokunsal geri bildirim, klavye için eylem menüsü.",
+  "showGestureHint": "Bir hedefte hareket ipucunu bileşensiz gösterir (bir tur adımı gibi); kapatma işlevini döndürür."
  }
 }

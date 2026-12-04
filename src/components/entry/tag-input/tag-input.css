@@ -1,0 +1,38 @@
+/* March — TagInput: a field box holding Chip tags and the text field (a Combobox or TextInput, frame removed).
+   Imported by its component module; tokens.css provides the variables. */
+.m-tag-input { display: flex; flex-direction: column; gap: var(--m-space-1); width: 100%; min-width: 0; }
+.m-tags { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .3125rem; min-height: var(--m-control-h); padding: .25rem .3125rem;
+  background: var(--m-surface); border: var(--m-border-w, 1px) solid var(--m-border-strong); border-radius: var(--m-radius); box-shadow: var(--m-shadow-inset); cursor: text;
+  transition: border-color var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease), background-color var(--m-dur) var(--m-ease); }
+.m-tags:hover:not(:focus-within):not(.is-disabled) { border-color: color-mix(in srgb, var(--m-border-strong) 65%, var(--m-text)); }
+.m-tags:focus-within { border-color: var(--m-accent, var(--m-focus)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-focus)) 22%, transparent); }
+.m-tags.is-invalid { border-color: var(--m-danger); }
+.m-tags.is-invalid:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-danger) 20%, transparent); }
+.m-tags.is-disabled { background: var(--m-surface-2); cursor: not-allowed; opacity: .75; }
+
+/* the text field: the Combobox / TextInput without its own frame, filling the rest of the line */
+.m-tags-entry { flex: 1 1 7rem; min-width: 5rem; display: flex; }
+.m-tags-entry .m-combo { width: 100%; }
+.m-tags-entry .m-input { border: 0; box-shadow: none; background: transparent; min-height: calc(var(--m-control-h) - .625rem); padding: 0 .375rem; }
+.m-tags-entry .m-input:focus { box-shadow: none; }
+.m-tags-entry .m-input[readonly] { background: transparent; }
+
+/* a tag: the Chip inside a focusable list item (the item takes the focus ring, the chip its colour) */
+.m-tag { display: inline-flex; max-width: 100%; border-radius: var(--m-radius-full); outline: none; touch-action: manipulation; }
+.m-tags.is-movable .m-tag { cursor: grab; }
+.m-tag:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-focus)); }
+.m-tag .m-chip2 { transition: background-color var(--m-dur) var(--m-ease), border-color var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease), opacity var(--m-dur) var(--m-ease); }
+.m-tag:focus .m-chip2 { border-color: var(--m-accent, var(--m-focus)); }
+.m-tag.is-dragging .m-chip2 { opacity: .35; border-style: dashed; }
+.m-tags.is-locked .m-chip2-x, .m-tags.is-fixed .m-chip2-x { display: none; }
+.m-tags-sm { min-height: calc(var(--m-control-h) - .375rem); padding-block: .1875rem; }
+/* the copy that follows the pointer (drag layer) */
+.m-tag-ghost { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 1; pointer-events: none; cursor: grabbing; filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--m-text) 18%, transparent)); }
+.m-tag-ghost .m-chip2 { transform: rotate(-2deg) scale(1.06); }
+
+/* under the field: the error and the "3 / 10" counter */
+.m-tags-foot { display: flex; align-items: baseline; gap: var(--m-space-2); font-size: var(--m-text-xs); }
+.m-tags-error { color: var(--m-danger-text); }
+.m-tags-count { margin-inline-start: auto; color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.m-tags-count.is-full { color: var(--m-warn-text, var(--m-text-2)); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .m-tags, .m-tag .m-chip2 { transition: none; } }

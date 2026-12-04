@@ -13,6 +13,21 @@
 .m-ptr.is-ready .m-ptr-ind, .m-ptr.is-refreshing .m-ptr-ind { color: var(--m-primary); border-color: var(--m-primary); }
 /* m:color (on the root): the indicator takes its accent when ready and while refreshing */
 .m-ptr[data-m-color].is-ready .m-ptr-ind, .m-ptr[data-m-color].is-refreshing .m-ptr-ind { color: var(--m-accent); border-color: var(--m-accent); }
+/* variants (variant prop): arrow, dots, blob, ring; the finger drives their progress, the engine their busy loop */
+.m-ptr-arrow-glyph { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; }
+.m-ptr-arrow-glyph .m-svg { width: 100%; height: 100%; }
+/* arrow: the arrow while pulling, the turning glyph while refreshing */
+.m-ptr-ind.is-arrow .m-ptr-spin, .m-ptr.is-refreshing .m-ptr-ind.is-arrow .m-ptr-arrow-glyph { display: none; }
+.m-ptr.is-refreshing .m-ptr-ind.is-arrow .m-ptr-spin { display: grid; }
+.m-ptr-dots { display: flex; gap: 0.2rem; align-items: center; }
+.m-ptr-dot { width: 0.4rem; height: 0.4rem; border-radius: var(--m-radius-full); background: currentColor; transform: scale(0); opacity: 0; }
+/* blob: a drop of the accent colour that stretches from its top and springs back round */
+.m-ptr-ind.is-blob { transform-origin: 50% 0; border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%; background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); border-color: transparent; }
+.m-ptr.is-ready .m-ptr-ind.is-blob, .m-ptr.is-refreshing .m-ptr-ind.is-blob { color: var(--m-on-accent, var(--m-on-primary-fill)); border-color: transparent; }
+.m-ptr-ring { width: 1.5rem; height: 1.5rem; transform-origin: 50% 50%; rotate: -90deg; overflow: visible; }
+.m-ptr-ring circle { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.m-ptr-ring-track { stroke: var(--m-border); }
+.m-ptr-ring-arc { stroke: currentColor; stroke-dasharray: 1; stroke-dashoffset: 1; }
 /* keyboard: a Refresh button that appears only while focused */
 .m-btn.m-ptr-kbd { position: absolute; z-index: 2; inset-block-start: var(--m-space-2); inset-inline-start: 50%; translate: -50% 0; opacity: 0; pointer-events: none; }
 .m-btn.m-ptr-kbd:focus-visible { opacity: 1; pointer-events: auto; }

@@ -916,6 +916,30 @@
   "march/components/app/error-page": {
    "limit": 30720,
    "why": "five drawn, gently moving illustrations (SVG built in code) on Empty, with SearchBox, Disclosure + CodeView for the details and CopyButton for the request id (measured 27.4 KB, 4 Dec 2026)"
+  },
+  "march/entry": {
+   "limit": 73728,
+   "why": "the entry category barrel (TagInput, MentionInput, EmojiPicker, CalcInput, PaletteBuilder; outside march/ui): every component it exports at once; pages import march/components/entry/<name> (measured 68.0 KB, 4 Dec 2026)"
+  },
+  "march/components/entry/bulk-edit-table": {
+   "limit": 106496,
+   "why": "A spreadsheet-like editor on DataGrid (79.9 KB alone): paste with typed reading, ranges, fill, undo, schema validation; its weight is DataGrid's plus its own ~19 KB (measured 98.8 KB, 4 Dec 2026)"
+  },
+  "march/components/entry/emoji-picker": {
+   "limit": 31744,
+   "why": "The emoji keyboard: search, category nav that follows the scroll, skin tones, recents, chunked grid; the Unicode dataset itself loads lazily and is not counted: its weight is its job (measured 29.1 KB, 4 Dec 2026)"
+  },
+  "march/components/entry/palette-builder": {
+   "limit": 46080,
+   "why": "Palette builder: OKLCH harmonies, lock and shuffle, contrast matrix, export, built from Swatch, ChoicePicker, Segmented, ColorInput, CopyButton and Badge: its weight is its job (measured 42.6 KB, 4 Dec 2026)"
+  },
+  "march/components/touch/swipe-actions": {
+   "limit": 29696,
+   "why": "Swipe row actions on the swipe behavior with Button actions and a Menu for the keyboard: its weight is its job (measured 27.8 KB, 4 Dec 2026)"
+  },
+  "march/components/entry/tag-input": {
+   "limit": 35328,
+   "why": "Tags on a Combobox (suggestions, async search, list panel) with Chip tags, drag reorder and validation: its weight is its job (measured 32.6 KB, 4 Dec 2026)"
   }
  }
 }

@@ -66,6 +66,57 @@ test("IconPicker packs: a set loads when chosen, its value is id:name; the grid 
   dispose();
 });
 
+test("IconPicker smart search: English / Turkish synonyms (loaded with the first search), folded, best match first", async () => {
+  const icons = { home: { name: "home", d: [] }, trash: { name: "trash", d: [] }, settings: { name: "settings", d: [] }, houseHeart: { name: "house-heart", d: [] }, zap: { name: "zap", d: [] } };
+  const { el, dispose } = mount(() => h(IconPicker, { inline: true, none: false, groups: false, storageKey: false, icons, keywords: { zap: "şimşek" } }));
+  const items = () => [...el.querySelectorAll(".m-ipk-item")].map((b) => b.getAttribute("aria-label"));
+  const search = async (text) => { const i = el.querySelector("input"); i.value = text; i.dispatchEvent(new Event("input", { bubbles: true })); for (let k = 0; k < 6; k++) await tick(); };
+  await search("çöp");
+  assert.deepEqual(items(), ["trash"], "çöp → trash");
+  await search("EV");
+  assert.deepEqual(items(), ["home", "house heart"], "ev → home and house");
+  await search("ayarlar");
+  assert.deepEqual(items(), ["settings"]);
+  await search("setings");
+  assert.deepEqual(items(), ["settings"], "a typo is forgiven");
+  await search("SİMŞEK");
+  assert.deepEqual(items(), ["zap"], "own keywords, Turkish İ folded");
+  await search("heart");
+  assert.deepEqual(items(), ["house heart"]);
+  dispose();
+});
+
+test("IconPicker: synonyms={false} keeps to the names; own synonym lines replace the built-in ones", async () => {
+  const icons = { trash: { name: "trash", d: [] }, rocket: { name: "rocket", d: [] } };
+  const search = async (el, text) => { const i = el.querySelector("input"); i.value = text; i.dispatchEvent(new Event("input", { bubbles: true })); for (let k = 0; k < 6; k++) await tick(); };
+  const items = (el) => [...el.querySelectorAll(".m-ipk-item")].map((b) => b.getAttribute("aria-label"));
+  const a = mount(() => h(IconPicker, { inline: true, none: false, groups: false, storageKey: false, icons, synonyms: false }));
+  await search(a.el, "çöp");
+  assert.deepEqual(items(a.el), []);
+  a.dispose();
+  const b = mount(() => h(IconPicker, { inline: true, none: false, groups: false, storageKey: false, icons, synonyms: ["rocket|launch|roket"] }));
+  await search(b.el, "launch");
+  assert.deepEqual(items(b.el), ["rocket"]);
+  b.dispose();
+});
+
+test("IconPicker: recently picked icons sit above the grid (own store), not while searching", async () => {
+  const icons = { plus: { name: "plus", d: [] }, trash: { name: "trash", d: [] } };
+  const recents = signal([]);
+  const { el, dispose } = mount(() => h(IconPicker, { inline: true, none: false, groups: false, icons, recents, recent: 3 }));
+  assert.equal(el.querySelector(".m-ipk-recent"), null, "nothing picked yet");
+  el.querySelectorAll(".m-ipk-item")[1].click();
+  await tick();
+  assert.deepEqual(recents(), ["trash"]);
+  assert.deepEqual([...el.querySelectorAll(".m-ipk-ritem")].map((b) => b.getAttribute("aria-label")), ["trash"]);
+  el.querySelectorAll(".m-ipk-item")[0].click();
+  await tick();
+  assert.deepEqual(recents(), ["plus", "trash"]);
+  const i = el.querySelector("input"); i.value = "pl"; i.dispatchEvent(new Event("input", { bubbles: true })); await tick();
+  assert.equal(el.querySelector(".m-ipk-recent"), null, "hidden while searching");
+  dispose();
+});
+
 test("IconPicker: filter chips combine (arrows or filled); the last set chip stays on", async () => {
   const icons = { plus: { name: "plus", d: [] }, arrowLeft: { name: "arrow-left", d: [] }, heart: { name: "heart", d: [], fill: true } };
   const { el, dispose } = mount(() => h(IconPicker, { inline: true, none: false, icons, packs: [{ id: "x", label: "X", load: async () => ({}) }] }));
