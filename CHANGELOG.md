@@ -5,6 +5,16 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
 ## Unreleased
 
 ### New
+- `march convert <files|folders> [--out march-src] [--from react|vue|svelte] [--dry-run] [--json]`: React, Vue (single
+  file components, `<script setup>` and the Options API) and Svelte (4 and 5) components to March, by rule (one mapping
+  table: `march convert --table`), on each framework's own parser loaded only for the files given. Formatting and
+  comments stay; what was converted with doubt is listed at the top of the file with its rule id and line. Converted
+  output passes `march check`.
+- `march/island`: March components inside an app another framework owns. `mountIsland(Comp, el, props)` with live
+  `update(props)` and `unmount()`; `reactIsland(React, Comp)` gives a React component (the app's own React is passed in,
+  no dependency; server rendering draws the empty host, so Next.js works from a "use client" file).
+- `march check` type-checks the app's own `.d.ts` files with its sources and knows stylesheet imports
+  (`import "./card.css"` was an error, M4002).
 - `march mcp`: a local MCP server on stdio for coding agents, with no dependency: get_rules, search_components,
   get_component, get_recipe, get_page (the pages tools/ai-docs.mjs makes, from a checkout or a version on the CDN),
   find_icon, get_tokens, compile, and why / check / fix (the functions behind `march why|check|fix --json`).

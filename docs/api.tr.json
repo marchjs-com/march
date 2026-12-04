@@ -3706,5 +3706,9 @@
   "OneHanded": "Telefon düzenleri için tek el kipi: uygulama başparmak bölgesine kayar; tutamaçla, düğmeyle ya da kaydırarak açılır, başparmak haritası gösterilebilir.",
   "SwipeActions": "Kaydırınca eylemlerini gösteren satır: baştan ve sondan eylemler, tam kaydırmayla en dıştakini çalıştırma, dokunsal geri bildirim, klavye için eylem menüsü.",
   "showGestureHint": "Bir hedefte hareket ipucunu bileşensiz gösterir (bir tur adımı gibi); kapatma işlevini döndürür."
+ },
+ "march/island": {
+  "mountIsland": "Bir March bileşenini March'ın sahibi olmadığı bir sayfanın tek öğesine canlı prop'larla bağlar (React, Next.js, Vue, Svelte ya da düz sayfa); `update` yalnız değişen prop'ları ayarlar, `unmount` ağacı temizler.",
+  "reactIsland": "Bir March bileşenini React bileşenine çevirir (React, uygulamanın kendisinden verilir: bağımlılık yok); sunucuda boş barındırıcıyı çizer, tarayıcıda bağlanır. Next.js'te \"use client\" dosyasında kullanın."
  }
 }
