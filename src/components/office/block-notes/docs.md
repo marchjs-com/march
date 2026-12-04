@@ -44,6 +44,14 @@ or turns the block back into text, Tab / Shift+Tab nest. Escape selects the bloc
 several, Delete removes them, Ctrl+D duplicates, Alt+Shift+↑ / ↓ move, Ctrl+/ opens the block menu, Ctrl+Enter ticks a
 to-do or opens a toggle, Ctrl+Z / Ctrl+Shift+Z undo and redo.
 
+## Accessibility
+
+Every block's text is a `textbox` (multi-line) named by its block type ("Heading 1", "To-do"…), read-only and disabled
+states are announced. The slash menu is a listbox the text box controls (`aria-expanded`, `aria-activedescendant`), so
+arrows move through it without leaving the text. Callouts are notes, toggles say whether they are open, to-do ticks are
+real checkboxes. Moves, merges and deletions are announced in a live region; other people's presence is shown, not
+read out (it would interrupt typing).
+
 ## Motion
 
 New blocks rise in, removed ones collapse out, reordered ones glide (FLIP), toggles unfold their children, a block that

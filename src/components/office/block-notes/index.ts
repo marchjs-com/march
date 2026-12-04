@@ -434,7 +434,7 @@ export function BlockNotes(props: BlockNotesProps): Element {
       untrack(() => {
         for (const v of views.values()) {
           const inBlock = peers.filter((p) => p.selection?.includes(v.id));
-          v.el.classList.toggle("has-peer", inBlock.length > 0);
+          v.el.classList.toggle("is-peer", inBlock.length > 0);
           v.el.querySelector(":scope > .m-bn-peers")?.remove();
           if (!inBlock.length) continue;
           const tone = (p: (typeof peers)[number]): string => { const c = p.color || peerColor(p.actor); return c.startsWith("#") ? c : `var(--m-${c})`; };

@@ -33,8 +33,8 @@
 .m-dv-row { position: relative; display: grid; align-items: stretch; }
 .m-dv.is-split .m-dv-row { grid-template-columns: var(--m-dv-num-w) minmax(0, 1fr) var(--m-dv-num-w) minmax(0, 1fr); }
 .m-dv.is-inline .m-dv-row { grid-template-columns: var(--m-dv-num-w) var(--m-dv-num-w) minmax(0, 1fr); }
-.m-dv.no-numbers.is-split .m-dv-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.m-dv.no-numbers.is-inline .m-dv-row { grid-template-columns: minmax(0, 1fr); }
+.m-dv.is-bare.is-split .m-dv-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.m-dv.is-bare.is-inline .m-dv-row { grid-template-columns: minmax(0, 1fr); }
 .m-dv-row.m-dv-gaprow { display: block; }
 .m-dv-num {
   padding-inline: var(--m-space-1); text-align: end; color: var(--m-muted); user-select: none;

@@ -37,3 +37,9 @@ import { MergeResolver } from "march/office";
 
 `n` / `p` go to the next / previous conflict, `o` / `t` / `b` take ours / theirs / both for the current one; after a
 decision the next open conflict comes into view. In the editor Ctrl+Enter saves and Escape cancels.
+
+## Accessibility
+
+Every conflict is a named group ("Conflict 2") that takes focus when you move to it, and its position is announced; each
+decision and the running count ("3 of 5 resolved") are read out in a live region. The choice buttons are real buttons,
+the editor is a labelled text area, and the progress bar says how many are left.

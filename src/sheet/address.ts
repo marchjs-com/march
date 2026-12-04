@@ -4,7 +4,7 @@
 /** A cell position (0-based). */
 export interface CellPos { r: number; c: number }
 /** A parsed reference: position plus which parts are absolute ($). */
-export interface CellRef extends CellPos { ar: boolean; ac: boolean }
+export interface CellRef extends CellPos { absRow: boolean; absCol: boolean }
 /** A rectangle of cells, inclusive on both ends, normalised (r1 <= r2, c1 <= c2). */
 export interface Rect { r1: number; c1: number; r2: number; c2: number }
 
@@ -28,17 +28,17 @@ export const addr = (r: number, c: number): string => `${colName(c)}${r + 1}`;
 
 const REF = /^(\$?)([A-Za-z]{1,3})(\$?)(\d{1,7})$/;
 
-/** "B3" / "$B$3" → { r: 2, c: 1, ar, ac }; null when it is not a reference. */
+/** "B3" / "$B$3" → { r: 2, c: 1, absRow, absCol }; null when it is not a reference. */
 export function parseRef(text: string): CellRef | null {
   const m = REF.exec(text.trim());
   if (!m) return null;
   const c = colIndex(m[2] as string), r = Number(m[4]) - 1;
   if (c < 0 || r < 0) return null;
-  return { r, c, ac: m[1] === "$", ar: m[3] === "$" };
+  return { r, c, absCol: m[1] === "$", absRow: m[3] === "$" };
 }
 
 /** A reference written back: absolute parts keep their "$". */
-export const refText = (x: CellRef): string => `${x.ac ? "$" : ""}${colName(x.c)}${x.ar ? "$" : ""}${x.r + 1}`;
+export const refText = (x: CellRef): string => `${x.absCol ? "$" : ""}${colName(x.c)}${x.absRow ? "$" : ""}${x.r + 1}`;
 
 /** "A1:B5" (or one address) → a normalised rectangle; null when not valid. */
 export function parseRange(text: string): Rect | null {

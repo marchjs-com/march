@@ -429,7 +429,7 @@ export function DiffViewer(props: DiffViewerProps): Element {
   }, rowsEl, emptyNote) as HTMLElement;
   const showMap = (): boolean => val(props.minimap) !== false;
   const root = h("div", {
-    class: () => cx("m-dv", `is-${view()}`, wrap() && "is-wrap", val(props.lineNumbers) === false && "no-numbers", review() && "is-review", val(props.class)),
+    class: () => cx("m-dv", `is-${view()}`, wrap() && "is-wrap", val(props.lineNumbers) === false && "is-bare", review() && "is-review", val(props.class)),
     role: "region", "aria-label": () => L().viewer ?? t`Changes`, onKeyDown: (e: KeyboardEvent) => { if (e.target !== scroller) onKey(e); },
   },
     bar,

@@ -101,7 +101,7 @@
 .m-bn-link-input { inline-size: 16rem; }
 
 /* people in the document (collab): a coloured bar and their name beside the block they are in */
-.m-bn-block.has-peer::after {
+.m-bn-block.is-peer::after {
   content: ""; position: absolute; inset-block: 2px; inset-inline-end: -.6rem; inline-size: 3px; border-radius: 3px; background: var(--m-bn-peer);
 }
 .m-bn-peers { position: absolute; inset-inline-end: -.6rem; inset-block-start: -.65rem; display: flex; gap: 2px; z-index: 1; pointer-events: none; }

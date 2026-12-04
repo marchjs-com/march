@@ -7,7 +7,7 @@ test("sheet addresses: letters, A1, absolute parts, ranges", () => {
   assert.equal(S.colName(25), "Z");
   assert.equal(S.colName(26), "AA");
   assert.equal(S.colIndex("AB"), 27);
-  assert.deepEqual(S.parseRef("$B$3"), { r: 2, c: 1, ac: true, ar: true });
+  assert.deepEqual(S.parseRef("$B$3"), { r: 2, c: 1, absCol: true, absRow: true });
   assert.equal(S.parseRef("3B"), null);
   assert.deepEqual(S.parseRange("B5:A1"), { r1: 0, c1: 0, r2: 4, c2: 1 });
   assert.equal(S.rangeText({ r1: 0, c1: 0, r2: 4, c2: 1 }), "A1:B5");

@@ -322,7 +322,7 @@ export function Spreadsheet(props: SpreadsheetProps): Element {
     const kind = v === null ? "empty" : isError(v) ? "err" : typeof v === "number" ? "num" : typeof v === "boolean" ? "bool" : "text";
     const align = s?.align ?? (kind === "num" ? "end" : kind === "bool" || kind === "err" ? "center" : "start");
     const el = h("span", {
-      class: cx("m-ss-v", `is-${kind}`, `m-align-${align}`, s?.b && "is-b", s?.i && "is-i", s?.u && "is-u", s?.wrap && "is-wrap", s?.fill && "has-fill", s?.color && "has-color", cells[a]?.f && "is-formula"),
+      class: cx("m-ss-v", `is-${kind}`, `m-align-${align}`, s?.b && "is-b", s?.i && "is-i", s?.u && "is-u", s?.wrap && "is-wrap", s?.fill && "is-filled", s?.color && "is-colored", cells[a]?.f && "is-formula"),
       "data-a": a, title: isError(v) ? errorHint(v.error) : null,
     }, display(v, s, dopts())) as HTMLElement;
     if (s?.fill || s?.color) setStyle(el, { "--m-ss-fill": s.fill ? `var(--m-${s.fill})` : null, "--m-ss-color": s.color ? `var(--m-${s.color}-text, var(--m-${s.color}))` : null });

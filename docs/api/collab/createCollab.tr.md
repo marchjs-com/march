@@ -2,7 +2,7 @@
 cihazın) kendi kopyası vardır; kopyalar seçtiğin bir taşıyıcı üzerinden birbirine küçük işlemler gönderir ve aynı
 işlemleri almış her kopya, işlemler hangi sırayla gelirse gelsin tıpatıp aynı belgeyi tutar. Bu, March'ın tüm
 düzenleyicilerinin paylaştığı ortak çalışma çekirdeğidir: Spreadsheet, BlockNotes ve video düzenleyicinin inceleme
-bölümü bunun üstünde çalışır; senin beyaz tahtan, form kurucun ya da kanban panon da bunu kullanmalı.
+bölümü bunun üstünde çalışır; senin beyaz tahtan, form oluşturucun ya da kanban panon da bunu kullanmalı.
 
 ## Ne zaman kullanılır
 

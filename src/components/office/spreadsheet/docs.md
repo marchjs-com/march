@@ -51,6 +51,13 @@ Ctrl+A selects all, Ctrl+C / X / V copy tab-separated text (pasted formulas move
 of the frame to fill: one value repeats, two numbers continue the series, formulas shift. A click on a column letter
 or a row number selects it.
 
+## Accessibility
+
+The sheet is DataGrid's `grid`: one tab stop, arrows move the cursor, and each move reads the cell's address, value and
+formula ("B3, 42, formula =A1*2"); a range selection reads its size. The cell editor is a labelled text box ("Editing
+B3"), the formula bar is a labelled input. The selection frame, the fill handle and other people's cursors are drawn
+for sight only; everything they show is also in the keys and the announcements.
+
 ## Motion
 
 Every recalculated value ticks into place (staggered), the selection frame glides to the new range, a cell changed by

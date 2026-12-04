@@ -168,7 +168,7 @@ test("DataGrid: pinnedRows stay in the head; api drives the cursor", () => {
   const pinned = m.el.querySelectorAll(".m-dg-pinned .m-dg-row");
   assert.deepEqual([...pinned].map((r) => r.dataset.r), ["0", "1"]);
   assert.equal(m.el.querySelector(".m-dg-body .m-dg-row").dataset.r, "2");
-  assert.equal(m.el.querySelector(".m-dg-body .m-dg-row").style.transform, "translateY(0px)");
+  assert.equal(m.el.querySelector(".m-dg-body .m-dg-row").style.getPropertyValue("transform"), "translateY(0px)");
   api.go(1, 1);
   assert.deepEqual(api.cursor(), { r: 1, c: 1 });
   assert.equal(api.scroller.getAttribute("role"), "grid");

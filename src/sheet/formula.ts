@@ -190,7 +190,7 @@ function rewrite(src: string, one: (x: CellRef) => CellRef | null, two: (a: Cell
 /** Moves the relative parts of every reference by (dr, dc), as copying or filling a formula does. Refs pushed off the sheet become #REF!. */
 export function shiftFormula(src: string, dr: number, dc: number): string {
   const move = (x: CellRef): CellRef | null => {
-    const r = x.ar ? x.r : x.r + dr, c = x.ac ? x.c : x.c + dc;
+    const r = x.absRow ? x.r : x.r + dr, c = x.absCol ? x.c : x.c + dc;
     return r < 0 || c < 0 ? null : { ...x, r, c };
   };
   return rewrite(src, move, (a, b) => { const p = move(a), q = move(b); return p && q ? [p, q] : null; });
