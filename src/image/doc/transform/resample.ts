@@ -7,6 +7,7 @@
 
 import { Mask, TiledRaster, TILE, rectIntersect, type Rect } from "../tiles.ts";
 import { apply, boundsOf, invert, isAffine, isIdentity, isPixelExact, type Mat3, type Pt } from "./matrix.ts";
+import { lanczos } from "../../geometry.ts";
 
 /** Interpolation used when pixels move. @tr Yeniden örnekleme yöntemi. */
 export type ResampleMethod = "nearest" | "bilinear" | "bicubic" | "bicubic-smoother" | "bicubic-sharper" | "lanczos" | "preserve-details";
@@ -42,14 +43,13 @@ const mitchell = (B: number, C: number): Kernel => ({
     return 0;
   },
 });
-const sinc = (x: number): number => (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
 const KERNELS: Record<Exclude<ResampleMethod, "nearest">, Kernel> = {
   bilinear: { radius: 1, f: (x) => Math.max(0, 1 - Math.abs(x)) },
   bicubic: keys(-0.5),
   "bicubic-sharper": keys(-0.75),
   "bicubic-smoother": mitchell(1 / 3, 1 / 3),
-  lanczos: { radius: 3, f: (x) => (Math.abs(x) < 3 ? sinc(x) * sinc(x / 3) : 0) },
-  "preserve-details": { radius: 3, f: (x) => (Math.abs(x) < 3 ? sinc(x) * sinc(x / 3) : 0) },
+  lanczos: { radius: 3, f: (x) => lanczos(x) },
+  "preserve-details": { radius: 3, f: (x) => lanczos(x) },
 };
 /** Kernel tables (1/LUT_RES pixel steps): integer offsets hit exact entries, so interpolating kernels stay lossless. */
 const LUT_RES = 1024;

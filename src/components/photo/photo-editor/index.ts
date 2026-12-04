@@ -23,6 +23,7 @@ import { ImageDocument, type DocInit } from "../../../image/doc/index.ts";
 import { getTool } from "../../../image/doc/tools/tool.ts";
 import { Editor, type Plugin, type Prefs, type Workspace, type DocEntry, type EditorCommand } from "./editor.ts";
 import { coreCommands, mergeCommand, menuTree, type MenuNode } from "./commands.ts";
+import { areaCommands } from "./area-commands.ts";
 import { CanvasView, isTyping } from "./view.ts";
 import { Toolbar, TOOL_SLOTS } from "./toolbar.ts";
 import { OptionsBar } from "./options-bar.ts";
@@ -106,7 +107,7 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
 
   // tools and commands
   installTools(ed);
-  ed.addCommand(...coreCommands(), mergeCommand());
+  ed.addCommand(...coreCommands(), mergeCommand(), ...areaCommands());
   void installFilters(ed);
   if (props.plugins) for (const p of props.plugins) ed.use(p);
   ed.setTool("move");
@@ -277,7 +278,7 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
   const switcher = (): unknown => h(Segmented, {
     size: "sm" as const, class: "m-pe-workspaces", "aria-label": t`Workspace`,
     options: [{ value: "essentials", label: t`Essentials` }, { value: "photography", label: t`Photography` }, { value: "painting", label: t`Painting` }, { value: "design", label: t`Design` }],
-    get value() { return ed.workspace(); }, setValue: (v: Workspace) => ed.workspace.set(v),
+    get value() { return ed.workspace(); }, setValue: (v: Workspace | null) => { if (v) ed.workspace.set(v); },
   });
 
   const top = h("div", { class: "m-pe-top" },

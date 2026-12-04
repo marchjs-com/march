@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const D = await import("../index.ts");
 const T = await import("./tool.ts");
 const S = await import("./select-tools.ts");
-const MV = await import("./move.ts");
+const MV = { ...(await import("./move.ts")), ...(await import("../bounds.ts")) };
 const ME = await import("./measure.ts");
 const V = await import("./view.ts");
 const QM = await import("./quick-mask.ts");

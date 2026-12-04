@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "../../../testing/dom.ts";
 installDom({ url: "http://localhost/" });
@@ -10,9 +10,11 @@ const { installTools } = await import("./install.ts");
 const { samplePhoto } = await import("./sample.ts");
 const { getTool } = await import("../../../image/doc/tools/tool.ts");
 
+const stops = [];
+after(() => { for (const stop of stops) stop(); });
 const editor = () => {
   const ed = new Editor();
-  installTools(ed);
+  stops.push(installTools(ed));
   ed.addCommand(...coreCommands(), mergeCommand());
   return ed;
 };
@@ -74,7 +76,7 @@ test("Commands: menus from menu paths, remapped shortcuts, merge and flatten", (
 test("Tools are installed and drive the document headless (marquee, brush)", () => {
   const ed = editor();
   const e = ed.newDoc({ width: 40, height: 40 });
-  for (const id of ["move", "marquee-rect", "lasso", "magic-wand", "brush", "eraser", "gradient", "bucket", "clone-stamp", "hand", "zoom"]) assert.ok(getTool(id), id);
+  for (const id of ["move", "marquee-rect", "lasso", "magic-wand", "brush", "eraser", "gradient", "paint-bucket", "clone-stamp", "hand", "zoom"]) assert.ok(getTool(id), id);
   ed.setTool("marquee-rect");
   const ctx = ed.toolContext();
   const t = getTool("marquee-rect");
@@ -89,4 +91,30 @@ test("sample picture: layered, opaque at the corners, no history", () => {
   assert.ok(d.layers.length >= 6);
   assert.equal(d.history.steps.length, 0);
   assert.equal(d.dirtySinceSave, false);
+});
+
+test("Area commands: canvas rotation and crop from march/image/doc/transform, auto tone from march/image, one step each", async () => {
+  const { areaCommands } = await import("./area-commands.ts");
+  const ed = editor();
+  ed.addCommand(...areaCommands());
+  for (const id of ["transform", "crop", "perspective-crop", "puppet-warp", "liquify"]) assert.ok(getTool(id), id);
+  const e = ed.newDoc({ width: 40, height: 20 });
+  const steps = () => e.doc.history.steps.length;
+  let n = steps();
+  ed.run("canvas.rotate", 90);
+  assert.deepEqual([e.doc.width, e.doc.height], [20, 40]);
+  assert.equal(steps(), n + 1);
+  ed.run("select.all");
+  ed.run("edit.undo"); ed.run("edit.undo");
+  assert.deepEqual([e.doc.width, e.doc.height], [40, 20]);
+  // a dull grey layer: auto tone stretches it
+  const l = e.doc.active;
+  e.doc.change("grey", () => l.raster.fill({ x: 0, y: 0, w: 40, h: 20 }, [0.4, 0.42, 0.45, 1]));
+  l.raster.fill({ x: 0, y: 0, w: 20, h: 20 }, [0.5, 0.5, 0.52, 1]);
+  n = steps();
+  await ed.run("adjust.autoTone");
+  assert.ok(steps() <= n + 1, "at most one step");
+  ed.run("select.all");
+  ed.run("canvas.cropToSelection");
+  assert.deepEqual([e.doc.width, e.doc.height], [40, 20]);
 });

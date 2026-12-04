@@ -28,7 +28,7 @@ export const fromHex = (s: string, a = 1): RGBA => { const n = parseInt(s.replac
 export const cssColor = (c: readonly number[]): string => `rgba(${Math.round((c[0] ?? 0) * 255)}, ${Math.round((c[1] ?? 0) * 255)}, ${Math.round((c[2] ?? 0) * 255)}, ${c[3] ?? 1})`;
 
 /** Animations on: the editor's motion preference and the user's reduced-motion setting. */
-export const moving = (ed: Editor): boolean => !still(() => !untrack(ed.prefs).motion);
+export const moving = (ed: Editor): boolean => !still(() => untrack(ed.prefs).motion);
 
 /** Draw `fn(entry)` for the active document, or the empty state. */
 export function forActive(ed: Editor, cls: string, label: string, fn: (e: DocEntry) => unknown): Element {

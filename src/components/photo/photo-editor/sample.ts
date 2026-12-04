@@ -91,7 +91,7 @@ export function samplePhoto(width = 1600, height = 1000): ImageDocument {
   const l = doc.layers[doc.layers.length - 1]!;
   doc.activeId = l.id;
   doc.selected = [l.id];
-  doc.dirtySinceSave = false;
   doc.history.clear();
+  doc.dirtySinceSave = false;
   return doc;
 }

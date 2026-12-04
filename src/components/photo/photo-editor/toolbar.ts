@@ -68,7 +68,7 @@ export function Toolbar(props: ToolbarProps): Element {
     const y = btn.offsetTop, x = btn.offsetLeft;
     const from = ind.style.transform;
     setStyle(ind, { transform: `translate(${x}px, ${y}px)`, opacity: 1 });
-    if (from && !still(() => props.motion === false || !untrack(ed.prefs).motion)) play(ind, { transform: [from, `translate(${x}px, ${y}px)`] }, { duration: 220, easing: "spring" });
+    if (from && !still(() => props.motion !== false && untrack(ed.prefs).motion)) play(ind, { transform: [from, `translate(${x}px, ${y}px)`] }, { duration: 220, easing: "spring" });
   });
 
   let press: ReturnType<typeof setTimeout> | undefined;

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { ImageDocument, renderRegion, registerFilter, saveDocument, loadDocument } = await import("../index.ts");
+const { perChannelEncoded } = await import("../../color.ts");
 const S = await import("./smart.ts");
 const A = await import("./artboards.ts");
 const { installTextRenderer, createPointText } = await import("../text/render.ts");
@@ -61,7 +62,8 @@ test("smart object scaled 50 % then 200 % equals the original (lossless re-rende
 });
 
 test("smart filters run in order; toggling restores; filter mask limits them", () => {
-  registerFilter({ id: "test-invert", label: "Invert", group: "adjust", params: [], apply(px) { for (let i = 0; i < px.data.length; i += 4) { px.data[i] = 1 - px.data[i]; px.data[i + 1] = 1 - px.data[i + 1]; px.data[i + 2] = 1 - px.data[i + 2]; } } });
+  // a march/image op (the engine converts to linear light and back): invert in encoded values
+  registerFilter({ type: "test-invert", kind: "color", defaults: {}, color: (c) => perChannelEncoded(c, (e) => 1 - Math.min(1, e)) });
   const doc = patterned();
   const before = all(doc);
   const sm = S.convertToSmart(doc, [doc.active.id]);

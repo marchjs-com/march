@@ -85,7 +85,7 @@ export function OptionsBar(props: { editor: Editor; motion?: boolean | undefined
   let body: HTMLElement | undefined;
   effect(() => {
     ed.tool();
-    if (body && !still(() => props.motion === false || !untrack(ed.prefs).motion)) play(body, { opacity: [0, 1], transform: ["translateY(-3px)", "translateY(0)"] }, { duration: 180, easing: "out" });
+    if (body && !still(() => props.motion !== false && untrack(ed.prefs).motion)) play(body, { opacity: [0, 1], transform: ["translateY(-3px)", "translateY(0)"] }, { duration: 180, easing: "out" });
   });
   return h("div", { class: "m-pe-options", role: "toolbar", "aria-label": t`Tool options` },
     () => {
