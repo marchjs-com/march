@@ -30,6 +30,8 @@ test("lint: the tag scanner reads attributes, braces, spreads and self-closing t
   assert.deepEqual(t.attrs.map((a) => [a.name, a.kind]), [["href", "string"], ["on:click", "expr"], ["...", "spread"], ["disabled", "bool"]]);
   assert.equal(t.attrs[1].value, "() => go({ a: { b: 1 } })");
   assert.equal(scanTags("if (a < b && c > d) x()").length, 0, "a comparison is not a tag");
+  assert.equal(scanTags("const y: Array<string> = []; if (i < n) f(x > 1);").length, 0, "a generic is not a tag");
+  assert.deepEqual(scanTags('<legend>Rating <img src="/stars.png" /></legend>').map((x) => x.name), ["legend", "img"], "a tag after text on the same line");
   assert.equal(styleObject("color: red; font-size: 12px; --gap: 4px"), '{ color: "red", fontSize: "12px", "--gap": "4px" }');
   assert.equal(styleObject("nonsense"), null);
 });
