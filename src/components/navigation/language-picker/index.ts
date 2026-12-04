@@ -2,11 +2,12 @@
 // the languages the app really has (knownLocales: messages and lazy packs) or your own list, names each in its own
 // language (Intl.DisplayNames, no table ships), applies a choice with setLocale (the lazy pack loads, <html lang dir>
 // follows), remembers it, and on a first visit starts in the browser's language (startLocale: tr-TR finds tr) or the
-// default. Three looks: a compact top-bar menu (globe + code), a select, or a row of links for a footer.
+// default. Four looks: a compact top-bar menu (globe + code), a select, a row of links for a footer, or a searchable
+// list (search.ts, loaded the first time it is drawn) with the visitor's own languages and recent picks on top.
 import "./language-picker.css";
 import { h } from "../../../dom/h.ts";
 import { t, locale, setLocale } from "../../../core/i18n.ts";
-import { computed, untrack } from "../../../core/reactive.ts";
+import { computed, untrack, signal } from "../../../core/reactive.ts";
 import { knownLocales, languageName, saveLocale, startLocale, LOCALE_KEY } from "../../../i18n/locales.ts";
 import { val, cx, icon as iconNode, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { Menu, type MenuItem } from "../../actions/menu/index.ts";
@@ -16,6 +17,10 @@ import { globe } from "../../../icons/glyphs/globe.ts";
 import type { IconProp } from "../../../icons/types.ts";
 import type { Handler } from "../../../core/util.ts";
 import type { Placement } from "../../../ui/popover.ts";
+
+// the "search" look is its own part (search.ts), loaded the first time one is drawn: pages with the menu, the select or
+// the list never load it
+const searchPart = signal<typeof import("./search.ts") | null>(null);
 
 /** One language of a LanguagePicker: its locale code, and optionally your own label, second line and flag. */
 export interface LanguageSpec {
@@ -33,8 +38,16 @@ export interface LanguageSpec {
 export interface LanguagePickerProps {
   /** The languages: codes ("tr") or `{ code, label, sub, flag }`; default: the languages the app has (knownLocales()). @tr Diller: kodlar ("tr") ya da `{ code, label, sub, flag }`; varsayılan: uygulamanın sahip olduğu diller (knownLocales()). */
   languages?: MaybeFn<readonly (string | LanguageSpec)[] | null | undefined>;
-  /** The look: "menu" (default: a compact button that opens a list), "select" (a native select) or "list" (a row of links, for a footer). @tr Görünüm: "menu" (varsayılan: liste açan küçük düğme), "select" (yerel seçim kutusu) ya da "list" (altbilgi için bağlantı satırı). */
-  variant?: "menu" | "select" | "list" | undefined;
+  /** The look: "menu" (default: a compact button that opens a list), "select" (a native select), "list" (a row of links, for a footer) or "search" (a button that opens a searchable list, the visitor's own languages and recent picks on top; loaded on first use). @tr Görünüm: "menu" (varsayılan: liste açan küçük düğme), "select" (yerel seçim kutusu), "list" (altbilgi için bağlantı satırı) ya da "search" (aranabilir liste açan düğme; ziyaretçinin kendi dilleri ve son seçimler üstte; ilk kullanımda yüklenir). */
+  variant?: "menu" | "select" | "list" | "search" | undefined;
+  /** With variant "search": how many recent picks sit in their own group on top (default 3; 0: none, nothing is remembered). @tr variant "search" ile: üstte kendi grubunda duran son seçim sayısı (varsayılan 3; 0: yok, hiçbir şey hatırlanmaz). */
+  recent?: number | undefined;
+  /** With variant "search": the visitor's own languages (the browser's, found in the list) in a group on top (default true). @tr variant "search" ile: ziyaretçinin kendi dilleri (tarayıcınınkiler, listede bulunanlar) üstte bir grupta (varsayılan true). */
+  suggest?: boolean | undefined;
+  /** With variant "search": the search field's placeholder and accessible name (default "Search languages"). @tr variant "search" ile: arama alanının yer tutucusu ve erişilebilir adı (varsayılan "Search languages"). */
+  searchLabel?: MaybeFn<string | undefined>;
+  /** With variant "search": false keeps the button's name still when the language changes (default: it rolls in; reduced motion: still). @tr variant "search" ile: false, dil değişince düğmedeki adı sabit tutar (varsayılan: yuvarlanarak gelir; azaltılmış harekette sabit). */
+  motion?: boolean | undefined;
   /** What the menu button shows: "code" (default: globe + "TR"), "name" (globe + "Türkçe") or "icon" (the globe alone). @tr Menü düğmesinin gösterdiği: "code" (varsayılan: küre + "TR"), "name" (küre + "Türkçe") ya da "icon" (yalnız küre). */
   trigger?: "code" | "name" | "icon" | undefined;
   /** The button's icon: your own, true or unset for the globe, false for none. @tr Düğmenin ikonu: kendi ikonun, küre için true ya da boş, hiçbiri için false. */
@@ -122,9 +135,13 @@ export function LanguagePicker(props: LanguagePickerProps = {}): unknown {
         onClick: () => pick(l.code), children: () => labelOf(l),
       })); });
   }
+  const icon = props.icon === false ? null : props.icon == null || props.icon === true ? globe : props.icon;
+  if (variant === "search") {
+    if (!untrack(searchPart)) void import("./search.ts").then(searchPart.set);
+    return () => { const m = searchPart(); return m && h(m.LanguageSearch, { p: props, list: ordered, labelOf, subOf, flagOf, pick, label: ariaLabel, icon }); };
+  }
   // the menu: one radio entry per language; the button shows the globe and the code (or the name)
   const shown = props.trigger ?? "code";
-  const icon = props.icon === false ? null : props.icon == null || props.icon === true ? globe : props.icon;
   const current = (): LanguageSpec | undefined => specs().find((l) => l.code === locale());
   const items = (): MenuItem[] => ordered().map((l) => ({
     label: () => labelOf(l), lang: l.code, radio: true, checked: () => locale() === l.code, onSelect: () => pick(l.code),

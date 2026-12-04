@@ -478,8 +478,8 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/ui": {
-   "limit": 535552,
-   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026)"
+   "limit": 536576,
+   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026); 524 KB since LanguagePicker gained its 'search' look: only the glue that loads it on first use is in the barrel (about 150 bytes; the look itself, its CSS and the SearchBox / OptionList it uses are a lazy part), measured 523.1 KB, 4 Dec 2026"
   },
   "march/components/forms/knob": {
    "limit": 26624,
@@ -884,6 +884,38 @@
   "march/components/time/recurrence-editor": {
    "limit": 62464,
    "why": "an RRULE editor: RadioGroup presets, Segmented frequency, CheckboxGroup weekdays, NumberInput intervals, DatePicker (with its Calendar) for the end, the RRULE parser / expander and the Turkish sentence: its weight is its job (measured 57.3 KB, 4 Dec 2026)"
+  },
+  "march/app": {
+   "limit": 153600,
+   "why": "the app category barrel (OfflineBand, ErrorPage, UpdatePrompt, UsageMeter, AiChat, PromptEditor, GhostText, ActionApproval, AccessibilityPanel, UnitPicker / CurrencyPicker) outside the ui barrel; pages load one component's own entry (march/components/app/<name>), not this barrel (measured 139.5 KB, 4 Dec 2026)"
+  },
+  "march/components/app/accessibility-panel": {
+   "limit": 58368,
+   "why": "every accessibility setting in one panel: Slider, Toggle, ChoicePicker with preview cards, Popover and Drawer (popover / drawer / inline views), SectionLabel, the read-aloud part and the accessibility manager; its weight is its job (measured 53.2 KB, 4 Dec 2026)"
+  },
+  "march/components/app/ai-chat": {
+   "limit": 45056,
+   "why": "an assistant conversation: the safe Markdown renderer (streamed block by block), CodeView for code blocks, JsonView for tool cards, Disclosure, Textarea composer, CopyButton, Chip, Avatar, Empty, Alert, CheckMark and Spinner (measured 40.5 KB, 4 Dec 2026)"
+  },
+  "march/components/app/prompt-editor": {
+   "limit": 41984,
+   "why": "a prompt editor: Textarea sections with the chip mirror, typed variable fields (TextInput, NumberInput, Toggle), template chips, output columns with CopyButton, Spinner and a word diff (measured 37.8 KB, 4 Dec 2026)"
+  },
+  "march/components/app/unit-picker": {
+   "limit": 41984,
+   "why": "UnitPicker and CurrencyPicker: Popover, SearchBox, OptionList and Segmented, plus the 47-unit table with exact factors; currency names come from Intl (no table ships) (measured 37.6 KB, 4 Dec 2026)"
+  },
+  "march/components/app/action-approval": {
+   "limit": 39936,
+   "why": "the approval card: Card, Badge, IconTile, JsonView for the parameters, a line diff, Disclosure, editable fields (TextInput, NumberInput, Toggle), Alert, CheckMark for the receipt (measured 35.7 KB, 4 Dec 2026)"
+  },
+  "march/components/app/usage-meter": {
+   "limit": 36864,
+   "why": "quota bars and rings: Progress, ProgressRing, a stacked bar with a legend, Badge, StatusDot, PanelHeader and Button, with springs on the motion engine (track) (measured 33.4 KB, 4 Dec 2026)"
+  },
+  "march/components/app/error-page": {
+   "limit": 30720,
+   "why": "five drawn, gently moving illustrations (SVG built in code) on Empty, with SearchBox, Disclosure + CodeView for the details and CopyButton for the request id (measured 27.4 KB, 4 Dec 2026)"
   },
   "march/entry": {
    "limit": 73728,

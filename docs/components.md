@@ -184,7 +184,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 |---|---|---|---|
 | ActivityBar | experimental | Editor icon bar that switches the side view: a tablist with a gliding indicator, count badges, end items, collapse by choosing the active view again; vertical or horizontal, RTL aware. | [Tabs](#tabs), [Badge](#badge), [Tooltip](#tooltip) |
 | Breadcrumbs | experimental | Path bar: links, buttons or sibling menus per crumb; the middle collapses into a … menu when narrow; separators mirrored in RTL. | [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowText](#overflowtext) |
-| LanguagePicker | experimental | The language switch of a site or app on March's i18n: lists the languages the app has (or yours) in their own names, applies a choice (lazy pack, <html lang dir>), remembers it and starts a first visit in the browser's language; a top-bar menu, a select or a footer row. | [Menu](#menu), [Select](#select), [Button](#button) |
+| LanguagePicker | experimental | The language switch of a site or app on March's i18n: lists the languages the app has (or yours) in their own names, applies a choice (lazy pack, <html lang dir>), remembers it and starts a first visit in the browser's language; a top-bar menu, a select, a footer row or a searchable list with the visitor's languages and recent picks on top. | [Menu](#menu), [Select](#select), [Button](#button), [Popover](#popover), [SearchBox](#searchbox), [OptionList](#optionlist) |
 | LinkCard | stable | A card that is one link: icon tile (or own lead), title, description, a small text at the end and an arrow on hover. | [IconTile](#icontile), [OverflowText](#overflowtext), Link |
 | NavMenu | stable | Sidebar navigation for apps: collapsible groups, pinned and recent items, a filter box, the active item from the router; a drawer on narrow screens. | [ListRow](#listrow), [IconButton](#iconbutton), [SearchBox](#searchbox), [Badge](#badge), [Chevron](#chevron), [SectionLabel](#sectionlabel), [Empty](#empty), [Drawer](#drawer) |
 | PageDots | experimental | One dot per page, the current one longer and coloured: buttons with arrow keys when it has onChange, a position sign otherwise; own names, colour, size and dot content. | — |
@@ -357,6 +357,21 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | VideoFx | experimental | A video, camera or any frame source with a live GPU filter chain (march/vfx): before / after split, a photosensitivity guard that warns and softens flashing filters (WCAG 2.3.1), quality that follows the device, off-screen stop, frame rate badge. Composes with VideoPlayer through its video element. | [BeforeAfter](#beforeafter), [Alert](#alert), [IconButton](#iconbutton) |
 | VideoViewer | experimental | The program monitor of an editor: a studio project drawn at the playhead on a letterboxed cinematic stage, with guides, timecode, glass transport controls (frame step, J/K/L shuttle, loop), proxy / full quality, zoom and fullscreen; an overlay slot for tracking boxes and hotspots. | [IconButton](#iconbutton) |
 
+### App — `march/app`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AccessibilityPanel | experimental | The user's accessibility panel: text size, line height, letter spacing, an easy-to-read font, contrast, colour-vision filters, a reading ruler, a big pointer, highlighted links, focus ring, stop animations and read aloud, with a live preview; popover, drawer or inline. | [IconButton](#iconbutton), [Button](#button), [Toggle](#toggle), [Slider](#slider), [ChoicePicker](#choicepicker), [Popover](#popover), [Drawer](#drawer), [SectionLabel](#sectionlabel) |
+| ActionApproval | experimental | The "the assistant wants to do X" card: title, tool, risk tone, why, a preview of what will change (list, line diff, JSON), editable parameters, Deny / Always allow / Approve, optional auto-deny countdown; folds into a receipt with Undo; takes an agent's approval request as it is. | [Card](#card), [Badge](#badge), [IconTile](#icontile), [JsonView](#jsonview), [Button](#button), [Disclosure](#disclosure), [CheckMark](#checkmark), [Alert](#alert), [TextInput](#textinput), [NumberInput](#numberinput), [Toggle](#toggle) |
+| AiChat | experimental | AI assistant conversation on a respond() hook: streaming Markdown with fading words and a soft caret, CodeView code blocks, citation chips with a sources row, tool-call cards, folded reasoning, copy / regenerate / edit / branch switcher, like / dislike, starter prompts, Send / Stop with AbortSignal. | [Textarea](#textarea), [IconButton](#iconbutton), [Button](#button), [CopyButton](#copybutton), [Chip](#chip), [Disclosure](#disclosure), [JsonView](#jsonview), [CodeView](#codeview), [Spinner](#spinner), [CheckMark](#checkmark), [Empty](#empty), [Alert](#alert), [Avatar](#avatar) |
+| ErrorPage | experimental | Full-page error states (404, 500, maintenance, offline, forbidden): a drawn illustration per kind that moves a little, code, title, text, next steps, a search box, a maintenance countdown and error details with a request id to copy. | [Empty](#empty), [Button](#button), [SearchBox](#searchbox), [Disclosure](#disclosure), [CodeView](#codeview), [CopyButton](#copybutton) |
+| GhostText | experimental | A faint completion after the caret of a text field from your suggest hook: Tab or → takes it, Ctrl+→ one word, Escape drops it; a behaviour for any input / textarea and a ghost prop for TextInput and Textarea. | [LiveStatus](#livestatus) |
+| OfflineBand | experimental | A slim band that slides in when the connection drops and turns into a short "back online" before it leaves: queued changes, retry, top / bottom / inline, tones, own texts and motion, a polite live region. | [Button](#button), [StatusDot](#statusdot), [LiveStatus](#livestatus), Portal |
+| PromptEditor | experimental | Prompt template editor on a run() hook: system and user sections whose {{variable}} placeholders become chips, a variables panel typed by each default, saved templates (pick, save, rename), a character and token count, and side-by-side output columns streamed per variant with Stop, Copy and a word diff. | [Textarea](#textarea), [TextInput](#textinput), [NumberInput](#numberinput), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [Chip](#chip), [CopyButton](#copybutton), [SectionLabel](#sectionlabel), [Spinner](#spinner), [LiveStatus](#livestatus) |
+| UnitPicker | experimental | Pick a unit of measure (length, mass, temperature, volume, speed, area, data) by symbol or name, metric and imperial with the locale's own first, each row converted to the other system and an amount converted on the button; CurrencyPicker picks a currency the same way (Intl names and symbols, recent picks on top). | [Button](#button), [Popover](#popover), [SearchBox](#searchbox), [OptionList](#optionlist), [Segmented](#segmented) |
+| UpdatePrompt | experimental | "A new version is ready" over march/sw: a floating card or an edge band with Reload and Later (snooze), the version, a what's-new list and progress while it installs; drivable without a service worker, never reloads on its own. | [Button](#button), [Progress](#progress), [Disclosure](#disclosure), [LiveStatus](#livestatus), Portal |
+| UsageMeter | experimental | Quota meter: one or several resources as bars, rings or a stacked bar of parts; used / limit in bytes or counts, warn / danger tones past thresholds, what is left, a resets line and an upgrade button; values glide on the motion engine. | [Progress](#progress), [ProgressRing](#progressring), [Badge](#badge), [Button](#button), [StatusDot](#statusdot), [PanelHeader](#panelheader) |
+
 ### Motion — `march/motion`
 
 | Component | Status | What | Composed of |
@@ -505,6 +520,21 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | OneHanded | experimental | One-handed mode for phone layouts: the app slides down into the thumb's reach (edge swipe, double tap, button, bind:active), optional thumb-side narrowing and a thumb-zone heat guide. | [IconButton](#iconbutton) |
 | SwipeActions | experimental | A row that slides aside to show leading / trailing actions (RTL mirrored): full swipe runs the outermost with a stretch and a haptic, snap on the motion engine, one open per group, the same actions in a keyboard menu. | [Button](#button), [Menu](#menu) |
 
+## AccessibilityPanel
+
+The user's own accessibility settings in one panel, kept and applied app-wide by the accessibility manager (`march/managers/accessibility`): text size, line height, letter spacing, an easy-to-read font, more contrast, colour-vision filters (protanopia, deuteranopia, tritanopia, grey, more contrast), a reading ruler that follows the pointer and the focus, a big pointer, highlighted links, a strong focus ring, stopping animations and reading aloud. A live preview card shows each change at once, "Reset all" puts everything back. It opens from an IconButton as a popover or a side drawer (non-modal: the page behind changes while you go), or sits inline on a settings page.
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Toggle](#toggle), [Slider](#slider), [ChoicePicker](#choicepicker), [Popover](#popover), [Drawer](#drawer), [SectionLabel](#sectionlabel)
+
+```tsx
+<AccessibilityPanel />                                          // the button for a top bar
+<AccessibilityPanel view="drawer" side="start" />
+<AccessibilityPanel view="inline" hide={["speak", "bigCursor"]} sections={["text", "color"]} />
+<AccessibilityPanel font={{ family: "Lexend, sans-serif", url: "/fonts/lexend.css" }} speak={(text) => myVoice.say(text)} />
+```
+
+Full page: src/components/app/accessibility-panel/docs.md
+
 ## Accordion
 
 Stacked sections with a header button each. By default opening one closes the others; `multiple` lets several stay open. The panel height animates, ↑ ↓ Home End move between headers, and closed panels are inert. Headers can carry an icon and a subtitle; `variant="contained"` draws one framed list instead of separate cards.
@@ -519,6 +549,22 @@ Composed of: [ListRow](#listrow), [Chevron](#chevron)
 ```
 
 Full page: src/components/layout/accordion/docs.md
+
+## ActionApproval
+
+The "the assistant wants to do X" card. What will be done (a title, the tool's name, an icon), how risky it is (low, medium, high: the card's tone), why, what will change (a list, a line diff of before and after, or the parameters as JSON), parameters the person may edit first, a note to the assistant, and three explicit buttons: Deny, Always allow for this session, Approve. An optional countdown denies by itself (held while the pointer or the focus is on the card). Once decided the card folds into a one-line receipt with an Undo hook. Nothing is decided by a key press alone: only Enter or Space on a focused button.
+
+Composed of: [Card](#card), [Badge](#badge), [IconTile](#icontile), [JsonView](#jsonview), [Button](#button), [Disclosure](#disclosure), [CheckMark](#checkmark), [Alert](#alert), [TextInput](#textinput), [NumberInput](#numberinput), [Toggle](#toggle)
+
+```tsx
+<ActionApproval request={req} onDecide={(d) => resolve(d)} />
+<ActionApproval title="Send the invoice to 3 customers" tool="mail.send" risk="high" timeout={30}
+  changes={{ before: draft, after: final }} editable={["subject"]} note onUndo={(d) => restore(d)} />
+// an agent's approve(req) hook: draw the card, return its decision
+const { view, decision } = approvalCard(req);   show(view);   return decision;
+```
+
+Full page: src/components/app/action-approval/docs.md
 
 ## ActivityBar
 
@@ -576,6 +622,23 @@ Composed of: [Badge](#badge)
 ```
 
 Full page: src/components/video/age-badge/docs.md
+
+## AiChat
+
+The conversation screen of an AI assistant, on hooks only: the app gives `respond(ctx)`, which streams chunks (text, reasoning, tool calls, citations) or returns the whole answer; AiChat never talks to a model itself. The answer is Markdown drawn by March's safe renderer (never HTML), block by block while it streams: new words fade in behind a soft caret, fenced code becomes a CodeView. Numbered citation chips (`[1]`) light their source card, tool calls are cards with their input and output (JsonView) and a spinner that turns into a check, reasoning folds into "Thought for 4 s". Every answer can be copied, regenerated or rated; your questions can be edited. Messages keep a tree: regenerate or edit adds a sibling, "‹ 2 / 3 ›" switches between them. Send turns into Stop while an answer streams (the AbortSignal of `respond` aborts; Escape does the same).
+
+Composed of: [Textarea](#textarea), [IconButton](#iconbutton), [Button](#button), [CopyButton](#copybutton), [Chip](#chip), [Disclosure](#disclosure), [JsonView](#jsonview), [CodeView](#codeview), [Spinner](#spinner), [CheckMark](#checkmark), [Empty](#empty), [Alert](#alert), [Avatar](#avatar)
+
+```tsx
+<AiChat respond={async function* ({ messages, signal }) { for await (const piece of myModel(messages, signal)) yield piece; }}
+  suggestions={["Plan a trip to Kapadokya", { label: "Explain a bill", prompt: "Explain this electricity bill line by line" }]} />
+
+// march/ai's chat() streams the user's own provider (the page's CSP must allow its origin):
+import { chat } from "march/ai";
+<AiChat respond={({ messages, signal }) => chat({ provider, key, model, messages, signal }).then((r) => r.text)} />
+```
+
+Full page: src/components/app/ai-chat/docs.md
 
 ## Alert
 
@@ -1949,6 +2012,22 @@ Composed of: [Alert](#alert), [Button](#button)
 
 Full page: src/components/feedback/error-box/docs.md
 
+## ErrorPage
+
+The full-page state when a page cannot be shown: `404` (not found), `500` (broken), `maintenance`, `offline` and `forbidden`. Each kind has its own drawn illustration that moves a little (a pin floating over a path that runs out, a machine whose gear still turns, gears over a striped barrier, a plug and socket drifting apart, a lock on a shield), the code, a title, a line of text and the next steps. A 404 can carry a search box, maintenance a countdown to its end, a 500 the error's details to open and copy with a request id. Built on Empty (the column and its actions).
+
+Composed of: [Empty](#empty), [Button](#button), [SearchBox](#searchbox), [Disclosure](#disclosure), [CodeView](#codeview), [CopyButton](#copybutton)
+
+```tsx
+<ErrorPage kind="404" onSearch={(q) => navigate(`/search?q=${encodeURIComponent(q)}`)} />
+<ErrorPage kind="500" requestId={id} details={error} onRetry={() => users.refetch()} />
+<ErrorPage kind="maintenance" eta={endsAt} />
+<ErrorPage kind="forbidden" contactHref="mailto:help@example.com" size="section" headingLevel={2} />
+<ErrorPage kind="offline" illustration={<img src="/art/offline.svg" alt="" />} actions={["retry", <Button href="/saved">Saved pages</Button>]} />
+```
+
+Full page: src/components/app/error-page/docs.md
+
 ## ExplodedView
 
 Takes what it holds apart, like an exploded drawing, and puts it back. Nothing is drawn again: the **same** elements tilt and rise (their state, focus and listeners stay), so what comes apart is exactly what was on screen.
@@ -2253,6 +2332,25 @@ Composed of: [Button](#button)
 ```
 
 Full page: src/components/touch/gesture-hint/docs.md
+
+## GhostText
+
+The faint completion after the caret of a text field, as code editors and mail apps show it. Tab (or → at the end) takes it, Ctrl+→ (Alt+→ on a Mac) takes the next word, Escape drops it; the value never changes until a suggestion is taken. The suggestion comes from the app — `suggest({ text, caret, before, signal })`: a model, a word list, the last entries — asked after a pause in typing; a newer keystroke aborts the question before it (the `signal`).
+
+Composed of: [LiveStatus](#livestatus)
+
+```tsx
+// the behaviour on any input or textarea
+ghostText(field, { suggest: ({ before, signal }) => complete(before, signal) });
+<textarea use:ghostText={[ghostText, { suggest }]} />
+// a `ghost` prop for TextInput and Textarea
+extend([TextInput, Textarea], ghostTextExtension);
+<Textarea ghost={({ before }) => lastEntries.find((e) => e.startsWith(before))?.slice(before.length)} />
+// the layer alone: draw any text after the caret of a field you manage
+<GhostText field={el} text={$suggestion} />
+```
+
+Full page: src/components/app/ghost-text/docs.md
 
 ## GradientEditor
 
@@ -2627,7 +2725,7 @@ Full page: src/components/forms/knob/docs.md
 
 The language switch of a site or app, on March's own i18n. It lists the languages the app really has (every locale given `messages()` or a lazy pack with `loadLocale()`, plus the language the texts are written in) or your own list, names each in its own language ("Türkçe", "日本語", from the browser: no table of names ships), applies a choice with `setLocale` (the lazy pack loads, `<html lang dir>` follows, right-to-left included), remembers it, and on a first visit starts in the browser's language (`tr-TR` finds `tr`, `en` finds `en-GB`) or the default (English unless you say).
 
-Composed of: [Menu](#menu), [Select](#select), [Button](#button)
+Composed of: [Menu](#menu), [Select](#select), [Button](#button), [Popover](#popover), [SearchBox](#searchbox), [OptionList](#optionlist)
 
 ```tsx
 <LanguagePicker />                                              // top bar: globe + "TR", the languages the app has
@@ -2635,6 +2733,7 @@ Composed of: [Menu](#menu), [Select](#select), [Button](#button)
 <LanguagePicker variant="list" names="native" />                // footer: a row of links in their own language
 <LanguagePicker variant="select" persist="my-app-locale" />
 <LanguagePicker trigger="name" flags languages={[{ code: "tr", flag: "🇹🇷" }, { code: "en-GB", flag: "🇬🇧" }]} />
+<LanguagePicker variant="search" languages={allForty} recent={3} />   // many languages: a search, yours and recent ones on top
 ```
 
 Full page: src/components/navigation/language-picker/docs.md
@@ -3390,6 +3489,20 @@ Composed of: [CountRoll](#countroll)
 
 Full page: src/components/data/odometer/docs.md
 
+## OfflineBand
+
+A slim band that slides in from the page's edge when the app loses its connection, and turns green with "Back online" for a moment when it returns, before it leaves. The connection comes from the ViewportManager (`viewport().online()`, one listener for the whole app); `online` drives it yourself (a demo, a socket's own state). Optional: how many changes wait to be sent, a retry button, the edge (top, bottom or inline) and the tone.
+
+Composed of: [Button](#button), [StatusDot](#statusdot), [LiveStatus](#livestatus), Portal
+
+```tsx
+<OfflineBand />                                                    // top of the page, the browser's connection
+<OfflineBand position="bottom" queued={() => outbox.size} onRetry={() => sync()} />
+<OfflineBand online={$online} position="inline" tone="warn" texts={{ offline: "No connection" }} motion="fade" />
+```
+
+Full page: src/components/app/offline-band/docs.md
+
 ## OfflineButton
 
 A download-for-offline toggle for any media URL: a video, a podcast episode, a song, a lesson. Idle it shows a cloud with an arrow; pressed, a ring fills around the icon while the file downloads (press again to pause, once more to resume); when the file is saved the ring closes and a check is drawn. Long press, right click or the context-menu key open a menu with pause, resume, cancel, retry or remove. It runs on the OfflineManager (`march/managers/offline`), so every button and every DownloadQueue for the same URL shows the same download, and a saved file plays offline through the app's service worker (`offlineMediaHandler`) or `offline().objectUrl(url)`.
@@ -3965,6 +4078,23 @@ Composed of: [Card](#card), [Chip](#chip), openMedia, [CornerMark](#cornermark),
 ```
 
 Full page: src/components/landing/project-grid/docs.md
+
+## PromptEditor
+
+A prompt template editor. A system and a user section where `{{variable}}` placeholders turn into chips while they are typed; a variables panel made from the template (a field per variable, typed by its default: text, number, yes / no; `{{name:default}}` gives one inline); saved templates (pick, save, rename — the app keeps them); characters and an estimate of tokens; and a side-by-side run: one output column per variant the app chooses (settings, models), each streamed through the app's `run` hook, with Stop, Copy and an optional word diff against the first column. No model and no network of its own.
+
+Composed of: [Textarea](#textarea), [TextInput](#textinput), [NumberInput](#numberinput), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [Chip](#chip), [CopyButton](#copybutton), [SectionLabel](#sectionlabel), [Spinner](#spinner), [LiveStatus](#livestatus)
+
+```tsx
+<PromptEditor bind:system={$system} bind:user={$user} bind:vars={$vars}
+  variables={{ tone: { default: "warm", hint: "warm, formal or playful" }, words: { default: 120 }, emoji: { default: false } }}
+  run={async function* ({ prompt, variant, signal }) { yield* myModel(prompt, { temperature: variant.temperature, signal }); }}
+  variants={[{ id: "a", label: "Precise", temperature: 0.2 }, { id: "b", label: "Creative", temperature: 0.9 }]} diff />
+
+<PromptEditor templates={$templates} bind:active={$active} onSave={(tpl) => saveTemplate(tpl)} onRename={(tpl, name) => rename(tpl.id, name)} />
+```
+
+Full page: src/components/app/prompt-editor/docs.md
 
 ## PropertyGrid
 
@@ -5646,6 +5776,21 @@ Composed of: [IconButton](#iconbutton)
 
 Full page: src/components/actions/undo-redo/docs.md
 
+## UnitPicker
+
+Pick a unit of measure — length, mass, temperature, volume, speed, area, data — by its symbol or its name ("km", "Kilometre"), metric and imperial side by side or one of them (the locale's own system first: imperial in the United States, Liberia and Myanmar, metric elsewhere). Each row tells what the unit is in the other system ("1 mi ≈ 1.61 km"), and with an `amount` the button tells it converted ("5 mi ≈ 8.05 km"). A button that opens a Popover with a search field and the list, or the list inline; the symbol on the button rolls to the new one.
+
+Composed of: [Button](#button), [Popover](#popover), [SearchBox](#searchbox), [OptionList](#optionlist), [Segmented](#segmented)
+
+```tsx
+<UnitPicker bind:value={$unit} dimension="length" amount={$distance} />
+<UnitPicker bind:value={$unit} dimension={["mass", "volume"]} system="auto" view="inline" />
+<CurrencyPicker bind:value={$currency} amount={$price} currencies={["TRY", "EUR", "USD", "GBP"]} />
+convert(1, "mi", "km")   // 1.609344 (exact factors; temperatures by formula)
+```
+
+Full page: src/components/app/unit-picker/docs.md
+
 ## UpNext
 
 The next-episode card of a streaming player, shown during the credits. A glass card with the next item's thumbnail (a play glyph over it), title, subtitle, length and a short description, a **Play now** and a **Cancel** button, and a thin accent countdown bar along its bottom edge. The countdown runs on the motion engine (global speed and "pause all" act on it); at 0 it calls `onPlay` (`autoplay`, default on). Hovering the card or moving focus into it holds the countdown; Esc cancels.
@@ -5658,6 +5803,20 @@ Composed of: [Card](#card), [Picture](#picture), [Progress](#progress), [Button]
 ```
 
 Full page: src/components/video/up-next/docs.md
+
+## UpdatePrompt
+
+"A new version is ready" over `march/sw`. While the service worker has a new version waiting (`swState` is `"update"`), a card floats into a corner of the page (or a band runs along an edge, or it sits inline): Reload switches to it (`applyUpdate()`, which reloads once the new worker takes over), Later puts the prompt away for a while. Optional: the version, a "what's new" list, and a progress bar while the new version installs. `state` and `onUpdate` drive it without a service worker. It never reloads on its own: only the press of Reload does.
+
+Composed of: [Button](#button), [Progress](#progress), [Disclosure](#disclosure), [LiveStatus](#livestatus), Portal
+
+```tsx
+<UpdatePrompt />                                                     // follows march/sw
+<UpdatePrompt version="2.4" notes={["Faster search", "Dark mode for charts"]} snooze={10 * 60_000} />
+<UpdatePrompt state={$state} progress={$pct} onUpdate={() => reloadApp()} variant="band" position="top" />
+```
+
+Full page: src/components/app/update-prompt/docs.md
 
 ## UploadQueue
 
@@ -5676,6 +5835,25 @@ for (const file of chosen) uploads().upload(file);          // from FileUpload, 
 ```
 
 Full page: src/components/library/upload-queue/docs.md
+
+## UsageMeter
+
+How much of a quota is used. One or several resources (storage, API calls, seats, tokens), each a bar (Progress) or a ring (ProgressRing); a resource with `parts` is one stacked bar with a legend (photos · videos · files). Used and limit in bytes or counts, the tone turns warn and then danger past the thresholds (the bar, the numbers and a badge), what is left or how far over, a "Resets in 3 days" line and an upgrade button. Values glide to new numbers on a spring, so a refresh reads as a change, not a jump.
+
+Composed of: [Progress](#progress), [ProgressRing](#progressring), [Badge](#badge), [Button](#button), [StatusDot](#statusdot), [PanelHeader](#panelheader)
+
+```tsx
+<UsageMeter label="Storage" used={8.4e9} limit={10e9} format="bytes" resetsAt={nextMonth} onUpgrade={openPlans} />
+<UsageMeter title="This month" items={[
+  { id: "api", label: "API calls", used: 41200, limit: 50000 },
+  { id: "seats", label: "Seats", used: 9, limit: 10, format: "number" },
+  { id: "files", label: "Files", used: 6.1e9, limit: 10e9, format: "bytes", parts: [
+    { label: "Photos", value: 3.2e9 }, { label: "Videos", value: 2.4e9 }, { label: "Other", value: 0.5e9 } ] },
+]} upgrade="warn" onUpgrade={openPlans} />
+<UsageMeter variant="ring" size="sm" label="Tokens" used={$tokens} limit={200000} />
+```
+
+Full page: src/components/app/usage-meter/docs.md
 
 ## VerifiedMark
 

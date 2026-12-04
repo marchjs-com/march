@@ -34,6 +34,8 @@ export const PENDING = new Set([
   // the office family (spreadsheet, block notes, diff and merge) and its engines (sheet, diff, the collaboration core): its pages come next
   "march/sheet", "march/diff", "march/collab", "march/office",
   "march/components/office/spreadsheet", "march/components/office/diff-viewer", "march/components/office/merge-resolver", "march/components/office/block-notes",
+  // the app family (app states, the AI assistant's chat, prompts and approvals, the accessibility panel, unit pickers): its pages come next
+  "march/app",
 ]);
 /** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
  *  missing doc of any other subpath, and when a listed subpath is already complete. A new subpath gets its docs with its
@@ -74,6 +76,8 @@ export const MD_PENDING = new Set([
   // the office family (spreadsheet, block notes, diff and merge) and its engines (sheet, diff, the collaboration core): its pages come next
   "march/sheet", "march/diff", "march/collab", "march/office",
   "march/components/office/spreadsheet", "march/components/office/diff-viewer", "march/components/office/merge-resolver", "march/components/office/block-notes",
+  // the app family (app states, the AI assistant's chat, prompts and approvals, the accessibility panel, unit pickers): its pages come next
+  "march/app",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

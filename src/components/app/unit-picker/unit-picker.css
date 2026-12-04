@@ -1,0 +1,25 @@
+/* March — UnitPicker and CurrencyPicker. Imported by its component module; tokens.css provides the variables. */
+.m-unitpick { min-inline-size: 0; }
+.m-unitpick-inline { display: block; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-surface); overflow: hidden; }
+.m-unitpick-inline.is-readonly { opacity: .7; }
+.m-popover-panel.m-unitpick-pop { inline-size: min(21rem, calc(100vw - 16px)); }
+.m-unitpick-panel { display: flex; flex-direction: column; min-block-size: 0; }
+.m-unitpick-head { display: flex; justify-content: center; padding: var(--m-space-2) var(--m-space-2) 0; }
+.m-unitpick-search { padding: var(--m-space-2); border-block-end: var(--m-border-w, 1px) solid var(--m-border); }
+.m-unitpick-list { max-block-size: min(22rem, 52vh); overflow-y: auto; padding: var(--m-space-1); }
+.m-unitpick-inline .m-unitpick-list { max-block-size: 24rem; }
+
+/* a row: the name, what it is in the other system under it, the symbol at the end */
+.m-unitpick-name { font-weight: var(--m-weight-medium, 500); }
+.m-unitpick-symbol { display: inline-grid; place-items: center; min-inline-size: 2.4rem; padding: 1px 6px; border-radius: var(--m-radius-1);
+  font: var(--m-weight-bold, 700) var(--m-text-xs) / 1.4 var(--m-font-mono); color: var(--m-muted); background: var(--m-surface-2); unicode-bidi: isolate; }
+.m-unitpick-list [aria-selected="true"] .m-unitpick-symbol, .m-unitpick-list [aria-checked="true"] .m-unitpick-symbol {
+  color: var(--m-on-primary-fill); background: var(--m-accent, var(--m-primary)); }
+
+/* the button: the symbol in a tile (it rolls to the new one), the name, and the amount converted */
+.m-unitpick-trigger { gap: var(--m-space-2); }
+.m-unitpick-sign { display: inline-grid; place-items: center; min-inline-size: 1.9em; block-size: 1.6em; padding-inline: .3em; border-radius: var(--m-radius-1);
+  font: var(--m-weight-bold, 700) var(--m-text-sm) / 1 var(--m-font-mono); color: var(--m-accent-text, var(--m-primary-text));
+  background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 14%, transparent); unicode-bidi: isolate; }
+.m-unitpick-label { max-inline-size: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-unitpick-amount { color: var(--m-muted); font-size: var(--m-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; unicode-bidi: isolate; }

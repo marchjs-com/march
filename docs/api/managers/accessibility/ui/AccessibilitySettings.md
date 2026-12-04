@@ -13,27 +13,23 @@ remembered on that device.
 
 ## How it works
 
-The component takes no props and keeps no state of its own: every control reads `a11y.prefs()` and writes with
-`a11y.set(...)`, so several copies on screen, or a change made in another tab, stay in sync. It is built from the
-framework's own controls (`Field`, `Segmented`, `Slider`, `Toggle`).
-
-- **Motion**: Segmented with System (follow the operating system), Reduce (always calm) and Full (always animate).
-- **Text size**: a slider from 85% to 200% in steps of 5, stored as `fontScale` (0.85 to 2). Sizes in March are in
-  `rem`, so everything scales.
-- **Higher contrast**, **Underline links**, **Text spacing** (the WCAG 1.4.12 values) and **Strong focus ring**: toggles.
-- A closing note says that the settings are saved on this device. Labels go through `t()` and a Turkish catalogue is
-  registered, so they follow the app language.
+It is the inline `AccessibilityPanel` (march/app) without its preview card (`hide: ["preview"]`). It keeps no state
+of its own: every control reads `a11y.prefs()` and writes with `a11y.set(...)`, so several copies on screen, or a
+change made in another tab, stay in sync. The groups: Text (text size 85-200%, line height, letter spacing, the
+easy-to-read font, text spacing), Colour (higher contrast, colour-vision filters), Reading (reading ruler, big pointer,
+highlighted links, strong focus ring), Motion (stop animations) and Speech (read aloud). Labels go through `t()` and a
+Turkish catalogue is registered, so they follow the app language.
 
 The preferences are stored in `localStorage` (key `m.a11y`, configurable) and applied as attributes on `<html>`, a root
 font size and the motion engine's reduced-motion override.
 
 ## Parameters
 
-None.
+`props` (optional): AccessibilityPanel's props except `view` (`hide`, `sections`, `font`, `speak`, `labels`…).
 
 ## Returns
 
-A `<div class="m-a11y-settings">` with the fields.
+The inline panel (`.m-a11y-panel`).
 
 ## Example
 
@@ -56,4 +52,4 @@ function SettingsPage() {
 ## Common mistakes
 
 - Importing it eagerly into the entry bundle: it pulls in Dialog, Slider and the form controls; load it with `lazy`.
-- Passing props: it has none; defaults and the storage key are set with `configureA11y` (the manager), not here.
+- Passing defaults or the storage key as props: they are set with `configureA11y` (the manager), not here.

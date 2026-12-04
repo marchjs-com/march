@@ -1,0 +1,27 @@
+// Turkish texts of PromptEditor. English source → Turkish.
+const tr: Record<string, string> = {
+  "{0} characters · ~{1} tokens": "{0} karakter · ~{1} token",
+  "Copy": "Kopyala",
+  "Done": "Bitti",
+  "Failed": "Başarısız",
+  "How the assistant should behave": "Asistanın nasıl davranacağı",
+  "Output": "Çıktı",
+  "Rename": "Yeniden adlandır",
+  "Run the prompt to see the answer here.": "Yanıtı burada görmek için istemi çalıştır.",
+  "Run": "Çalıştır",
+  "Save": "Kaydet",
+  "Saved templates": "Kayıtlı şablonlar",
+  "Show differences": "Farkları göster",
+  "Stop": "Durdur",
+  "Stopped": "Durduruldu",
+  "System": "Sistem",
+  "Template name": "Şablon adı",
+  "Templates": "Şablonlar",
+  "Untitled": "Adsız",
+  "User": "Kullanıcı",
+  "Variables": "Değişkenler",
+  "Write the prompt; {{name}} adds a variable": "İstemi yaz; {{ad}} bir değişken ekler",
+  "Write {{name}} in the prompt to add a variable.": "Değişken eklemek için isteme {{ad}} yaz.",
+  "chars": "karakter",
+};
+export default tr;
