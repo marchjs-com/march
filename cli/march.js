@@ -636,7 +636,7 @@ const printAi = (rows) => { for (const r of rows) console.log(`${r.action === "u
 /** `march create <dir>`: a new app pinned to this March version, with AGENTS.md and the editors' rule files. */
 async function create() {
   const name = argv[1];
-  if (!name || name.startsWith("--")) fail("usage: march create <dir> [--ai agents,claude,gemini,copilot,cursor,windsurf | --no-ai]");
+  if (!name || name.startsWith("--")) fail(`usage: march create <dir> [--ai ${Object.keys((await import("./ai-files.js")).AI_TOOLS).join(",")} | --no-ai]`);
   const dir = resolve(cwd, name);
   if (existsSync(dir) && readdirSync(dir).length) fail(`${name} exists and is not empty (march init-ai adds the AI files to an existing project)`);
   const { projectFiles } = await import("./templates.js");
