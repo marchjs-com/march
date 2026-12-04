@@ -1,0 +1,32 @@
+/* March — CodecSupport. A capability matrix: header (filter, tools), the best-codec ribbon, a scrollable table. */
+.m-codecs { display: flex; flex-direction: column; gap: var(--m-space-3); max-inline-size: 100%; min-inline-size: 0; }
+.m-codecs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2); }
+.m-codecs-tools { display: inline-flex; align-items: center; gap: var(--m-space-1); margin-inline-start: auto; }
+
+/* ribbon: the best codecs for this device, a soft band in the accent */
+.m-codecs-ribbon { display: flex; flex-wrap: wrap; gap: var(--m-space-2) var(--m-space-5); padding: var(--m-space-3) var(--m-space-4); border-radius: var(--m-radius-3);
+  background: linear-gradient(110deg, var(--m-primary-soft), var(--m-success-soft)); border: 1px solid var(--m-border-subtle); }
+.m-codecs-pick { display: inline-flex; align-items: baseline; gap: var(--m-space-2); min-inline-size: 0; }
+.m-codecs-pick-k { color: var(--m-text-2); font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: .06em; font-weight: var(--m-weight-semibold); }
+.m-codecs-pick-v { font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold); }
+.m-codecs-hw { display: inline-flex; margin-inline-start: var(--m-space-1); }
+
+.m-codecs-scroll { overflow-x: auto; border-radius: var(--m-radius-3); border: 1px solid var(--m-border); background: var(--m-surface); }
+.m-codecs-table { inline-size: 100%; border-collapse: collapse; font-size: var(--m-text-sm); }
+.m-codecs-table th, .m-codecs-table td { padding: var(--m-space-2) var(--m-space-3); text-align: center; border-block-end: 1px solid var(--m-border-subtle); }
+.m-codecs-table thead th { color: var(--m-text-2); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold); text-transform: uppercase; letter-spacing: .05em; background: var(--m-surface-2); }
+.m-codecs-table tbody tr:last-child > * { border-block-end: 0; }
+.m-codecs-table th[scope="row"], .m-codecs-table thead th:first-child { text-align: start; }
+.m-codecs-name { display: flex; flex-direction: column; gap: 2px; font-weight: var(--m-weight-semibold); white-space: nowrap; }
+.m-codecs-label { display: inline-flex; align-items: center; gap: var(--m-space-2); }
+.m-codecs-string { color: var(--m-faint); font-family: var(--m-font-mono); font-size: var(--m-text-2xs); font-weight: 400; }
+.m-codecs-mark { display: inline-flex; align-items: center; justify-content: center; }
+.m-codecs-cell.is-yes { background: color-mix(in srgb, var(--m-success) 6%, transparent); }
+.m-codecs-cell.is-hw { background: color-mix(in srgb, var(--m-warn) 9%, transparent); }
+.m-codecs-row { transition: background var(--m-dur) var(--m-ease); }
+.m-codecs-row:hover { background: var(--m-bg-subtle); }
+.m-codecs-row.is-best > th { box-shadow: inset 3px 0 0 var(--m-success); }
+.m-codecs-row.is-best > th:dir(rtl) { box-shadow: inset -3px 0 0 var(--m-success); }
+.m-codecs-ghost { display: block; inline-size: 7rem; block-size: .75rem; border-radius: var(--m-radius-full); background: var(--m-surface-3); }
+.m-codecs-empty { color: var(--m-faint); text-align: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .m-codecs-row { transition: none; } }

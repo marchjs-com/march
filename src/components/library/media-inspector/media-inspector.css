@@ -1,0 +1,36 @@
+/* MediaInspector: a header (title, codec chip, resolution, fps, tools), tiles, the buffered bar, live graphs. */
+.m-minsp { display: grid; gap: var(--m-space-2); min-inline-size: 0; padding: var(--m-space-3); border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-4, 12px); background: var(--m-surface); color: var(--m-text); font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; }
+.m-minsp[hidden] { display: none; }
+.m-minsp-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); min-inline-size: 0; }
+.m-minsp-title { font-weight: 700; letter-spacing: .01em; }
+.m-minsp-codec { font-family: var(--m-font-mono); }
+.m-minsp-res, .m-minsp-fps { color: var(--m-text-2, var(--m-muted)); font: 600 var(--m-text-xs) var(--m-font-mono); white-space: nowrap; }
+.m-minsp-tools { display: flex; align-items: center; gap: 2px; margin-inline-start: auto; }
+.m-minsp-empty { margin: 0; color: var(--m-muted); font-size: var(--m-text-xs); }
+.m-minsp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--m-space-1); }
+.m-minsp-tile.m-stat-tile-tile { padding: .375rem .5rem; }
+.m-minsp-tile .m-stat-tile-value { font-family: var(--m-font-mono); font-size: var(--m-text-sm); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the buffered ranges: soft bars on a track, the playhead a thin line over them */
+.m-minsp-ranges { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--m-space-2); font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-minsp-track { position: relative; block-size: .5rem; border-radius: 999px; background: color-mix(in srgb, var(--m-text) 8%, transparent); overflow: hidden; }
+.m-minsp-range { position: absolute; inset-block: 0; border-radius: 999px; background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 45%, transparent); }
+.m-minsp-head { position: absolute; inset-block: -2px; inline-size: 2px; margin-inline-start: -1px; border-radius: 2px; background: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-surface) 70%, transparent); }
+/* the live graphs: each a small card whose line glides in from the end */
+.m-minsp-graphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--m-space-1); }
+.m-minsp-graph { display: grid; gap: 2px; margin: 0; padding: .375rem .5rem; border-radius: var(--m-radius-3, 8px); background: var(--m-surface-2); min-inline-size: 0; }
+.m-minsp-graph-head { display: flex; justify-content: space-between; gap: var(--m-space-2); font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-minsp-graph-now { font-family: var(--m-font-mono); font-weight: 700; color: var(--m-text); white-space: nowrap; }
+.m-minsp-spark { overflow: hidden; direction: ltr; }
+.m-minsp-spark > svg { display: block; inline-size: 100%; block-size: 2.25rem; }
+/* overlay: the translucent layer over the video ("stats for nerds") */
+.m-minsp.is-overlay {
+  --m-text: white; --m-text-2: color-mix(in srgb, white 78%, transparent); --m-muted: color-mix(in srgb, white 60%, transparent); --m-surface: color-mix(in srgb, black 55%, transparent); --m-surface-2: color-mix(in srgb, white 8%, transparent); --m-border: color-mix(in srgb, white 14%, transparent);
+  position: absolute; inset-block-start: var(--m-space-2); inset-inline-start: var(--m-space-2); z-index: 2;
+  inline-size: min(24rem, calc(100% - 2 * var(--m-space-2))); max-block-size: calc(100% - 2 * var(--m-space-2)); overflow: auto;
+  padding: var(--m-space-2); border-radius: var(--m-radius-3, 8px); background: color-mix(in srgb, black 68%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); font-size: var(--m-text-xs);
+}
+.m-minsp.is-overlay .m-minsp-tiles { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+.m-minsp.is-overlay .m-minsp-tile .m-stat-tile-value { font-size: var(--m-text-xs); }
+/* inside the Debugger: the section is the frame */
+.m-minsp.m-minsp-in-debugger { padding: 0; border: 0; background: none; }

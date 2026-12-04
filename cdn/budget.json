@@ -744,6 +744,50 @@
   "march/components/capture/story-camera": {
    "limit": 78848,
    "why": "a full-screen story app: Drawer (music sheet), ListRow, Picture, ModeDial, ZoomControl, CaptureButton, CountdownOverlay, OverlayScope, the swipe and drag behaviors, text pop animations, the camera stream and the recorder; the drawn stand-in loads only when used (measured 73.2 KB, 4 Dec 2026)"
+  },
+  "march/library": {
+   "limit": 230400,
+   "why": "the library category barrel: every library component (MediaLibrary, ShareOutputs, UploadQueue, SafeEmbed, MediaInspector, CodecSupport, SizeTarget, QualityCompare, FlashReport, OfflineButton, DownloadQueue) and their engines (march/media-lib, march/media-tools, the upload and offline managers) in one entry; pages use the per-component entries (measured 211.9 KB, 4 Dec 2026)"
+  },
+  "march/components/library/media-library": {
+   "limit": 89088,
+   "why": "the shared media library: VirtualList grid / list / masonry, TreeView folders, SearchBox, Segmented, Menu, Chip, Media (details pane that plays), Dialog (openMediaPicker), Toast (undo), the dropzone / drag / list-nav behaviors and march/media-lib (IndexedDB store, thumbnails, perceptual hashes, duplicates) (measured 81.9 KB, 4 Dec 2026)"
+  },
+  "march/components/library/size-target": {
+   "limit": 95232,
+   "why": "compress to a size: FileUpload, ChoicePicker, NumberInput, ProgressRing, BeforeAfter, Picture, Card, Badge and march/media-tools/compress (image quality search, WebCodecs re-encode through march/media-out's muxers, MediaRecorder fallback) (measured 87.1 KB, 4 Dec 2026)"
+  },
+  "march/components/library/share-outputs": {
+   "limit": 77824,
+   "why": "every share size from one source: Card, ChoicePicker, ProgressRing, Badge, Media, the drag behavior (focal point), FLIP motion and march/media-lib/share (crop templates, canvas + MediaRecorder rendering, Web Share) (measured 71.4 KB, 4 Dec 2026)"
+  },
+  "march/components/library/offline-button": {
+   "limit": 61440,
+   "why": "a download-for-offline toggle: IconButton, Button, Menu (remove / retry on long press), ProgressRing, CheckMark, the swipe behavior (long press), the announcer and the offline manager (Cache API store, range-safe resume, quota, persist); Menu (20 KB) and ProgressRing (22 KB) are most of it (measured 56.2 KB, 4 Dec 2026)"
+  },
+  "march/components/library/quality-compare": {
+   "limit": 59392,
+   "why": "A / B quality check: BeforeAfter, Segmented, Picture, Sparkline, Button, Alert, Progress and march/media-tools/quality (PSNR, SSIM, SSIM map, audio SNR and alignment, video frame sampling) (measured 54.6 KB, 4 Dec 2026)"
+  },
+  "march/components/library/media-inspector": {
+   "limit": 52224,
+   "why": "live media stats: StatTile, Sparkline (live graphs), Badge, CountRoll, CopyButton, IconButton, the hotkey manager (Shift+I) and march/media-tools/stats (measured 47.9 KB, 4 Dec 2026)"
+  },
+  "march/components/library/upload-queue": {
+   "limit": 52224,
+   "why": "the upload queue: TransferRow per file, Progress, ProgressRing (tray), IconButton and the upload manager (concurrency, retries, multipart) (measured 47.5 KB, 4 Dec 2026)"
+  },
+  "march/components/library/download-queue": {
+   "limit": 48128,
+   "why": "the offline library: TransferRow per download, Progress (quota), Empty, Badge, Button, Segmented (sort) and the offline manager (Cache API store, quota, persist) (measured 44.0 KB, 4 Dec 2026)"
+  },
+  "march/components/library/codec-support": {
+   "limit": 43008,
+   "why": "the codec matrix: StatusDot, Badge, ChoicePicker (video / audio filter), CopyButton, IconButton and march/media-tools/codecs (WebCodecs, MediaRecorder, canPlayType and MediaCapabilities probes) (measured 39.2 KB, 4 Dec 2026)"
+  },
+  "march/components/library/flash-report": {
+   "limit": 31744,
+   "why": "photosensitivity check: Alert (warning gate), Badge, Button, Progress and march/media-tools/flash (WCAG 2.3.1 / 2.3.2 flash, red flash and pattern analysis, frame sampling) (measured 29.0 KB, 4 Dec 2026)"
   }
  }
 }

@@ -11,3 +11,4 @@ export * from "./pull-to-refresh/index.ts";
 export * from "./skeleton/index.ts";
 export * from "./spinner/index.ts";
 export * from "./status-dot/index.ts";
+export * from "./transfer-row/index.ts";

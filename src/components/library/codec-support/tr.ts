@@ -1,0 +1,27 @@
+// Turkish texts of CodecSupport. English source → Turkish.
+const tr: Record<string, string> = {
+  "Codec support": "Kodek desteği",
+  "Codec": "Kodek",
+  "Play": "Oynatma",
+  "Decode": "Çözme",
+  "Encode": "Kodlama",
+  "Record": "Kayıt",
+  "All": "Tümü",
+  "Video": "Video",
+  "Audio": "Ses",
+  "Show": "Göster",
+  "Yes": "Evet",
+  "No": "Hayır",
+  "Maybe": "Belki",
+  "Checking": "Denetleniyor",
+  "hardware": "donanım",
+  "Best": "En iyi",
+  "Best video": "En iyi video",
+  "Best audio": "En iyi ses",
+  "None": "Yok",
+  "No codecs": "Kodek yok",
+  "Copy report": "Raporu kopyala",
+  "Copied": "Kopyalandı",
+  "Check again": "Yeniden denetle",
+};
+export default tr;

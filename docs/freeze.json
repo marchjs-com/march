@@ -315,13 +315,6 @@
    ],
    "hash": "21267a3d514ecbd68fb68eefe1c51b17"
   },
-  "Debugger": {
-   "frozen": "2026-11-20",
-   "paths": [
-    "src/components/composite/debugger"
-   ],
-   "hash": "0d06ede809739347988da4393d20a025"
-  },
   "DevicePicker": {
    "frozen": "2026-11-20",
    "paths": [
@@ -6062,6 +6055,12 @@
    "name": "StoryViewer",
    "what": "thaw",
    "reason": "Video stories: an item may be a video that runs for its own length, pauses with the viewer and moves on at its end; a mute button joins the header (video experiences family)"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "Debugger",
+   "what": "thaw",
+   "reason": "Custom sections (panels prop): MediaInspector's mediaPanel(video) adds a Media section"
   }
  ]
 }

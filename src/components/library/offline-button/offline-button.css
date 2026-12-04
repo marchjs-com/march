@@ -1,0 +1,31 @@
+/* OfflineButton: a ring (ProgressRing) around the glyph; the ring shows while a download runs, the check when it is saved. */
+.m-offline-wrap { display: inline-flex; vertical-align: middle; }
+.m-offline { --m-offline-s: 36px; }
+.m-offline.m-offline-sm { --m-offline-s: 28px; }
+.m-offline.m-offline-lg { --m-offline-s: 44px; }
+.m-offline.m-offline-icon { inline-size: calc(var(--m-offline-s) + 6px); block-size: calc(var(--m-offline-s) + 6px); color: var(--m-text); }
+.m-offline.m-offline-chip { --m-offline-s: 22px; padding-inline: .25rem .75rem; gap: .375rem; }
+.m-offline.m-offline-button { padding-inline-start: .375rem; gap: .5rem; }
+.m-offline-visual { display: inline-grid; place-items: center; inline-size: var(--m-offline-s); block-size: var(--m-offline-s); flex: none; }
+.m-offline-visual > * { grid-area: 1 / 1; }
+.m-offline-ring { display: grid; transition: opacity var(--m-dur) var(--m-ease); }
+.m-offline-ring .m-ring-text { display: none; }
+.m-offline-ring .m-ring-track { stroke: color-mix(in srgb, currentColor 16%, transparent); }
+.m-offline.is-idle .m-offline-ring, .m-offline.is-done .m-offline-ring { opacity: 0; }
+.m-offline.is-queued .m-offline-ring { opacity: .55; }
+.m-offline-glyph { display: grid; place-items: center; inline-size: 55%; block-size: 55%; }
+.m-offline-glyph-in { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
+.m-offline-glyph-in > * { grid-area: 1 / 1; }
+.m-offline-glyph .m-svg, .m-offline-glyph .m-icon { inline-size: 100%; block-size: 100%; }
+.m-offline-check { font-size: calc(var(--m-offline-s) * .5); color: var(--m-success); }
+.m-offline.is-done .m-offline-visual { border-radius: var(--m-radius-full); background: var(--m-success-soft, color-mix(in srgb, var(--m-success) 14%, transparent)); }
+.m-offline.is-error { color: var(--m-danger-text, var(--m-danger)); }
+.m-offline.is-error .m-ring-value { stroke: var(--m-danger); }
+.m-offline.is-downloading .m-offline-glyph, .m-offline.is-queued .m-offline-glyph { inline-size: 45%; block-size: 45%; }
+/* while downloading the arrow gives way to pause on hover / focus: the press pauses */
+.m-offline-arrow, .m-offline-pause { display: grid; place-items: center; inline-size: 100%; block-size: 100%; transition: opacity var(--m-dur-fast, var(--m-dur)) var(--m-ease), scale var(--m-dur-fast, var(--m-dur)) var(--m-ease); }
+.m-offline-pause { opacity: 0; scale: .6; }
+.m-offline:hover .m-offline-pause, .m-offline:focus-visible .m-offline-pause { opacity: 1; scale: 1; }
+.m-offline:hover .m-offline-arrow, .m-offline:focus-visible .m-offline-arrow { opacity: 0; scale: .6; }
+.m-offline-pct { font-variant-numeric: tabular-nums; min-inline-size: 3ch; text-align: end; }
+@media (prefers-reduced-motion: reduce) { .m-offline-ring, .m-offline-arrow, .m-offline-pause { transition: none; } }

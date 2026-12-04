@@ -1,0 +1,73 @@
+/* March — ShareOutputs. Imported by its component module; tokens.css provides the variables. */
+.m-share { --m-share-accent: var(--m-accent, var(--m-primary)); --m-share-u: 4.25rem; max-width: 100%; }
+.m-share > .m-card-body { display: flex; flex-direction: column; gap: var(--m-space-4); padding: var(--m-space-4); }
+.m-share-top { display: grid; grid-template-columns: minmax(14rem, 22rem) 1fr; gap: var(--m-space-5, 1.5rem); align-items: start; }
+@media (max-width: 40rem) { .m-share-top { grid-template-columns: 1fr; } }
+.m-share-side { display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; }
+
+/* the source with its focal point */
+.m-share-stage { position: relative; inline-size: min(100%, calc(20rem * var(--m-share-ar, 1.333))); aspect-ratio: var(--m-share-ar, 4 / 3); max-block-size: 20rem;
+  margin-inline: auto; overflow: hidden; border-radius: var(--m-radius-3); background: var(--m-surface-2); cursor: crosshair; touch-action: none; user-select: none; outline: none;
+  box-shadow: var(--m-shadow-2); }
+.m-share-stage:focus-visible { box-shadow: 0 0 0 3px var(--m-focus), var(--m-shadow-2); }
+.m-share-stage.is-empty { cursor: default; aspect-ratio: 4 / 3; box-shadow: none; border: 1px dashed var(--m-border-strong); }
+.m-share-src { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: fill; pointer-events: none; }
+.m-share-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--m-space-2); color: var(--m-muted); font-size: var(--m-text-sm); text-align: center; padding: var(--m-space-3); }
+.m-share-empty .m-svg { inline-size: 2rem; block-size: 2rem; opacity: .6; }
+.m-share-dot { position: absolute; inset-inline-start: calc(var(--m-share-fx, .5) * 100%); inset-block-start: calc(var(--m-share-fy, .5) * 100%); inline-size: 1.75rem; block-size: 1.75rem;
+  translate: -50% -50%; border-radius: 50%; pointer-events: none; border: 2px solid white;
+  background: radial-gradient(circle, var(--m-share-accent) 0 28%, color-mix(in srgb, var(--m-share-accent) 30%, transparent) 30% 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, black 35%, transparent), 0 0 0 .5rem color-mix(in srgb, var(--m-share-accent) 18%, transparent), 0 4px 14px color-mix(in srgb, black 35%, transparent);
+  transition: scale var(--m-dur) var(--m-ease-spring); }
+.m-share-stage.is-empty .m-share-dot { display: none; }
+.m-share-stage:active .m-share-dot { scale: 1.18; }
+.m-share-rect { position: absolute; inset-inline-start: calc(var(--m-share-rx) * 100%); inset-block-start: calc(var(--m-share-ry) * 100%); inline-size: calc(var(--m-share-rw) * 100%); block-size: calc(var(--m-share-rh) * 100%);
+  pointer-events: none; border: 2px solid white; border-radius: 3px; box-shadow: 0 0 0 100vmax color-mix(in srgb, black 38%, transparent); }
+.m-share-rect[hidden] { display: none; }
+.m-share-len { position: absolute; inset-block-end: var(--m-space-2); inset-inline-end: var(--m-space-2); }
+.m-share-hint { margin: 0; color: var(--m-faint); font-size: var(--m-text-xs); text-align: center; }
+.m-share-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--m-space-2); }
+
+/* the size tiles */
+.m-share-pick { min-inline-size: 0; }
+.m-share-groups { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-share-gname { margin: 0 0 var(--m-space-1); color: var(--m-muted); font-size: var(--m-text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.m-share-tiles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--m-space-3); }
+.m-share-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--m-space-1); border: 0; border-radius: var(--m-radius-2); background: none; color: inherit;
+  font: inherit; cursor: pointer; outline: none; }
+.m-share-tile:focus-visible { box-shadow: 0 0 0 2px var(--m-focus); }
+.m-share-frame { --m-share-w: calc(var(--m-share-u) * var(--m-share-k, 1)); position: relative; display: block; inline-size: var(--m-share-w); overflow: hidden;
+  border-radius: calc(var(--m-radius-1) + 1px); background: var(--m-share-bars, black); box-shadow: 0 0 0 1px var(--m-border), var(--m-shadow-1); opacity: .55; filter: saturate(.5);
+  transition: opacity var(--m-dur-slow) var(--m-ease), filter var(--m-dur-slow) var(--m-ease), box-shadow var(--m-dur) var(--m-ease), scale var(--m-dur) var(--m-ease-spring); }
+.m-share-tile:hover .m-share-frame { opacity: .85; filter: none; scale: 1.03; }
+.m-share-tile.is-on .m-share-frame { --m-share-w: calc(var(--m-share-u) * 1.35 * var(--m-share-k, 1)); opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--m-share-accent), var(--m-shadow-2); }
+.m-share-img, .m-share-bgimg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: fill; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.m-share-bg { position: absolute; inset: 0; display: none; scale: 1.15; filter: blur(6px) brightness(.85); }
+.m-share-frame.is-blur-fill .m-share-bg { display: block; }
+.m-share-check { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 1.1rem; block-size: 1.1rem; border-radius: 50%;
+  background: var(--m-share-accent); color: var(--m-on-primary, white); scale: 0; transition: scale var(--m-dur-slow) var(--m-ease-spring); }
+.m-share-check .m-svg { inline-size: .75rem; block-size: .75rem; }
+.m-share-tile.is-on .m-share-check { scale: 1; }
+/* edges an app's own buttons cover */
+.m-share-band { position: absolute; background: repeating-linear-gradient(135deg, color-mix(in srgb, white 34%, transparent) 0 3px, color-mix(in srgb, black 22%, transparent) 3px 7px); pointer-events: none; }
+.m-share-band-top { inset-inline: 0; inset-block-start: 0; block-size: var(--m-share-st, 0); }
+.m-share-band-bottom { inset-inline: 0; inset-block-end: 0; block-size: var(--m-share-sb, 0); }
+.m-share-band-left { inset-block: 0; inset-inline-start: 0; inline-size: var(--m-share-sl, 0); }
+.m-share-band-right { inset-block: 0; inset-inline-end: 0; inline-size: var(--m-share-sr, 0); }
+.m-share-name { font-size: var(--m-text-xs); font-weight: 600; line-height: 1.25; text-align: center; max-inline-size: 9rem; }
+.m-share-dims { color: var(--m-faint); font-family: var(--m-font-mono); font-size: var(--m-text-2xs); }
+
+/* create, progress, results */
+.m-share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); padding-block-start: var(--m-space-3); border-block-start: 1px solid var(--m-border-subtle); }
+.m-share-error { margin: 0; color: var(--m-danger); font-size: var(--m-text-sm); }
+.m-share-rings { display: flex; flex-wrap: wrap; gap: var(--m-space-3); }
+.m-share-ring { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--m-text-2xs); color: var(--m-muted); max-inline-size: 5.5rem; text-align: center; }
+.m-share-rhead { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); margin: 0; font-size: var(--m-text-md); }
+.m-share-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--m-space-3); }
+.m-share-results:empty { display: none; }
+.m-share-out { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--m-radius-2); background: var(--m-surface-2); box-shadow: 0 0 0 1px var(--m-border-subtle); }
+.m-share-outmedia { display: grid; place-items: center; block-size: 8rem; background: var(--m-surface-3); }
+.m-share-outmedia > * { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+.m-share-outinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--m-space-2); padding: var(--m-space-2) var(--m-space-2) 0; }
+.m-share-outinfo .m-share-name { text-align: start; flex: 1 1 100%; }
+.m-share-outact { display: flex; gap: 2px; padding: var(--m-space-1); justify-content: flex-end; }

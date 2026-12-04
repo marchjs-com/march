@@ -1,0 +1,36 @@
+/* March — UploadQueue (summary header, TransferRow list; a floating tray that folds into a ring). Imported by its component module; tokens.css provides the variables. */
+.m-uq { display: block; color: var(--m-text); }
+.m-uq-panel { display: flex; flex-direction: column; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-surface); overflow: hidden; }
+.m-uq-head { display: flex; align-items: center; gap: var(--m-space-2); padding: var(--m-space-2) var(--m-space-2) var(--m-space-2) var(--m-space-3); }
+.m-uq-heading { display: flex; flex-direction: column; min-inline-size: 0; flex: 1 1 auto; }
+.m-uq-title { font-size: var(--m-text-md); font-weight: 600; }
+.m-uq-summary { font-size: var(--m-text-xs); color: var(--m-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-uq-actions { display: flex; align-items: center; gap: 2px; }
+.m-uq-actions [hidden], .m-uq-head [hidden] { display: none; }
+.m-uq-total { margin-block-end: -1px; }
+.m-uq-list { list-style: none; margin: 0; padding: var(--m-space-1); display: flex; flex-direction: column; gap: 2px; max-block-size: var(--m-uq-max, 24rem); overflow-y: auto; overscroll-behavior: contain; }
+.m-uq-item { display: block; }
+.m-uq-item > .m-transfer { background: transparent; }
+.m-uq-item > .m-transfer:hover { background: var(--m-bg-subtle); }
+.m-uq-empty { margin: 0; padding: var(--m-space-4) var(--m-space-3); text-align: center; color: var(--m-muted); font-size: var(--m-text-sm); }
+.m-uq-list:empty { display: none; }
+/* compact: tighter header */
+.m-uq-compact .m-uq-head { padding-block: var(--m-space-1); }
+.m-uq-compact .m-uq-title { font-size: var(--m-text-sm); }
+/* floating: a tray in a corner (logical sides: RTL mirrors), folds into a ring */
+.m-uq-floating { position: fixed; z-index: var(--m-z-toast, 200); inline-size: min(24rem, calc(100vw - 2 * var(--m-space-4))); }
+.m-uq-floating .m-uq-panel { box-shadow: var(--m-shadow-4); }
+.m-uq-bottom-end { inset-block-end: var(--m-space-4); inset-inline-end: var(--m-space-4); }
+.m-uq-bottom-start { inset-block-end: var(--m-space-4); inset-inline-start: var(--m-space-4); }
+.m-uq-top-end { inset-block-start: var(--m-space-4); inset-inline-end: var(--m-space-4); }
+.m-uq-top-start { inset-block-start: var(--m-space-4); inset-inline-start: var(--m-space-4); }
+.m-uq-floating.is-idle { display: none; }
+.m-uq-floating.is-collapsed { inline-size: auto; }
+.m-uq-ring { display: grid; place-items: center; inline-size: 3.75rem; block-size: 3.75rem; padding: 0; border: 0; border-radius: 50%; background: var(--m-surface); color: var(--m-text); box-shadow: var(--m-shadow-3); cursor: pointer; }
+.m-uq-ring:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-uq-ring .m-ring-value { stroke: var(--m-accent, var(--m-primary)); }
+.m-uq-ring.is-complete .m-ring-value { stroke: var(--m-success); }
+.m-uq-ring.is-failed .m-ring-value { stroke: var(--m-danger); }
+.m-uq-ring .m-ring-text { font-weight: 600; }
+.m-uq-bottom-start .m-uq-ring, .m-uq-top-start .m-uq-ring { margin-inline-end: auto; }
+@media (prefers-reduced-motion: no-preference) { .m-uq-ring { transition: box-shadow var(--m-dur) var(--m-ease); } .m-uq-ring:hover { box-shadow: var(--m-shadow-4); } }
