@@ -38,6 +38,15 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
 - `march.project.json` editor: keys grouped (Proje, Özellikler, Bağımlılıklar, Backend / API, Dil, Tema, Derleme,
   Yayın), each explained in Turkish with its effect and what removing it changes, "Ekle" rows for keys not set yet,
   unknown keys flagged; the manifest's schema and `checkProject` live in one place (exported from march/editors/types).
+- An agent eval suite (eval/ in the repository, not in the package): 31 everyday UI tasks answered in March, React,
+  Vue and Svelte and graded the same way: `march check` first for March answers (stable error codes), then the build,
+  then a behaviour test in a headless browser. Offline in CI (reference answers, a recorded run re-scored with today's
+  March, the repair loop); real models only when named (`node eval/run.mjs --agents …`, paid ones need `--yes` and a
+  `--max-usd` budget); `--compare` fails a release check when March's first-try rate drops. Method in eval/README.md.
+- `march check` types: a row or branch function (`<For each={xs}>{(x) => …}</For>`, `<If when={v}>{(v) => …}</If>`)
+  gets its parameter types from the list or the value (For's `each` is typed `readonly T[]` or a function returning
+  one); before, idiomatic lists failed with "not assignable to Component" and implicit-any errors. Lint (M41xx–M43xx)
+  also sees a tag that follows text on the same line (`<p>Rating <img …/></p>`).
 
 ### Breaking
 - The package exports only its entries: the wildcard `march/components/*` is gone, so no internal file of a

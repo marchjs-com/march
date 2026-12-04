@@ -91,6 +91,10 @@ const TPL_PROP_ATTRS = new Set(["value", "checked", "selected", "indeterminate",
 /** A literal attribute that can live in the template as a plain attribute (no runtime meaning). */
 const staticAttr = (name) => /^[A-Za-z][\w-]*$/.test(name) && !/^on/i.test(name) && !TPL_URL_ATTRS.has(name) && !TPL_PROP_ATTRS.has(name) && name !== "className" && name !== "htmlFor";
 const NO_WRAP = /^(on[A-Z]|on:|ref$|use:|bind:|key$)/;
+// typecheck mode: a child that is a function (a row / branch function: `{(item, i) => …}`), and the flow components
+// called directly so TypeScript infers their item type (from For's `each`, If's `when`)
+const FN_CHILD = /^\s*(?:async\s+)?(?:\((?:[^()]|\([^()]*\))*\)|[\w$]+)\s*(?::[^=]+)?=>|^\s*(?:async\s+)?function\b/;
+const TYPED_FLOW = new Set(["For", "If", "Await", "Index"]);
 /**
  * `m:` common props (work on every native element and every component). A name listed here with a constant value on
  * a native element becomes this plain attribute at build time (no runtime code; the CSS rule does the work).
@@ -1213,6 +1217,14 @@ class Transformer {
         const kc = kids.map(childCode);
         if (kc.length) props.push(`get children() { return ${kc.length === 1 ? kc[0] : `[${kc.join(", ")}]`}; }`);
         code = `${this.helper("cp")}(${tagCode}, {${props.join(", ")}})`;
+      } else if (this.opts.typecheck && kids.length) {
+        // typecheck: the children go in the props (spread: a component that ignores children is not an error), so the
+        // component's children type checks them; a single function child (a row or branch function:
+        // <For each={xs}>{(x) => …}</For>) is a plain prop, so its parameters get their types from the component
+        const kc = kids.length === 1 ? kids[0].code : `[${kids.map((k) => k.code).join(", ")}]`;
+        const propsCode = `{${[...props, kids.length === 1 && FN_CHILD.test(kc) ? `children: ${kc}` : `...{ children: ${kc} }`].join(", ")}}`;
+        // March's generic flow components are called directly: TypeScript infers their item type from `each` / `when`
+        code = TYPED_FLOW.has(tag) ? `${tagCode}(${propsCode})` : `${this.helper("c")}(${tagCode}, ${propsCode})`;
       } else {
         const body = kids.length ? `, ${this.helper("lazy")}(() => [${kids.map(childCode).join(", ")}])` : "";
         // _c: a component without h()'s element path (every prop kind), which a page then loads only if it uses it

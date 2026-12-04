@@ -17,7 +17,8 @@ export interface IfProps<T = unknown> {
   /** Same as `else` (used when `else` is not given). @tr `else` ile aynı (`else` verilmezse kullanılır). */
   fallback?: unknown;
   /** Content, or `(value) => content` receiving the truthy value. @tr İçerik ya da doğru (truthy) değeri alan `(value) => content`. */
-  children?: unknown;
+  // the function member types a branch function's parameter; `{}` is any other content
+  children?: ((value: Exclude<T, false | 0 | "" | null | undefined>) => unknown) | {} | null;
 }
 /**
  * Show its children only while `when` is truthy, and `else` (or `fallback`) otherwise; the branch that goes away is removed
