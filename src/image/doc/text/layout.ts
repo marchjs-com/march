@@ -159,6 +159,7 @@ export const textEnv: {
 } = { measurer: null, forceFallback: false, fontsVersion: 0 };
 
 let autoMeasurer: Measurer | null | undefined;
+/** Returns the text measurer in use: the injected one, the fallback estimator, or a canvas-based one when available. */
 export function currentMeasurer(): Measurer {
   if (textEnv.measurer) return textEnv.measurer;
   if (textEnv.forceFallback) return fallbackMeasurer;

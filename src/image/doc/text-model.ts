@@ -67,10 +67,12 @@ export interface TextData {
   matrix?: number[] | undefined;
 }
 
+/** The default character style for new text (system font, 36 px, black, regular weight, smooth anti-aliasing). */
 export const DEFAULT_CHAR: CharStyle = {
   font: "system-ui", weight: 400, style: "normal", size: 36, leading: null, tracking: 0, kerning: "metrics",
   hscale: 1, vscale: 1, baseline: 0, color: [0, 0, 0, 1], antialias: "smooth",
 };
+/** The default paragraph style for new text (left aligned, no indents or spacing, hyphenation on). */
 export const DEFAULT_PARA: ParaStyle = { align: "left", indentLeft: 0, indentRight: 0, indentFirst: 0, spaceBefore: 0, spaceAfter: 0, hyphenate: true, hyphenMin: [5, 2, 2] };
 
 /** Plain text of a text layer. */

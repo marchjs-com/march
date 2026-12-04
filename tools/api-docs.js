@@ -25,6 +25,8 @@ export const PENDING = new Set([
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
+  // the photo editor's document core, transforms, PSD and the editor (classes with many members)
+  "march/image/doc", "march/image/doc/transform", "march/image/psd", "march/photo-editor", "march/components/photo/photo-editor",
 ]);
 /** Subpaths whose long-form docs (docs/api/<slug>/<name>.md + .tr.md) are still being written; the test fails for a
  *  missing doc of any other subpath, and when a listed subpath is already complete. A new subpath gets its docs with its
@@ -38,6 +40,8 @@ export const MD_PENDING = new Set([
   "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast", "march/av/sync", "march/captions", "march/captions/ass", "march/captions/cue-sheet", "march/captions/lrc", "march/captions/lyrics-json", "march/captions/microdvd", "march/captions/playlist", "march/captions/sami", "march/captions/sbv", "march/captions/scc", "march/captions/srt", "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
   // the photo family and its image engine: their pages come next
   "march/photo", "march/image", "march/image/looks", "march/image/samples", "march/image/ops",
+  // the photo editor: its document core, transforms, PSD and the editor component: their pages come next
+  "march/image/doc", "march/image/doc/transform", "march/image/psd", "march/photo-editor", "march/components/photo/photo-editor",
   // the studio family (effect chains, filter panels) and its engines: video filters, audio effects, media out: their pages come next
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
   "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",

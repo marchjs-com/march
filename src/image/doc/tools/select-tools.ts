@@ -79,6 +79,7 @@ const MARQUEE_OPTIONS: ToolOption[] = [
   { key: "height", label: "Height", kind: "number", min: 1, unit: "px", default: 64, visible: (o) => o.style === "fixed" },
 ];
 
+/** The Rectangular / Elliptical Marquee tool: drag to select a rectangle or ellipse (Shift constrains to a square, Alt draws from the center). */
 function marqueeTool(kind: "rect" | "ellipse"): Tool {
   let s: { a: [number, number]; cur: [number, number]; last: [number, number]; op: SelectOp; shiftUsed: boolean; altUsed: boolean; square: boolean; center: boolean; space: boolean } | null = null;
   const rect = (ctx: ToolContext): Rect => marqueeRect(ctx.options, s!.a[0], s!.a[1], s!.cur[0], s!.cur[1], s!.square, s!.center);
@@ -121,6 +122,7 @@ function marqueeTool(kind: "rect" | "ellipse"): Tool {
   };
 }
 
+/** The Single Row / Single Column Marquee tool: click to select a one-pixel-wide row or column across the whole document. */
 function lineMarquee(axis: "row" | "column"): Tool {
   return {
     id: axis === "row" ? "marquee-row" : "marquee-column", group: "marquee", label: axis === "row" ? "Single Row Marquee Tool" : "Single Column Marquee Tool",
@@ -135,6 +137,7 @@ function lineMarquee(axis: "row" | "column"): Tool {
 
 // ——— lassos ———
 
+/** The Lasso tool: drag a freehand outline to select the area inside it; Shift adds, Alt subtracts, Shift+Alt intersects. */
 function lassoTool(): Tool {
   let s: { pts: [number, number][]; op: SelectOp } | null = null;
   return {
@@ -166,6 +169,7 @@ function snap45(from: [number, number], x: number, y: number): [number, number] 
   return [from[0] + Math.cos(a) * len, from[1] + Math.sin(a) * len];
 }
 
+/** The Polygonal Lasso tool: click to place straight-edged corners and close on the first point to select the polygon. */
 function polygonalLassoTool(): Tool {
   let s: { pts: [number, number][]; op: SelectOp; hover: [number, number] | null } | null = null;
   const finish = (ctx: ToolContext): void => {
@@ -353,6 +357,7 @@ export class LiveWire {
   }
 }
 
+/** The Magnetic Lasso tool: trace along an edge and the outline snaps to the strongest edge near the pointer, dropping fastening points as it goes. */
 function magneticLassoTool(): Tool {
   let s: { wire: LiveWire; start: [number, number]; segs: [number, number][][]; anchors: [number, number][]; live: [number, number][]; op: SelectOp } | null = null;
   const pts = (): [number, number][] => (s ? [...s.segs.flat(), ...s.live] : []);
@@ -433,6 +438,7 @@ function magneticLassoTool(): Tool {
 
 // ——— magic wand ———
 
+/** The Magic Wand tool: click to select the pixels whose color is within the tolerance of the clicked pixel, contiguous or global. */
 function magicWandTool(): Tool {
   return {
     id: "magic-wand", group: "wand", label: "Magic Wand Tool", icon: "wand", key: "W",
@@ -504,6 +510,7 @@ function disk(w: number, h: number, cx: number, cy: number, r: number): number[]
   return out;
 }
 
+/** The Quick Selection tool: paint over an area and the selection grows to the nearest color edges. */
 function quickSelectionTool(): Tool {
   let s: { sub: boolean; out: Mask; data: Uint8Array; region: Uint8Array; px: Float32Array; edge: Float32Array; sum: number[]; sq: number[]; n: number; last: [number, number] | null } | null = null;
   const dab = (ctx: ToolContext, x: number, y: number): void => {
@@ -646,6 +653,7 @@ export function objectFallback(doc: ImageDocument, rect: Rect, sampleAll = true)
   return out;
 }
 
+/** The Object Selection tool: drag a rectangle or lasso around an object and the selection snaps to it using the AI hooks or an edge-based fallback. */
 function objectSelectionTool(): Tool {
   let s: { a: [number, number]; pts: [number, number][]; op: SelectOp } | null = null;
   return {

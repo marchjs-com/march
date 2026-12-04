@@ -138,6 +138,7 @@ function loadPrefs(): Prefs {
   } catch { return { ...DEFAULT_PREFS }; }
 }
 
+/** The photo editor's state and commands: open documents, active tool and options, colors, preferences, panels and plugins, as reactive signals. */
 export class Editor {
   docs = signal<DocEntry[]>([]);
   activeId = signal<string | null>(null);

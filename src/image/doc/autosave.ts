@@ -49,6 +49,7 @@ export function memoryStorage(): RecoveryStorage & { records: Map<string, Recove
   };
 }
 
+/** The name of the IndexedDB database that holds recovery copies of open documents. */
 export const RECOVERY_DB = "march-image-recovery";
 const STORE = "documents";
 

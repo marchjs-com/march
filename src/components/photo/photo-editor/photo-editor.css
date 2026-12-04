@@ -1,21 +1,21 @@
 /* March — PhotoEditor. Tokens only (--m-*); the editor's own variables are --m-pe-*. Dark by default (m:theme night),
    with darker / medium / light interface colors and a high-contrast mode. */
 .m-pe {
-  --m-pe-bg: color-mix(in oklab, var(--m-bg) 86%, #000);
+  --m-pe-bg: color-mix(in oklab, var(--m-bg) 86%, black);
   --m-pe-chrome: color-mix(in oklab, var(--m-surface) 92%, var(--m-bg));
   --m-pe-line: color-mix(in oklab, var(--m-border) 70%, transparent);
-  --m-pe-paste: color-mix(in oklab, var(--m-bg) 70%, #000);
+  --m-pe-paste: color-mix(in oklab, var(--m-bg) 70%, black);
   --m-pe-accent: var(--m-accent, var(--m-primary));
   --m-pe-muted: var(--m-text-3, var(--m-text-2));
-  --m-pe-guide: #22d3ee;
+  --m-pe-guide: var(--m-info);
   --m-pe-tool: 2.25rem;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-block-size: 24rem; inline-size: 100%;
   background: var(--m-pe-bg); color: var(--m-text); font-size: var(--m-text-sm); overflow: hidden; position: relative;
   border-radius: var(--m-radius-3); isolation: isolate; contain: layout paint;
 }
-.m-pe-ui-darker { --m-pe-bg: color-mix(in oklab, var(--m-bg) 70%, #000); --m-pe-paste: #0b0c0f; }
-.m-pe-ui-medium { --m-pe-bg: color-mix(in oklab, var(--m-surface) 80%, #777); --m-pe-paste: color-mix(in oklab, var(--m-surface) 60%, #555); }
-.m-pe-ui-light { --m-pe-bg: var(--m-surface-2); --m-pe-chrome: var(--m-surface); --m-pe-paste: color-mix(in oklab, var(--m-surface-2) 85%, #888); }
+.m-pe-ui-darker { --m-pe-bg: color-mix(in oklab, var(--m-bg) 70%, black); --m-pe-paste: color-mix(in oklab, var(--m-bg) 50%, black); }
+.m-pe-ui-medium { --m-pe-bg: color-mix(in oklab, var(--m-surface) 80%, gray); --m-pe-paste: color-mix(in oklab, var(--m-surface) 60%, dimgray); }
+.m-pe-ui-light { --m-pe-bg: var(--m-surface-2); --m-pe-chrome: var(--m-surface); --m-pe-paste: color-mix(in oklab, var(--m-surface-2) 85%, gray); }
 .m-pe-hc { --m-pe-line: var(--m-text); --m-pe-muted: var(--m-text); }
 .m-pe-hc :focus-visible { outline: 3px solid var(--m-focus) !important; outline-offset: 1px; }
 
@@ -41,11 +41,11 @@
 .m-pe-main { display: flex; min-block-size: 0; min-inline-size: 0; }
 .m-pe-toolbar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .375rem .25rem; background: var(--m-pe-chrome); border-inline-end: 1px solid var(--m-pe-line); overflow-y: auto; scrollbar-width: none; flex: none; }
 .m-pe-toolbar.is-two { display: grid; grid-template-columns: repeat(2, var(--m-pe-tool)); }
-.m-pe-tool.m-icon-btn, .m-pe-toolbar .m-pe-tool { inline-size: var(--m-pe-tool); block-size: var(--m-pe-tool); border-radius: var(--m-radius-2); position: relative; z-index: 1; color: var(--m-text-2, var(--m-text)); transition: color var(--m-dur-fast, .12s); }
-.m-pe-tool.is-active { color: var(--m-on-primary-fill, #fff); }
-.m-pe-tool.has-flyout::after { content: ""; position: absolute; inset-block-end: 3px; inset-inline-end: 3px; border: 3px solid transparent; border-block-end-color: currentColor; border-inline-end-color: currentColor; opacity: .55; }
+.m-pe-tool.m-icon-btn, .m-pe-toolbar .m-pe-tool { inline-size: var(--m-pe-tool); block-size: var(--m-pe-tool); border-radius: var(--m-radius-2); position: relative; z-index: 1; color: var(--m-text-2, var(--m-text)); transition: color var(--m-dur-fast); }
+.m-pe-tool.is-active { color: var(--m-on-primary-fill); }
+.m-pe-tool.is-flyout::after { content: ""; position: absolute; inset-block-end: 3px; inset-inline-end: 3px; border: 3px solid transparent; border-block-end-color: currentColor; border-inline-end-color: currentColor; opacity: .55; }
 .m-pe-tool-ind { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: var(--m-pe-tool); block-size: var(--m-pe-tool); border-radius: var(--m-radius-2); opacity: 0; pointer-events: none;
-  background: linear-gradient(135deg, var(--m-pe-accent), color-mix(in oklab, var(--m-pe-accent) 70%, var(--m-brand-purple, #8b5cf6))); box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--m-pe-accent) 70%, transparent); }
+  background: linear-gradient(135deg, var(--m-pe-accent), color-mix(in oklab, var(--m-pe-accent) 70%, var(--m-brand-purple))); box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--m-pe-accent) 70%, transparent); }
 [dir="rtl"] .m-pe-tool-ind { inset-inline-start: auto; }
 .m-pe-toolbar-sep { inline-size: 70%; block-size: 1px; background: var(--m-pe-line); margin-block: .375rem; flex: none; }
 .m-pe-colors { position: relative; inline-size: 2.75rem; block-size: 2.75rem; flex: none; margin-block: .25rem; }
@@ -76,13 +76,13 @@
 .m-pe .m-sbar { background: var(--m-pe-chrome); border-block-start: 1px solid var(--m-pe-line); }
 
 /* screen modes and Tab */
-.m-pe-screen-full-menu .m-pe-docs { background: #000; }
+.m-pe-screen-full-menu .m-pe-docs { background: black; }
 .m-pe-screen-full { border-radius: 0; }
-.m-pe-screen-full .m-pe-docs { background: #000; }
+.m-pe-screen-full .m-pe-docs { background: black; }
 .m-pe-ui-hidden .m-pe-docs { background: var(--m-pe-paste); }
 
 /* motion off */
-.m-pe-still *, .m-pe-still *::before, .m-pe-still *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+.m-pe-still *, .m-pe-still *::before, .m-pe-still *::after { animation-duration: calc(var(--m-dur) * 0) !important; transition-duration: calc(var(--m-dur) * 0) !important; }
 
 @media (max-width: 760px) {
   .m-pe-main { flex-direction: column; }

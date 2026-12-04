@@ -138,10 +138,17 @@ export function makeShapeTool(kind: ShapeKind, id: string, label: string): Tool 
   };
 }
 
+/** The Rectangle tool: drag to draw a rectangle or square (Shift) as a shape layer or path. */
 export const rectangleTool = makeShapeTool("rect", "rectangle", "Rectangle");
+/** The Rounded Rectangle tool: drag to draw a rectangle with rounded corners of the chosen radius. */
 export const roundedRectangleTool = makeShapeTool("rounded", "rounded-rectangle", "Rounded Rectangle");
+/** The Ellipse tool: drag to draw an ellipse or circle (Shift) as a shape layer or path. */
 export const ellipseTool = makeShapeTool("ellipse", "ellipse", "Ellipse");
+/** The Polygon tool: drag to draw a regular polygon or star with the chosen number of sides. */
 export const polygonTool = makeShapeTool("polygon", "polygon", "Polygon");
+/** The Line tool: drag to draw a straight line with the chosen weight as a shape layer or path. */
 export const lineTool = makeShapeTool("line", "line", "Line");
+/** The Custom Shape tool: drag to draw the chosen custom shape as a shape layer or path. */
 export const customShapeTool = makeShapeTool("custom", "custom-shape", "Custom Shape");
+/** The shape tools in toolbar order: rectangle, rounded rectangle, ellipse, polygon, line and custom shape. */
 export const shapeTools: Tool[] = [rectangleTool, roundedRectangleTool, ellipseTool, polygonTool, lineTool, customShapeTool];

@@ -8,6 +8,7 @@ import { hasRaster, newId, type RGBA } from "../layers.ts";
 import type { OverlayShape, Tool, ToolContext } from "./tool.ts";
 
 export type SampleSize = 1 | 3 | 5 | 11 | 31 | 51 | 101;
+/** The sample sizes of the eyedropper and color sampler: a point or a 3, 5, 11, 31, 51 or 101 pixel square average. */
 export const SAMPLE_SIZES: SampleSize[] = [1, 3, 5, 11, 31, 51, 101];
 const SIZE_OPTIONS = SAMPLE_SIZES.map((n) => ({ value: String(n), label: n === 1 ? "Point Sample" : `${n} by ${n} Average` }));
 
@@ -32,6 +33,7 @@ export function sampleColor(doc: ImageDocument, x: number, y: number, size: numb
 
 // ——— eyedropper ———
 
+/** The Eyedropper tool: click or drag to pick the color under the pointer into the foreground (Alt: background) color, averaged over the sample size. */
 export function eyedropperTool(): Tool {
   let sampling: { prev: RGBA; which: "fg" | "bg"; at: [number, number] } | null = null;
   const pick = (ctx: ToolContext, x: number, y: number): void => {
@@ -76,6 +78,7 @@ export function eyedropperTool(): Tool {
 /** The color a sampler reads now. */
 export const readSampler = (doc: ImageDocument, s: Sampler): RGBA => sampleColor(doc, s.x, s.y, s.size, "all");
 
+/** The Color Sampler tool: click to place up to ten draggable sample points that read the color under them with the chosen averaging size. */
 export function colorSamplerTool(): Tool {
   let drag: { id: string; dx: number; dy: number } | null = null;
   const hit = (ctx: ToolContext, x: number, y: number): Sampler | null => {
@@ -114,6 +117,7 @@ export function colorSamplerTool(): Tool {
 
 export interface Measure { x: number; y: number; w: number; h: number; /** Degrees, counterclockwise from the x axis (y up). */ angle: number; length: number }
 
+/** Returns the distance, size and angle (degrees, counterclockwise from the x axis) of the line from (x1, y1) to (x2, y2) in document pixels. */
 export function measure(x1: number, y1: number, x2: number, y2: number): Measure {
   const w = x2 - x1, h = y2 - y1;
   return { x: x1, y: y1, w, h, angle: (Math.atan2(-h, w) * 180) / Math.PI, length: Math.hypot(w, h) };
@@ -132,6 +136,7 @@ export function straightenAngle(m: Measure): number {
 
 export interface RulerLine { x1: number; y1: number; x2: number; y2: number; /** Protractor arm (Alt-drag from an end). */ x3?: number | undefined; y3?: number | undefined }
 
+/** The Ruler tool: drag to measure distance and angle, Alt-drag from an end for a protractor, and straighten the image to the line. */
 export function rulerTool(): Tool {
   let drag: { end: "new" | "a" | "b" | "c"; ox: number; oy: number } | null = null;
   const line = (ctx: ToolContext): RulerLine | null => (ctx.shared.ruler as RulerLine | undefined) ?? null;
@@ -196,6 +201,7 @@ export function rulerTool(): Tool {
 
 // ——— note ———
 
+/** The Note tool: click to place a text note on the image, drag to move it. */
 export function noteTool(): Tool {
   let drag: { id: string; dx: number; dy: number; moved: boolean } | null = null;
   const hit = (ctx: ToolContext, x: number, y: number): Note | null => {
@@ -257,6 +263,7 @@ function countGroup(doc: ImageDocument, id: unknown): CountGroup {
   return g;
 }
 
+/** The Count tool: click to drop numbered markers on the image, in named groups, to count items. */
 export function countTool(): Tool {
   return {
     id: "count", group: "eyedropper", label: "Count Tool", icon: "hash",

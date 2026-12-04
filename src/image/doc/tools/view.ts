@@ -11,10 +11,12 @@ import type { OverlayShape, PointerSample, Tool, ToolContext } from "./tool.ts";
 /** @tr Görünüm durumu (yakınlaştırma, kaydırma, döndürme). */
 export interface ViewState { zoom: number; panX: number; panY: number; angle: number }
 
+/** The smallest zoom factor of the view (1 / 100, that is 1 %). */
 export const MIN_ZOOM = 1 / 100, MAX_ZOOM = 128;
 /** Zoom steps of Ctrl+= / Ctrl+− and the zoom tool's clicks. */
 export const ZOOM_STEPS = [1 / 100, 1 / 64, 1 / 48, 1 / 32, 1 / 24, 1 / 16, 1 / 12, 1 / 8, 1 / 6, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 24, 32, 64, 128];
 
+/** Returns the initial view state: 100 % zoom, no pan, no rotation. */
 export const defaultView = (): ViewState => ({ zoom: 1, panX: 0, panY: 0, angle: 0 });
 
 /** Document point → screen point. */
@@ -74,6 +76,7 @@ export function fitRect(v: ViewState, r: Rect, viewW: number, viewH: number, mar
   next.panX = viewW / 2 - cx; next.panY = viewH / 2 - cy;
   return next;
 }
+/** Returns a view that fits the whole document inside a viewport of the given size and centers it. */
 export const fitDocument = (v: ViewState, doc: ImageDocument, viewW: number, viewH: number): ViewState => fitRect(v, doc.bounds, viewW, viewH);
 /** 100 % centered. */
 export const actualPixels = (v: ViewState, doc: ImageDocument, viewW: number, viewH: number): ViewState => centerOn({ ...v, zoom: 1 }, doc.width / 2, doc.height / 2, viewW, viewH);
@@ -93,6 +96,7 @@ export function viewOf(ctx: ToolContext): ViewState {
   if (!v) ctx.shared.view = v = { ...defaultView(), zoom: ctx.zoom };
   return v;
 }
+/** Stores a new view state in the tool context and asks the view to redraw. */
 export function setView(ctx: ToolContext, v: ViewState): void {
   ctx.shared.view = v;
   ctx.invalidate(null);
@@ -106,6 +110,7 @@ export const SPRING_KEYS: Record<string, string> = { " ": "hand", "ctrl+ ": "zoo
 
 // ——— hand ———
 
+/** The Hand tool: drag to pan the document, double-click to fit it in the window. */
 export function handTool(): Tool {
   let start: { s: [number, number]; pan: [number, number] } | null = null;
   return {
@@ -125,6 +130,7 @@ export function handTool(): Tool {
 
 // ——— rotate view ———
 
+/** The Rotate View tool: drag to rotate the canvas without changing the pixels, double-click to reset the angle. */
 export function rotateViewTool(): Tool {
   let start: { a0: number; ang: number; c: [number, number] } | null = null;
   const reset = (ctx: ToolContext): void => { const vp = viewport(ctx); setView(ctx, rotateAt(viewOf(ctx), 0, vp.w / 2, vp.h / 2)); };
@@ -157,6 +163,7 @@ export function rotateViewTool(): Tool {
 
 // ——— zoom ———
 
+/** The Zoom tool: click to zoom in (Alt zooms out), drag a rectangle to zoom to it, or drag to scrub the zoom. */
 export function zoomTool(): Tool {
   let start: { s: [number, number]; d: [number, number]; zoom: number; moved: boolean; out: boolean } | null = null;
   let marquee: Rect | null = null;

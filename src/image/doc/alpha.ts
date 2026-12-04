@@ -57,6 +57,7 @@ export function maskToPlane(m: Mask): Float32Array {
   for (let i = 0; i < p.length; i++) p[i] = m.data[i]! / 255;
   return p;
 }
+/** Writes a 0 to 1 float plane back into a mask as 8-bit values. */
 export function planeToMask(p: Float32Array, m: Mask): void {
   const d = m.writable();
   for (let i = 0; i < p.length; i++) d[i] = Math.round(Math.max(0, Math.min(1, p[i]!)) * 255);

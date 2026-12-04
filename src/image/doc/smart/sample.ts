@@ -7,6 +7,7 @@ import type { Rect } from "../tiles.ts";
 
 export type Mat3 = number[];
 
+/** The 3x3 identity matrix as a row-major array. */
 export const IDENTITY: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
 /** 3×3 row-major product a · b. */
@@ -16,6 +17,7 @@ export function mul3(a: Mat3, b: Mat3): Mat3 {
   return o;
 }
 
+/** Returns the inverse of a 3x3 row-major matrix, or null when it is singular. */
 export function invert3(m: Mat3): Mat3 | null {
   const [a, b, c, d, e, f, g, h, i] = m as [number, number, number, number, number, number, number, number, number];
   const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
@@ -25,12 +27,15 @@ export function invert3(m: Mat3): Mat3 | null {
   return [A * k, -(b * i - c * h) * k, (b * f - c * e) * k, B * k, (a * i - c * g) * k, -(a * f - c * d) * k, C * k, -(a * h - b * g) * k, (a * e - b * d) * k];
 }
 
+/** Transforms the point (x, y) by a 3x3 row-major matrix, including the perspective divide, and returns the new [x, y]. */
 export const applyMat = (m: Mat3, x: number, y: number): [number, number] => {
   const w = m[6]! * x + m[7]! * y + m[8]!;
   return [(m[0]! * x + m[1]! * y + m[2]!) / w, (m[3]! * x + m[4]! * y + m[5]!) / w];
 };
 
+/** Returns a 3x3 translation matrix moving by (x, y). */
 export const translate3 = (x: number, y: number): Mat3 => [1, 0, x, 0, 1, y, 0, 0, 1];
+/** Returns a 3x3 scale matrix (sx, and sy defaulting to sx). */
 export const scale3 = (sx: number, sy = sx): Mat3 => [sx, 0, 0, 0, sy, 0, 0, 0, 1];
 
 /** Bounds of a w × h source placed through m (integer pixels). */
@@ -141,6 +146,7 @@ export function premul(px: Float32Array): Float32Array {
   for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]!; px[i]! *= a; px[i + 1]! *= a; px[i + 2]! *= a; }
   return px;
 }
+/** Converts a premultiplied float RGBA buffer to straight alpha in place (pixels with zero alpha are left alone). */
 export function unpremul(px: Float32Array): Float32Array {
   for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]!; if (a > 0) { px[i]! /= a; px[i + 1]! /= a; px[i + 2]! /= a; } }
   return px;

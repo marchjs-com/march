@@ -93,6 +93,7 @@ export * from "./composite/markdown-editor/index.ts";
 export * from "./media/media/index.ts";
 export * from "./social/media-grid/index.ts";
 export * from "./actions/menu/index.ts";
+export * from "./actions/menu-bar/index.ts";
 export * from "./forms/multi-select/index.ts";
 export * from "./navigation/nav-menu/index.ts";
 export * from "./composite/nav-sidebar/index.ts";

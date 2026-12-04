@@ -12,6 +12,7 @@ export interface PlaneQuad { src: Quad; dst: Quad }
 
 const copyQuad = (q: Quad): Quad => q.map((p) => [p[0], p[1]] as Pt) as Quad;
 
+/** A perspective warp session: quads drawn along the planes of the picture are laid out, then their corners move and each plane follows its own homography. */
 export class PerspectiveWarp {
   quads: PlaneQuad[] = [];
   mode: "layout" | "warp" = "layout";

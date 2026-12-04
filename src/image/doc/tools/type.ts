@@ -259,8 +259,13 @@ export function makeTypeTool(id: string, label: string, vertical: boolean, mask:
 
 const plainAt = (t: TextData, i: number): string => t.paragraphs.map((p) => p.runs.map((r) => r.text).join("")).join("\n")[i] ?? "";
 
+/** The Horizontal Type tool: click for point text or drag a box for paragraph text on a text layer. */
 export const typeTool = makeTypeTool("type", "Horizontal Type", false, false);
+/** The Vertical Type tool: click or drag a box and type text that runs top to bottom on a text layer. */
 export const verticalTypeTool = makeTypeTool("type-vertical", "Vertical Type", true, false);
+/** The Horizontal Type Mask tool: click and type to turn the text into a selection instead of a text layer. */
 export const typeMaskTool = makeTypeTool("type-mask", "Horizontal Type Mask", false, true);
+/** The Vertical Type Mask tool: type text that runs top to bottom and turn it into a selection. */
 export const verticalTypeMaskTool = makeTypeTool("type-vertical-mask", "Vertical Type Mask", true, true);
+/** The four type tools: horizontal and vertical type and their mask variants. */
 export const typeTools: Tool[] = [typeTool, verticalTypeTool, verticalTypeMaskTool, typeMaskTool];

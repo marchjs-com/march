@@ -12,6 +12,7 @@ export type LayerKind = "pixel" | "text" | "shape" | "fill" | "adjustment" | "gr
 
 /** Layer color tag (the Layers panel's label color). @tr Katman renk etiketi. */
 export type ColorTag = "none" | "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "gray";
+/** The layer color tags in Layers-panel order, from "none" to "gray". */
 export const COLOR_TAGS: ColorTag[] = ["none", "red", "orange", "yellow", "green", "blue", "violet", "gray"];
 
 /** An RGBA color, 0–1 floats, straight alpha. */
@@ -27,6 +28,7 @@ export interface Locks {
   /** Not moved in or out of artboards. @tr Çalışma yüzeylerine girip çıkmaz. */
   artboard: boolean;
 }
+/** A lock set with every lock off (transparency, pixels, position and artboard). */
 export const NO_LOCKS: Locks = { transparency: false, pixels: false, position: false, artboard: false };
 
 export interface LayerMask {
@@ -143,7 +145,9 @@ export interface ArtboardLayer extends LayerBase {
 
 export type Layer = PixelLayer | TextLayer | ShapeLayer | FillLayer | AdjustmentLayer | GroupLayer | SmartLayer | ArtboardLayer;
 export type ContainerLayer = GroupLayer | ArtboardLayer;
+/** Type guard: true for layers that hold child layers (groups and artboards). */
 export const isContainer = (l: Layer): l is ContainerLayer => l.kind === "group" || l.kind === "artboard";
+/** Type guard: true for layers that own pixels (pixel, text, shape and smart-object layers). */
 export const hasRaster = (l: Layer): l is PixelLayer | TextLayer | ShapeLayer | SmartLayer => "raster" in l;
 
 // ——— paints (fill layers, shape fill, gradient tool, overlays) ———
@@ -191,8 +195,10 @@ export type LiveShape =
 // ——— ids and factories ———
 
 let seq = 0;
+/** Returns a new unique id with the given prefix (time based plus a counter). */
 export const newId = (prefix = "l"): string => `${prefix}${Date.now().toString(36)}${(seq++).toString(36)}`;
 
+/** Creates the properties every layer shares (id, name, visibility, opacity, fill, blend mode, locks) for a new layer of the given kind. */
 export function baseLayer<K extends LayerKind>(kind: K, name: string): LayerBase & { kind: K } {
   return {
     id: newId(), name, kind, visible: true, opacity: 1, fill: 1,

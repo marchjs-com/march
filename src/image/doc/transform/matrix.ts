@@ -8,9 +8,13 @@ export type Pt = [number, number];
 /** Four corners: top-left, top-right, bottom-right, bottom-left. */
 export type Quad = [Pt, Pt, Pt, Pt];
 
+/** The shared 3x3 identity matrix; copy it with identity() before changing it. */
 export const IDENTITY: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+/** Returns a fresh 3x3 identity matrix. */
 export const identity = (): Mat3 => IDENTITY.slice();
+/** Returns a 3x3 translation matrix moving by (tx, ty). */
 export const translate = (tx: number, ty: number): Mat3 => [1, 0, tx, 0, 1, ty, 0, 0, 1];
+/** Returns a 3x3 scale matrix (sy defaults to sx). */
 export const scale = (sx: number, sy: number = sx): Mat3 => [sx, 0, 0, 0, sy, 0, 0, 0, 1];
 /** Rotation by `rad` (clockwise on screen, y down). */
 export const rotate = (rad: number): Mat3 => { const c = Math.cos(rad), s = Math.sin(rad); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
@@ -26,6 +30,7 @@ export function mul(a: Mat3, b: Mat3): Mat3 {
 /** Product of several matrices, the last applies first. */
 export const chain = (...ms: Mat3[]): Mat3 => ms.reduce((acc, m) => mul(acc, m), identity());
 
+/** Returns the inverse of a 3x3 matrix, or null when it is singular. */
 export function invert(m: Mat3): Mat3 | null {
   const [a, b, c, d, e, f, g, h, i] = m as [number, number, number, number, number, number, number, number, number];
   const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
@@ -35,12 +40,15 @@ export function invert(m: Mat3): Mat3 | null {
   return [A * k, -(b * i - c * h) * k, (b * f - c * e) * k, B * k, (a * i - c * g) * k, -(a * f - c * d) * k, C * k, -(a * h - b * g) * k, (a * e - b * d) * k];
 }
 
+/** Transforms the point (x, y) by a 3x3 matrix, including the perspective divide. */
 export function apply(m: Mat3, x: number, y: number): Pt {
   const w = m[6]! * x + m[7]! * y + m[8]!;
   return [(m[0]! * x + m[1]! * y + m[2]!) / w, (m[3]! * x + m[4]! * y + m[5]!) / w];
 }
 
+/** True when the matrix has no perspective part (its last row is 0, 0, 1 within the tolerance). */
 export const isAffine = (m: Mat3, eps = 1e-12): boolean => Math.abs(m[6]!) < eps && Math.abs(m[7]!) < eps && Math.abs(m[8]! - 1) < eps;
+/** True when the matrix equals the identity within the tolerance. */
 export const isIdentity = (m: Mat3, eps = 1e-9): boolean => m.every((v, i) => Math.abs(v - IDENTITY[i]!) < eps);
 
 /** A matrix that only moves pixels to pixels: entries 0 / ±1 and integer offsets (flips, 90° turns, whole-pixel moves). */
@@ -59,6 +67,7 @@ export function tidy(m: Mat3): Mat3 {
 
 /** The affine part as [a, b, c, d, e, f] in paths.ts order (x' = a·x + c·y + e, y' = b·x + d·y + f). */
 export const toPathAffine = (m: Mat3): number[] => [m[0]!, m[3]!, m[1]!, m[4]!, m[2]!, m[5]!];
+/** Converts a path-order affine array [a, b, c, d, e, f] back to a 3x3 matrix. */
 export const fromPathAffine = (a: number[]): Mat3 => [a[0]!, a[2]!, a[4]!, a[1]!, a[3]!, a[5]!, 0, 0, 1];
 
 /** Solve an n×n linear system in place (Gaussian elimination, partial pivoting). */
@@ -170,6 +179,7 @@ export function boundsOf(pts: Pt[]): { x: number; y: number; w: number; h: numbe
  * reference point, width / height in percent, angle (degrees) and horizontal skew (degrees). Inverse of `compose`.
  */
 export interface Numeric { x: number; y: number; w: number; h: number; angle: number; skew: number }
+/** Splits a matrix into position, size, rotation and skew (relative to a reference point) for numeric entry in the options bar. */
 export function decompose(m: Mat3, refX: number, refY: number): Numeric {
   const a = m[0]!, b = m[1]!, d = m[3]!, e = m[4]!;
   // M = R · K · S with K = [1 tan(skew); 0 1]

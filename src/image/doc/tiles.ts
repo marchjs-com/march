@@ -3,7 +3,9 @@
 // Writes go through tileForWrite(): the first write to a tile inside an edit hands the old tile to the journal (the
 // history keeps only the tiles a command touched).
 
+/** The tile edge length in pixels (256). */
 export const TILE = 256;
+/** The base-2 logarithm of the tile size (8), for converting pixels to tile indices with a shift. */
 export const TILE_SHIFT = 8;
 
 /** Bits per channel. @tr Kanal başına bit. */
@@ -13,14 +15,18 @@ export type PixelArray = Uint8ClampedArray | Uint16Array | Float32Array;
 /** The largest channel value of a depth (32-bit is float, 1 = white). */
 export const depthMax = (d: BitDepth): number => (d === 8 ? 255 : d === 16 ? 65535 : 1);
 
+/** Allocates a zeroed tile of 256 x 256 RGBA pixels in the array type of the bit depth (8, 16 or 32 bit). */
 export function newTile(depth: BitDepth): PixelArray {
   const n = TILE * TILE * 4;
   return depth === 8 ? new Uint8ClampedArray(n) : depth === 16 ? new Uint16Array(n) : new Float32Array(n);
 }
 
 const KEY_OFF = 32768;
+/** Packs a tile column and row into one number key. */
 export const tileKey = (tx: number, ty: number): number => (tx + KEY_OFF) * 65536 + (ty + KEY_OFF);
+/** Extracts the tile column from a packed tile key. */
 export const keyTx = (k: number): number => Math.floor(k / 65536) - KEY_OFF;
+/** Extracts the tile row from a packed tile key. */
 export const keyTy = (k: number): number => (k % 65536) - KEY_OFF;
 
 /**
@@ -35,7 +41,9 @@ export interface Edit {
   masks: Set<Mask>;
 }
 let EDIT: Edit | null = null;
+/** Returns the edit in progress (the one recording copy-on-write tile changes for history), or null outside a change. */
 export const currentEdit = (): Edit | null => EDIT;
+/** Starts or ends the edit in progress; ending it marks the touched tiles as shared so later writes copy them. */
 export function setEdit(e: Edit | null): void {
   if (!e && EDIT) {
     for (const [r, keys] of EDIT.touched) for (const k of keys) r.cow.add(k);
@@ -47,13 +55,16 @@ export function setEdit(e: Edit | null): void {
 /** A rectangle in document pixels. */
 export interface Rect { x: number; y: number; w: number; h: number }
 
+/** True when a rectangle is missing or has no area. */
 export const rectEmpty = (r: Rect | null | undefined): boolean => !r || r.w <= 0 || r.h <= 0;
+/** Returns the smallest rectangle that contains both rectangles, ignoring empty ones, or null when both are empty. */
 export function rectUnion(a: Rect | null, b: Rect | null): Rect | null {
   if (rectEmpty(a)) return rectEmpty(b) ? null : { ...b! };
   if (rectEmpty(b)) return { ...a! };
   const x = Math.min(a!.x, b!.x), y = Math.min(a!.y, b!.y);
   return { x, y, w: Math.max(a!.x + a!.w, b!.x + b!.w) - x, h: Math.max(a!.y + a!.h, b!.y + b!.h) - y };
 }
+/** Returns the overlap of two rectangles, or null when they do not overlap. */
 export function rectIntersect(a: Rect, b: Rect): Rect | null {
   const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y);
   const w = Math.min(a.x + a.w, b.x + b.w) - x, h = Math.min(a.y + a.h, b.y + b.h) - y;
@@ -69,6 +80,7 @@ export function tilesOf(r: Rect): number[] {
   return out;
 }
 
+/** A sparse pixel raster stored as 256 x 256 tiles in 8, 16 or 32 bit float, with copy-on-write sharing for history. */
 export class TiledRaster {
   depth: BitDepth;
   /** Offset of the raster's tile grid in document pixels. */
@@ -297,6 +309,7 @@ export class TiledRaster {
   }
 }
 
+/** Clamps a number to the range 0 to 1. */
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /** A single-channel 8-bit mask of the document's size (selections, layer masks, channels, quick mask). */

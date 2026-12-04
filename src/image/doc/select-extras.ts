@@ -141,6 +141,7 @@ export function subjectMask(doc: ImageDocument, ai?: AiHooks): MaskResult {
   if (isPromise<Mask | Uint8Array | null>(r)) return r.then((m) => (m ? hookMask(doc, m) : saliencySubject(doc)));
   return r ? hookMask(doc, r) : saliencySubject(doc);
 }
+/** Selects the main subject, using the AI hook when one is provided and a saliency estimate otherwise. */
 export const selectSubject = (doc: ImageDocument, o: { ai?: AiHooks | undefined; op?: SelectOp } = {}): void | Promise<void> => applyMask(doc, "Select Subject", subjectMask(doc, o.ai), o.op ?? "new");
 
 // ——— sky ———
@@ -164,11 +165,13 @@ export function skyFallback(doc: ImageDocument, px: Float32Array = samplePixels(
   }
   return upsample(out, s, doc.width, doc.height);
 }
+/** Computes the sky mask of a document, from the AI hook when present (possibly asynchronously) or the built-in heuristic. */
 export function skyMask(doc: ImageDocument, ai?: AiHooks): MaskResult {
   const r = ai?.selectSky?.(pixelsOf(doc));
   if (isPromise<Mask | Uint8Array | null>(r)) return r.then((m) => (m ? hookMask(doc, m) : skyFallback(doc)));
   return r ? hookMask(doc, r) : skyFallback(doc);
 }
+/** Selects the sky, using the AI hook when one is provided and a built-in heuristic otherwise. */
 export const selectSky = (doc: ImageDocument, o: { ai?: AiHooks | undefined; op?: SelectOp } = {}): void | Promise<void> => applyMask(doc, "Select Sky", skyMask(doc, o.ai), o.op ?? "new");
 
 // ——— focus area ———
@@ -192,6 +195,7 @@ export function focusAreaMask(doc: ImageDocument, o: { range?: number; noise?: n
   }
   return m;
 }
+/** Selects the in-focus part of the image, based on local sharpness, with range, noise tolerance and soft-edge options. */
 export const selectFocusArea = (doc: ImageDocument, o: { range?: number; noise?: number; softEdge?: boolean; op?: SelectOp } = {}): void => { applyMask(doc, "Focus Area", focusAreaMask(doc, o), o.op ?? "new"); };
 
 // ——— select and mask ———
@@ -316,10 +320,15 @@ export function selectAndMask(doc: ImageDocument, o: RefineOptions = {}): Layer 
 
 // ——— modify (one step each, reusing selection.ts) ———
 
+/** Replaces the selection with a border of the given width in pixels around its edge, as one undo step. */
 export const modifyBorder = (doc: ImageDocument, width: number): void => doc.change("Border", () => border(doc, width));
+/** Rounds off corners and jaggies of the selection within the given radius in pixels, as one undo step. */
 export const modifySmooth = (doc: ImageDocument, radius: number): void => doc.change("Smooth", () => smooth(doc, radius));
+/** Grows the selection by n pixels, as one undo step. */
 export const modifyExpand = (doc: ImageDocument, n: number): void => doc.change("Expand", () => expand(doc, n));
+/** Shrinks the selection by n pixels, as one undo step. */
 export const modifyContract = (doc: ImageDocument, n: number): void => doc.change("Contract", () => contract(doc, n));
+/** Softens the selection edge with a blur of the given radius in pixels, as one undo step. */
 export const modifyFeather = (doc: ImageDocument, radius: number): void => doc.change("Feather", () => feather(doc, radius));
 
 // ——— transform selection ———

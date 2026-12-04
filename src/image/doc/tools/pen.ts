@@ -124,8 +124,10 @@ function newPenTarget(ctx: ToolContext): PathTarget {
   return penPathTarget(ctx, true)!;
 }
 
+/** The Direct Selection tool: select and drag individual anchors, handles and segments, or marquee several anchors at once. */
 export const directSelectTool: Tool = makeDirectSelect();
 
+/** The Pen tool: click to add corner anchors, drag to pull out smooth handles, click the first anchor to close, producing a path or a shape layer. */
 export const penTool: Tool = {
   id: "pen", group: "pen", label: "Pen", icon: "pen", key: "p",
   options: [
@@ -247,6 +249,7 @@ export function snapToEdge(doc: ImageDocument, x: number, y: number, radius: num
 }
 
 interface FreeState { pts: Pt[] }
+/** The Freeform Pen tool: drag to draw a path as you go, optionally magnetic so the points snap to the strongest nearby edge. */
 export const freeformPenTool: Tool = {
   id: "freeform-pen", group: "pen", label: "Freeform Pen", icon: "pen", key: "p",
   options: [
@@ -300,6 +303,7 @@ function snap(ctx: ToolContext, p: PointerSample): Pt {
 interface CurveState { key: string | null; sub: number; pts: { x: number; y: number; corner: boolean }[] }
 const curveState = (ctx: ToolContext): CurveState => state<CurveState>(ctx, "curvature", () => ({ key: null, sub: -1, pts: [] }));
 
+/** The Curvature Pen tool: click to place points on the curve and the smooth handles are computed for you. */
 export const curvaturePenTool: Tool = {
   id: "curvature-pen", group: "pen", label: "Curvature Pen", icon: "pen", key: "p",
   options: [{ key: "mode", label: "Mode", kind: "choice", default: "path", options: [{ value: "path", label: "Path" }, { value: "shape", label: "Shape" }] }],
@@ -342,6 +346,7 @@ export const curvaturePenTool: Tool = {
 
 // ——— anchor tools ———
 
+/** The Add Anchor Point tool: click a path segment to insert a new anchor there without changing the path's shape. */
 export const addAnchorTool: Tool = {
   id: "add-anchor", group: "pen", label: "Add Anchor Point", icon: "pen-add", cursor: () => "pen-add",
   down(ctx, p) {
@@ -354,6 +359,7 @@ export const addAnchorTool: Tool = {
   overlay: (ctx) => pathOverlay(ctx, pathTarget(ctx, false)),
 };
 
+/** The Delete Anchor Point tool: click an anchor to remove it while the path closes up around it. */
 export const deleteAnchorTool: Tool = {
   id: "delete-anchor", group: "pen", label: "Delete Anchor Point", icon: "pen-remove", cursor: () => "pen-remove",
   down(ctx, p) {
@@ -372,6 +378,7 @@ export const deleteAnchorTool: Tool = {
 };
 
 interface ConvertState { sub: number; idx: number; moved: boolean; key: string }
+/** The Convert Point tool: click an anchor to make it a corner, or drag from it to pull out smooth handles. */
 export const convertAnchorTool: Tool = {
   id: "convert-anchor", group: "pen", label: "Convert Point", icon: "pen-convert", cursor: () => "pen-convert",
   down(ctx, p) {
@@ -420,6 +427,7 @@ function translateSub(sp: SubPath, dx: number, dy: number): void {
   for (const a of sp.anchors) { a.x += dx; a.y += dy; a.ix += dx; a.iy += dy; a.ox += dx; a.oy += dy; }
 }
 
+/** The Path Selection tool: click or marquee whole subpaths to select and move them (Alt-drag duplicates). */
 export const pathSelectTool: Tool = {
   id: "path-select", group: "path-select", label: "Path Selection", icon: "pointer", key: "a",
   cursor: () => "pointer",

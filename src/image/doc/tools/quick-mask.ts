@@ -8,6 +8,7 @@ import type { RGBA } from "../layers.ts";
 import { Mask } from "../tiles.ts";
 import type { ToolContext } from "./tool.ts";
 
+/** The reserved channel id of the quick mask. */
 export const QUICK_MASK_ID = "quickmask";
 
 export interface QuickMaskOptions {
@@ -59,6 +60,7 @@ export function exitQuickMask(doc: ImageDocument, ctx?: ToolContext): void {
   if (ctx && ctx.shared.target === "quickmask") delete ctx.shared.target;
 }
 
+/** Switches Quick Mask mode on or off (painting the selection as a colored overlay) and returns whether it is now on. */
 export function toggleQuickMask(doc: ImageDocument, o: QuickMaskOptions = {}, ctx?: ToolContext): boolean {
   if (doc.quickMask) exitQuickMask(doc, ctx);
   else enterQuickMask(doc, o, ctx);

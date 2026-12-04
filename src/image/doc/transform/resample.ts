@@ -11,6 +11,7 @@ import { lanczos } from "../../geometry.ts";
 
 /** Interpolation used when pixels move. @tr Yeniden örnekleme yöntemi. */
 export type ResampleMethod = "nearest" | "bilinear" | "bicubic" | "bicubic-smoother" | "bicubic-sharper" | "lanczos" | "preserve-details";
+/** The interpolation methods offered when pixels move or resize, with their labels (nearest, bilinear, bicubic variants, Lanczos, preserve details). */
 export const RESAMPLE_METHODS: { value: ResampleMethod; label: string }[] = [
   { value: "preserve-details", label: "Preserve Details (enlargement)" },
   { value: "bicubic-smoother", label: "Bicubic Smoother (enlargement)" },
@@ -64,6 +65,7 @@ function kernelLut(m: Exclude<ResampleMethod, "nearest">): Float64Array {
   }
   return t;
 }
+/** Returns how many source pixels around a point the resampling method reads (0.5 for nearest). */
 export const kernelRadius =(m: ResampleMethod): number => (m === "nearest" ? 0.5 : KERNELS[m].radius);
 
 /** A source buffer: `ch` channels over the document rectangle (x, y, w, h); reads outside it give `outside`. */
@@ -148,6 +150,7 @@ export function makeSampler(src: Source, method: ResampleMethod, fx = 1, fy = 1)
 
 // ——— premultiplied buffers ———
 
+/** Converts a straight-alpha float RGBA buffer to premultiplied alpha in place and returns it. */
 export function toPremul(px: Float32Array): Float32Array {
   for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]!; px[i]! *= a; px[i + 1]! *= a; px[i + 2]! *= a; }
   return px;

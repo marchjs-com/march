@@ -56,6 +56,7 @@ type Listener = (c: DocChange) => void;
 /** Fields of the document captured by the history (besides the layer tree). */
 const DOC_FIELDS = ["name", "width", "height", "dpi", "mode", "depth", "profile", "activeId", "selected", "channels", "paths", "guides", "slices", "notes", "counts", "samplers", "dataSets", "grid", "globalLight", "meta", "selection", "quickMask", "proof"] as const;
 
+/** An image document: its size, mode, layer tree, selection, masks, channels, paths, guides and annotations, with history-tracked changes and change events. */
 export class ImageDocument {
   id = newId("d");
   name = "Untitled";

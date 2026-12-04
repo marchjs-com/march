@@ -163,6 +163,7 @@ function descParams(r: Reader): Record<string, unknown> {
   return out;
 }
 
+/** The table of adjustment layers the PSD reader and writer understand, mapping each PSD key to the March operation and its read and write codecs. */
 export const ADJUSTMENTS: AdjustCodec[] = [
   { key: "levl", op: "levels", label: "Levels", read: readLevels, write: writeLevels },
   { key: "curv", op: "curves", label: "Curves", read: readCurves, write: writeCurves },

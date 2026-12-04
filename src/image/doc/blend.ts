@@ -21,6 +21,7 @@ export const BLEND_GROUPS: BlendMode[][] = [
   ["difference", "exclusion", "subtract", "divide"],
   ["hue", "saturation", "color", "luminosity"],
 ];
+/** Every layer blend mode in menu order, flattened from the blend groups. */
 export const BLEND_MODES: BlendMode[] = BLEND_GROUPS.flat();
 
 /** English menu labels (translated by the UI). */

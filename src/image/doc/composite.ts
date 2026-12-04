@@ -20,6 +20,7 @@ export interface RenderHooks {
   /** The passes of a layer's effects for a region; `px` is the layer's content over the region grown by the halo. */
   styles?: (doc: ImageDocument, layer: Layer, px: Float32Array, outer: Rect) => StylePass[];
 }
+/** Hooks other modules install into the compositor, such as layer-style passes, so it stays free of imports of them. */
 export const renderHooks: RenderHooks = {};
 
 export interface RenderOptions {

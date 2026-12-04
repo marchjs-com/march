@@ -27,6 +27,7 @@ const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const B64_INV = new Int16Array(128).fill(-1);
 for (let i = 0; i < 64; i++) B64_INV[B64.charCodeAt(i)] = i;
 
+/** Encodes bytes as a base64 string. */
 export function bytesToBase64(b: Uint8Array): string {
   let s = "";
   for (let i = 0; i < b.length; i += 3) {
@@ -36,6 +37,7 @@ export function bytesToBase64(b: Uint8Array): string {
   return s;
 }
 
+/** Decodes a base64 string (ignoring characters outside the alphabet) into bytes. */
 export function base64ToBytes(s: string): Uint8Array {
   const clean = s.replace(/[^A-Za-z0-9+/]/g, "");
   const out = new Uint8Array((clean.length * 3) >> 2);

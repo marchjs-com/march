@@ -298,6 +298,7 @@ export function bakeSmartOffset(l: SmartLayer): void {
 
 // smart filters
 
+/** Appends a non-destructive smart filter to a smart-object layer as one undo step (ignored for other layer kinds). */
 export function addSmartFilter(doc: ImageDocument, id: string, f: Omit<SmartFilter, "enabled"> & { enabled?: boolean }): void {
   const l = doc.find(id);
   if (!l || l.kind !== "smart") return;
@@ -307,6 +308,7 @@ export function addSmartFilter(doc: ImageDocument, id: string, f: Omit<SmartFilt
   }, "filter");
 }
 
+/** Changes the options or enabled state of one smart filter on a smart-object layer, as one undo step. */
 export function setSmartFilter(doc: ImageDocument, id: string, index: number, patch: Partial<SmartFilter>): void {
   const l = doc.find(id);
   if (!l || l.kind !== "smart" || !l.filters[index]) return;
@@ -315,12 +317,14 @@ export function setSmartFilter(doc: ImageDocument, id: string, index: number, pa
   }, "filter");
 }
 
+/** Deletes the smart filter at an index from a smart-object layer as one undo step. */
 export function removeSmartFilter(doc: ImageDocument, id: string, index: number): void {
   const l = doc.find(id);
   if (!l || l.kind !== "smart") return;
   doc.change("Delete Smart Filter", () => { l.filters = l.filters.filter((_, i) => i !== index); if (!l.filters.length) l.filterMask = undefined; }, "filter");
 }
 
+/** Shows or hides all smart filters of a smart-object layer at once, as one undo step. */
 export function setSmartFiltersEnabled(doc: ImageDocument, id: string, on: boolean): void {
   const l = doc.find(id);
   if (!l || l.kind !== "smart") return;

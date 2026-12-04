@@ -3,6 +3,7 @@
 
 const latin = new TextDecoder("latin1");
 
+/** A big-endian binary reader over PSD data, with the integer, string, unicode and byte reads the format needs. */
 export class Reader {
   u: Uint8Array;
   dv: DataView;
@@ -58,6 +59,7 @@ export class Reader {
 
 const enc = new TextEncoder();
 
+/** A big-endian binary writer for PSD data, growing as you write and with helpers for lengths, padding and strings. */
 export class Writer {
   buf: Uint8Array;
   dv: DataView;

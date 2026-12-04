@@ -38,6 +38,7 @@ function readId(r: Reader): string {
   return r.ascii(n || 4);
 }
 
+/** Reads a PSD descriptor (a named, typed key-value structure used for effects, text and adjustments) from a reader. */
 export function readDescriptor(r: Reader): Descriptor {
   const name = r.unicode();
   const classId = readId(r);
@@ -97,6 +98,7 @@ function writeId(w: Writer, id: string): void {
   else { w.u32(id.length); w.ascii(id); }
 }
 
+/** Writes a PSD descriptor to a writer. */
 export function writeDescriptor(w: Writer, d: Descriptor): void {
   w.unicode(d.name, true);
   writeId(w, d.classId);
@@ -146,6 +148,7 @@ export function readVersioned(r: Reader): Descriptor {
   if (v !== 16) throw new Error(`PSD descriptor: unsupported version ${v}`);
   return readDescriptor(r);
 }
+/** Writes a descriptor preceded by the version number 16, as PSD blocks expect. */
 export function writeVersioned(w: Writer, d: Descriptor): void {
   w.u32(16);
   writeDescriptor(w, d);

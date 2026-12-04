@@ -9,6 +9,7 @@ import { apply, type Mat3, type Pt } from "./matrix.ts";
 import { gridMesh, renderMesh, type ResampleMethod } from "./resample.ts";
 
 export type { WarpStyle };
+/** The warp presets (arc, arch, bulge, shells, flag, wave, fish, rise and more) with their labels. */
 export const WARP_STYLES: { value: WarpStyle; label: string }[] = [
   { value: "none", label: "None" }, { value: "arc", label: "Arc" }, { value: "arc-lower", label: "Arc Lower" }, { value: "arc-upper", label: "Arc Upper" },
   { value: "arch", label: "Arch" }, { value: "bulge", label: "Bulge" }, { value: "shell-lower", label: "Shell Lower" }, { value: "shell-upper", label: "Shell Upper" },
@@ -195,6 +196,7 @@ export interface WarpState {
   after: Mat3 | null;
 }
 
+/** Creates a warp session for a rectangle, with an identity mesh or one derived from a matrix. */
 export function warpState(rect: Rect, m: Mat3 | null = null): WarpState {
   return { rect: { ...rect }, mesh: m ? meshFromMatrix(rect, m) : identityMesh(rect), preset: null, after: m ? m.slice() : null };
 }

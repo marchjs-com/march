@@ -81,7 +81,9 @@ export function penPathTarget(ctx: ToolContext, create: boolean): PathTarget | n
   return w ? docTarget(doc, w.id) : null;
 }
 
+/** Path target that edits the path of a shape layer. */
 export const shapePathTarget = shapeTarget;
+/** Path target that edits one of the document's saved paths (the Paths panel entries). */
 export const docPathTarget = docTarget;
 
 // ——— operations ———

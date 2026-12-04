@@ -71,6 +71,7 @@ function pushNumeric(ctx: ToolContext, t: FreeTransform): void {
 
 function endFt(ctx: ToolContext): void { delete ctx.shared[FT]; delete ctx.shared.renderOptions; delete ctx.shared.ftSynced; ctx.invalidate(null); }
 
+/** The Free Transform tool: scale, rotate, skew, distort or warp the layer or selection with handles or numeric entry, committed with Enter. */
 export const transformTool: Tool = {
   id: "transform", group: "move", label: "Free Transform", icon: "transform", key: undefined,
   options: [
@@ -172,6 +173,7 @@ function cropGrid(s: CropState, kind: string): OverlayShape[] {
   return out;
 }
 
+/** The Crop tool: drag a crop box with ratio presets, rotate and straighten it, and press Enter to crop. */
 export const cropTool: Tool = {
   id: "crop", group: "crop", label: "Crop", icon: "crop", key: "C",
   options: [
@@ -277,6 +279,7 @@ interface PcState { quad: Quad | null; drag: { corner: number; start: Pt; quad: 
 const PC = "perspectiveCrop";
 const pcState = (ctx: ToolContext): PcState => (ctx.shared[PC] as PcState | undefined) ?? (ctx.shared[PC] = { quad: null, drag: null }) as PcState;
 
+/** The Perspective Crop tool: place four corners over a slanted rectangle and crop it into an upright picture. */
 export const perspectiveCropTool: Tool = {
   id: "perspective-crop", group: "crop", label: "Perspective Crop", icon: "perspective-crop", key: "C",
   options: [
@@ -354,6 +357,7 @@ function ensurePuppet(ctx: ToolContext): PuppetSession | null {
 }
 const endPuppet = (ctx: ToolContext): void => { delete ctx.shared[PUP]; delete ctx.shared.renderOptions; ctx.invalidate(null); };
 
+/** The Puppet Warp tool: pin points on the image and drag them to bend it with a deformation mesh. */
 export const puppetTool: Tool = {
   id: "puppet-warp", group: "transform", label: "Puppet Warp", icon: "puppet",
   options: [
@@ -453,6 +457,7 @@ function liquifyAt(ctx: ToolContext, s: LiquifySession, p: PointerSample): void 
   } else ctx.invalidate(dirty);
 }
 
+/** The Liquify tool: push, twirl, pucker, bloat and reconstruct pixels by painting with a brush, with freeze masks to protect areas. */
 export const liquifyTool: Tool = {
   id: "liquify", group: "transform", label: "Liquify", icon: "liquify",
   options: [

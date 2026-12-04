@@ -13,6 +13,7 @@ import { activeEffects } from "../styles.ts";
 import { baseLayer, hasRaster, isContainer, walk, type Layer, type PixelLayer } from "../layers.ts";
 import { TILE, TiledRaster, keyTx, keyTy, rectIntersect, tileKey, tilesOf, type Rect } from "../tiles.ts";
 
+/** The number of mip levels (each half the size of the last) the tile cache keeps for zoomed-out views. */
 export const MIP_LEVELS = 5;
 
 export interface CacheStats { renders: number; hits: number; focusRenders: number; invalidated: number }
@@ -100,6 +101,7 @@ function backdropLayer(): PixelLayer {
   return { ...baseLayer("pixel", "backdrop"), id: FAKE_ID, raster: new TiledRaster(32) };
 }
 
+/** A cache of composited tiles (and their mips) that re-renders only the tiles a change invalidated. */
 export class TileCache {
   readonly doc: ImageDocument;
   readonly stats: CacheStats = { renders: 0, hits: 0, focusRenders: 0, invalidated: 0 };

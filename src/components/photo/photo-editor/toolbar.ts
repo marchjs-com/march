@@ -78,7 +78,7 @@ export function Toolbar(props: ToolbarProps): Element {
     const flyout = slot.length > 1;
     const btn = h(IconButton, {
       icon: () => iconOf(tool()), size: "sm", variant: "ghost",
-      class: () => cx("m-pe-tool", slot.includes(ed.tool()) && "is-active", flyout && "has-flyout"),
+      class: () => cx("m-pe-tool", slot.includes(ed.tool()) && "is-active", flyout && "is-flyout"),
       label: () => { const tl = tool(); return tl ? labelWithKey(t(tl.label), tl.key ?? "") : ""; },
       tabindex: i === 0 ? "0" : "-1", "aria-pressed": () => String(slot.includes(ed.tool())),
       ...(flyout ? { "aria-haspopup": "menu", "aria-expanded": () => String(openSlot() === i) } : {}),

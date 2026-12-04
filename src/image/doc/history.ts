@@ -40,6 +40,7 @@ let stepSeq = 1;
 
 const bytesOf = (a: ArrayBufferView | null): number => (a ? a.byteLength : 0);
 
+/** The undo history of a document: steps that store only the tiles a change touched, with undo, redo, jumping to any step, snapshots and a memory budget. */
 export class History {
   steps: Step[] = [];
   /** Steps applied: steps[0 .. index-1] are done; the rest can be redone. */

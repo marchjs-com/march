@@ -8,6 +8,7 @@ import { makeSampler, rasterSource, fromPremul, tileBlocks, type ResampleMethod 
 
 /** Liquify brushes. @tr Sıvılaştırma fırçaları. */
 export type LiquifyBrush = "forward" | "reconstruct" | "smooth" | "twirl-cw" | "twirl-ccw" | "pucker" | "bloat" | "push-left" | "freeze" | "thaw";
+/** The Liquify brush modes with their labels: forward warp, reconstruct, smooth, twirl, pucker, bloat, push left, freeze and thaw. */
 export const LIQUIFY_BRUSHES: { value: LiquifyBrush; label: string }[] = [
   { value: "forward", label: "Forward Warp" }, { value: "reconstruct", label: "Reconstruct" }, { value: "smooth", label: "Smooth" },
   { value: "twirl-cw", label: "Twirl Clockwise" }, { value: "twirl-ccw", label: "Twirl Counterclockwise" }, { value: "pucker", label: "Pucker" },
@@ -24,6 +25,7 @@ export interface LiquifyBrushOptions {
   /** 0–100: speed of brushes that work in place (twirl, pucker, bloat, reconstruct, smooth). */
   rate: number;
 }
+/** Default Liquify brush settings: size 100 px, with density, pressure and rate in percent. */
 export const LIQUIFY_DEFAULTS: LiquifyBrushOptions = { size: 100, density: 50, pressure: 100, rate: 80 };
 
 /** A displacement field over a document rectangle. */

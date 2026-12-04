@@ -30,7 +30,9 @@ export function registerCommand(...cmds: Command[]): () => void {
   for (const c of cmds) commands.set(c.id, c);
   return () => { for (const c of cmds) if (commands.get(c.id) === c) commands.delete(c.id); };
 }
+/** Looks up a registered command by id. */
 export const getCommand = (id: string): Command | undefined => commands.get(id);
+/** Returns every registered command (menu items and action steps that can be run by id). */
 export const allCommands = (): Command[] => [...commands.values()];
 
 // ——— action model ———
@@ -43,10 +45,14 @@ export type ActionStep =
 export interface Action { id: string; name: string; steps: ActionStep[]; /** Function key shortcut (F2…). */ key?: string | undefined; color?: string | undefined }
 export interface ActionSet { id: string; name: string; actions: Action[] }
 
+/** Creates an empty (or pre-filled) action with a fresh id. */
 export const newAction = (name: string, steps: ActionStep[] = []): Action => ({ id: newId("a"), name, steps });
+/** Creates an empty (or pre-filled) action set with a fresh id. */
 export const newActionSet = (name: string, actions: Action[] = []): ActionSet => ({ id: newId("as"), name, actions });
+/** Creates an action step that runs a command by id with its arguments, optionally showing its dialog (modal) or a custom label. */
 export const commandStep = (command: string, args: Record<string, unknown> = {}, extra: Partial<{ modal: boolean; enabled: boolean; label: string }> = {}): ActionStep =>
   ({ id: newId("st"), kind: "command", command, args, enabled: extra.enabled ?? true, ...(extra.modal ? { modal: true } : {}), ...(extra.label ? { label: extra.label } : {}) });
+/** Creates an action step that stops playback and shows a message, optionally with a Continue button. */
 export const stopStep = (message: string, allowContinue = true): ActionStep => ({ id: newId("st"), kind: "stop", message, allowContinue, enabled: true });
 
 /** A short description of a step (the Actions panel line). */
@@ -64,6 +70,7 @@ let recording: Action | null = null;
 export function startRecording(action: Action): void { recording = action; }
 /** Stop recording; returns the action. */
 export function stopRecording(): Action | null { const a = recording; recording = null; return a; }
+/** True while an action is being recorded. */
 export const isRecording = (): boolean => !!recording;
 
 /** Run a command as one undo step (recorded while recording). */
@@ -177,6 +184,7 @@ export async function batch<F>(files: F[], action: Action, o: BatchOptions<F>): 
 
 // ——— JSON ———
 
+/** Format marker written into exported action-set JSON files ("march-actions"). */
 export const ACTIONS_FORMAT = "march-actions";
 
 /** Action sets as a JSON file (share, back up, droplets). */

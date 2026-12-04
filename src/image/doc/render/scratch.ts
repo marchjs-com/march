@@ -117,6 +117,7 @@ export interface PagerOptions {
   target?: number | undefined;
 }
 
+/** Pages the pixel tiles of hidden or inactive layers out to a scratch store when memory passes a budget, and pages them back in on demand. */
 export class Pager {
   readonly doc: ImageDocument;
   readonly store: ScratchAdapter;

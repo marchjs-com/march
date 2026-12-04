@@ -7,8 +7,11 @@ import { ImageDocument } from "./document.ts";
 import { Mask, TiledRaster, keyTx, keyTy, tileKey, newTile, type BitDepth, type PixelArray } from "./tiles.ts";
 import { hasRaster, walk, type Layer } from "./layers.ts";
 
+/** The eight-byte magic string ("MARCHIMG") that starts every native March image file. */
 export const FORMAT_MAGIC = "MARCHIMG";
+/** The version number of the native March image file format written today. */
 export const FORMAT_VERSION = 1;
+/** The media type of a native March image file ("application/x-march-image"). */
 export const MIME = "application/x-march-image";
 
 const enc = new TextEncoder(), dec = new TextDecoder();

@@ -128,7 +128,9 @@ export function registerTool(...tools: Tool[]): () => void {
   for (const t of tools) { if (!registry.has(t.id)) order.push(t.id); registry.set(t.id, t); }
   return () => { for (const t of tools) if (registry.get(t.id) === t) { registry.delete(t.id); order.splice(order.indexOf(t.id), 1); } };
 }
+/** Looks up a registered tool by id. */
 export const getTool = (id: string): Tool | undefined => registry.get(id);
+/** Returns every registered tool in registration (toolbar) order. */
 export const allTools = (): Tool[] => order.map((id) => registry.get(id)!).filter(Boolean);
 /** Default option values of a tool. */
 export const toolDefaults = (t: Tool): Record<string, unknown> => Object.fromEntries((t.options ?? []).map((o) => [o.key, o.default]));

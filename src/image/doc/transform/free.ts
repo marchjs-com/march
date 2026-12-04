@@ -557,6 +557,7 @@ export function maskToRaster(m: Mask): TiledRaster {
   }
   return r;
 }
+/** Builds a mask of the given size from the alpha channel of a raster (0 to 255), with a value for the area outside it. */
 export function rasterToMask(r: TiledRaster, w: number, h: number, outside = 0): Mask {
   const m = new Mask(w, h), px = r.read(0, 0, w, h);
   m.outside = outside;

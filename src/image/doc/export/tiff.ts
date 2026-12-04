@@ -11,6 +11,7 @@ export interface TiffOptions {
   icc?: Uint8Array | undefined;
 }
 
+/** The TIFF tag numbers the encoder writes (width, compression, resolution, ICC profile and so on). */
 export const TIFF_TAGS = {
   ImageWidth: 256, ImageLength: 257, BitsPerSample: 258, Compression: 259, Photometric: 262, DocumentName: 269, ImageDescription: 270,
   StripOffsets: 273, SamplesPerPixel: 277, RowsPerStrip: 278, StripByteCounts: 279, XResolution: 282, YResolution: 283,

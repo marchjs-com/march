@@ -513,7 +513,9 @@
     "./components/video/course-player": "./src/components/video/course-player/index.ts",
     "./components/video/live-player": "./src/components/video/live-player/index.ts",
     "./components/video/stream-player": "./src/components/video/stream-player/index.ts",
-    "./components/video/theater-player": "./src/components/video/theater-player/index.ts"
+    "./components/video/theater-player": "./src/components/video/theater-player/index.ts",
+    "./components/actions/menu-bar": "./src/components/actions/menu-bar/index.ts",
+    "./components/photo/photo-editor": "./src/components/photo/photo-editor/index.ts"
   },
   "imports": {
     "#code-engine/*": {

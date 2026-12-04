@@ -87,6 +87,7 @@ export function gradientT(type: Gradient["type"], x: number, y: number, fx: numb
   }
 }
 
+/** Fills a float RGBA buffer over a rectangle with a gradient. */
 export function renderGradient(g: Gradient, r: Rect, out: Float32Array, box?: Rect): void {
   const lut = gradientLut(g);
   const n = lut.length / 4 - 1;
@@ -103,6 +104,7 @@ export function renderGradient(g: Gradient, r: Rect, out: Float32Array, box?: Re
   }
 }
 
+/** Fills a float RGBA buffer over a rectangle with a repeating pattern at the given scale, angle and offset. */
 export function renderPattern(p: Pattern, scale: number, r: Rect, out: Float32Array, angle = 0, offset: [number, number] = [0, 0]): void {
   const s = scale || 1, ca = Math.cos(-angle), sa = Math.sin(-angle);
   for (let y = 0; y < r.h; y++) {

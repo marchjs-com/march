@@ -45,8 +45,11 @@ export function stableKey(v: unknown): string {
  * the history's copies), so undo / redo re-render only when the data really differs from what the pixels show.
  */
 const shown = new WeakMap<TiledRaster, string>();
+/** True when a raster was last prepared for the given key, so the work can be skipped. */
 export function upToDate(raster: TiledRaster, key: string): boolean { return shown.get(raster) === key; }
+/** Records the key a raster was last prepared for, so upToDate can tell whether it needs preparing again. */
 export function markShown(raster: TiledRaster, key: string): void { shown.set(raster, key); }
+/** Drops the record of which key a raster was last prepared for, so the next check reports it out of date. */
 export function forget(raster: TiledRaster): void { shown.delete(raster); }
 
 /**

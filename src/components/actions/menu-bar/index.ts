@@ -10,6 +10,7 @@ import { t, messages } from "../../../core/i18n.ts";
 import { val, cx, uid, isRtl, on, type MaybeFn, type ClassProp } from "../../../core/util.ts";
 import { roving } from "../../../ui/focus.ts";
 import { PopoverPanel } from "../../overlays/popover/index.ts";
+// submenu entries are ListRow rows (its plain core, as Menu draws its entries)
 import { PlainListRow } from "../../data/list-row/core.ts";
 import { Button, argsOf, type Args } from "../button/index.ts";
 import { renderItem, menuItems, itemVisible, isSep, type MenuItem } from "../menu/index.ts";
@@ -165,5 +166,3 @@ export function MenuBar(props: MenuBarProps): Element {
   return root;
 }
 
-/** Is a menu bar entry a submenu? */
-export const isSubmenu = isSub;

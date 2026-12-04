@@ -338,6 +338,7 @@ interface Drag {
   overlay: OverlayShape[];
 }
 
+/** The Move tool: drag to move the selected layers or the selected pixels with smart-guide snapping, Alt duplicates, arrow keys nudge; also aligns and distributes. */
 export function moveTool(): Tool {
   let d: Drag | null = null;
   const snapOn = (ctx: ToolContext, p: PointerSample): boolean => ctx.options.snap !== false && !p.ctrl;

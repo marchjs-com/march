@@ -16,16 +16,20 @@ export interface Anchor {
 export interface SubPath { anchors: Anchor[]; closed: boolean; /** combine with the paths before: */ op?: "add" | "subtract" | "intersect" | "exclude" | undefined }
 export interface PathData { subpaths: SubPath[]; fillRule?: "nonzero" | "evenodd" | undefined }
 
+/** Creates a path anchor at (x, y) in document pixels with its in and out handles on the point (a corner unless a type is given). */
 export const anchor = (x: number, y: number, type: Anchor["type"] = "corner"): Anchor => ({ x, y, ix: x, iy: y, ox: x, oy: y, type });
 
+/** Returns a new path with no subpaths. */
 export const emptyPath = (): PathData => ({ subpaths: [] });
 
+/** Returns a deep copy of a path (subpaths, anchors and fill rule) so it can be edited without touching the original. */
 export function clonePath(p: PathData): PathData {
   return { fillRule: p.fillRule, subpaths: p.subpaths.map((s) => ({ closed: s.closed, op: s.op, anchors: s.anchors.map((a) => ({ ...a })) })) };
 }
 
 // ——— builders ———
 
+/** Builds a closed rectangle path, with optional rounded corners (one radius or one per corner). */
 export function rectPath(x: number, y: number, w: number, h: number, r: number | [number, number, number, number] = 0): PathData {
   const [tl, tr, br, bl] = typeof r === "number" ? [r, r, r, r] : r;
   const k = 0.5522847498;
@@ -48,6 +52,7 @@ export function rectPath(x: number, y: number, w: number, h: number, r: number |
   return { subpaths: [{ closed: true, anchors: a }] };
 }
 
+/** Builds a closed four-anchor ellipse path with center (cx, cy) and radii rx and ry, in document pixels. */
 export function ellipsePath(cx: number, cy: number, rx: number, ry: number): PathData {
   const k = 0.5522847498, a: Anchor[] = [];
   const pts: [number, number, number, number][] = [[cx, cy - ry, rx * k, 0], [cx + rx, cy, 0, ry * k], [cx, cy + ry, -rx * k, 0], [cx - rx, cy, 0, -ry * k]];
@@ -55,6 +60,7 @@ export function ellipsePath(cx: number, cy: number, rx: number, ry: number): Pat
   return { subpaths: [{ closed: true, anchors: a }] };
 }
 
+/** Builds a closed regular polygon (or star when star is above 0) with the given center, radius, side count and rotation angle. */
 export function polygonPath(cx: number, cy: number, r: number, sides: number, star = 0, angle = 0): PathData {
   const n = Math.max(3, Math.round(sides)), a: Anchor[] = [];
   for (let i = 0; i < n * (star > 0 ? 2 : 1); i++) {
@@ -66,6 +72,7 @@ export function polygonPath(cx: number, cy: number, r: number, sides: number, st
   return { subpaths: [{ closed: true, anchors: a }] };
 }
 
+/** Builds a path of straight segments through the given points, open or closed. */
 export function polylinePath(points: [number, number][], closed: boolean): PathData {
   return { subpaths: [{ closed, anchors: points.map(([x, y]) => anchor(x, y)) }] };
 }
@@ -98,6 +105,7 @@ export function flatten(sp: SubPath, tol = 0.25): [number, number][] {
   return out;
 }
 
+/** Returns the bounding box of a path in document pixels (curves flattened), or null when the path is empty. */
 export function pathBounds(p: PathData): Rect | null {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const sp of p.subpaths) for (const [x, y] of flatten(sp, 1)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
@@ -248,6 +256,7 @@ export function strokePolygons(pts: [number, number][], closed: boolean, width: 
   return out;
 }
 
+/** Returns the signed area of a polygon given as points (the sign follows the winding direction). */
 export function signedArea(poly: [number, number][]): number {
   let a = 0;
   for (let i = 0; i < poly.length; i++) { const [x0, y0] = poly[i]!, [x1, y1] = poly[(i + 1) % poly.length]!; a += x0 * y1 - x1 * y0; }

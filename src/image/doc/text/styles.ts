@@ -11,6 +11,7 @@ export interface NamedCharStyle { name: string; style: Partial<CharStyle>; based
 export interface NamedParaStyle { name: string; style: Partial<ParaStyle>; char?: Partial<CharStyle> | undefined; basedOn?: string | undefined }
 export interface StyleSheet { char: Record<string, NamedCharStyle>; para: Record<string, NamedParaStyle> }
 
+/** Returns a new style sheet with no named character or paragraph styles. */
 export const emptySheet = (): StyleSheet => ({ char: {}, para: {} });
 
 /** The document's style sheet (empty when none is defined yet). */

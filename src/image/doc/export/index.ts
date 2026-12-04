@@ -22,9 +22,11 @@ export * from "./zlib.ts";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "avif" | "tiff" | "svg" | "march-image";
 
+/** Media type of each export format, for example "image/png" for png. */
 export const MIME_TYPES: Record<ExportFormat, string> = {
   png: "image/png", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", tiff: "image/tiff", svg: "image/svg+xml", "march-image": "application/x-march-image",
 };
+/** File extension to use for each export format (for example jpeg becomes "jpg" and tiff becomes "tif"). */
 export const EXTENSIONS: Record<ExportFormat, string> = { png: "png", jpeg: "jpg", webp: "webp", avif: "avif", tiff: "tif", svg: "svg", "march-image": "march-image" };
 
 export interface ExportMetadata { title?: string; author?: string; copyright?: string; description?: string; software?: string }

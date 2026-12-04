@@ -8,6 +8,7 @@ import { shapeTools } from "./shape.ts";
 import { registerTool, type Tool } from "./tool.ts";
 import { typeTools } from "./type.ts";
 
+/** The vector tools in toolbar order: type tools, the pen family, path and direct selection, and the shape tools. */
 export const vectorTools: Tool[] = [
   ...typeTools,
   penTool, freeformPenTool, curvaturePenTool, addAnchorTool, deleteAnchorTool, convertAnchorTool,
