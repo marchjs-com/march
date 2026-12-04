@@ -1,0 +1,30 @@
+/* Video360. A dark stage in every theme (media tokens); the canvas fills it. Theme tokens only, logical properties,
+   no @keyframes. */
+.m-v360 { position: relative; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: var(--m-radius-lg, 1rem); overflow: hidden; isolation: isolate;
+  background: var(--m-scrim); color: var(--m-on-scrim); }
+.m-v360-view { position: absolute; inset: 0; cursor: grab; touch-action: none; outline: none; }
+.m-v360-view:active { cursor: grabbing; }
+.m-v360-view:focus-visible { box-shadow: inset 0 0 0 3px var(--m-accent, var(--m-primary)); }
+.m-v360-canvas { display: block; inline-size: 100%; block-size: 100%; opacity: 0; transition: opacity calc(var(--m-dur) * 3.33) var(--m-ease, ease); }
+.m-v360.is-ready .m-v360-canvas { opacity: 1; }
+/* the source video only feeds the texture: kept in the page (so it decodes), never seen */
+.m-v360-video { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.m-v360-loading, .m-v360-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+.m-v360-poster { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; filter: saturate(.85) brightness(.75); }
+.m-v360-spinner { position: relative; }
+.m-v360-note { position: relative; max-inline-size: 28rem; margin: 1rem; padding: .75rem 1rem; border-radius: var(--m-radius-md, .75rem); text-align: center; font-size: var(--m-text-sm);
+  background: color-mix(in srgb, var(--m-scrim) 55%, transparent); backdrop-filter: blur(10px); }
+.m-v360-fallback .m-v360-poster { filter: none; }
+.m-v360-bigplay.m-icon-btn { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); inline-size: 4.5rem; block-size: 4.5rem;
+  background: color-mix(in srgb, var(--m-scrim) 40%, transparent); backdrop-filter: blur(10px) saturate(1.3); border: 1px solid color-mix(in srgb, var(--m-on-scrim) 32%, transparent); }
+.m-v360-bigplay.m-icon-btn .m-svg { inline-size: 2rem; block-size: 2rem; }
+[dir="rtl"] .m-v360-bigplay.m-icon-btn { transform: translate(50%, -50%); }
+/* the bar: glass along the bottom */
+.m-v360-bar { position: absolute; inset-inline: .5rem; inset-block-end: .5rem; display: flex; align-items: center; gap: .25rem; padding: .25rem; border-radius: var(--m-radius-full, 999px);
+  background: color-mix(in srgb, var(--m-scrim) 38%, transparent); backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 18%, transparent); }
+.m-v360-spacer { flex: 1; }
+.m-v360-btn.m-icon-btn { color: var(--m-on-scrim); }
+.m-v360-needle { transition: transform calc(var(--m-dur) * 0.8) linear; }
+.m-v360-north { color: var(--m-accent, var(--m-primary)); }
+@media (prefers-reduced-motion: reduce) { .m-v360-canvas, .m-v360-needle { transition: none; } }

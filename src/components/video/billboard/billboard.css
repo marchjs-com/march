@@ -1,0 +1,64 @@
+/* Billboard. Theme tokens only, logical properties, no @keyframes (Ken Burns and the text rise run on the motion engine). */
+.m-bb { --m-bb-pad: clamp(1rem, 4%, 4rem); position: relative; isolation: isolate; display: flex; align-items: flex-end;
+  min-block-size: 18rem; overflow: hidden; color: var(--m-on-scrim); background: var(--m-inverse-bg); }
+.m-bb-stage { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.m-bb-coverbox { position: absolute; inset: 0; overflow: hidden; }
+.m-bb-cover { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center 25%; transform-origin: 60% 40%; will-change: transform; }
+.m-bb-trailer { transition: opacity calc(var(--m-dur) * 6) ease; }
+.m-bb-trailer .m-ov-media { object-position: center 25%; }
+/* readable text: a long bottom fade into the page and a start-side wash (mirrored in RTL) */
+.m-bb-shade.m-ov { background:
+  linear-gradient(to top, var(--m-bg) 0%, transparent 9%),
+  linear-gradient(to top, color-mix(in srgb, var(--m-scrim) 70%, transparent) 0%, transparent 46%),
+  linear-gradient(to right, color-mix(in srgb, var(--m-scrim) 72%, transparent) 0%, color-mix(in srgb, var(--m-scrim) 30%, transparent) 38%, transparent 66%); }
+.m-bb-shade.m-ov:dir(rtl) { background:
+  linear-gradient(to top, var(--m-bg) 0%, transparent 9%),
+  linear-gradient(to top, color-mix(in srgb, var(--m-scrim) 70%, transparent) 0%, transparent 46%),
+  linear-gradient(to left, color-mix(in srgb, var(--m-scrim) 72%, transparent) 0%, color-mix(in srgb, var(--m-scrim) 30%, transparent) 38%, transparent 66%); }
+
+.m-bb-content { position: relative; z-index: 20; flex: 1 1 auto; min-width: 0; padding: var(--m-bb-pad); padding-block-end: clamp(2rem, 9%, 6rem); }
+.m-bb-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--m-space-4, 16px); max-inline-size: min(36rem, 92%); }
+.m-bb-title { margin: 0; font-family: var(--m-font-display, var(--m-font)); font-weight: 900; font-size: clamp(2rem, 1.2rem + 4vw, 4.6rem);
+  line-height: .95; letter-spacing: -.025em; text-wrap: balance; color: var(--m-on-scrim);
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--m-scrim) 55%, transparent);
+  transform-origin: left bottom; transition: transform calc(var(--m-dur) * 7.33) var(--m-ease-out, ease) calc(var(--m-dur) * 2); }
+.m-bb-title:dir(rtl) { transform-origin: right bottom; }
+.m-bb-logo { display: block; max-inline-size: min(26rem, 100%); max-block-size: clamp(5rem, 18vh, 10rem); object-fit: contain; object-position: left bottom;
+  filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--m-scrim) 50%, transparent)); }
+.m-bb-logo:dir(rtl) { object-position: right bottom; }
+.m-bb-synopsis { max-inline-size: 32rem; font-size: clamp(.95rem, .85rem + .35vw, 1.2rem); line-height: 1.45; color: color-mix(in srgb, var(--m-on-scrim) 92%, transparent);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--m-scrim) 60%, transparent); transition: opacity calc(var(--m-dur) * 5.33) ease calc(var(--m-dur) * 2.67); }
+.m-bb-synopsis .m-clamp-text { margin: 0; }
+/* while the trailer plays: the synopsis fades out and the title settles smaller (as streaming apps do) */
+.m-bb.is-playing .m-bb-synopsis { opacity: 0; transition-delay: calc(var(--m-dur) * 16); }
+.m-bb.is-playing .m-bb-title { transform: scale(.74); transition-delay: calc(var(--m-dur) * 16); }
+
+.m-bb-buttons { display: flex; flex-wrap: wrap; gap: var(--m-space-3, 12px); }
+.m-bb-buttons .m-btn { border-radius: var(--m-radius-2, 8px); font-weight: var(--m-weight-bold, 700); padding-inline: 1.5em 1.75em; }
+/* Play: bright, almost white, the accent glows on hover */
+.m-bb-buttons .m-bb-play { background: color-mix(in srgb, var(--m-on-scrim) 94%, var(--m-accent, var(--m-primary))); color: var(--m-inverse-bg);
+  border-color: transparent; box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-bb-buttons .m-bb-play:hover { background: color-mix(in srgb, var(--m-on-scrim) 78%, var(--m-accent, var(--m-primary))); }
+/* More info: frosted glass */
+.m-bb-buttons .m-bb-info { background: color-mix(in srgb, var(--m-on-scrim) 20%, transparent); color: var(--m-on-scrim);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 26%, transparent); box-shadow: none;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+.m-bb-buttons .m-bb-info:hover { background: color-mix(in srgb, var(--m-on-scrim) 30%, transparent); }
+
+/* the end side: the sound / replay button and the rating on its soft bar */
+.m-bb-side { position: absolute; z-index: 21; inset-inline-end: 0; inset-block-end: clamp(2rem, 13%, 8rem); display: flex; align-items: center; gap: var(--m-space-3, 12px); }
+.m-bb-sound.m-icon-btn { inline-size: 2.6rem; block-size: 2.6rem; color: var(--m-on-scrim);
+  border: 1.5px solid color-mix(in srgb, var(--m-on-scrim) 70%, transparent); background: color-mix(in srgb, var(--m-scrim) 25%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color calc(var(--m-dur) * 1.33) ease, transform calc(var(--m-dur) * 1.67) var(--m-ease-spring, ease); }
+.m-bb-sound.m-icon-btn:hover { background: color-mix(in srgb, var(--m-on-scrim) 18%, transparent); transform: scale(1.06); }
+.m-bb-ratingbar { display: flex; align-items: center; min-block-size: 2.4rem; padding-inline: .9rem var(--m-bb-pad); padding-block: .3rem;
+  border-inline-start: 3px solid color-mix(in srgb, var(--m-on-scrim) 85%, transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--m-scrim) 45%, transparent), color-mix(in srgb, var(--m-scrim) 25%, transparent));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.m-bb-ratingbar:dir(rtl) { background: linear-gradient(to left, color-mix(in srgb, var(--m-scrim) 45%, transparent), color-mix(in srgb, var(--m-scrim) 25%, transparent)); }
+
+@media (max-width: 640px) {
+  .m-bb-buttons .m-btn { padding-inline: 1em 1.2em; }
+  .m-bb-side { inset-block-end: auto; inset-block-start: var(--m-space-4, 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .m-bb-trailer, .m-bb-title, .m-bb-synopsis, .m-bb-sound.m-icon-btn { transition: none; } }

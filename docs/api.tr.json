@@ -2445,5 +2445,38 @@
   "toVideoFilters": "EffectRef'ler → march/vfx süzgeç zinciri (atlanan kapalı kalır).",
   "vfxEffectList": "Şimdiye dek kaydedilen video süzgeçleri (VideoEditor'ün Efektler paneli için): kimlik, etiket, grup.",
   "vfxEffects": "march/vfx süzgeçleri için efekt çalıştırıcı: kareyi zinciriyle hedefe çizer; WebGL2 yoksa ya da hepsi kapalıysa düz kare."
+ },
+ "march/video": {
+  "AgeBadge": "Yaş sınırı rozeti (7+, 13+, 18+, G, PG-13…): tona göre renk, içerik uyarıları ve ebeveyn kilidi işareti; outline, solid ya da glass.",
+  "ageTone": "Bir yaş sınırının tonu: G / 0+ success, 7+ / PG info, 13+ / PG-13 warn, 16+ / R danger.",
+  "Billboard": "Göz atma ekranının vitrini: Ken Burns kapak, logo ya da başlık, özet, Oynat ve Daha fazla bilgi; sessiz fragman görününce başlar, bitince kapağa döner.",
+  "BufferingVeil": "Tam kaplayan arabellek göstergesi: oynatıcı bir süreden uzun beklerse görüntüyü karartır ve motor üzerinde dönen sıvı lekeler (ya da halka / nabız) çizer.",
+  "captionBackground": "Bir altyazı görünümünün (march/captions CaptionPrefs) en yakın olduğu hazır arka plan: none, shadow, box ya da glass.",
+  "CastButton": "Yansıt / AirPlay düğmesi: yalnız tarayıcı videoyu başka ekrana gönderebiliyorsa çizilir; bağlıyken basılı, bağlanırken soluk.",
+  "CompareVideo": "İki videoyu adım adım karşılaştırır: BeforeAfter bölücü, yan yana ya da A/B; ikinci video birinciyi izler, tek çubuk ikisini de oynatır ve sarar.",
+  "CoursePlayer": "Çevrim içi kursun ders oynatıcısı: VideoPlayer yanında Dersler (tamamlandı işaretleri), zamana iliştirilen Notlar ve video ile ilerleyen Döküm; %90'da ders tamamlanır.",
+  "EpisodeList": "Dizinin sezon ve bölümleri (ya da kursun dersleri): sezon seçici, küçük görsel, numara, başlık, süre, özet, izlenen çizgi ve tamamlandı işareti.",
+  "liveEdge": "Bir oynatıcının canlı ucu: aranabilir pencerenin sonu, yoksa arabelleğin sonu (saniye).",
+  "LivePlayer": "Canlı yayın oynatıcısı: canlı uçta atan CANLI rozeti, geride kalınca Canlıya dön, yuvarlanan izleyici sayısı ve yanında canlı sohbet (ChatThread + ChatComposer).",
+  "pickQuality": "Bu ağda oynatılacak kaynağın sırası: indirme hızının ~%80'ine sığan en yüksek, Save-Data ya da 2g'de en düşük, bilinmiyorsa en yüksek.",
+  "ProfilePicker": "\"Kim izliyor?\" ekranı: profil renginde avatarlar, çocuk profili, PIN kilidi (yanlış kodda sarsılır), yönetme kipi; oklar gezer, Enter seçer.",
+  "QualityMenu": "Video oynatıcının kalite seçicisi: kaynaklar (HD / 4K etiketli) ve ağa göre seçen \"Otomatik\"; oynatıcıyla seçim zamanı ve oynatma durumunu korur.",
+  "ReelsFeed": "Dikey kısa video akışı: ekran başına bir video, yalnız görünen oynar, dokununca duraklar, çift dokununca beğeni, tek ses açma, yan eylemler ve ilerleme çizgisi.",
+  "ResumePrompt": "Oynatmadan önceki \"12:34 anından devam et\" / \"Baştan başla\" seçimi: kapak üstünde cam panel, başlık, izlenen çizgi ve iki seçenek.",
+  "runTime": "Saniyeyi kısa süre metnine çevirir: \"1 sa 52 dk\", \"48 dk\".",
+  "seasonsText": "Sezon sayısının metni: \"1 sezon\", \"3 sezon\".",
+  "SkipButton": "\"Girişi / özeti / jeneriği atla\" hapı: zaman verilen aralıktayken görünür, kalan süreyi doldurur, basınca aralığın sonuna atlar.",
+  "StillWatching": "\"Hâlâ izliyor musun?\" istemi: oynatıcıyı duraklatır, arkada bulanık bir kare, odak Devam et'te; Devam et / Çık.",
+  "StreamPlayer": "Dizi ya da film için yayın hizmeti oynatıcısı: VideoPlayer üstünde sinematik üst çubuk, Atla, jenerikte Sıradaki, Hâlâ izliyor musun, Devam et, bölümler ve ses / altyazı panelleri.",
+  "TheaterPlayer": "Video sitesinin izleme sayfası: VideoPlayer yanında bölüm başlıkları ve otomatik oynatmalı kuyruk, altında zamanlı yorumlar, sinema modu (düğme ya da T) ve sonda Sıradaki.",
+  "TitleCard": "Yayın hizmeti yapım kartı: kapak, izlenen çizgi, ilk 10 numarası; üstüne gelince ya da odakta büyür, sessiz önizlemeyi oynatır ve eylemleri gösterir.",
+  "TitleDetail": "Karttan büyüyüp ona geri küçülen yapım ayrıntı penceresi: fragmanlı başlık, Oynat / Listeme ekle / Beğen, özet, oyuncular, bölümler ve benzerleri.",
+  "TitleRow": "Başlıklı TitleCard sırası: genişliğe göre kart sayısı, sonrakinin ucu, tam görünüm sayfalama, sayfa çizgileri, Tümünü keşfet ve yüklenirken iskeletler.",
+  "TitleSearch": "Yayın kataloğu araması: SearchBox, en çok arananlar, tür çipleri, FLIP ile canlanan TitleCard ızgarası, Türkçe katlamalı bulanık sıralama ya da uzak arama.",
+  "TrackPanel": "Ses ve altyazı paneli: iki sütunda ses dilleri (AD, özgün, yorum) ve altyazılar (Kapalı, SDH, zorunlu), altında march/captions altyazı görünümü (boyut, renk, arka plan).",
+  "UpNext": "Jenerikteki sonraki bölüm kartı: cam kart, küçük görsel, başlık, Şimdi oynat / Vazgeç ve sıfırda sıradakini oynatan geri sayım çubuğu."
+ },
+ "march/components/video/video-360": {
+  "Video360": "WebGL üzerinde 360° eşdikdörtgen video ya da görsel: sürükleyerek bak, tekerlek / iki parmakla yakınlaştır, oklar, ilk dokunuşa dek kendiliğinden döner, pusula."
  }
 }

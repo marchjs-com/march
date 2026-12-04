@@ -1,0 +1,57 @@
+/* TitleRow. Theme tokens only, logical properties, no @keyframes (the entrance runs on the motion engine). */
+.m-trow { --m-trow-gutter: clamp(1rem, 4%, 4rem); --m-trow-gap: .5rem; --m-trow-room-top: 2.25rem; --m-trow-room-bottom: 10rem;
+  display: block; min-width: 0; color: var(--m-text); }
+.m-trow-poster, .m-trow-top10 { --m-trow-room-top: 3rem; --m-trow-room-bottom: 13rem; }
+.m-trow.is-nopeek { --m-trow-gutter: clamp(.75rem, 2%, 1.5rem); }
+/* a row with an open card rises above the rows after it */
+.m-trow:has(.m-tcard.is-open) { position: relative; z-index: 5; }
+
+.m-trow-head { position: relative; z-index: 2; display: flex; align-items: baseline; gap: var(--m-space-3, 12px);
+  padding-inline: var(--m-trow-gutter); margin-block-end: var(--m-space-1, 4px); }
+.m-trow-heading { margin: 0; font-size: clamp(1rem, .9rem + .5vw, 1.4rem); font-weight: var(--m-weight-bold, 700); letter-spacing: -.01em; line-height: 1.2; }
+.m-trow-all { opacity: 0; transform: translateX(-6px); transition: opacity calc(var(--m-dur) * 1.67) ease, transform calc(var(--m-dur) * 2.33) var(--m-ease-out, ease); }
+.m-trow-all:dir(rtl) { transform: translateX(6px); }
+.m-trow:hover .m-trow-all, .m-trow-all:focus-visible { opacity: 1; transform: none; }
+.m-trow-gap { flex: 1 1 auto; }
+.m-trow-pager { align-self: center; opacity: 0; transition: opacity calc(var(--m-dur) * 1.67) ease; }
+.m-trow:hover .m-trow-pager, .m-trow:focus-within .m-trow-pager { opacity: 1; }
+.m-trow-pager.m-page-dots { gap: 2px; }
+.m-trow-pager .m-page-dot { inline-size: .9rem; block-size: 2px; border-radius: 1px; background: color-mix(in srgb, var(--m-text) 30%, transparent); }
+.m-trow-pager .m-page-dot.is-active { background: var(--m-text); }
+
+/* the viewport passes input through its empty room (the next row's cards stay clickable under it) */
+.m-trow-viewport { position: relative; display: flow-root; pointer-events: none; }
+.m-trow-track { display: flex; gap: var(--m-trow-gap); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--m-trow-gutter); scroll-behavior: auto;
+  padding: var(--m-trow-room-top) var(--m-trow-gutter) var(--m-trow-room-bottom);
+  margin-block: calc(-1 * var(--m-trow-room-top)) calc(-1 * var(--m-trow-room-bottom) + var(--m-space-4, 16px));
+  scrollbar-width: none; outline: none; }
+.m-trow-track::-webkit-scrollbar { display: none; }
+.m-trow-item { flex: 0 0 calc((100% - var(--m-trow-gap) * (var(--m-trow-per, 5) - 1)) / var(--m-trow-per, 5)); min-width: 0;
+  scroll-snap-align: start; pointer-events: auto; display: flex; align-items: flex-end; }
+.m-trow-item > * { flex: 1 1 auto; }
+.m-trow-item:has(.m-tcard.is-open) { position: relative; z-index: 3; }
+.m-trow-track.is-pending > .m-trow-item { opacity: 0; }
+
+/* skeleton cards keep the card's shape */
+.m-trow-skel-box.m-skel { aspect-ratio: 16 / 9; block-size: auto; inline-size: 100%; border-radius: var(--m-radius-3, 10px); }
+.m-trow-skel-box.m-skel.is-tall { aspect-ratio: 2 / 3; }
+
+/* previous / next: full-height glass strips in the gutters, shown on hover and focus */
+.m-trow-arrow.m-icon-btn { position: absolute; z-index: 4; pointer-events: auto; inset-block: var(--m-space-1, 4px) calc(var(--m-space-4, 16px) + var(--m-space-1, 4px));
+  inline-size: var(--m-trow-gutter); min-inline-size: 2rem; block-size: auto; border-radius: var(--m-radius-2, 8px); padding: 0;
+  color: var(--m-on-scrim); border: 0; opacity: 0;
+  background: color-mix(in srgb, var(--m-scrim) 42%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity calc(var(--m-dur) * 1.67) ease, background-color calc(var(--m-dur) * 1.33) ease; }
+.m-trow-prev { inset-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+.m-trow-next { inset-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+.m-trow-arrow .m-svg { inline-size: 1.6rem; block-size: 1.6rem; transition: transform calc(var(--m-dur) * 2) var(--m-ease-spring, ease); }
+.m-trow-arrow:dir(rtl) .m-svg { transform: scaleX(-1); }
+.m-trow:hover .m-trow-arrow:not(:disabled), .m-trow-arrow:focus-visible { opacity: 1; }
+.m-trow-arrow:hover { background: color-mix(in srgb, var(--m-scrim) 62%, transparent); }
+.m-trow-arrow:hover .m-svg { transform: scale(1.25); }
+.m-trow-arrow:dir(rtl):hover .m-svg { transform: scaleX(-1) scale(1.25); }
+.m-trow-arrow:disabled { opacity: 0; pointer-events: none; }
+
+@media (hover: none) { .m-trow-arrow.m-icon-btn { display: none; } .m-trow-all { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .m-trow-all, .m-trow-arrow, .m-trow-arrow .m-svg, .m-trow-pager { transition: none; } }

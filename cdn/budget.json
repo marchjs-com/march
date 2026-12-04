@@ -628,6 +628,70 @@
   "march/components/studio/video-viewer": {
    "limit": 29696,
    "why": "The frame compositor (march/studio/render), IconButton transport controls, a time readout and safe-area guides: its weight is its job (measured 27.1 KB, 4 Dec 2026)"
+  },
+  "march/video": {
+   "limit": 218112,
+   "why": "the video category barrel: every streaming part and player in one entry (pages use the per-component entries) (measured 210.8 KB, 4 Dec 2026)"
+  },
+  "march/components/video/compare-video": {
+   "limit": 38912,
+   "why": "two synced videos under a BeforeAfter divider with one Slider bar, Segmented modes, IconButton and Badge tags: its weight is its job (measured 35.9 KB, 4 Dec 2026)"
+  },
+  "march/components/video/episode-list": {
+   "limit": 36864,
+   "why": "seasons and episodes: ChoicePicker season picker, ListRow rows with Picture, Progress and CheckMark, roving focus and the motion engine's stagger: its weight is its job (measured 33.9 KB, 4 Dec 2026)"
+  },
+  "march/components/video/profile-picker": {
+   "limit": 33792,
+   "why": "the profile screen with a PIN Dialog (CodeInput, LiveStatus), Avatar, Badge and Button: its weight is its job (measured 31.5 KB, 4 Dec 2026)"
+  },
+  "march/components/video/quality-menu": {
+   "limit": 29696,
+   "why": "a Menu popover with IconButton and Badge tags, plus the device manager's network hint for the Auto pick: its weight is its job (measured 26.7 KB, 4 Dec 2026)"
+  },
+  "march/components/video/reels-feed": {
+   "limit": 39936,
+   "why": "a short-video feed: LikeButton, FollowButton, Avatar, VerifiedMark, ClampText, Progress, IconButton and the swipe behavior: its weight is its job (measured 37.4 KB, 4 Dec 2026)"
+  },
+  "march/components/video/title-card": {
+   "limit": 38912,
+   "why": "a hover-expanding title card: Picture, the Overlay video preview, Progress, IconButton, LikeButton and AgeBadge on the motion engine: its weight is its job (measured 36.4 KB, 4 Dec 2026)"
+  },
+  "march/components/video/title-detail": {
+   "limit": 68608,
+   "why": "the title detail Dialog: EpisodeList, a TitleCard grid, Avatar, Chip, AgeBadge, LikeButton and the Overlay trailer: its weight is its job (measured 64.8 KB, 4 Dec 2026)"
+  },
+  "march/components/video/title-row": {
+   "limit": 44032,
+   "why": "a row of TitleCards with PageDots, Skeleton loading and roving arrows: its weight is its job (TitleCard is 36.4 KB of it) (measured 41.4 KB, 4 Dec 2026)"
+  },
+  "march/components/video/title-search": {
+   "limit": 52224,
+   "why": "SearchBox, Chip, a FLIP grid of TitleCards, Empty, Skeleton and LiveStatus with Turkish-folding fuzzy ranking: its weight is its job (measured 48.7 KB, 4 Dec 2026)"
+  },
+  "march/components/video/track-panel": {
+   "limit": 31744,
+   "why": "two OptionList radio columns, Segmented, Swatch, SectionLabel and Badge tags over march/captions' caption look: its weight is its job (measured 29.1 KB, 4 Dec 2026)"
+  },
+  "march/components/video/video-360": {
+   "limit": 35840,
+   "why": "a WebGL panorama on the motion engine's webgl target with IconButton controls, Spinner and Picture: its weight is its job (measured 32.7 KB, 4 Dec 2026)"
+  },
+  "march/components/video/course-player": {
+   "limit": 143360,
+   "why": "VideoPlayer (116.8 KB) with EpisodeList, TranscriptView, Segmented, TextInput and the notes list: its weight is its job (measured 138.5 KB, 4 Dec 2026)"
+  },
+  "march/components/video/live-player": {
+   "limit": 137216,
+   "why": "VideoPlayer (116.8 KB) with ChatThread, ChatComposer, CountRoll and Badge: its weight is its job (measured 131.8 KB, 4 Dec 2026)"
+  },
+  "march/components/video/stream-player": {
+   "limit": 144384,
+   "why": "VideoPlayer (116.8 KB) with the streaming parts (SkipButton, UpNext, StillWatching, ResumePrompt, BufferingVeil, EpisodeList, TrackPanel, QualityMenu, CastButton, AgeBadge): its weight is its job (measured 138.9 KB, 4 Dec 2026)"
+  },
+  "march/components/video/theater-player": {
+   "limit": 132096,
+   "why": "VideoPlayer (116.8 KB) with TimedComments, UpNext, ListRow, Toggle and Picture: its weight is its job (measured 127.0 KB, 4 Dec 2026)"
   }
  }
 }

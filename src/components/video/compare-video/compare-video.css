@@ -1,0 +1,32 @@
+/* CompareVideo. Two videos in step on a dark stage: split (BeforeAfter), side by side or A/B. Theme tokens only,
+   logical properties, no @keyframes. */
+.m-cv { --m-cv-ratio: 16 / 9; display: flex; flex-direction: column; gap: .5rem; inline-size: 100%; color: var(--m-text); }
+.m-cv-stage { position: relative; border-radius: var(--m-radius-lg, 1rem); overflow: hidden; background: var(--m-scrim); color: var(--m-on-scrim);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--m-scrim) 70%, transparent); }
+.m-cv-pane { position: relative; aspect-ratio: var(--m-cv-ratio); overflow: hidden; background: var(--m-scrim); }
+.m-cv-video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* split: the BeforeAfter fills the stage; the panes are its layers */
+.m-cv-split.m-ba { aspect-ratio: var(--m-cv-ratio); border-radius: 0; }
+.m-cv-split .m-cv-pane { position: absolute; inset: 0; aspect-ratio: auto; }
+/* side by side: two columns (stacked on a narrow screen) with a hairline between */
+.m-cv-side { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: color-mix(in srgb, var(--m-on-scrim) 18%, transparent); }
+@media (max-width: 560px) { .m-cv-side { grid-template-columns: 1fr; } }
+/* toggle: the two on top of each other, the shown one fades in */
+.m-cv-toggle { display: grid; }
+.m-cv-toggle > .m-cv-pane { grid-area: 1 / 1; transition: opacity calc(var(--m-dur) * 2.13) var(--m-ease, ease); }
+.m-cv-toggle.is-before > .m-cv-pane-b, .m-cv-toggle.is-after > .m-cv-pane-a { opacity: 0; pointer-events: none; }
+.m-cv-still .m-cv-toggle > .m-cv-pane { transition: none; }
+.m-cv-badge { position: absolute; inset-block-start: .625rem; z-index: 1; pointer-events: none; }
+.m-cv-badge-a { inset-inline-start: .625rem; }
+.m-cv-badge-b { inset-inline-end: .625rem; }
+.m-cv-toggle .m-cv-badge-b { inset-inline: .625rem auto; }
+/* the bar: play, scrubber, time, A/B and the mode switch */
+.m-cv-bar { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; }
+.m-cv-seek.m-slider-wrap { flex: 1 1 10rem; min-inline-size: 8rem; }
+.m-cv-time { font-variant-numeric: tabular-nums; font-size: var(--m-text-sm); color: var(--m-text-muted, inherit); white-space: nowrap; }
+.m-cv-swap.m-btn { gap: .25rem; padding-inline: .5rem; }
+.m-cv-ab { display: inline-grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; font-weight: 800; opacity: .55;
+  transition: background-color calc(var(--m-dur) * 1.33) var(--m-ease, ease), opacity calc(var(--m-dur) * 1.33) var(--m-ease, ease); }
+.m-cv-ab.is-on { opacity: 1; background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill); }
+.m-cv-mode { margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) { .m-cv-toggle > .m-cv-pane, .m-cv-ab { transition: none; } }

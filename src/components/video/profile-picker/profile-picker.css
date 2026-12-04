@@ -1,0 +1,41 @@
+/* ProfilePicker. Theme tokens only, logical properties, no @keyframes (motion core). */
+.m-profiles { --m-profile-size: 7.5rem; display: flex; flex-direction: column; align-items: center; gap: clamp(1.25rem, 4vw, 2.5rem);
+  padding-block: clamp(2rem, 6vw, 4rem); padding-inline: 1rem; text-align: center; }
+.m-profiles-md { --m-profile-size: 5.5rem; }
+.m-profiles-xl { --m-profile-size: 10rem; }
+.m-profiles-title { margin: 0; font-family: var(--m-font-display, inherit); font-size: clamp(1.75rem, 4.5vw, 3rem); font-weight: var(--m-weight-bold, 700);
+  letter-spacing: -.01em; color: var(--m-text); }
+.m-profiles-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.75rem, 3vw, 2rem); margin: 0; padding: 0; list-style: none; }
+.m-profile-item { display: flex; }
+.m-profile-tile.m-btn { display: flex; flex-direction: column; align-items: center; gap: .55rem; block-size: auto; padding: .5rem; border-radius: var(--m-radius-lg, 1rem);
+  background: transparent; color: color-mix(in srgb, var(--m-text) 72%, transparent); }
+.m-profile-tile .m-btn-label { display: contents; }
+.m-profile-tile:hover, .m-profile-tile:focus-visible { background: transparent; color: var(--m-text); }
+.m-profile-face { position: relative; display: inline-flex; border-radius: 28%; transition: transform calc(var(--m-dur) * 2.33) var(--m-ease-spring, cubic-bezier(.34, 1.56, .64, 1)), box-shadow calc(var(--m-dur) * 1.67) ease; }
+.m-profile-tile:hover .m-profile-face, .m-profile-tile:focus-visible .m-profile-face { transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 0 0 3px var(--m-surface, var(--m-bg)), 0 0 0 6px var(--m-text), 0 18px 40px -16px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-profile-tile:focus-visible { outline: none; }
+.m-profile-avatar.m-avatar { inline-size: var(--m-profile-size); block-size: var(--m-profile-size); font-size: calc(var(--m-profile-size) * .34); }
+/* kids: a playful ring in the four HADİ colours */
+.m-profile-ring { padding: 5px; background: conic-gradient(from 210deg, var(--m-brand-orange, var(--m-cat-1)), var(--m-brand-gold, var(--m-cat-6)),
+  var(--m-brand-green, var(--m-cat-3)), var(--m-brand-blue, var(--m-cat-2)), var(--m-brand-purple, var(--m-cat-4)), var(--m-brand-orange, var(--m-cat-1))); }
+.m-profile-ring .m-avatar { border-radius: 24%; box-shadow: 0 0 0 3px var(--m-surface, var(--m-bg)); }
+.m-profile-lock, .m-profile-edit { position: absolute; display: inline-flex; align-items: center; justify-content: center; inline-size: 1.75rem; block-size: 1.75rem;
+  border-radius: 50%; background: color-mix(in srgb, var(--m-scrim) 62%, transparent); color: var(--m-on-scrim); backdrop-filter: blur(6px); }
+.m-profile-lock { inset-block-end: .35rem; inset-inline-end: .35rem; }
+.m-profile-lock .m-svg, .m-profile-edit .m-svg { inline-size: 55%; block-size: 55%; }
+.m-profile-edit { inset: 0; margin: auto; inline-size: 2.75rem; block-size: 2.75rem; border: 2px solid var(--m-on-scrim); }
+.is-managing .m-profile-avatar { filter: brightness(.62); }
+.m-profile-name { font-weight: var(--m-weight-medium, 500); font-size: 1rem; max-inline-size: calc(var(--m-profile-size) + 1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-profile-kids { margin-block-start: -.2rem; }
+.m-profile-max { font-size: .75rem; color: var(--m-text-muted, color-mix(in srgb, var(--m-text) 60%, transparent)); }
+.m-profile-add-face { align-items: center; justify-content: center; inline-size: var(--m-profile-size); block-size: var(--m-profile-size);
+  border: 2px dashed color-mix(in srgb, var(--m-text) 30%, transparent); color: color-mix(in srgb, var(--m-text) 60%, transparent); }
+.m-profile-plus { display: inline-flex; } .m-profile-plus .m-svg { inline-size: calc(var(--m-profile-size) * .32); block-size: calc(var(--m-profile-size) * .32); }
+.m-profiles-manage.m-btn { letter-spacing: .12em; text-transform: uppercase; font-size: .8125rem; }
+/* the PIN dialog */
+.m-profile-pin .m-dialog-body { display: flex; flex-direction: column; align-items: center; gap: .85rem; text-align: center; }
+.m-profile-pin-who { display: flex; align-items: center; gap: .6rem; font-weight: var(--m-weight-semibold, 600); }
+.m-profile-pin-hint { margin: 0; color: var(--m-text-muted, color-mix(in srgb, var(--m-text) 60%, transparent)); }
+.m-profile-pin-error { min-block-size: 1.25em; color: var(--m-danger-text, var(--m-danger)); font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { .m-profile-face { transition: none; } }

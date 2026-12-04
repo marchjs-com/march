@@ -1,0 +1,120 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+// the expected texts are English: pin the language (a machine in another language would translate them)
+(await import("../../../core/i18n.ts")).locale.set("en");
+// the test DOM has no media elements: play / pause stubs that record the calls
+const calls = [];
+globalThis.HTMLElement.prototype.play = function () { calls.push(["play", this.getAttribute("src")]); return Promise.resolve(); };
+globalThis.HTMLElement.prototype.pause = function () { calls.push(["pause", this.getAttribute("src")]); };
+const { h, render, signal } = await import("../../../index.ts");
+const { CompareVideo } = await import("./index.ts");
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const fire = (el, type) => el.dispatchEvent(new globalThis.Event(type));
+const key = (el, k) => el.dispatchEvent(Object.assign(new globalThis.Event("keydown", { bubbles: true, cancelable: true }), { key: k }));
+const before = { src: "raw.mp4", poster: "raw.jpg", label: "Raw" }, after = { src: "graded.mp4", label: "Graded" };
+
+test("CompareVideo: split over two videos, labels, the bar plays both and scrubs", () => {
+  calls.length = 0;
+  const m = mount(() => h(CompareVideo, { before, after }));
+  const root = m.el.querySelector(".m-cv");
+  assert.ok(root.classList.contains("m-cv-as-split"));
+  assert.ok(m.el.querySelector(".m-ba"), "split draws a BeforeAfter");
+  const [a, b] = [m.el.querySelector(".m-cv-a"), m.el.querySelector(".m-cv-b")];
+  assert.equal(a.getAttribute("src"), "raw.mp4");
+  assert.equal(a.getAttribute("poster"), "raw.jpg");
+  assert.equal(b.getAttribute("src"), "graded.mp4");
+  assert.match(m.el.querySelector(".m-ba").textContent, /Raw/);
+  assert.match(m.el.querySelector(".m-ba").textContent, /Graded/);
+  assert.equal(root.style.getPropertyValue("--m-cv-ratio"), "16 / 9");
+  const play = m.el.querySelector(".m-cv-play");
+  assert.equal(play.getAttribute("aria-label"), "Play");
+  play.click();
+  assert.deepEqual(calls, [["play", "raw.mp4"], ["play", "graded.mp4"]]);
+  a.duration = 20; fire(a, "loadedmetadata");
+  a.currentTime = 3; fire(a, "timeupdate");
+  assert.match(m.el.querySelector(".m-cv-time").textContent, /0:03 \/ 0:20/);
+  const seek = m.el.querySelector(".m-cv-seek input");
+  seek.value = "12"; seek.dispatchEvent(new globalThis.Event("input", { bubbles: true }));
+  assert.equal(a.currentTime, 12);
+  assert.equal(b.currentTime, 12);
+  m.dispose();
+});
+
+test("CompareVideo: the second follows the first (play, pause, rate, seek, drift); sync={false} lets it go", () => {
+  calls.length = 0;
+  const playing = [];
+  const m = mount(() => h(CompareVideo, { before, after, onPlayingChange: (p) => playing.push(p) }));
+  const [a, b] = [m.el.querySelector(".m-cv-a"), m.el.querySelector(".m-cv-b")];
+  fire(a, "play");
+  assert.deepEqual(calls.at(-1), ["play", "graded.mp4"]);
+  assert.equal(m.el.querySelector(".m-cv-play").getAttribute("aria-label"), "Pause");
+  fire(a, "pause");
+  assert.deepEqual(calls.at(-1), ["pause", "graded.mp4"]);
+  assert.deepEqual(playing, [true, false]);
+  a.playbackRate = 2; fire(a, "ratechange");
+  assert.equal(b.playbackRate, 2);
+  a.currentTime = 8; fire(a, "seeked");
+  assert.equal(b.currentTime, 8);
+  a.currentTime = 8.1; fire(a, "timeupdate");
+  assert.equal(b.currentTime, 8, "a drift under 0.15 s is left alone");
+  a.currentTime = 9; fire(a, "timeupdate");
+  assert.equal(b.currentTime, 9, "a drift over 0.15 s is corrected");
+  m.dispose();
+  calls.length = 0;
+  const m2 = mount(() => h(CompareVideo, { before, after, sync: false }));
+  const [a2, b2] = [m2.el.querySelector(".m-cv-a"), m2.el.querySelector(".m-cv-b")];
+  fire(a2, "play");
+  assert.deepEqual(calls, [], "not synced: the second does not follow");
+  a2.currentTime = 5; b2.currentTime = 1; fire(a2, "timeupdate");
+  assert.equal(b2.currentTime, 1);
+  m2.dispose();
+});
+
+test("CompareVideo: side and toggle modes, the A/B button and t, the mode switch, position bind", () => {
+  const mode = signal("toggle"), position = signal(30);
+  const m = mount(() => h(CompareVideo, { before, after, mode, position, modeSwitch: true, orientation: "vertical", ratio: "4 / 3" }));
+  const root = m.el.querySelector(".m-cv");
+  assert.equal(root.style.getPropertyValue("--m-cv-ratio"), "4 / 3");
+  const toggle = m.el.querySelector(".m-cv-toggle");
+  assert.ok(toggle.classList.contains("is-before"));
+  assert.ok(m.el.querySelector(".m-cv-badge-a"), "own badges outside split");
+  const swap = m.el.querySelector(".m-cv-swap");
+  assert.match(swap.getAttribute("aria-label"), /Showing Raw/);
+  swap.click();
+  assert.ok(toggle.classList.contains("is-after"));
+  assert.equal(swap.getAttribute("aria-pressed"), "true");
+  key(root, "t");
+  assert.ok(toggle.classList.contains("is-before"), "t swaps");
+  mode.set("side");
+  assert.ok(m.el.querySelector(".m-cv-side"));
+  assert.equal(m.el.querySelector(".m-cv-swap"), null, "no A/B outside toggle");
+  const seg = m.el.querySelector(".m-cv-mode");
+  assert.ok(seg, "modeSwitch shows a Segmented");
+  const split = [...seg.querySelectorAll("button, [role=radio]")].find((x) => /Split/.test(x.textContent));
+  split.click();
+  assert.equal(mode(), "split");
+  const ba = m.el.querySelector(".m-ba");
+  assert.ok(ba.classList.contains("m-ba-vertical"));
+  assert.equal(ba.style.getPropertyValue("--m-ba-pos"), "30%");
+  key(ba.querySelector(".m-ba-handle"), "End");
+  assert.equal(position(), 100);
+  m.dispose();
+});
+
+test("CompareVideo: parts off, own labels, class", () => {
+  const m = mount(() => h(CompareVideo, { before: { src: "x.mp4" }, after: { src: "y.mp4" }, controls: false, badges: false, class: "mine", motion: false,
+    labels: { group: "Grade check", before: "Old", after: "New" } }));
+  const root = m.el.querySelector(".m-cv");
+  assert.ok(root.classList.contains("mine") && root.classList.contains("m-cv-still"));
+  assert.equal(root.getAttribute("aria-label"), "Grade check");
+  assert.equal(m.el.querySelector(".m-cv-bar"), null);
+  assert.equal(m.el.querySelector(".m-ba-label"), null, "badges={false}");
+  m.dispose();
+  const m2 = mount(() => h(CompareVideo, { before: { src: "x.mp4" }, after: { src: "y.mp4" }, mode: "toggle", labels: { before: "Old", after: "New", play: "Go", swap: (s) => `Now ${s}` } }));
+  assert.equal(m2.el.querySelector(".m-cv-play").getAttribute("aria-label"), "Go");
+  assert.equal(m2.el.querySelector(".m-cv-swap").getAttribute("aria-label"), "Now before");
+  assert.match(m2.el.querySelector(".m-cv-badge-a").textContent, /Old/);
+  m2.dispose();
+});

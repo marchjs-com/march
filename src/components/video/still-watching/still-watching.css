@@ -1,0 +1,14 @@
+/* StillWatching. Theme tokens only, logical properties, no @keyframes (motion core). */
+.m-still { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.m-still-veil { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto; overflow: hidden; isolation: isolate;
+  color: var(--m-on-scrim); background: color-mix(in srgb, var(--m-scrim) 78%, transparent); }
+/* the still: blurred and darkened, an accent glow from below */
+.m-still-img { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; filter: blur(18px) saturate(1.2); transform: scale(1.1); opacity: .55; }
+.m-still-veil::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--m-accent, var(--m-primary)) 40%, transparent), transparent 60%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--m-scrim) 30%, transparent), color-mix(in srgb, var(--m-scrim) 70%, transparent)); }
+.m-still-panel { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-6); padding: var(--m-space-6); max-inline-size: 40rem; text-align: center; }
+.m-still-q { margin: 0; font-size: clamp(1.25rem, 3.2vw, 2.25rem); font-weight: var(--m-weight-bold); line-height: var(--m-leading-tight, 1.2); letter-spacing: -.01em; text-wrap: balance; }
+.m-still-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-3); }
+.m-still-exit.m-btn { color: var(--m-on-scrim); border-color: color-mix(in srgb, var(--m-on-scrim) 40%, transparent); }
+.m-still-exit.m-btn:hover { background: color-mix(in srgb, var(--m-on-scrim) 14%, transparent); color: var(--m-on-scrim); }

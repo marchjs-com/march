@@ -26,7 +26,7 @@ export async function categories(root = ROOT) {
  * Categories reachable only through their own subpath (march/landing, march/photo, march/player, march/studio), not through the ui barrel: a website's
  * blocks are a page of their own, and a barrel re-export would put them in the static graph of every ui page.
  */
-const OUTSIDE_UI = new Set(["landing", "photo", "player", "studio"]);
+const OUTSIDE_UI = new Set(["landing", "photo", "player", "studio", "video"]);
 
 /** Subpaths that existed before the categories: their module index re-exports the category barrel instead. */
 const OWN_MODULE = { forms: "src/forms/index.ts", data: "src/data/index.ts", motion: "src/motion/index.ts", studio: "src/studio/index.ts" };

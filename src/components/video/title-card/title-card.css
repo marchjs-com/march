@@ -1,0 +1,83 @@
+/* TitleCard. Theme tokens only, logical properties, no @keyframes (the growth runs on the motion engine). */
+.m-tcard { --m-tcard-radius: var(--m-radius-3, 10px); position: relative; display: flex; align-items: flex-end; min-width: 0;
+  outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.m-tcard.is-open { z-index: 30; }
+.m-tcard-box { position: relative; flex: 1 1 auto; min-width: 0; border-radius: var(--m-tcard-radius); will-change: transform;
+  transform-origin: center 40%; }
+.m-tcard-media { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--m-tcard-radius);
+  background: linear-gradient(135deg, var(--m-surface-2), var(--m-surface-3)); box-shadow: var(--m-shadow-1);
+  transition: border-radius calc(var(--m-dur) * 2) var(--m-ease-out, ease), box-shadow calc(var(--m-dur) * 2) var(--m-ease-out, ease); }
+.m-tcard.is-tall .m-tcard-media { aspect-ratio: 2 / 3; }
+.m-tcard-cover { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.m-tcard-preview { opacity: 1; transition: opacity calc(var(--m-dur) * 2.67) ease; }
+/* keyboard focus: an accent ring that grows with the card */
+.m-tcard:focus-visible .m-tcard-media { box-shadow: 0 0 0 3px var(--m-bg), 0 0 0 5px var(--m-accent, var(--m-primary)), var(--m-shadow-2); }
+
+/* the title over the cover: a logo or the name on a soft scrim at the bottom */
+.m-tcard-caption { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 20; display: flex; align-items: flex-end;
+  padding: var(--m-space-5, 20px) var(--m-space-2, 8px) var(--m-space-2, 8px); pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--m-scrim) 72%, transparent), transparent); }
+.m-tcard-name { color: var(--m-on-scrim); font-weight: var(--m-weight-bold, 700); font-size: var(--m-text-sm, .875rem);
+  line-height: 1.15; letter-spacing: .01em; text-shadow: 0 1px 6px color-mix(in srgb, var(--m-scrim) 60%, transparent);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m-tcard-logo { display: block; max-inline-size: 70%; max-block-size: 2.6em; object-fit: contain; object-position: left bottom; }
+.m-tcard-logo:dir(rtl) { object-position: right bottom; }
+.m-tcard-continue .m-tcard-caption { padding-block-end: var(--m-space-4, 16px); }
+
+/* watched bar: flush with the bottom edge of the cover */
+.m-tcard-progress { position: absolute; z-index: 21; inset-inline: var(--m-space-2, 8px); inset-block-end: var(--m-space-2, 8px); margin: 0; }
+.m-tcard-progress .m-progress-track, .m-tcard-progress { --m-progress-track: color-mix(in srgb, var(--m-on-scrim) 28%, transparent); }
+
+/* locked: blurred cover and a lock on frosted glass */
+.m-tcard.is-locked .m-tcard-cover { filter: blur(10px) saturate(.6); transform: scale(1.08); }
+.m-tcard-lock { position: absolute; inset: 0; z-index: 22; display: grid; place-items: center; color: var(--m-on-scrim); }
+.m-tcard-lock-icon { inline-size: 2.4rem; block-size: 2.4rem; padding: .55rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--m-scrim) 45%, transparent); backdrop-filter: blur(6px);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 35%, transparent); }
+
+/* top 10: a big outlined numeral beside the poster */
+.m-tcard-top10 { gap: 0; }
+.m-tcard-rank { flex: 0 0 auto; margin-inline-end: -.12em; font-family: var(--m-font-display, var(--m-font)); font-weight: 900;
+  font-size: clamp(5rem, 11vw, 9rem); line-height: .78; letter-spacing: -.06em; color: transparent; user-select: none;
+  -webkit-text-stroke: 3px color-mix(in srgb, var(--m-text) 70%, transparent); paint-order: stroke;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--m-accent, var(--m-primary)) 0%, transparent) 40%, color-mix(in srgb, var(--m-accent, var(--m-primary)) 35%, transparent));
+  -webkit-background-clip: text; background-clip: text; transition: opacity calc(var(--m-dur) * 2) ease; }
+.m-tcard-top10 .m-tcard-box { flex: 0 1 62%; }
+.m-tcard-top10.is-open .m-tcard-rank { opacity: .25; }
+
+/* the panel below the cover: hidden at rest, part of the grown card when open */
+.m-tcard-panel { position: absolute; inset-inline: 0; inset-block-start: 100%; display: flex; flex-direction: column; gap: var(--m-space-2, 8px);
+  padding: var(--m-space-3, 12px); padding-block-start: var(--m-space-3, 12px);
+  background: linear-gradient(to bottom, var(--m-surface-2), var(--m-surface));
+  border-end-start-radius: var(--m-tcard-radius); border-end-end-radius: var(--m-tcard-radius);
+  box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--m-scrim) 55%, transparent);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); pointer-events: none;
+  transition: opacity calc(var(--m-dur) * 1.47) ease, transform calc(var(--m-dur) * 2) var(--m-ease-out, ease), visibility calc(var(--m-dur) * 0) linear calc(var(--m-dur) * 1.47); font-size: .72rem; }
+.m-tcard.is-open .m-tcard-panel { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: calc(var(--m-dur) * 0.4), calc(var(--m-dur) * 0.4), calc(var(--m-dur) * 0); }
+.m-tcard.is-open .m-tcard-media { border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: none; }
+.m-tcard.is-open .m-tcard-box { box-shadow: 0 24px 60px -18px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+
+.m-tcard-actions { display: flex; align-items: center; gap: var(--m-space-1, 4px); }
+.m-tcard-gap { flex: 1 1 auto; }
+.m-tcard-actions .m-icon-btn { inline-size: 1.9rem; block-size: 1.9rem; min-inline-size: 0; padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--m-text) 38%, transparent); background: color-mix(in srgb, var(--m-surface) 70%, transparent);
+  transition: border-color var(--m-dur) ease, transform calc(var(--m-dur) * 1.33) var(--m-ease-spring, ease); }
+.m-tcard-actions .m-icon-btn:hover { border-color: var(--m-text); transform: scale(1.08); }
+.m-tcard-actions .m-icon-btn .m-svg { inline-size: .95rem; block-size: .95rem; }
+.m-tcard-actions .m-tcard-play { background: var(--m-text); color: var(--m-bg); border-color: var(--m-text); }
+.m-tcard-actions .m-tcard-play:hover { background: color-mix(in srgb, var(--m-text) 85%, var(--m-accent, var(--m-primary))); }
+.m-tcard-actions .m-tcard-add.is-pressed { border-color: var(--m-accent, var(--m-primary)); color: var(--m-accent, var(--m-primary)); }
+.m-tcard-like.m-like { inline-size: 1.9rem; block-size: 1.9rem; min-inline-size: 0; padding: 0; justify-content: center; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--m-text) 38%, transparent); }
+.m-tcard-like.m-like:hover { border-color: var(--m-text); }
+
+.m-tcard-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px) var(--m-space-2, 8px); color: var(--m-text-2, var(--m-muted)); font-weight: var(--m-weight-medium, 500); }
+.m-tcard-match { color: var(--m-success-text, var(--m-success)); font-weight: var(--m-weight-bold, 700); }
+.m-tcard-quality { padding: 0 .35em; border: 1px solid currentColor; border-radius: 3px; font-size: .9em; line-height: 1.35; letter-spacing: .04em; }
+.m-tcard-genres { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .45em; color: var(--m-text); }
+.m-tcard-dot { color: var(--m-muted); font-size: .8em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-tcard-panel, .m-tcard-media, .m-tcard-preview, .m-tcard-rank, .m-tcard-actions .m-icon-btn { transition: none; }
+  .m-tcard-panel { transform: none; }
+}

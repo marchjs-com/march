@@ -1,0 +1,56 @@
+/* ReelsFeed. A dark stage in every theme (media tokens), one reel per screen on CSS scroll-snap. Theme tokens only,
+   logical properties, no @keyframes (motion engine). */
+.m-reels { position: relative; inline-size: 100%; overflow: hidden; color: var(--m-on-scrim); background: var(--m-scrim); border-radius: inherit; }
+.m-reels-scroll { block-size: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; }
+.m-reels-scroll::-webkit-scrollbar { display: none; }
+.m-reel { position: relative; block-size: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; isolation: isolate; outline: none; }
+.m-reel:focus-visible { box-shadow: inset 0 0 0 3px var(--m-accent, var(--m-primary)); }
+.m-reel-stage { position: absolute; inset: 0; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.m-reel-video { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; background: var(--m-scrim); }
+/* the shade under the text and the buttons: soft gradients top and bottom */
+.m-reel-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--m-scrim) 38%, transparent), transparent 22%, transparent 55%, color-mix(in srgb, var(--m-scrim) 72%, transparent)); }
+/* the big glyph that flashes on a tap, and the play button that stays while paused */
+.m-reel-flash { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 5rem; block-size: 5rem; margin: -2.5rem; display: grid; place-items: center;
+  border-radius: 50%; opacity: 0; pointer-events: none; color: var(--m-on-scrim);
+  background: color-mix(in srgb, var(--m-scrim) 34%, transparent); backdrop-filter: blur(8px); }
+.m-reel-flash .m-svg { inline-size: 2.25rem; block-size: 2.25rem; }
+.m-reel-play.m-icon-btn { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); inline-size: 4.5rem; block-size: 4.5rem;
+  background: color-mix(in srgb, var(--m-scrim) 40%, transparent); color: var(--m-on-scrim); backdrop-filter: blur(10px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 32%, transparent); }
+.m-reel-play.m-icon-btn .m-svg { inline-size: 2rem; block-size: 2rem; margin-inline-start: .2rem; }
+[dir="rtl"] .m-reel-play.m-icon-btn { transform: translate(50%, -50%); }
+/* the heart of a double tap: at the finger, in the accent */
+.m-reel-heart { position: absolute; inline-size: 6rem; block-size: 6rem; transform: translate(-50%, -50%); pointer-events: none; color: var(--m-accent, var(--m-primary));
+  filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--m-accent, var(--m-primary)) 45%, transparent)); }
+.m-reel-heart > .m-svg { inline-size: 100%; block-size: 100%; fill: currentColor; }
+/* side actions: a column of glass buttons with counts */
+.m-reel-side { position: absolute; inset-inline-end: .5rem; inset-block-end: 5.5rem; display: flex; flex-direction: column; align-items: center; gap: .875rem; z-index: 1; }
+.m-reel-action { display: flex; flex-direction: column; align-items: center; gap: .125rem; }
+.m-reel-btn.m-icon-btn { inline-size: 3rem; block-size: 3rem; background: color-mix(in srgb, var(--m-scrim) 26%, transparent); backdrop-filter: blur(8px); color: var(--m-on-scrim); }
+.m-reel-btn.m-icon-btn:hover { background: color-mix(in srgb, var(--m-on-scrim) 18%, transparent); }
+.m-reel-btn.m-icon-btn .m-svg { inline-size: 1.5rem; block-size: 1.5rem; }
+.m-reel-count { font-size: var(--m-text-xs); font-weight: 700; text-shadow: 0 1px 2px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-reel-like.m-btn { flex-direction: column; gap: .125rem; padding: 0; min-block-size: 0; color: var(--m-on-scrim); background: transparent; }
+.m-reel-like.m-btn:hover { background: transparent; color: var(--m-on-scrim); }
+.m-reel-like.m-btn.is-liked, .m-reel-like.m-btn.is-liked:hover { color: var(--m-accent, var(--m-primary)); }
+.m-reel-like .m-like-count { font-size: var(--m-text-xs); color: var(--m-on-scrim); }
+/* who, what and the sound: bottom start, above the progress line */
+.m-reel-info { position: absolute; inset-inline: 1rem 4.75rem; inset-block-end: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 1;
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--m-scrim) 55%, transparent); }
+.m-reel-author { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+.m-reel-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
+.m-reel-follow { margin-inline-start: .25rem; }
+.m-reel-caption { margin: 0; font-size: var(--m-text-sm); line-height: 1.45; }
+.m-reel-music { display: flex; align-items: center; gap: .375rem; margin: 0; font-size: var(--m-text-xs); opacity: .92; min-inline-size: 0; }
+.m-reel-music .m-svg { flex: none; inline-size: 1rem; block-size: 1rem; }
+.m-reel-music-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-reel-progress { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 1; }
+.m-reel.is-paused .m-reel-progress { opacity: 1; }
+/* "Tap for sound": a glass pill on top of the feed (not part of a reel) */
+.m-reel-hint.m-btn { position: absolute; inset-block-start: .75rem; inset-inline-start: .75rem; z-index: 2; gap: .375rem;
+  background: color-mix(in srgb, var(--m-scrim) 46%, transparent); color: var(--m-on-scrim); backdrop-filter: blur(10px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 30%, transparent); }
+.m-reel-hint.m-btn:hover { background: color-mix(in srgb, var(--m-scrim) 30%, transparent); border-color: var(--m-on-scrim); }
+.m-reel-sound { inline-size: 1.25rem; block-size: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .m-reels-scroll { scroll-behavior: auto; } }

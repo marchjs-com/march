@@ -1,0 +1,53 @@
+/* EpisodeList. Theme tokens only, logical properties, no @keyframes (the equalizer and the stagger run on the motion core). */
+.m-epl { --m-epl-c: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; color: var(--m-text); }
+.m-epl-seasons { display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+.m-epl-list { display: flex; flex-direction: column; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; }
+.m-epl-row { border-radius: var(--m-radius-3, var(--m-radius-2)); transition: background-color var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease); }
+.m-epl-row.is-action:hover { background: color-mix(in srgb, var(--m-text) 6%, transparent); }
+.m-epl-row.is-active { background: linear-gradient(90deg, color-mix(in srgb, var(--m-epl-c) 16%, transparent), color-mix(in srgb, var(--m-epl-c) 4%, transparent)); color: var(--m-text); }
+[dir="rtl"] .m-epl-row.is-active, .m-epl-row.is-active:dir(rtl) { background: linear-gradient(-90deg, color-mix(in srgb, var(--m-epl-c) 16%, transparent), color-mix(in srgb, var(--m-epl-c) 4%, transparent)); }
+.m-epl-row.is-locked .m-epl-title { color: var(--m-muted); }
+
+/* the title line */
+.m-epl-head { display: inline; font-weight: var(--m-weight-semibold, 600); }
+.m-epl-num-inline { color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.m-epl-row.is-active .m-epl-num-inline { color: var(--m-epl-c); }
+.m-epl-synopsis { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-block-start: .2rem; color: var(--m-muted); font-size: var(--m-text-sm); line-height: 1.45; }
+.m-epl-time { color: var(--m-muted); font-size: var(--m-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-epl-now { display: inline-flex; align-items: center; gap: .4em; margin-block-end: .15rem; color: var(--m-epl-c); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); letter-spacing: .04em; text-transform: uppercase; }
+.m-epl-lock { display: inline-flex; color: var(--m-muted); }
+.m-epl-lock-icon { inline-size: 1rem; block-size: 1rem; }
+
+/* rows: the 16:9 thumbnail with the watched line on its foot */
+.m-epl-thumb { position: relative; display: block; inline-size: clamp(7.5rem, 28%, 11rem); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--m-radius-2); background: var(--m-surface-2); box-shadow: 0 1px 0 color-mix(in srgb, var(--m-text) 8%, transparent); }
+.m-epl-pic { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform calc(var(--m-dur) * 3.33) var(--m-ease-expo, var(--m-ease)); }
+.m-epl-row.is-action:hover .m-epl-pic { transform: scale(1.05); }
+.m-epl-pic-empty { display: grid; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--m-epl-c) 30%, var(--m-surface-2)), var(--m-surface-2)); color: color-mix(in srgb, var(--m-text) 55%, transparent); font-size: 1.5rem; font-weight: 700; }
+.m-epl-thumb .m-epl-watched { position: absolute; inset-inline: 0; inset-block-end: 0; }
+.m-epl-thumb-eq { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--m-scrim) 45%, transparent); color: var(--m-on-scrim); }
+.m-epl-thumb-eq .m-epl-eq { block-size: 1.25rem; }
+.m-epl-rows .m-epl-row .m-listrow-trail { align-self: flex-start; padding-block-start: .2rem; }
+.m-epl-rows .m-listrow-text .m-epl-watched { margin-block-start: .35rem; }
+
+/* compact and lessons: a number (or a circle) in front */
+.m-epl-num { display: inline-grid; place-items: center; min-inline-size: 1.5rem; color: var(--m-muted); font-variant-numeric: tabular-nums; font-weight: var(--m-weight-semibold, 600); }
+.m-epl-compact .m-epl-row.is-active .m-epl-num { color: var(--m-epl-c); }
+.m-epl-compact .m-listrow-text .m-epl-watched { margin-block-start: .25rem; }
+.m-epl-circle { display: inline-grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--m-text) 22%, transparent); font-size: var(--m-text-xs); transition: border-color var(--m-dur-fast) var(--m-ease), background-color var(--m-dur-fast) var(--m-ease); }
+.m-epl-circle .m-epl-num { min-inline-size: 0; }
+.m-epl-circle.is-current { border-color: var(--m-epl-c); background: color-mix(in srgb, var(--m-epl-c) 14%, transparent); color: var(--m-epl-c); }
+.m-epl-circle.is-done { border-color: transparent; }
+.m-epl-circle .m-epl-eq { block-size: .8rem; }
+
+/* the equalizer: three bars scaled on the motion engine */
+.m-epl-eq { display: inline-flex; align-items: flex-end; gap: 2px; block-size: .9rem; color: var(--m-epl-c); }
+.m-epl-thumb-eq .m-epl-eq { color: var(--m-on-scrim); }
+.m-epl-eq-bar { inline-size: 3px; block-size: 100%; border-radius: 2px; background: currentColor; transform-origin: center bottom; transform: scaleY(.55); }
+.m-epl-eq-bar:nth-child(2) { transform: scaleY(.9); }
+.m-epl-eq-bar:nth-child(3) { transform: scaleY(.4); }
+
+/* on a dark player panel */
+.m-epl-inverse { --m-text: var(--m-on-scrim); --m-muted: color-mix(in srgb, var(--m-on-scrim) 62%, transparent); --m-surface-2: color-mix(in srgb, var(--m-on-scrim) 10%, transparent); color: var(--m-on-scrim); }
+.m-epl-inverse .m-epl-row.is-action:hover { background: color-mix(in srgb, var(--m-on-scrim) 9%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .m-epl-row, .m-epl-pic, .m-epl-circle { transition: none; } .m-epl-row.is-action:hover .m-epl-pic { transform: none; } }

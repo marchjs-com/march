@@ -1141,13 +1141,6 @@
    ],
    "hash": "3e5ce744c94bc22002112e8e0667bf81"
   },
-  "StoryViewer": {
-   "frozen": "2026-11-20",
-   "paths": [
-    "src/components/composite/story-viewer"
-   ],
-   "hash": "37fe043b3e7d96212be3c54ae51476ef"
-  },
   "Swatch": {
    "frozen": "2026-11-20",
    "paths": [
@@ -6063,6 +6056,12 @@
    "name": "Debugger",
    "what": "refresh",
    "reason": "docs and comment name SourceEditor (CodeEditor removed)"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "StoryViewer",
+   "what": "thaw",
+   "reason": "Video stories: an item may be a video that runs for its own length, pauses with the viewer and moves on at its end; a mute button joins the header (video experiences family)"
   }
  ]
 }

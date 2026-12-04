@@ -1,0 +1,28 @@
+/* AgeBadge. On Badge (its tone colours); outline, glass and the three sizes are its own. Theme tokens only, logical properties. */
+.m-age.m-badge { gap: 0; padding: 0; border-radius: var(--m-radius-1); font-weight: var(--m-weight-bold); letter-spacing: .02em; line-height: 1; }
+.m-age-face { display: inline-flex; align-items: center; gap: .4em; padding-block: .3em; padding-inline: .5em; }
+.m-age-rating { font-variant-numeric: tabular-nums; }
+.m-age-divider { align-self: stretch; inline-size: 1px; background: currentColor; opacity: .45; }
+.m-age-desc, .m-age-locked { font-weight: var(--m-weight-medium); text-transform: lowercase; opacity: .9; }
+.m-age-locked { text-transform: none; }
+.m-age-lock { display: inline-flex; }
+.m-age-lock .m-icon, .m-age-lock svg { inline-size: 1em; block-size: 1em; }
+/* sizes */
+.m-age-sm { font-size: .625rem; }
+.m-age-md { font-size: var(--m-text-xs); }
+.m-age-lg { font-size: var(--m-text-sm); }
+/* outline: the tone's text colour as a crisp frame, no fill */
+.m-age-outline.m-badge { background: transparent; border: 1.5px solid currentColor; }
+/* glass: over video, frosted dark with the tone as the rim and a tone-tinted rating */
+.m-age-glass.m-badge { background: color-mix(in srgb, var(--m-scrim) 45%, transparent); color: var(--m-on-scrim);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 30%, transparent); backdrop-filter: blur(8px) saturate(1.3); }
+.m-age-glass.m-badge-success .m-age-rating { color: var(--m-success); }
+.m-age-glass.m-badge-info .m-age-rating { color: var(--m-info); }
+.m-age-glass.m-badge-warn .m-age-rating { color: var(--m-warn); }
+.m-age-glass.m-badge-danger .m-age-rating { color: var(--m-danger); }
+.m-age-glass.m-badge { box-shadow: inset 3px 0 0 0 var(--m-age-c, currentColor); }
+.m-age-glass.m-badge-success { --m-age-c: var(--m-success); }
+.m-age-glass.m-badge-info { --m-age-c: var(--m-info); }
+.m-age-glass.m-badge-warn { --m-age-c: var(--m-warn); }
+.m-age-glass.m-badge-danger { --m-age-c: var(--m-danger); }
+[dir="rtl"] .m-age-glass.m-badge, .m-age-glass.m-badge:dir(rtl) { box-shadow: inset -3px 0 0 0 var(--m-age-c, currentColor); }

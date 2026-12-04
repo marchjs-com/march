@@ -58,3 +58,65 @@ test("StoryViewer: parts can be turned off, texts replaced, class on the dialog"
   assert.equal(dlg.querySelector("[aria-live=polite].m-sr-only").textContent, "HADİ 1/2");
   m.dispose();
 });
+
+// the test DOM has no media elements: play / pause stubs that record what the viewer asked for
+const calls = [];
+globalThis.HTMLElement.prototype.play = function () { calls.push(["play", this.getAttribute("src")]); return Promise.resolve(); };
+globalThis.HTMLElement.prototype.pause = function () { calls.push(["pause", this.getAttribute("src")]); };
+const vgroups = [
+  { id: "v", name: "Clip", items: [{ id: "v1", src: "still.jpg", video: "one.mp4" }, { id: "v2", src: "two.mp4", kind: "video", poster: "two.jpg" }, { id: "p", src: "3.svg" }] },
+];
+
+test("StoryViewer: video stories play, pause with the viewer, move on when they end", () => {
+  calls.length = 0;
+  const open = signal(true);
+  const m = mount(() => h(StoryViewer, { open, onClose: () => open.set(false), groups: vgroups }));
+  const story = [...document.querySelectorAll(".m-story")].at(-1);
+  let v = story.querySelector("video.m-story-video");
+  assert.ok(v, "a video story draws a video");
+  assert.equal(v.getAttribute("src"), "one.mp4");
+  assert.equal(v.getAttribute("poster"), "still.jpg", "src is the poster when `video` is given");
+  assert.equal(v.muted, true, "muted by default");
+  assert.deepEqual(calls.at(-1), ["play", "one.mp4"]);
+  // the pause button pauses the video, play again resumes it
+  const pause = story.querySelector(".m-story-pause");
+  pause.click();
+  assert.deepEqual(calls.at(-1), ["pause", "one.mp4"]);
+  pause.click();
+  assert.deepEqual(calls.at(-1), ["play", "one.mp4"]);
+  // its metadata gives the length, its end moves on (once)
+  v.duration = 4.2;
+  v.dispatchEvent(new globalThis.Event("loadedmetadata"));
+  v.dispatchEvent(new globalThis.Event("ended"));
+  assert.match(story.querySelector("[aria-live]").textContent, /Clip: story 2 of 3/);
+  v = story.querySelector("video.m-story-video");
+  assert.equal(v.getAttribute("src"), "two.mp4", "kind video: src is the video");
+  assert.equal(v.getAttribute("poster"), "two.jpg");
+  v.dispatchEvent(new globalThis.Event("ended"));
+  assert.match(story.querySelector("[aria-live]").textContent, /Clip: story 3 of 3/);
+  assert.equal(story.querySelector("video"), null, "a picture story has no video");
+  m.dispose();
+});
+
+test("StoryViewer: the mute button shows with video stories, own labels, can be turned off", () => {
+  const open = signal(true), changes = [];
+  const m = mount(() => h(StoryViewer, { open, onClose: () => open.set(false), groups: vgroups, onMuteChange: (x) => changes.push(x), labels: { mute: "Quiet", unmute: "Sound on" } }));
+  const story = [...document.querySelectorAll(".m-story")].at(-1);
+  const b = story.querySelector(".m-story-mute");
+  assert.ok(b);
+  assert.equal(b.getAttribute("aria-label"), "Sound on");
+  assert.equal(b.getAttribute("aria-pressed"), "true");
+  b.click();
+  assert.equal(b.getAttribute("aria-label"), "Quiet");
+  assert.equal(story.querySelector("video").muted, false);
+  assert.deepEqual(changes, [false]);
+  m.dispose();
+  const m2 = mount(() => h(StoryViewer, { open: signal(true), onClose: () => {}, groups, muted: false }));
+  assert.equal([...document.querySelectorAll(".m-story")].at(-1).querySelector(".m-story-mute"), null, "no video stories: no mute button");
+  m2.dispose();
+  const m3 = mount(() => h(StoryViewer, { open: signal(true), onClose: () => {}, groups: vgroups, muteButton: false, muted: false }));
+  const s3 = [...document.querySelectorAll(".m-story")].at(-1);
+  assert.equal(s3.querySelector(".m-story-mute"), null, "muteButton={false}");
+  assert.equal(s3.querySelector("video").muted, false, "muted={false} starts with sound");
+  m3.dispose();
+});

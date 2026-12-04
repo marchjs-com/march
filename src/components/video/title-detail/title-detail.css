@@ -1,0 +1,49 @@
+/* TitleDetail. Theme tokens only, logical properties, no @keyframes (motion core). */
+.m-dialog.m-tdetail { max-inline-size: min(56rem, calc(100vw - 2rem)); padding: 0; overflow: hidden auto; overscroll-behavior: contain;
+  border-radius: var(--m-radius-xl, 1.25rem); background: var(--m-surface, var(--m-bg));
+  box-shadow: 0 40px 120px -30px color-mix(in srgb, var(--m-scrim) 70%, transparent); }
+.m-tdetail .m-dialog-body { padding: 0; }
+.m-tdetail-body { display: flex; flex-direction: column; padding-block-end: 2rem; }
+/* the cinematic header: cover (or trailer) under a gradient that melts into the panel */
+.m-tdetail-hero { position: relative; aspect-ratio: 16 / 9; max-block-size: 70vh; overflow: hidden; isolation: isolate; color: var(--m-on-scrim); }
+.m-tdetail-cover, .m-tdetail-cover img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-tdetail-shade { background: linear-gradient(to top, var(--m-surface, var(--m-bg)) 0%, color-mix(in srgb, var(--m-surface, var(--m-bg)) 55%, transparent) 22%, transparent 55%),
+  linear-gradient(to right, color-mix(in srgb, var(--m-scrim) 55%, transparent), transparent 60%); }
+[dir="rtl"] .m-tdetail-shade { background: linear-gradient(to top, var(--m-surface, var(--m-bg)) 0%, color-mix(in srgb, var(--m-surface, var(--m-bg)) 55%, transparent) 22%, transparent 55%),
+  linear-gradient(to left, color-mix(in srgb, var(--m-scrim) 55%, transparent), transparent 60%); }
+.m-tdetail-close { position: absolute; z-index: 4; inset-block-start: .85rem; inset-inline-end: .85rem;
+  background: color-mix(in srgb, var(--m-scrim) 55%, transparent); color: var(--m-on-scrim); backdrop-filter: blur(10px); }
+.m-tdetail-close:hover { background: color-mix(in srgb, var(--m-scrim) 75%, transparent); }
+.m-tdetail-head { position: absolute; z-index: 3; inset-inline: clamp(1rem, 4vw, 2.5rem); inset-block-end: clamp(1rem, 4vw, 2.25rem);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.m-tdetail-logo { max-inline-size: min(22rem, 60%); max-block-size: 7rem; filter: drop-shadow(0 4px 18px color-mix(in srgb, var(--m-scrim) 50%, transparent)); }
+.m-tdetail-name { margin: 0; font-family: var(--m-font-display, inherit); font-size: clamp(1.75rem, 5vw, 3.25rem); line-height: 1.05; font-weight: var(--m-weight-bold, 700);
+  letter-spacing: -.015em; color: var(--m-text); text-shadow: 0 2px 20px color-mix(in srgb, var(--m-surface, var(--m-bg)) 60%, transparent); }
+.m-tdetail-actions { display: flex; align-items: center; gap: .6rem; }
+.m-tdetail-play.m-btn { padding-inline: 1.6rem; font-weight: var(--m-weight-semibold, 600); }
+.m-tdetail-add { border: 2px solid color-mix(in srgb, var(--m-text) 45%, transparent); background: color-mix(in srgb, var(--m-surface, var(--m-bg)) 50%, transparent); backdrop-filter: blur(8px); }
+.m-tdetail-add:hover { border-color: var(--m-text); }
+/* facts, synopsis and the side column */
+.m-tdetail-info { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); padding-inline: clamp(1rem, 4vw, 2.5rem); padding-block-start: .5rem; }
+.m-tdetail-info-wide { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 40rem) { .m-tdetail-info { grid-template-columns: minmax(0, 1fr); } }
+.m-tdetail-facts { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .75rem; font-size: .9375rem; color: color-mix(in srgb, var(--m-text) 75%, transparent); }
+.m-tdetail-match { font-weight: var(--m-weight-semibold, 600); color: var(--m-success-text, var(--m-success)); }
+.m-tdetail-quality { padding: .05rem .4rem; border: 1px solid color-mix(in srgb, var(--m-text) 40%, transparent); border-radius: .3rem; font-size: .75rem; font-weight: 600; }
+.m-tdetail-synopsis { margin: .85rem 0 0; font-size: 1.0625rem; line-height: 1.6; color: var(--m-text); }
+.m-tdetail-side { display: flex; flex-direction: column; gap: .55rem; font-size: .875rem; }
+.m-tdetail-line { margin: 0; line-height: 1.5; color: var(--m-text); }
+.m-tdetail-key { color: var(--m-text-muted, color-mix(in srgb, var(--m-text) 55%, transparent)); }
+/* sections */
+.m-tdetail-section { padding-inline: clamp(1rem, 4vw, 2.5rem); padding-block-start: 2rem; }
+.m-tdetail-h { margin: 0 0 1rem; font-size: 1.375rem; font-weight: var(--m-weight-bold, 700); color: var(--m-text); }
+.m-tdetail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: .85rem; margin: 0; padding: 0; list-style: none; }
+.m-tdetail-grid-default { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.m-tdetail-grid-item { min-inline-size: 0; }
+.m-tdetail-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.m-tdetail-person { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
+.m-tdetail-person-name { font-weight: var(--m-weight-medium, 500); font-size: .875rem; color: var(--m-text); }
+.m-tdetail-person-role { font-size: .75rem; color: var(--m-text-muted, color-mix(in srgb, var(--m-text) 55%, transparent)); }
+.m-tdetail-about { display: flex; flex-direction: column; gap: .5rem; }
+.m-tdetail-about .m-tdetail-h { margin-block-end: .5rem; }
+.m-tdetail-about-genres, .m-tdetail-about-rating { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }

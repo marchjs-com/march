@@ -1,0 +1,20 @@
+/* BufferingVeil. Theme tokens only, logical properties, no @keyframes (every loop runs on the motion engine). */
+.m-buf { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.m-buf-veil { position: absolute; inset: 0; display: grid; place-items: center; }
+.m-buf-dim { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--m-scrim) 30%, transparent), color-mix(in srgb, var(--m-scrim) 62%, transparent)); }
+svg.m-buf-art { inline-size: clamp(4rem, 14%, 7.5rem); block-size: auto; aspect-ratio: 1; overflow: visible;
+  filter: drop-shadow(0 0 1.25rem color-mix(in srgb, var(--m-accent, var(--m-primary)) 45%, transparent)); }
+/* liquid: the HADİ colours (the accent leads), melted together by the goo filter */
+.m-buf-turn { transform-box: view-box; transform-origin: 60px 60px; }
+.m-buf-blob { transform-box: fill-box; transform-origin: center; }
+.m-buf-core { fill: var(--m-accent, var(--m-primary)); transform-box: fill-box; transform-origin: center; }
+.m-buf-b1 { fill: var(--m-brand-orange, var(--m-accent, var(--m-primary))); }
+.m-buf-b2 { fill: var(--m-brand-blue, var(--m-info)); }
+.m-buf-b3 { fill: var(--m-brand-green, var(--m-success)); }
+.m-buf-b4 { fill: var(--m-brand-purple, var(--m-accent, var(--m-primary))); }
+/* ring: the shared Spinner, sized up, light track over video */
+.m-buf-ring-spin.m-loading { inline-size: clamp(2.75rem, 8%, 4rem); block-size: auto; aspect-ratio: 1; color: var(--m-on-scrim); }
+.m-buf-still.m-loading { animation: none; }
+/* pulse */
+.m-buf-wave { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.m-buf-pulse .m-buf-core { fill: var(--m-on-scrim); }

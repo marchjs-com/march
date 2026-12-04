@@ -1,0 +1,17 @@
+/* CoursePlayer. Theme tokens only, logical properties, no @keyframes (the lesson rows and the transcript move on the
+   motion core). */
+.m-cp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem); gap: var(--m-space-5, 1.25rem); align-items: start; min-inline-size: 0; color: var(--m-text); }
+@media (max-width: 860px) { .m-cp { grid-template-columns: minmax(0, 1fr); } }
+.m-cp-side { display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; max-block-size: min(42rem, 80vh);
+  padding: var(--m-space-3); border-radius: var(--m-radius-lg, .75rem); background: var(--m-surface-2, var(--m-surface)); border: 1px solid var(--m-border); }
+.m-cp-course { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-cp-course-label { margin: 0; }
+.m-cp-views { align-self: stretch; }
+.m-cp-view { flex: 1 1 auto; min-block-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.m-cp-notes { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-cp-note-add { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-cp-note-btn { align-self: flex-end; }
+.m-cp-note-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-cp-note-time { font-variant-numeric: tabular-nums; color: var(--m-accent, var(--m-primary)); font-weight: 700; }
+.m-cp-empty { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); }
+.m-cp-transcript { block-size: 100%; }
