@@ -41,6 +41,8 @@ export const MD_PENDING = new Set([
   // the studio family (effect chains, filter panels) and its engines: video filters, audio effects, media out: their pages come next
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
   "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
+  // the studio engine (project model, edit ops, mixing graph, frame compositor, timeline maths, music tools): pages next
+  "march/studio/core", "march/studio/audio", "march/studio/render", "march/studio/view", "march/studio/clock", "march/studio/synth", "march/studio/sounds", "march/studio/ui-sounds", "march/studio/vfx",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

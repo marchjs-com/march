@@ -1,0 +1,73 @@
+/* March — MixerStrip: one glassy console channel. Track colour: --m-mixer-color (set from the track). */
+.m-mixer-strip {
+  --m-mixer-c: var(--m-mixer-color, var(--m-accent, var(--m-primary)));
+  --m-mixer-w: 6.5rem;
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--m-space-2);
+  inline-size: var(--m-mixer-w); min-block-size: 26rem; padding: var(--m-space-2); box-sizing: border-box;
+  border-radius: var(--m-radius-3); border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--m-mixer-c) 16%, transparent), transparent 5rem),
+    linear-gradient(160deg, color-mix(in srgb, var(--m-surface-2) 88%, transparent), color-mix(in srgb, var(--m-surface-3) 92%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--m-surface) 14%, transparent), var(--m-shadow-1);
+  backdrop-filter: blur(12px) saturate(1.2);
+  color: var(--m-text); font-size: var(--m-text-xs);
+  transition: opacity var(--m-dur-slow) var(--m-ease), filter var(--m-dur-slow) var(--m-ease);
+}
+.m-mixer-strip.is-narrow { --m-mixer-w: 4.75rem; }
+.m-mixer-strip.is-master { --m-mixer-w: 8.5rem; --m-mixer-c: var(--m-mixer-color, var(--m-brand-orange, var(--m-warn))); }
+.m-mixer-strip.is-bus { background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--m-mixer-c) 22%, transparent), transparent 6rem),
+    linear-gradient(160deg, color-mix(in srgb, var(--m-surface-3) 92%, transparent), color-mix(in srgb, var(--m-surface-2) 88%, transparent)); }
+/* mute dims the strip (a transition on opacity); solo lights its edge */
+.m-mixer-strip.is-muted { opacity: .55; filter: saturate(.4); }
+.m-mixer-strip.is-solo { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--m-surface) 14%, transparent), 0 0 0 1px color-mix(in srgb, var(--m-mixer-c) 60%, transparent), 0 0 1.25rem -.25rem var(--m-mixer-c); }
+.m-mixer-strip.is-still, .m-mixer-strip.is-still * { transition: none; }
+
+.m-mixer-strip-name { display: flex; align-items: center; gap: var(--m-space-1); min-inline-size: 0; font-weight: var(--m-weight-semibold); }
+.m-mixer-strip-chip { flex: none; inline-size: .5rem; block-size: .5rem; border-radius: var(--m-radius-full); background: var(--m-mixer-c); box-shadow: 0 0 .5rem var(--m-mixer-c); }
+.m-mixer-strip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* insert slots */
+.m-mixer-strip-inserts { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.m-mixer-strip-slot { display: flex; align-items: center; gap: 2px; border-radius: var(--m-radius-1); background: color-mix(in srgb, var(--m-text) 6%, transparent); }
+.m-mixer-strip-slot.is-empty { background: transparent; outline: 1px dashed color-mix(in srgb, var(--m-text) 16%, transparent); }
+.m-mixer-strip-slot .m-mixer-strip-slot-name { flex: 1; min-inline-size: 0; justify-content: flex-start; block-size: 1.375rem; padding-inline: var(--m-space-1); font-size: var(--m-text-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-mixer-strip-slot.is-bypassed .m-mixer-strip-slot-name { opacity: .5; text-decoration: line-through; }
+.m-mixer-strip-led { display: block; inline-size: .4rem; block-size: .4rem; border-radius: var(--m-radius-full); background: var(--m-success); box-shadow: 0 0 .4rem var(--m-success); }
+.m-mixer-strip-bypass[aria-pressed="true"] .m-mixer-strip-led { background: var(--m-faint); box-shadow: none; }
+
+/* sends and pan */
+.m-mixer-strip-sends { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-1); }
+.m-mixer-strip-pan { align-self: center; }
+.m-mixer-strip-pan, .m-mixer-strip-send { --m-accent: var(--m-mixer-c); }
+
+/* mute / solo / arm: colored when on, a soft spring when pressed (play()) */
+.m-mixer-strip-toggles { display: flex; justify-content: center; gap: var(--m-space-1); }
+.m-mixer-strip-toggle { font-weight: var(--m-weight-bold); }
+.m-mixer-strip-toggle.is-pressed.is-mute { background: var(--m-warn); color: var(--m-inverse-text); box-shadow: 0 0 .75rem -.125rem var(--m-warn); }
+.m-mixer-strip-toggle.is-pressed.is-solo { background: var(--m-brand-gold, var(--m-cat-6)); color: var(--m-inverse-text); box-shadow: 0 0 .75rem -.125rem var(--m-brand-gold, var(--m-cat-6)); }
+.m-mixer-strip-toggle.is-pressed.is-arm { background: var(--m-danger); color: var(--m-inverse-text); box-shadow: 0 0 .75rem -.125rem var(--m-danger); }
+.m-mixer-strip-toggle.is-pressed.is-limiter { background: var(--m-mixer-c); color: var(--m-inverse-text); }
+
+/* meter + fader side by side */
+.m-mixer-strip-body { position: relative; display: flex; flex: 1; justify-content: center; gap: var(--m-space-2); min-block-size: 12rem; }
+.m-mixer-strip-meter { block-size: 100%; }
+.m-mixer-strip-fader { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); }
+.m-mixer-strip-fader .m-slider-wrap { flex: 1; }
+.m-mixer-strip-fader .m-slider-rail { writing-mode: vertical-lr; direction: rtl; block-size: 100%; inline-size: 2.5rem; }
+.m-mixer-strip-fader .m-slider-own { --m-slider-thumb: var(--m-mixer-c); inline-size: 2.5rem; block-size: 100%; }
+.m-mixer-strip-fader .m-slider-track { inset-inline: .5rem; block-size: .375rem; background: linear-gradient(to bottom, color-mix(in srgb, var(--m-text) 30%, transparent), color-mix(in srgb, var(--m-text) 12%, transparent)); overflow: visible; }
+.m-mixer-strip-unity { position: absolute; inset-inline-start: var(--m-mixer-unity); inset-block: -.5rem; inline-size: 1px; background: color-mix(in srgb, var(--m-text) 70%, transparent); }
+/* the fader cap: a wide rounded block glowing in the track colour */
+.m-mixer-strip-fader .m-slider-own::-webkit-slider-thumb { inline-size: 1rem; block-size: 2.25rem; border-radius: var(--m-radius-1); border: 1px solid color-mix(in srgb, var(--m-surface) 35%, transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--m-mixer-c) 70%, var(--m-surface)), var(--m-mixer-c));
+  box-shadow: 0 0 .9rem -.1rem var(--m-mixer-c), var(--m-shadow-2); }
+.m-mixer-strip-fader .m-slider-own::-moz-range-thumb { inline-size: 1rem; block-size: 2.25rem; border-radius: var(--m-radius-1); border: 1px solid color-mix(in srgb, var(--m-surface) 35%, transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--m-mixer-c) 70%, var(--m-surface)), var(--m-mixer-c));
+  box-shadow: 0 0 .9rem -.1rem var(--m-mixer-c), var(--m-shadow-2); }
+.m-mixer-strip-db { font-variant-numeric: tabular-nums; color: var(--m-muted); }
+
+/* peak readout: click resets; red when it clipped */
+.m-mixer-strip-readout { align-self: stretch; justify-content: center; block-size: 1.5rem; font-family: var(--m-font-mono); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--m-surface) 55%, transparent); border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent); color: var(--m-text); border-radius: var(--m-radius-1); }
+.m-mixer-strip-readout.is-clip { background: var(--m-danger); color: var(--m-inverse-text); box-shadow: 0 0 .75rem -.125rem var(--m-danger); }

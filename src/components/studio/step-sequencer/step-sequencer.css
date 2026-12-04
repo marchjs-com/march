@@ -1,0 +1,82 @@
+/* March — StepSequencer. A drum machine on a glassy panel: LED pads per step (lit in the row's colour, brighter with
+   velocity), a glowing playhead that travels the columns (transform only), beat groups set apart. Light and dark from
+   the theme tokens; each row's colour comes from `data-m-color` (--m-accent). */
+.m-seq {
+  --m-seq-head: 11.5rem;
+  --m-seq-gap: 4px;
+  --m-seq-pad: 30px;
+  --m-seq-glass: linear-gradient(160deg, color-mix(in srgb, var(--m-surface) 92%, var(--m-brand-purple, var(--m-primary))) 0%, var(--m-surface) 45%, color-mix(in srgb, var(--m-surface) 90%, var(--m-brand-blue, var(--m-primary))) 100%);
+  display: flex; flex-direction: column; gap: var(--m-space-3);
+  padding: var(--m-space-3); border-radius: var(--m-radius-3);
+  background: var(--m-seq-glass);
+  border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  box-shadow: var(--m-shadow-2), inset 0 1px 0 color-mix(in srgb, white 30%, transparent);
+  color: var(--m-text); font-family: var(--m-font); min-inline-size: 0;
+}
+.m-seq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2) var(--m-space-3); }
+.m-seq-tempo { display: inline-flex; align-items: center; gap: var(--m-space-1); }
+.m-seq-bpm { inline-size: 7.5rem; }
+.m-seq-swing { display: inline-flex; align-items: center; gap: var(--m-space-2); min-inline-size: 9rem; }
+.m-seq-cap { font-size: var(--m-text-xs); color: var(--m-muted); letter-spacing: var(--m-tracking-caps, .06em); text-transform: uppercase; }
+.m-seq-actions { display: inline-flex; align-items: center; gap: var(--m-space-1); margin-inline-start: auto; }
+.m-seq.is-playing .m-seq-play { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-primary)) 30%, transparent), 0 0 18px color-mix(in srgb, var(--m-accent, var(--m-primary)) 45%, transparent); }
+
+.m-seq-body { overflow-x: auto; overscroll-behavior-x: contain; padding-block-end: 2px; }
+.m-seq-grid { position: relative; display: flex; flex-direction: column; gap: var(--m-seq-gap); min-inline-size: calc(var(--m-seq-head) + var(--m-seq-len) * 22px); }
+.m-seq-row, .m-seq-lane { display: grid; grid-template-columns: var(--m-seq-head) repeat(var(--m-seq-len), minmax(18px, 1fr)); gap: var(--m-seq-gap); align-items: center; }
+.m-seq-head { display: flex; align-items: center; gap: var(--m-space-1); min-inline-size: 0; padding-inline-end: var(--m-space-1); }
+.m-seq-led { inline-size: 8px; block-size: 8px; border-radius: 50%; flex: none; background: var(--m-accent, var(--m-primary)); box-shadow: 0 0 8px var(--m-accent, var(--m-primary)); }
+.m-seq-name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); }
+.m-seq-mute.is-pressed { color: var(--m-warn); }
+.m-seq-solo.is-pressed { color: var(--m-success); }
+.m-seq-vol { flex: none; }
+.m-seq-row.is-muted .m-seq-cell, .m-seq-row.is-dimmed .m-seq-cell { opacity: .38; }
+.m-seq-row.is-muted .m-seq-led, .m-seq-row.is-dimmed .m-seq-led { box-shadow: none; opacity: .5; }
+
+/* beat groups: a little room before each beat */
+.m-seq-cell { display: flex; block-size: var(--m-seq-pad); transition: opacity var(--m-dur-fast) var(--m-ease); }
+.m-seq-cell.is-beat:not(:nth-child(2)) { margin-inline-start: 3px; }
+.m-seq-step {
+  flex: 1; min-inline-size: 0; border: 0; padding: 0; cursor: pointer; touch-action: none; border-radius: var(--m-radius-1, 5px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-text) 9%, var(--m-surface)) 0%, color-mix(in srgb, var(--m-text) 15%, var(--m-surface)) 100%);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--m-scrim, black) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, white 25%, transparent);
+  transition: background-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease), filter var(--m-dur-fast) var(--m-ease);
+  position: relative; outline: none;
+}
+.m-seq-cell.is-beat .m-seq-step { background: linear-gradient(180deg, color-mix(in srgb, var(--m-text) 13%, var(--m-surface)) 0%, color-mix(in srgb, var(--m-text) 19%, var(--m-surface)) 100%); }
+.m-seq-step.is-on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-accent, var(--m-primary)) calc(55% + var(--m-seq-v) * 45%), white) 0%, color-mix(in srgb, var(--m-accent, var(--m-primary)) calc(40% + var(--m-seq-v) * 60%), var(--m-surface)) 100%);
+  box-shadow: 0 0 calc(4px + var(--m-seq-v) * 10px) color-mix(in srgb, var(--m-accent, var(--m-primary)) calc(var(--m-seq-v) * 70%), transparent), inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+}
+.m-seq-step.is-accent::after { content: ""; position: absolute; inset-inline: 30%; inset-block-start: 3px; block-size: 2px; border-radius: 2px; background: color-mix(in srgb, white 85%, transparent); }
+.m-seq-step.is-chance { background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--m-surface) 45%, transparent) 3px 5px); }
+.m-seq-step.is-ratchet::before { content: ""; position: absolute; inset-block-end: 3px; inset-inline: 25%; block-size: 2px; background: repeating-linear-gradient(90deg, color-mix(in srgb, white 85%, transparent) 0 3px, transparent 3px 5px); }
+.m-seq-step:hover { filter: brightness(1.08); }
+.m-seq-step:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-focus)); z-index: 1; }
+.m-seq-step.is-now { filter: brightness(1.18); }
+.m-seq-step.is-now:not(.is-on) { background: color-mix(in srgb, var(--m-text) 24%, var(--m-surface)); }
+
+/* the playhead: one column wide, glides from column to column (transform only), mirrored in RTL */
+.m-seq-playhead { position: absolute; inset-block: -3px; inset-inline-start: var(--m-seq-head); inset-inline-end: 0; pointer-events: none; }
+.m-seq-playhead:dir(rtl) { scale: -1 1; }
+.m-seq-playhead-bar {
+  position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: calc(100% / var(--m-seq-len)); border-radius: var(--m-radius-1, 5px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-brand-orange, var(--m-primary)) 22%, transparent), color-mix(in srgb, var(--m-brand-orange, var(--m-primary)) 8%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-brand-orange, var(--m-primary)) 55%, transparent), 0 0 16px color-mix(in srgb, var(--m-brand-orange, var(--m-primary)) 40%, transparent);
+  transform: translateX(calc(var(--m-seq-at, 0) * 100%)); opacity: 0;
+  transition: transform calc(var(--m-dur-fast) * .7) linear, opacity var(--m-dur-fast) var(--m-ease);
+}
+.m-seq-playhead-bar.is-on { opacity: 1; }
+.m-seq-playhead-bar.is-still { transition: opacity var(--m-dur-fast) var(--m-ease); }
+
+/* lane: bars of the focused row's velocity / chance / ratchet */
+.m-seq-lane { margin-block-start: var(--m-space-2); }
+.m-seq-lane-head { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.m-seq-lane-name { font-size: var(--m-text-xs); color: var(--m-accent-text, var(--m-text-2)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-seq-lane-bars { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--m-seq-len), minmax(18px, 1fr)); gap: var(--m-seq-gap); block-size: 52px; align-items: end; cursor: ns-resize; touch-action: none;
+  padding: 3px; border-radius: var(--m-radius-2); background: color-mix(in srgb, var(--m-text) 6%, transparent); }
+.m-seq-lane-bar { block-size: 100%; border-radius: 3px; transform-origin: bottom; transform: scaleY(max(.04, var(--m-seq-v)));
+  background: linear-gradient(0deg, color-mix(in srgb, var(--m-accent, var(--m-primary)) 70%, var(--m-surface)), var(--m-accent, var(--m-primary)));
+  transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-seq-lane-bar.is-off { opacity: .25; }
+@media (prefers-reduced-motion: reduce) { .m-seq-playhead-bar, .m-seq-lane-bar, .m-seq-step, .m-seq-cell { transition: none; } }

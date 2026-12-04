@@ -574,8 +574,60 @@
    "why": "A filtered video: the march/vfx WebGL2 renderer (shader builder, passes, history and feedback buffers, adaptive quality), the photosensitivity guard, BeforeAfter, Alert and IconButton: its weight is its job (measured 41.2 KB, 4 Dec 2026)"
   },
   "march/studio": {
-   "limit": 81920,
-   "why": "the studio category barrel: EffectChain, EffectPanel and VideoFx in one entry (pages use the per-component entries) (measured 76.9 KB, 4 Dec 2026)"
+   "limit": 261120,
+   "why": "the studio category barrel: the engine core (project model, edit ops, studio(), transport()) and every studio component (EffectChain, EffectPanel, VideoFx, MediaTimeline, Mixer, VideoEditor, the music tools) in one entry; pages use the per-component entries (measured 239.9 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/ambient-mixer": {
+   "limit": 74752,
+   "why": "Soundscapes, noise colours and binaural beats synthesized at runtime (march/studio/sounds), a Slider per layer, ChoicePicker, Button, IconButton, a ProgressRing sleep timer and the AudioManager link: its weight is its job (measured 68.3 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/granular-pad": {
+   "limit": 52224,
+   "why": "A grain cloud on the audio clock (march/studio/sounds granular), a Waveform of the source, Knobs for grain size / spread / pitch, Toggle and the grain sparks on the motion engine: its weight is its job (measured 47.5 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/media-timeline": {
+   "limit": 62464,
+   "why": "A multi-track editor on the studio core: TimeRuler, Toolbar, Segmented tools, IconButtons, Waveform and Picture thumbnails, a Popover, TextInput, the view maths and drags through behaviors: its weight is its job (measured 57.5 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/metronome": {
+   "limit": 45056,
+   "why": "Tempo Knob, Segmented signature / subdivision, IconButton, Button, the march/studio/clock scheduler, march/afx's click sound and the pendulum on the motion engine: its weight is its job (measured 41.5 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/mixer": {
+   "limit": 46080,
+   "why": "A MixerStrip per track (Slider fader, Knob pan and sends, LevelMeter, toggles) plus bus and master strips on the studio core: its weight is its job (measured 41.9 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/mixer-strip": {
+   "limit": 45056,
+   "why": "Slider fader, Knob (pan, sends), LevelMeter, mute / solo / arm toggles (IconButton), insert slots (Button) and the studio core: its weight is its job (measured 40.9 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/sampler": {
+   "limit": 77824,
+   "why": "16 pads with a built-in kit rendered offline (march/studio/synth), a Waveform trimmer, Knobs, Segmented, ChoicePicker, Button and PianoKeys: its weight is its job (measured 71.5 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/sound-pad": {
+   "limit": 79872,
+   "why": "Synthesized one-shots (march/studio/sounds), a Waveform preview, Knobs, ChoicePicker, Button, the WAV writer (march/media-out/wav) and the UI sound kit switch (march/studio/ui-sounds, a Toggle): its weight is its job (measured 73.1 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/step-sequencer": {
+   "limit": 71680,
+   "why": "A drum grid with patterns, chance and ratchets on march/studio/clock, Menu, NumberInput, Slider, Segmented, Knob, IconButton and Button: its weight is its job (measured 66.0 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/synth": {
+   "limit": 72704,
+   "why": "A polyphonic synth engine (march/studio/synth), Knobs, Segmented, ChoicePicker presets, draggable envelope curves, Button, IconButton and PianoKeys: its weight is its job (measured 66.7 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/tuner": {
+   "limit": 58368,
+   "why": "A Gauge needle, YIN pitch detection (march/av/pitch), a march/audio source, Segmented, NumberInput and Button: its weight is its job (measured 53.5 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/video-editor": {
+   "limit": 128000,
+   "why": "The quick video editor: VideoViewer (frame compositor, march/studio/render), MediaTimeline, Splitter, Tabs, Drawer, Dialog, Menu, an inspector (Slider, Segmented, NumberInput, Toggle, TextInput, Textarea, ColorInput), export with Progress and the studio core: its weight is its job (measured 117.1 KB, 4 Dec 2026)"
+  },
+  "march/components/studio/video-viewer": {
+   "limit": 29696,
+   "why": "The frame compositor (march/studio/render), IconButton transport controls, a time readout and safe-area guides: its weight is its job (measured 27.1 KB, 4 Dec 2026)"
   }
  }
 }

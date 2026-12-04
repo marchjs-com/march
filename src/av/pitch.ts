@@ -101,27 +101,46 @@ export function detectPitch(input: ArrayLike<number>, rate: number, o: PitchOpti
 
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
-const STEP: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const SOLFEGE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+const STEP: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11, do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };
 
-/** Hz → MIDI number (fractional; 440 → 69). @tr Hz → MIDI numarası (kesirli; 440 → 69). */
-export const hzToMidi = (hz: number): number => 69 + 12 * Math.log2(hz / 440);
-/** MIDI number → Hz (69 → 440). @tr MIDI numarası → Hz (69 → 440). */
-export const midiToHz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
-/** MIDI number → name ("A4"; rounded; `flats` writes "Bb3" instead of "A#3"). @tr MIDI numarası → ad ("A4"; yuvarlanır; `flats` "A#3" yerine "Bb3" yazar). */
-export function midiToName(midi: number, flats = false): string {
-  const m = Math.round(midi);
-  return (flats ? FLATS : NAMES)[((m % 12) + 12) % 12]! + (Math.floor(m / 12) - 1);
+/** Hz → MIDI number (fractional; 440 → 69; `a4` the tuning reference). @tr Hz → MIDI numarası (kesirli; 440 → 69; `a4` akort referansı). */
+export const hzToMidi = (hz: number, a4 = 440): number => 69 + 12 * Math.log2(hz / a4);
+/** MIDI number → Hz (69 → 440; `a4` the tuning reference). @tr MIDI numarası → Hz (69 → 440; `a4` akort referansı). */
+export const midiToHz = (midi: number, a4 = 440): number => a4 * 2 ** ((midi - 69) / 12);
+/** How midiToName writes a note. @tr midiToName'in bir notayı nasıl yazdığı. */
+export interface NoteNameOptions {
+  /** "letters" (C C# D, default), "flats" (C Db D), "solfege" (Do Do# Re, as taught in Turkey) or your own twelve. @tr "letters" (varsayılan), "flats", "solfege" (Do Re Mi) ya da kendi on ikiniz. */
+  names?: "letters" | "flats" | "solfege" | readonly string[] | undefined;
+  /** The octave number after the name (default true: "A4"). @tr Adın ardından oktav numarası (varsayılan true: "A4"). */
+  octave?: boolean | undefined;
 }
-/** Name → MIDI number ("A4" → 69, "C#5" / "Db5" → 73, "60" → 60); NaN when unreadable. @tr Ad → MIDI numarası; okunamazsa NaN. */
-export function nameToMidi(name: string | number): number {
+/**
+ * MIDI number → name ("A4"; rounded). `true` (or `{ names: "flats" }`) writes "Bb3" instead of "A#3"; `{ names: "solfege" }`
+ * writes "La4"; `{ octave: false }` leaves the octave out.
+ * @tr MIDI numarası → ad ("A4"; yuvarlanır). `true` "A#3" yerine "Bb3" yazar; `{ names: "solfege" }` "La4"; `{ octave: false }` oktavsız.
+ */
+export function midiToName(midi: number, o: boolean | NoteNameOptions = false): string {
+  const m = Math.round(midi), opt: NoteNameOptions = typeof o === "boolean" ? { names: o ? "flats" : "letters" } : o;
+  const list = opt.names === "flats" ? FLATS : opt.names === "solfege" ? SOLFEGE : Array.isArray(opt.names) ? opt.names : NAMES;
+  return (list[((m % 12) + 12) % 12] ?? "") + (opt.octave === false ? "" : String(Math.floor(m / 12) - 1));
+}
+/**
+ * Name → MIDI number ("A4" → 69, "C#5" / "Db5" / "do#5" → 73, "60" → 60); NaN when unreadable. A name without an octave
+ * ("A", "Sol") is NaN unless `octave` gives one.
+ * @tr Ad → MIDI numarası (solfej de okunur); okunamazsa NaN. Oktavsız ad yalnız `octave` verilince okunur.
+ */
+export function nameToMidi(name: string | number, octave?: number): number {
   if (typeof name === "number") return name;
   const s = name.trim();
   if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
-  const m = /^([A-Ga-g])([#♯]|b|♭)?(-?\d+)$/.exec(s);
-  if (!m) return NaN;
+  const m = /^(do|re|mi|fa|sol|la|si|[a-g])\s*([#♯b♭]?)\s*(-?\d+)?$/i.exec(s);
+  if (!m || (m[3] == null && octave == null)) return NaN;
   const acc = m[2] === "#" || m[2] === "♯" ? 1 : m[2] ? -1 : 0;
-  return STEP[m[1]!.toUpperCase()]! + acc + (Number(m[3]) + 1) * 12;
+  return STEP[m[1]!.toLowerCase()]! + acc + (Number(m[3] ?? octave) + 1) * 12;
 }
+/** True for the black keys of a piano (C#, D#, F#, G#, A#). @tr Piyanonun siyah tuşları için true (C#, D#, F#, G#, A#). */
+export const isBlackKey = (midi: number): boolean => [1, 3, 6, 8, 10].includes(((Math.round(midi) % 12) + 12) % 12);
 /**
  * Cents from `midi` to `hz` (+ is sharp). With `octaveFree` the octave is ignored (−600…+600): a man singing a woman's
  * line an octave down is on pitch.

@@ -1,0 +1,54 @@
+/* March — Synth. A glassy instrument panel: sections float on a soft gradient lit by the accent; the envelope curves are
+   SVG (stroke and fill from the accent), the handles grow on hover / focus with a springy transition. */
+.m-synth {
+  --m-synth-glow: var(--m-accent, var(--m-primary));
+  display: flex; flex-direction: column; gap: var(--m-space-3); padding: var(--m-space-4); border-radius: var(--m-radius-xl, var(--m-radius-lg));
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--m-synth-glow) 16%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--m-brand-purple, var(--m-cat-4)) 12%, transparent), transparent 60%),
+    color-mix(in srgb, var(--m-surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent) inset, 0 24px 48px -28px color-mix(in srgb, var(--m-text) 45%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  color: var(--m-text);
+}
+.m-synth-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3); }
+.m-synth-name { font-weight: var(--m-weight-strong, 700); font-size: var(--m-text-lg); letter-spacing: var(--m-tracking-caps); text-transform: uppercase;
+  background: linear-gradient(90deg, var(--m-synth-glow), var(--m-brand-pink, var(--m-cat-5))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.m-synth-presets { flex: 1 1 18rem; min-inline-size: 0; }
+.m-synth-midi { font-size: var(--m-text-xs); padding: 2px var(--m-space-2); border-radius: 99px; background: color-mix(in srgb, var(--m-text) 8%, transparent); color: var(--m-muted); }
+.m-synth-midi.is-on { background: color-mix(in srgb, var(--m-success) 18%, transparent); color: var(--m-success-text, var(--m-text)); }
+.m-synth-midi.is-off { background: color-mix(in srgb, var(--m-warning) 18%, transparent); color: var(--m-warning-text, var(--m-text)); }
+.m-synth-scope { flex: 0 1 12rem; min-block-size: 3rem; border-radius: var(--m-radius-md); overflow: hidden; background: color-mix(in srgb, var(--m-text) 6%, transparent); }
+.m-synth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--m-space-3); }
+.m-synth-section {
+  display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-3); border-radius: var(--m-radius-lg); min-inline-size: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-surface) 70%, white 8%), color-mix(in srgb, var(--m-surface) 60%, transparent));
+  border: 1px solid color-mix(in srgb, var(--m-text) 8%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 25%, transparent) inset;
+}
+.m-synth-osc { grid-column: 1 / -1; }
+.m-synth-title { margin: 0; font-size: var(--m-text-xs); font-weight: var(--m-weight-medium); letter-spacing: var(--m-tracking-caps); text-transform: uppercase; color: var(--m-muted); }
+.m-synth-oscs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--m-space-2); }
+.m-synth-osc-row { display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-2); border-radius: var(--m-radius-md); background: color-mix(in srgb, var(--m-text) 4%, transparent); }
+.m-synth-osc-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-synth-osc-name { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium); margin-inline-end: auto; }
+.m-synth-knobs { display: flex; flex-wrap: wrap; gap: var(--m-space-3); align-items: flex-end; justify-content: space-around; }
+.m-synth-add { align-self: flex-start; }
+.m-synth-envs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--m-space-2); }
+.m-synth-envs > .m-synth-title { grid-column: 1 / -1; }
+.m-synth-env { display: flex; flex-direction: column; gap: 4px; }
+.m-synth-env-name { font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-adsr { position: relative; border-radius: var(--m-radius-md); background: color-mix(in srgb, var(--m-text) 5%, transparent); padding: 2px; }
+.m-adsr-svg { display: block; inline-size: 100%; block-size: 5.5rem; overflow: visible; touch-action: none; cursor: crosshair; }
+.m-adsr-stop-a { stop-color: var(--m-synth-glow); stop-opacity: .45; }
+.m-adsr-stop-b { stop-color: var(--m-synth-glow); stop-opacity: 0; }
+.m-adsr-line { fill: none; stroke: var(--m-synth-glow); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m-synth-glow) 55%, transparent)); }
+.m-adsr-handle { fill: var(--m-surface); stroke: var(--m-synth-glow); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; outline: none;
+  transform-box: fill-box; transform-origin: center; transition: scale var(--m-dur-fast) var(--m-ease-spring), fill var(--m-dur-fast) var(--m-ease); }
+.m-adsr-handle:hover, .m-adsr-handle:focus-visible { scale: 1.35; fill: var(--m-synth-glow); }
+.m-adsr.is-locked .m-adsr-svg { cursor: default; }
+.m-synth-keys { min-inline-size: 0; }
+.m-synth.is-disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .m-adsr-handle { transition: none; } }
