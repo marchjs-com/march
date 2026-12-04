@@ -23,6 +23,7 @@ import { BLEND_MODES, BLEND_LABELS, type RGBA } from "../../../image/doc/index.t
 import { getTool, type ToolOption } from "../../../image/doc/tools/tool.ts";
 import { ICONS } from "./icons.ts";
 import type { Editor } from "./editor.ts";
+import { iconOf } from "./toolbar.ts";
 
 const hex = (c: RGBA): string => `#${c.slice(0, 3).map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`;
 const fromHex = (s: string, a = 1): RGBA => { const n = parseInt(s.replace("#", ""), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, a]; };
@@ -62,7 +63,7 @@ export function optionControl(ed: Editor, toolId: string, o: ToolOption): unknow
     case "boolean":
       return h(Toggle, { size: "sm", class: "m-pe-opt", label, get value() { return !!get(); }, setValue: (v: boolean | null) => set(!!v) });
     case "choice": {
-      const opts = (o.options ?? []).map((x) => ({ value: x.value, label: t(x.label), ...(x.icon ? { icon: (ICONS as Record<string, unknown>)[x.icon] ?? x.icon } : {}) }));
+      const opts = (o.options ?? []).map((x) => ({ value: x.value, label: t(x.label), ...(x.icon && (ICONS as Record<string, unknown>)[x.icon.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase())] ? { icon: (ICONS as Record<string, unknown>)[x.icon.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase())] } : {}) }));
       if (opts.length <= 5 && opts.every((x) => String(x.label).length <= 12)) return field(h(Segmented, { size: "sm" as const, options: opts, "aria-label": label, get value() { return get(); }, setValue: (v: unknown) => set(v) }));
       return field(h(Select, { size: "sm" as const, options: opts, placeholder: false as const, "aria-label": label, get value() { return get(); }, setValue: (v: unknown) => set(v) }));
     }
@@ -92,7 +93,7 @@ export function OptionsBar(props: { editor: Editor; motion?: boolean | undefined
       const tl = getTool(ed.tool());
       if (!tl) return null;
       return untrack(() => h("div", { class: "m-pe-options-body", ref: (x: HTMLElement) => { body = x; } },
-        h("span", { class: "m-pe-options-tool" }, h(IconButton, { icon: (ICONS as Record<string, unknown>)[tl.icon] ?? null, size: "sm", variant: "ghost", label: t`Reset tool`, onClick: () => { ed.toolOptions.set({ ...untrack(ed.toolOptions), [tl.id]: {} }); } }), h("b", {}, t(tl.label))),
+        h("span", { class: "m-pe-options-tool" }, h(IconButton, { icon: iconOf(tl), size: "sm", variant: "ghost", label: t`Reset tool`, onClick: () => { ed.toolOptions.set({ ...untrack(ed.toolOptions), [tl.id]: {} }); } }), h("b", {}, t(tl.label))),
         ...(tl.options ?? []).map((o) => () => {
           const vals = ed.options(tl.id);
           if (o.visible && !o.visible(vals)) return null;

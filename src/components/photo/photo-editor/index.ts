@@ -110,7 +110,8 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
   ed.addCommand(...coreCommands(), mergeCommand(), ...areaCommands());
   void installFilters(ed);
   if (props.plugins) for (const p of props.plugins) ed.use(p);
-  ed.setTool("move");
+  // the first tool the toolbar shows (a drawing pad given only paint tools starts with the brush, not Move)
+  ed.setTool(props.tools?.find((id) => getTool(id)) ?? "move");
 
   // dialogs and other UI requests from commands
   ed.shared.ui = (what: string, data?: unknown) => openDialog(ed, what, data, {
@@ -163,7 +164,7 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
     // single-key tools: the key picks the group's current tool, Shift + key cycles the group
     if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
       const k = e.key.toLowerCase();
-      const slot = TOOL_SLOTS.map((s) => s.filter((id) => getTool(id))).find((s) => s.some((id) => getTool(id)!.key?.toLowerCase() === k));
+      const slot = TOOL_SLOTS.map((s) => s.filter((id) => getTool(id) && (!props.tools || props.tools.includes(id)))).find((s) => s.some((id) => getTool(id)!.key?.toLowerCase() === k));
       if (!slot) return;
       e.preventDefault();
       const now = untrack(ed.tool);

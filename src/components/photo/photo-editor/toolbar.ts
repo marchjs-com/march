@@ -45,7 +45,20 @@ export const TOOL_SLOTS: string[][] = [
 
 export interface ToolbarProps { editor: Editor; slots?: string[][] | undefined; columns?: 1 | 2 | undefined; motion?: boolean | undefined }
 
-const iconOf = (tool: Tool | undefined): unknown => (tool ? (ICONS as Record<string, unknown>)[tool.icon] ?? tool.icon : null);
+/** Tools whose icon is drawn under another name here (the core names icons in kebab case, ICONS in camel case). */
+const ICON_OF: Record<string, keyof typeof ICONS> = {
+  "art-history-brush": "artHistory", "background-eraser": "bgEraser", "magic-eraser": "magicEraser", "color-sampler": "sampler",
+  "delete-anchor": "delAnchor", "lasso-magnetic": "lassoMagnet", "lasso-polygon": "lassoPoly", "mixer-brush": "mixer",
+  "object-selection": "objectSelect", "perspective-crop": "cropPerspective", "quick-selection": "quickSelect",
+  "spot-healing": "spotHeal", "healing-brush": "heal", "puppet-warp": "puppet",
+};
+const camel = (s: string): string => s.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
+/** A tool's icon: never its name as text (a tool from a plugin without a drawn icon gets the generic plugin icon). */
+export const iconOf = (tool: Tool | undefined): unknown => {
+  if (!tool) return null;
+  const all = ICONS as Record<string, unknown>;
+  return (ICON_OF[tool.id] && all[ICON_OF[tool.id]!]) ?? all[tool.icon] ?? all[camel(tool.icon)] ?? all[camel(tool.id)] ?? (typeof tool.icon === "string" ? ICONS.plugin : tool.icon);
+};
 
 /** The toolbar element. */
 export function Toolbar(props: ToolbarProps): Element {
