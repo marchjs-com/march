@@ -464,7 +464,8 @@ test("View: guides, guide layout, file info, presentation, about, reset, palette
   const input = frame().querySelector("input");
   input.value = "select all";
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  await tick(20);
+  // the search runs after a short pause: wait for it (a loaded CI runner is slower than 20 ms), at most 2 s
+  for (let i = 0; i < 100 && !all("[role=option]")[0]?.textContent.includes("All"); i++) await tick(20);
   assert.ok(all("[role=option]").length > 0);
   assert.equal(all("[role=option]")[0].textContent.includes("All"), true);
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
