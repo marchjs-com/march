@@ -11,6 +11,14 @@
 //     messages: [{ role: "user", content: "Hi" }], onText: (d) => out.append(d) });
 //   r.text; r.usage;                                   // { input, output } tokens
 //
+//   // tools: the model asks, the app runs them (march/ai/agent runs the whole loop with permissions, approval, audit)
+//   const t = await chat({ …, tools: [{ name: "add_task", description: "Adds a task", inputSchema: { type: "object", … } }] });
+//   t.toolCalls;                                       // [{ id, name: "add_task", input: { title: "…" } }]
+//   // a structured answer in a JSON Schema's shape (march/ai/tools › toJsonSchema turns a March schema into one)
+//   const s = await chat({ …, output: { type: "object", properties: { mood: { enum: ["good", "bad"] } } } }); s.data;
+//   // retry after a rate limit / provider error / dropped connection; signal stops the request and the wait
+//   await chat({ …, retry: 3, signal: stop.signal });
+//
 // The page's Content-Security-Policy must allow the providers' origins in connect-src (PROVIDERS[i].origin).
 import type { Vault } from "../vault/index.ts";
 import { trackLoad } from "../dom/loads.ts";
@@ -95,7 +103,26 @@ export const provider = (id: string): AiProvider => {
   return p;
 };
 
-export interface ChatMessage { role: "user" | "assistant"; content: string }
+/** A piece of a message: text, a tool call the model made, or what a tool gave back (`name`: the tool's; Gemini needs it). */
+export type ContentPart =
+  | { type: "text"; text: string }
+  | { type: "tool_call"; id: string; name: string; input: Record<string, unknown> }
+  | { type: "tool_result"; id: string; name?: string; content: unknown; error?: boolean };
+/** A turn of the chat: text, or parts (tool calls in the model's turn, tool results in the user's). */
+export interface ChatMessage { role: "user" | "assistant"; content: string | ContentPart[] }
+/** A JSON Schema (the subset the providers read: type, properties, required, items, enum, description, min/max…). */
+export type JsonSchema = { [key: string]: unknown };
+/**
+ * A tool the model may call: its name (letters, digits, _ and -, at most 64), what it does, the input it takes. The
+ * same shape as an MCP tool definition (`{ name, title, description, inputSchema }`), so one list serves both.
+ */
+export interface AiTool { name: string; title?: string | undefined; description?: string | undefined; inputSchema?: JsonSchema | undefined }
+/** A call the model asked for (`input` parsed; `bad` when the model's JSON could not be read). */
+export interface ToolCall { id: string; name: string; input: Record<string, unknown>; bad?: boolean }
+/** Which tool the model uses: it decides ("auto"), any one ("any"), none, or the one named. */
+export type ToolChoice = "auto" | "any" | "none" | { name: string };
+/** Retries for a failed request: how many, the first wait (doubles each time; a provider's retry-after wins), which errors. */
+export interface RetryOptions { attempts?: number; delay?: number; on?: readonly AiError["code"][] }
 /** Tokens: `input` all that was read (with the cached part), `cached` the part read from the provider's cache (cheaper). */
 export interface Usage { input: number; output: number; cached?: number }
 export interface ChatRequest {
@@ -114,14 +141,35 @@ export interface ChatRequest {
   signal?: AbortSignal;
   /** Each piece of the answer as it arrives, and the answer so far. */
   onText?: Handler<[delta: string, text: string]> | undefined;
+  /** Tools the model may call; the calls come back in `toolCalls` (run them, add the results, send again: march/ai/agent does it). */
+  tools?: readonly AiTool[] | undefined;
+  /** Which tool to use (default "auto"). */
+  toolChoice?: ToolChoice | undefined;
+  /** An answer in this shape (a JSON Schema): the model fills it through a tool named "answer"; the result's `data` has it. */
+  output?: JsonSchema | undefined;
+  /** Try again after a rate limit, a provider error or a dropped connection, before anything arrived: a number of
+   *  attempts or the options. Default none. Stopping (signal) also stops the wait. */
+  retry?: number | RetryOptions | undefined;
+  /** Before each retry: the error and the attempt (1, 2…). */
+  onRetry?: Handler<[error: AiError, attempt: number]> | undefined;
 }
-export interface ChatResult { text: string; usage: Usage; model: string; stop?: string }
+export interface ChatResult {
+  text: string; usage: Usage; model: string; stop?: string;
+  /** The tools the model asked to call (empty when none). */
+  toolCalls: ToolCall[];
+  /** The structured answer (with `output`). */
+  data?: unknown;
+  /** The model's turn as a message, to add to the history (with its tool calls). */
+  message: ChatMessage;
+}
 /** The one error march/ai throws. `code` says why a request failed in the user's terms: "auth" (key), "rate" (limit), "quota" (balance), "network", "bad" (the request), "server" (the provider) or "abort" (stopped on purpose); `status` is the HTTP status. */
 export class AiError extends Error {
   /** Why it failed (the kinds above). */
   code: "auth" | "rate" | "quota" | "network" | "bad" | "server" | "abort";
   /** The HTTP status (0 when no answer came). */
   status: number;
+  /** How long the provider asked to wait before trying again (ms), when it said. */
+  retryAfter?: number;
   constructor(code: AiError["code"], message: string, status = 0) { super(message); this.name = "AiError"; this.code = code; this.status = status; }
 }
 
@@ -131,7 +179,9 @@ const fail = async (res: Response, p: AiProvider): Promise<never> => {
   const s = res.status;
   const code = s === 401 || s === 403 ? "auth" : s === 429 ? "rate" : s === 402 ? "quota" : s >= 500 ? "server" : "bad";
   // never put the key in a message: the provider's own text is kept short
-  throw new AiError(code, `${p.name}: ${detail.slice(0, 300) || `HTTP ${s}`}`, s);
+  const err = new AiError(code, `${p.name}: ${detail.slice(0, 300) || `HTTP ${s}`}`, s), after = Number(res.headers.get("retry-after"));
+  if (after > 0) err.retryAfter = Math.min(after, 120) * 1000;
+  throw err;
 };
 const send = async (url: string, init: RequestInit, p: AiProvider): Promise<Response> => {
   let res: Response;
@@ -170,17 +220,86 @@ export async function* sseEvents(res: Response): AsyncGenerator<Record<string, u
 }
 
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-/** Sends a chat and streams the answer (onText); resolves with the whole answer and the tokens used. */
+const resultText = (c: unknown): string => (typeof c === "string" ? c : JSON.stringify(c ?? null));
+const partsOf = (m: ChatMessage): ContentPart[] => (typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content);
+const EMPTY_INPUT: JsonSchema = { type: "object", properties: {} };
+// Gemini reads an OpenAPI subset: no additionalProperties / $schema, and an object needs properties
+const geminiSchema = (s: unknown): unknown => {
+  if (Array.isArray(s)) return s.map(geminiSchema);
+  if (!s || typeof s !== "object") return s;
+  const out: J = {};
+  for (const [k, v] of Object.entries(s)) if (k !== "additionalProperties" && k !== "$schema") out[k] = geminiSchema(v);
+  return out;
+};
+// the request's messages in each format
+const anthropicMessages = (ms: readonly ChatMessage[]): J[] => ms.map((m) => typeof m.content === "string" ? m : { role: m.role, content: m.content.map((x) =>
+  x.type === "text" ? { type: "text", text: x.text }
+  : x.type === "tool_call" ? { type: "tool_use", id: x.id, name: x.name, input: x.input ?? {} }
+  : { type: "tool_result", tool_use_id: x.id, content: resultText(x.content), ...(x.error ? { is_error: true } : {}) }) });
+const openaiMessages = (ms: readonly ChatMessage[]): J[] => ms.flatMap((m): J[] => {
+  if (typeof m.content === "string") return [m];
+  const text = m.content.flatMap((x) => x.type === "text" ? [x.text] : []).join("");
+  if (m.role === "assistant") {
+    const calls = m.content.flatMap((x) => x.type === "tool_call" ? [{ id: x.id, type: "function", function: { name: x.name, arguments: JSON.stringify(x.input ?? {}) } }] : []);
+    return [{ role: "assistant", content: text || null, ...(calls.length ? { tool_calls: calls } : {}) }];
+  }
+  // tool results right after the model's turn, then the user's own text
+  return [...m.content.flatMap((x) => x.type === "tool_result" ? [{ role: "tool", tool_call_id: x.id, content: resultText(x.content) }] : []), ...(text ? [{ role: "user", content: text }] : [])];
+});
+const geminiContents = (ms: readonly ChatMessage[]): J[] => ms.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: partsOf(m).map((x) =>
+  x.type === "text" ? { text: x.text }
+  : x.type === "tool_call" ? { functionCall: { name: x.name, args: x.input ?? {} } }
+  : { functionResponse: { name: x.name ?? "tool", response: x.error ? { error: resultText(x.content) } : { result: x.content ?? null } } }) }));
+const parseInput = (id: string, name: string, raw: string): ToolCall => {
+  if (!raw.trim()) return { id, name, input: {} };
+  try { const v = JSON.parse(raw) as unknown; return v && typeof v === "object" && !Array.isArray(v) ? { id, name, input: v as Record<string, unknown> } : { id, name, input: {}, bad: true }; }
+  catch { return { id, name, input: {}, bad: true }; }
+};
+const wait = (ms: number, signal?: AbortSignal): Promise<void> => new Promise((ok, no) => {
+  if (signal?.aborted) { no(new AiError("abort", t`Stopped`)); return; }
+  const timer = setTimeout(() => { signal?.removeEventListener("abort", stopWait); ok(); }, ms);
+  function stopWait(): void { clearTimeout(timer); no(new AiError("abort", t`Stopped`)); }
+  signal?.addEventListener("abort", stopWait, { once: true });
+});
+const RETRY_ON: readonly AiError["code"][] = ["rate", "server", "network"];
+/**
+ * Sends a chat and streams the answer (onText); resolves with the whole answer, the tool calls the model asked for and
+ * the tokens used. `retry` tries again after a rate limit, a provider error or a dropped connection (only before any
+ * answer arrived); `signal` stops the request and the wait.
+ */
 export async function chat(r: ChatRequest): Promise<ChatResult> {
+  const o: RetryOptions = typeof r.retry === "number" ? { attempts: r.retry } : r.retry ?? {};
+  const attempts = Math.max(0, o.attempts ?? 0), on = o.on ?? RETRY_ON;
+  for (let i = 0; ; i++) {
+    let started = false;
+    try { return await chatOnce(r, () => { started = true; }); }
+    catch (e) {
+      if (!(e instanceof AiError) || started || i >= attempts || !on.includes(e.code)) throw e;
+      r.onRetry?.(e, i + 1);
+      await wait(e.retryAfter ?? (o.delay ?? 800) * 2 ** i * (0.8 + Math.random() * 0.4), r.signal);
+    }
+  }
+}
+async function chatOnce(r: ChatRequest, started: () => void): Promise<ChatResult> {
   const p = provider(r.provider);
   if (!r.key && !p.local) throw new AiError("auth", t`${p.name}: no API key`);
   const max = r.maxTokens ?? 4096, usage: Usage = { input: 0, output: 0 };
   let text = "", stop: string | undefined, model = r.model;
-  const add = (d: string): void => { if (!d) return; text += d; r.onText?.(d, text); };
+  const add = (d: string): void => { if (!d) return; started(); text += d; r.onText?.(d, text); };
   const init = (body: unknown): RequestInit => ({ method: "POST", headers: headers(p, r.key), body: JSON.stringify(body), ...(r.signal ? { signal: r.signal } : {}) });
+  // a structured answer is a tool the model is made to call ("answer"); with other tools, the one it calls last
+  const tools: AiTool[] = [...(r.tools ?? []), ...(r.output ? [{ name: "answer", description: "Give the final answer in this shape.", inputSchema: r.output }] : [])];
+  const choice: ToolChoice | undefined = r.toolChoice ?? (r.output && !r.tools?.length ? { name: "answer" } : undefined);
+  // the calls as they stream in: by index (Anthropic, OpenAI) with their JSON so far
+  const pending = new Map<number, { id: string; name: string; json: string }>(), calls: ToolCall[] = [];
+  const callAt = (i: number): { id: string; name: string; json: string } => { let c = pending.get(i); if (!c) pending.set(i, c = { id: "", name: "", json: "" }); started(); return c; };
   try {
     if (p.kind === "anthropic") {
-      const res = await send(`${p.base}/messages`, init({ model: r.model, max_tokens: max, stream: true, ...(r.system ? { system: r.cache === false ? r.system : [{ type: "text", text: r.system, cache_control: { type: "ephemeral" } }] } : {}), ...(r.temperature !== undefined ? { temperature: r.temperature } : {}), messages: r.messages }), p);
+      const toolBody = tools.length ? {
+        tools: tools.map((t) => ({ name: t.name, ...(t.description ? { description: t.description } : {}), input_schema: t.inputSchema ?? EMPTY_INPUT })),
+        ...(choice ? { tool_choice: typeof choice === "object" ? { type: "tool", name: choice.name } : { type: choice } } : {}),
+      } : {};
+      const res = await send(`${p.base}/messages`, init({ model: r.model, max_tokens: max, stream: true, ...(r.system ? { system: r.cache === false ? r.system : [{ type: "text", text: r.system, cache_control: { type: "ephemeral" } }] } : {}), ...(r.temperature !== undefined ? { temperature: r.temperature } : {}), ...toolBody, messages: anthropicMessages(r.messages) }), p);
       for await (const e of sseEvents(res) as AsyncGenerator<J>) {
         if (e.type === "message_start") {
           const u = e.message?.usage ?? {}, cached = u.cache_read_input_tokens ?? 0;
@@ -188,19 +307,30 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
           if (cached) usage.cached = cached;
           model = e.message?.model ?? model;
         }
+        else if (e.type === "content_block_start" && e.content_block?.type === "tool_use") Object.assign(callAt(e.index ?? 0), { id: e.content_block.id, name: e.content_block.name });
         else if (e.type === "content_block_delta" && e.delta?.type === "text_delta") add(e.delta.text);
+        else if (e.type === "content_block_delta" && e.delta?.type === "input_json_delta") callAt(e.index ?? 0).json += e.delta.partial_json ?? "";
         else if (e.type === "message_delta") { usage.output = e.usage?.output_tokens ?? usage.output; stop = e.delta?.stop_reason ?? stop; }
         else if (e.type === "error") throw new AiError("server", p.name + ": " + (e.error?.message ?? t`error`));
       }
     } else if (p.kind === "gemini") {
-      const contents = r.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+      const toolBody = tools.length ? {
+        tools: [{ functionDeclarations: tools.map((t) => {
+          const params = t.inputSchema ?? EMPTY_INPUT, props = params.properties as J | undefined;
+          return { name: t.name, ...(t.description ? { description: t.description } : {}), ...(props && Object.keys(props).length ? { parameters: geminiSchema(params) } : {}) };
+        }) }],
+        ...(choice ? { toolConfig: { functionCallingConfig: typeof choice === "object" ? { mode: "ANY", allowedFunctionNames: [choice.name] } : { mode: choice === "any" ? "ANY" : choice.toUpperCase() } } } : {}),
+      } : {};
       const res = await send(`${p.base}/models/${encodeURIComponent(r.model)}:streamGenerateContent?alt=sse`, init({
-        contents, ...(r.system ? { systemInstruction: { parts: [{ text: r.system }] } } : {}),
+        contents: geminiContents(r.messages), ...(r.system ? { systemInstruction: { parts: [{ text: r.system }] } } : {}), ...toolBody,
         generationConfig: { maxOutputTokens: max, ...(r.temperature !== undefined ? { temperature: r.temperature } : {}) },
       }), p);
       for await (const e of sseEvents(res) as AsyncGenerator<J>) {
         const c = e.candidates?.[0];
-        for (const part of c?.content?.parts ?? []) if (!part.thought) add(part.text ?? "");
+        for (const part of c?.content?.parts ?? []) {
+          if (part.functionCall) { started(); calls.push({ id: part.functionCall.id ?? `call_${calls.length + 1}`, name: part.functionCall.name, input: part.functionCall.args ?? {} }); }
+          else if (!part.thought) add(part.text ?? "");
+        }
         if (c?.finishReason) stop = c.finishReason;
         if (e.usageMetadata) {
           usage.input = e.usageMetadata.promptTokenCount ?? usage.input; usage.output = (e.usageMetadata.candidatesTokenCount ?? 0) + (e.usageMetadata.thoughtsTokenCount ?? 0);
@@ -209,13 +339,23 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
         if (e.modelVersion) model = e.modelVersion;
       }
     } else {
-      const messages = [...(r.system ? [{ role: "system", content: r.system }] : []), ...r.messages];
+      const messages = [...(r.system ? [{ role: "system", content: r.system }] : []), ...openaiMessages(r.messages)];
       const usageOpt = ["openai", "deepseek", "groq", "openrouter"].includes(p.id) ? { stream_options: { include_usage: true } } : {};
-      const res = await send(`${p.base}/chat/completions`, init({ model: r.model, messages, stream: true, ...usageOpt, ...(p.id === "openai" ? { max_completion_tokens: max } : { max_tokens: max }), ...(r.temperature !== undefined ? { temperature: r.temperature } : {}) }), p);
+      const toolBody = tools.length ? {
+        tools: tools.map((t) => ({ type: "function", function: { name: t.name, ...(t.description ? { description: t.description } : {}), parameters: t.inputSchema ?? EMPTY_INPUT } })),
+        ...(choice ? { tool_choice: typeof choice === "object" ? { type: "function", function: { name: choice.name } } : choice === "any" ? "required" : choice } : {}),
+      } : {};
+      const res = await send(`${p.base}/chat/completions`, init({ model: r.model, messages, stream: true, ...usageOpt, ...(p.id === "openai" ? { max_completion_tokens: max } : { max_tokens: max }), ...(r.temperature !== undefined ? { temperature: r.temperature } : {}), ...toolBody }), p);
       for await (const e of sseEvents(res) as AsyncGenerator<J>) {
         if (e.error) throw new AiError("server", p.name + ": " + (e.error.message ?? t`error`));
         const c = e.choices?.[0];
         add(c?.delta?.content ?? "");
+        for (const d of c?.delta?.tool_calls ?? []) {
+          const at = callAt(d.index ?? 0);
+          if (d.id) at.id = d.id;
+          if (d.function?.name) at.name += d.function.name;
+          if (d.function?.arguments) at.json += d.function.arguments;
+        }
         if (c?.finish_reason) stop = c.finish_reason;
         const u = e.usage ?? c?.usage;
         if (u) {
@@ -230,7 +370,12 @@ export async function chat(r: ChatRequest): Promise<ChatResult> {
     if ((e as Error)?.name === "AbortError") throw new AiError("abort", t`Stopped`);
     throw e;
   }
-  return { text, usage, model, ...(stop ? { stop } : {}) };
+  for (const [i, c] of [...pending].sort((a, b) => a[0] - b[0])) calls.push(parseInput(c.id || `call_${i + 1}`, c.name, c.json));
+  // the structured answer comes out of the calls; the rest are the app's tools
+  const answer = r.output ? calls.find((c) => c.name === "answer") : undefined, toolCalls = calls.filter((c) => c !== answer);
+  const parts: ContentPart[] = [...(text ? [{ type: "text" as const, text }] : []), ...calls.map((c) => ({ type: "tool_call" as const, id: c.id, name: c.name, input: c.input }))];
+  const message: ChatMessage = { role: "assistant", content: calls.length ? parts : text };
+  return { text, usage, model, ...(stop ? { stop } : {}), toolCalls, ...(answer ? { data: answer.input } : {}), message };
 }
 
 /** The provider's chat models for this key (also a check that the key works: it throws "auth" when it does not). */

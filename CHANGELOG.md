@@ -48,6 +48,23 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
   uses one block no longer reaches the whole category. A lazy import of one name does the same:
   `import("march/forms").then((m) => m.Calendar)` (or `({ default: m.Calendar })` for `lazy()`) loads Calendar alone.
 - `data/components.json` on the CDN gives each component's root element class (`root`).
+- Agents inside March apps. `march/ai`'s `chat()` takes `tools` (the calls come back in `toolCalls`, in Anthropic,
+  OpenAI-compatible and Gemini formats; a tool is `{ name, title, description, inputSchema }`, an MCP tool definition's
+  shape), `output` (an answer in a JSON Schema's shape, in `data`) and `retry` (rate limits, provider errors, dropped
+  connections; the provider's retry-after; `signal` stops the wait). New entries: `march/ai/agent` (`runAgent`,
+  `createAgent`, `agentRespond`: the model works through the app's own tools; permissions with `can()`, input checked,
+  dangerous actions wait for the user's approval, "always allow" per conversation, every call in the audit log;
+  `agentRespond` is AiChat's `respond`, its approvals drawn in the answer with ActionApproval's `approvalCard`),
+  `march/ai/tools` (`commandTools`: CommandManager commands as tools, with a new `input` schema and `agent: false` on a
+  command; `formTool`: an agent fills a form on screen; `toJsonSchema`: a March schema as JSON Schema), `march/ai/audit`
+  (`auditLog`), `march/ai/mask` (e-mail, phone, card, IBAN and Turkish identity numbers masked; secrets hidden by field
+  name) and `march/ai/context` (`screenContext`: what the user sees as short lines, masked; `data-ai="off"` /
+  `"private"`). Tool names the providers refuse and duplicate names are errors M3061 / M3062. The user's own key from
+  march/vault; no server of ours, an app's keys never in the browser.
+- AiChat: a `{ view }` chunk puts your own node in the answer (an approval card while an agent waits).
+- AppUI's AI panel: with the host's files (`aiPlugin({ workspace })`) an Ask | Create switch; in Create an agent lists,
+  reads, writes and checks the files, each step listed, and replacing a file the user has waits for an ActionApproval
+  with the line diff. `kit.service("ai").create(text)` and the "AI: create with AI" command open it.
 
 ## 0.3.0 — 2026-11-21
 

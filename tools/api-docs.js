@@ -69,6 +69,8 @@ export const MD_PENDING = new Set([
   "march/location", "march/time",
   // the entry and touch family (tags, mentions, emoji, calculator, palettes, bulk editing; swipe rows, one-handed mode, gesture hints; haptics): its pages come next
   "march/entry", "march/touch", "march/behaviors/haptic", "march/components/entry/bulk-edit-table",
+  // agents inside apps (the agent loop, tools from commands and forms, the audit log, masking, screen context): its pages come next
+  "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/mask", "march/ai/context",
   // the media library family (library, storage, uploads, offline, embeds, share outputs, media tools): its pages come next
   "march/library", "march/media-lib", "march/media-lib/storage", "march/media-lib/embed", "march/media-lib/share",
   "march/media-tools/codecs", "march/media-tools/compress", "march/media-tools/quality", "march/media-tools/flash", "march/media-tools/stats",
@@ -78,6 +80,8 @@ export const MD_PENDING = new Set([
   "march/components/office/spreadsheet", "march/components/office/diff-viewer", "march/components/office/merge-resolver", "march/components/office/block-notes",
   // the app family (app states, the AI assistant's chat, prompts and approvals, the accessibility panel, unit pickers): its pages come next
   "march/app",
+  // agents inside apps (the agent loop, tools from commands and forms, the audit log, masking, screen context): its pages come next
+  "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/mask", "march/ai/context",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

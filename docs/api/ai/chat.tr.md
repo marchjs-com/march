@@ -11,6 +11,9 @@ Messages, OpenAI chat completions ya da Gemini) `PROVIDERS` içindeki sağlayıc
   `await keys.get(id)` değerini `key` olarak verin.
 - Kullanıcının anahtarıyla hangi modellerin kullanılabildiğini göstermek: **listModels()**.
 - Hazır olmayan bir sağlayıcı: **customProvider / registerProvider** ile tanımlayın, sonra kimliğini burada kullanın.
+- Modelin uygulamanızın işlevlerini çağırmasını ya da sabit bir biçimde cevap vermesini istemek: tek istek için burada
+  `tools` / `output`; bütün döngü için (çağrıları çalıştırmak, kullanıcıya önce sormak, kayda geçirmek, sonuçları
+  geri göndermek) march/ai/agent içindeki **runAgent / createAgent** kullanın.
 
 ## Nasıl çalışır
 
@@ -29,6 +32,15 @@ sunucudan gelen olay akışını (SSE) okur. Anahtar URL'ye değil başlığa ko
 - Hatalar `AiError` olarak gelir: `auth` (anahtar yok ya da reddedildi), `rate`, `quota`, `network`, `bad`, `server`,
   `abort`. Anahtar yoksa istek atılmadan `auth` fırlar; yerel sağlayıcılar (Ollama, LM Studio) anahtar istemez.
 - İstek, yanıt başlıkları gelene kadar genel yükleme dinleyicisine (`onLoad`) bildirilir.
+- `tools` verilirse model metin yerine (ya da metnin yanında) çağrı isteyebilir: çağrılar `toolCalls` içinde
+  `{ id, name, input }` olarak gelir (JSON'u okunamadıysa `bad: true`), her sağlayıcının biçiminde aynıdır. `message`
+  modelin çağrılarıyla birlikte turudur: onu `messages` listesine ekleyin, ardından her çağrı için bir
+  `{ type: "tool_result", id, name, content }` parçası taşıyan bir kullanıcı turu ekleyip yeniden gönderin. chat() hiçbir
+  aracı kendisi çalıştırmaz.
+- `output` (bir JSON Schema) verilirse model biçimi "answer" adlı bir araçla doldurur ve değer `data` içinde gelir.
+- `retry`, istek sınırı, sağlayıcı hatası ya da kopan bağlantıdan sonra yeniden dener; yalnız cevabın hiçbir parçası
+  gelmemişse (yarım akan cevap asla iki kez gönderilmez). Bekleme her seferinde ikiye katlanır; sağlayıcının `retry-after`
+  değeri önceliklidir.
 
 ## Parametreler
 
@@ -39,17 +51,22 @@ Tek bir nesne, `ChatRequest`:
 - `model` — model kimliği, örneğin `"claude-sonnet-5-5"`. `PROVIDERS[i].models` öneri listesidir, gerçek listeyi
   `listModels()` okur.
 - `system` — modele talimatlar; konuşmadan ayrı gönderilir.
-- `messages` — konuşma: `{ role: "user" | "assistant", content: string }[]`, en eskisi başta. Geçmişin tamamını her
-  seferinde gönderin; sağlayıcılar durum tutmaz.
+- `messages` — konuşma: `{ role: "user" | "assistant", content }[]`, en eskisi başta; `content` bir metin ya da parça
+  listesidir (`{ type: "text" }`, `{ type: "tool_call" }`, `{ type: "tool_result" }`). Geçmişin tamamını her seferinde
+  gönderin; sağlayıcılar durum tutmaz.
 - `maxTokens` — en uzun cevap, token olarak. Varsayılan 4096.
 - `temperature` — rastgelelik; yalnız verirseniz iletilir.
 - `cache` — yukarıya bakın. Varsayılan true.
 - `signal` — bir `AbortSignal`; iptal edilirse söz kodu `"abort"` olan bir `AiError` ile reddedilir.
 - `onText` — akış geri çağrısı.
+- `tools` — `{ name, title?, description?, inputSchema? }[]`: modelin çağırabileceği araçlar (bir MCP aracı tanımının
+  biçimi; ad 1–64 harf, rakam, _ ya da - olur). `toolChoice` — `"auto"` (varsayılan), `"any"`, `"none"` ya da `{ name }`.
+- `output` — son cevabın uyması gereken bir JSON Schema (march/ai/tools › `toJsonSchema` bir March şemasından üretir).
+- `retry` — deneme sayısı ya da `{ attempts, delay, on }` (varsayılan yok); her denemeden önce `onRetry(error, attempt)` çağrılır.
 
 ## Dönüş değeri
 
-`Promise<ChatResult>`: `{ text, usage: { input, output, cached? }, model, stop? }`.
+`Promise<ChatResult>`: `{ text, usage: { input, output, cached? }, model, stop?, toolCalls, data?, message }`.
 
 ## Örnek
 
@@ -100,3 +117,15 @@ function Ask(props: { apiKey: string }) {
 - Anahtarı kendi kaynak kodunuza ya da düz metin `localStorage`'a koymak: anahtarları `aiKeys` ile bir kasada tutun.
 - Ollama ve LM Studio sayfanızın origin'ine izin vermelidir (CORS); nasıl yapılacağını sağlayıcının `hint` alanı söyler.
 - `text` zaten şimdiye kadarki cevapken `delta`'ları kendiniz birleştirmek.
+- Bir araç çağrısını denetlemeden çalıştırmak: modelin girdisine güvenilmez. runAgent girdiyi şemaya ve izne (`can`)
+  göre denetler, tehlikeli bir eylemden önce kullanıcıya sorar; çağrıları kendiniz çalıştırıyorsanız siz de aynısını yapın.
+
+```ts
+// one tool call by hand (runAgent does this loop for you)
+const tools = [{ name: "add_task", description: "Adds a task", inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] } }];
+const r = await chat({ provider, key, model, tools, messages });
+if (r.toolCalls.length) {
+  const results = r.toolCalls.map((c) => ({ type: "tool_result" as const, id: c.id, name: c.name, content: addTask(String(c.input.title)) }));
+  const next = await chat({ provider, key, model, tools, messages: [...messages, r.message, { role: "user", content: results }] });
+}
+```

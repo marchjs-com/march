@@ -1,7 +1,9 @@
 // The panels of the vault and AI plugins: "AI keys" (make / open the vault; keys by provider, several each: add,
 // check, use, remove; the model and the default provider) and "AI" (a chat about the open file: explain, fix, write tests; answers stream in, code blocks
-// apply to the file; the tokens used are shown, a Stop button ends a request). Everything goes from this browser to
-// the provider with the user's own key.
+// apply to the file; the tokens used are shown, a Stop button ends a request). With the host's workspace, "Create"
+// lets an agent (march/ai/agent) build in its files: it lists, reads, writes and checks them, and replacing a file the
+// user has waits for an ActionApproval with the line diff. Everything goes from this browser to the provider with the
+// user's own key.
 import { signal, computed, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { If, Else } from "../../../dom/flow.ts";
 import { For } from "../../../dom/for.ts";
@@ -30,6 +32,10 @@ import { refresh } from "../../../icons/glyphs/refresh.ts";
 import { plus } from "../../../icons/glyphs/plus.ts";
 import { VaultError, passLength, type Vault } from "../../../vault/index.ts";
 import { PROVIDERS, AiError, chat, listModels, keyLooksLike, maskKey, provider as providerOf, customProvider, registerProvider, endpointOf, type AiKind, type AiKey, type AiKeys, type AiProvider, type AiSettings, type ChatMessage, type Usage } from "../../../ai/index.ts";
+import { runAgent, type AgentStep, type ApprovalRequest } from "../../../ai/agent.ts";
+import { defineTool, type AgentTool } from "../../../ai/tools.ts";
+import { Segmented } from "../../forms/segmented/index.ts";
+import { ActionApproval, type ApprovalDecision } from "../../app/action-approval/index.ts";
 
 /** How strong a passphrase looks: 0 (weak) … 4 (strong), by length and kinds of characters. */
 export function passStrength(p: string): number {
@@ -411,8 +417,47 @@ export interface AiChatProps {
   reference?: ((text: string, context: AiContext) => Promise<string>) | undefined;
   /** Bumped when the keys change (the provider list is read again). */
   version?: (() => number) | undefined;
+  /** The workspace's files: "Create with AI" builds in them (the agent lists, reads, writes and checks files). */
+  workspace?: AiWorkspace | undefined;
+  /** A signal the plugin sets to switch to "Create with AI" (and send `text` when given). */
+  create?: (() => { text?: string; n: number } | null) | undefined;
 }
-interface Msg { role: "user" | "assistant"; content: string; shown?: string; usage?: Usage; model?: string; error?: string; done?: boolean; cut?: boolean }
+/** The files "Create with AI" works in: the host's workspace. A write replaces the file's text (the editor keeps it as one undo step). */
+export interface AiWorkspace {
+  files(): string[];
+  read(path: string): string | undefined;
+  /** Creates the file, or replaces its text. */
+  write(path: string, code: string): void;
+  /** Shows the file in the editor. */
+  open?(path: string): void;
+  /** The type errors and the last run error (of one file, or all), after the files were built. */
+  problems?(path?: string): string[] | Promise<string[]>;
+}
+const PATH = /^(?!.*\.\.)[\w@][\w@./-]*\.(tsx?|jsx?|css|json|md)$/;
+/** The workspace as tools: list, read, write (replacing a file the user has asks first), check. */
+export function workspaceTools(ws: AiWorkspace): AgentTool<any>[] { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const path = { type: "string", description: "A workspace path, e.g. src/Counter.tsx" };
+  const bad = (p: unknown): string | null => (typeof p === "string" && PATH.test(p) ? null : `"${String(p)}" is not a workspace file path (letters, digits, / . - _, ending in .tsx .ts .css .json .md)`);
+  return [
+    defineTool({ name: "list_files", description: "The files of the workspace.", title: () => t("Look at the files"), run: () => ws.files() }),
+    defineTool<{ path: string }>({ name: "read_file", description: "A file's whole text.", title: (i) => t`Read ${i.path}`, inputSchema: { type: "object", properties: { path }, required: ["path"] },
+      check: (i) => bad(i.path), run: (i) => { const s = ws.read(i.path); if (s === undefined) throw new Error(`no file ${i.path}`); return s; } }),
+    defineTool<{ path: string; code: string }>({
+      name: "write_file", description: "Creates a file or replaces its WHOLE text (send the complete file).",
+      title: (i) => (ws.read(i.path) === undefined ? t`Create ${i.path}` : t`Replace ${i.path}`),
+      inputSchema: { type: "object", properties: { path, code: { type: "string", description: "The complete file" } }, required: ["path", "code"] },
+      check: (i) => bad(i.path),
+      // creating a file is free; replacing one the user has asks first
+      danger: (i) => { const s = ws.read(i.path); return s !== undefined && s.trim() !== "" && s !== i.code; },
+      run: (i) => { ws.write(i.path, i.code); ws.open?.(i.path); return { written: i.path, lines: i.code.split("\n").length }; },
+    }),
+    ...(ws.problems ? [defineTool<{ path?: string }>({ name: "check", description: "Type errors and the last run error after the files are built; [] when clean. Call it after writing.", title: () => t("Check the code"),
+      inputSchema: { type: "object", properties: { path: { ...path, description: "One file (default: all)" } } }, run: async (i) => await ws.problems!(i.path) })] : []),
+  ];
+}
+const CREATE_RULES = `You are building inside the user's workspace with tools: list_files, read_file, write_file (whole files), check.
+Plan briefly, then write the files (a component in its own .tsx file, exported; the app's entry imports it), then call check and fix every problem it reports. Use March only (the guide above): no React. When done, reply with two or three short lines: what you made and how to use it.`;
+interface Msg { role: "user" | "assistant"; content: string; shown?: string; usage?: Usage; model?: string; error?: string; done?: boolean; cut?: boolean; steps?: AgentStep[] }
 /** The answer stopped at the length limit (each provider names it its own way). */
 const isCut = (stop: string | undefined): boolean => stop === "max_tokens" || stop === "length" || stop === "MAX_TOKENS";
 /** The longest answer asked for (a whole file fits; a longer one goes on with Continue). */
@@ -441,7 +486,10 @@ export function inline(s: string): (string | Node)[] {
 }
 const k = (n: number): string => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 
-/** The AI chat about the open file. */
+/** A step that did not simply run, in words: approved, declined, not allowed, failed (with the error). */
+const stepWhy = (s: AgentStep): string => s.decision === "approved" ? t("approved") : s.decision === "denied" ? t("declined") : s.decision === "blocked" ? t("not allowed") : s.error ? `${t("failed")}: ${s.error}` : t("failed");
+
+/** The AI chat about the open file; with a workspace, "Create" builds in its files. */
 export function AiChatPanel(props: AiChatProps) {
   const msgs = signal<Msg[]>([]), input = signal(""), busy = signal(false), consentFor = signal<string | null>(null);
   const settings = signal<AiSettings>({ models: {}, consent: {}, active: {} }), configured = signal<string[]>([]), withCode = signal(true);
@@ -474,6 +522,42 @@ export function AiChatPanel(props: AiChatProps) {
   // the instructions: read once (a long guide is fetched on the first send, then kept)
   let sys: Promise<string> | null = null;
   const systemText = (): Promise<string> => (sys ??= Promise.resolve(typeof props.system === "function" ? props.system() : props.system ?? "").catch(() => { sys = null; return ""; }));
+  // "Create with AI": the agent builds in the workspace; replacing a file the user has waits for their yes
+  const mode = signal<"ask" | "create">("ask"), approval = signal<ApprovalRequest | null>(null), allowed = new Set<string>();
+  let answerApproval: ((a: ApprovalDecision | false) => void) | null = null;
+  const approve = (req: ApprovalRequest): Promise<ApprovalDecision | false> => new Promise((ok) => {
+    answerApproval = (a): void => { answerApproval = null; approval.set(null); ok(a); };
+    req.signal.addEventListener("abort", () => answerApproval?.(false), { once: true });
+    approval.set(req);
+    queueMicrotask(toEnd);
+  });
+  // what an approval would change: a file's text before and after (a line diff), else the input as JSON
+  const changesOf = (req: ApprovalRequest): { before: string; after: string } | undefined => {
+    const i = req.input as { path?: unknown; code?: unknown };
+    return req.tool === "write_file" && typeof i.path === "string" && typeof i.code === "string" ? { before: props.workspace?.read(i.path) ?? "", after: i.code } : undefined;
+  };
+  const sendCreate = async (cur: { id: string; model: string }, key: string, text: string, label?: string): Promise<void> => {
+    const ws = props.workspace!;
+    const history: ChatMessage[] = untrack(msgs).filter((m) => !m.error && m.done !== false).map((m) => ({ role: m.role, content: m.content }));
+    msgs.set([...untrack(msgs), { role: "user", content: text, shown: label ?? text }, { role: "assistant", content: "", done: false, steps: [] }]);
+    const at = untrack(msgs).length - 1;
+    const put = (m: Partial<Msg>): void => { const all = [...untrack(msgs)]; all[at] = { ...all[at]!, ...m }; msgs.set(all); };
+    queueMicrotask(toEnd);
+    input.set(""); busy.set(true);
+    stop = new AbortController();
+    try {
+      const base = await systemText();
+      const ref = props.reference ? await props.reference(text, props.context?.() ?? {}).catch(() => "") : "";
+      const r = await runAgent({ provider: cur.id, key, model: cur.model, maxTokens: MAX_ANSWER, maxSteps: 16, signal: stop.signal, approve, allowed, tools: workspaceTools(ws),
+        system: `${base ? `${base}\n\n` : ""}${CREATE_RULES}\nThe user's interface language: ${untrack(locale)}; answer in it.`,
+        messages: history, prompt: ref ? `${ref}\n\n${text}` : text,
+        onText: (_, all) => { put({ content: all }); follow(); },
+        onStep: (s) => { put({ steps: [...(untrack(msgs)[at]?.steps ?? []), s] }); follow(); } });
+      put({ content: r.stop === "aborted" ? "" : r.text, usage: r.usage, done: true, ...(r.stop === "aborted" ? { error: t("Stopped.") } : {}) });
+    } catch (e) {
+      put({ error: errText(e), done: true });
+    } finally { busy.set(false); stop = null; approval.set(null); queueMicrotask(follow); }
+  };
   const sendNow = async (text: string, label?: string): Promise<void> => {
     const cur = untrack(current);
     if (!cur || !text.trim() || untrack(busy)) return;
@@ -481,6 +565,7 @@ export function AiChatPanel(props: AiChatProps) {
     if (!untrack(settings).consent[cur.id]) { pending = [text, label]; consentFor.set(cur.id); return; }
     const key = await props.keys.get(cur.id);
     if (!key) { void load(); return; }
+    if (untrack(mode) === "create" && props.workspace) { await sendCreate(cur, key, text, label); return; }
     const ctx = ctxText();
     const history: ChatMessage[] = untrack(msgs).filter((m) => !m.error && m.done !== false).map((m) => ({ role: m.role, content: m.content }));
     const user: Msg = { role: "user", content: ctx ? `${ctx}\n\n${text}` : text, shown: label ?? text };
@@ -529,7 +614,18 @@ export function AiChatPanel(props: AiChatProps) {
   // a command asked for something ("explain this file")
   let lastAsk = 0;
   effect(() => { const a = props.ask?.(); if (a && a.n !== lastAsk) { lastAsk = a.n; untrack(() => void sendNow(a.text, a.label)); } });
+  // "Create with AI" from a command: switch, and send its text when it has one
+  let lastCreate = 0;
+  effect(() => {
+    const c = props.create?.();
+    if (!c || c.n === lastCreate || !props.workspace) return;
+    lastCreate = c.n;
+    untrack(() => { mode.set("create"); if (c.text) void sendNow(c.text); });
+  });
   onCleanup(() => stop?.abort());
+  // the message field (its placeholder says what the mode does)
+  const field = (placeholder: string): unknown => untrack(() => <Textarea value={input} rows={2} autosize placeholder={placeholder} aria-label={t("Message")}
+    onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void sendNow(input()); } }} />);
   const QUICK: [string, string][] = [
     ["Explain", "Explain what this code does, briefly, step by step."],
     ["Fix", "Find and fix the problems in this file. Reply with the whole fixed file in one code block, then a short list of what changed."],
@@ -562,15 +658,24 @@ export function AiChatPanel(props: AiChatProps) {
                     onChange={(v) => { if (v) void props.keys.saveSettings({ provider: String(v) }).then((s) => settings.set(s)); }} />
                 </If>
                 <IconButton icon={keyIcon} label={t("AI keys")} onClick={() => props.openKeys?.()} />
+                <If when={() => !!props.workspace}>
+                  <Segmented class="m-ai-mode" size="sm" aria-label={t("What the AI does")} value={() => mode()} onChange={(v: unknown) => mode.set(v === "create" ? "create" : "ask")}
+                    options={() => [{ value: "ask", label: t("Ask") }, { value: "create", label: t("Create"), icon: sparkles, title: t("The AI writes the files of the workspace") }]} />
+                </If>
                 <span class="m-app-fill" />
                 <If when={() => total().input + total().output > 0}>
                   <span class="m-ai-usage" title={t("Tokens used in this chat (billed by the provider)")}>{() => `↑${k(total().input)} ↓${k(total().output)}`}</span>
                 </If>
-                <IconButton icon={refresh} label={t("New chat")} disabled={() => busy() || !msgs().length} onClick={() => msgs.set([])} />
+                <IconButton icon={refresh} label={t("New chat")} disabled={() => busy() || !msgs().length} onClick={() => { msgs.set([]); allowed.clear(); }} />
               </div>
               <div class="m-ai-list" ref={(el: Element) => { listEl = el as HTMLElement; pin(); }} aria-live="polite">
                 <div class="m-ai-list-body" ref={(el: Element) => { body = el as HTMLElement; pin(); }}>
-                <If when={() => !msgs().length}>
+                <If when={() => !msgs().length && mode() === "create"}>
+                  <div class="m-ai-start">
+                    <p class="m-vault-note">{t("Describe what to build: the AI writes the files, checks them and fixes what fails. Replacing a file you have asks you first.")}</p>
+                  </div>
+                </If>
+                <If when={() => !msgs().length && mode() === "ask"}>
                   <div class="m-ai-start">
                     <p class="m-vault-note">{t("Ask about the open file, or start with:")}</p>
                     <div class="m-ai-quick">
@@ -590,6 +695,17 @@ export function AiChatPanel(props: AiChatProps) {
                             <Else><p class="m-ai-text">{() => inline(p().text.trim())}</p></Else>
                           </If>
                         )}</For>
+                        <If when={() => m().steps?.length}>
+                          <ol class="m-ai-steps" aria-label={t("What the AI did")}>
+                            <For each={() => m().steps ?? []}>{(st: () => AgentStep) => (
+                              <li class={() => `m-ai-step is-${st().decision}`} title={() => st().error ?? ""}>
+                                <span class="m-ai-step-mark" aria-hidden="true">{() => glyph(st().decision === "allowed" || st().decision === "approved" ? check : xIcon)}</span>
+                                <span class="m-ai-step-title">{() => st().title}</span>
+                                <If when={() => st().decision !== "allowed"}><span class="m-ai-step-why">{() => stepWhy(st())}</span></If>
+                              </li>
+                            )}</For>
+                          </ol>
+                        </If>
                         <If when={() => m().done === false && !m().content}><p class="m-ai-wait" aria-label={t("Thinking")}><i /><i /><i /></p></If>
                         <If when={() => m().error}><p class="m-ai-err" role="alert">{() => m().error}</p></If>
                         <If when={() => m().cut}>
@@ -603,14 +719,16 @@ export function AiChatPanel(props: AiChatProps) {
                 )}</For>
                 </div>
               </div>
+              <If when={() => approval()}>
+                {() => { const req = approval()!; return <ActionApproval class="m-ai-approval" request={req} motion={false} changes={changesOf(req)} note onDecide={(d: ApprovalDecision) => answerApproval?.(d)} />; }}
+              </If>
               <If when={() => consentFor()}>
                 <Alert tone="info" title={() => t`Send to ${providerOf(consentFor()!).name}?`}
                   body={t("Your message and the open file go from this browser to the provider; the cost is billed to your API account. Asked once per provider.")}
                   action={[<Button size="sm" variant="primary" icon={send} onClick={() => void agree()}>{t("Send")}</Button>, <Button size="sm" variant="ghost" onClick={() => { consentFor.set(null); pending = null; }}>{t("Cancel")}</Button>]} />
               </If>
               <div class="m-ai-input">
-                <Textarea value={input} rows={2} autosize placeholder={t("Ask about this file… (Enter sends, Shift+Enter: new line)")} aria-label={t("Message")}
-                  onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void sendNow(input()); } }} />
+                {() => field(mode() === "create" ? t("Describe what to build… (Enter sends, Shift+Enter: new line)") : t("Ask about this file… (Enter sends, Shift+Enter: new line)"))}
                 <div class="m-ai-input-tools">
                   <label class="m-ai-ctx"><input type="checkbox" checked={() => withCode()} onChange={(e: Event) => withCode.set((e.target as HTMLInputElement).checked)} /> {() => t`Include ${props.context?.().file ?? t("the file")}`}</label>
                   <span class="m-app-fill" />

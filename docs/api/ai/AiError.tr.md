@@ -21,6 +21,9 @@ değerine göre dallanırsınız. Bu hataları kendi hatalarınızdan ayırmak i
 - `"server"` — sağlayıcı hata verdi (5xx) ya da akışın içinde hata gönderdi.
 - `"abort"` — istek `AbortSignal` ile durduruldu (Durdur düğmesi). Gerçek bir hata değildir; göstermeyin.
 
+`retryAfter` (ms, en çok iki dakika), sağlayıcı ne kadar bekleneceğini söylediyse (`retry-after` başlığı) doludur;
+`chat({ retry })` yeniden denemeden önce o kadar bekler.
+
 `message` sağlayıcının adını ve sağlayıcının kendi metnini (300 karakterle kısaltılmış) içerir. API anahtarı iletide
 asla yer almaz. Kütüphanenin kendi iletilerinin ("Stopped", "could not connect", "no API key"...) metni kaynakta `t`
 etiketiyle İngilizce yazılır, bu yüzden uygulamanın diline uyar: Türkçe etkinse Türkçe olur. Sağlayıcının kendi metni geldiği

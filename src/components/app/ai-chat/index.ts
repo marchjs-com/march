@@ -82,7 +82,8 @@ export interface AiChatMessage {
 }
 /**
  * What respond() may yield: a text delta (a string or `{ text }`), `{ reasoning }`, `{ tool }` (merged by id),
- * `{ cite }`; march/ai parts work as they are: `{ type: "text", text }`, `{ type: "tool_call", id, name, input }`,
+ * `{ cite }`, `{ view }` (your own node in the answer, e.g. an approval card: march/app's `approvalCard(req).view`;
+ * drawn while the chat is open, not kept in `onChange`'s messages); march/ai parts work as they are: `{ type: "text", text }`, `{ type: "tool_call", id, name, input }`,
  * `{ type: "tool_result", id, content, error? }`.
  */
 export type AiChatChunk =
@@ -91,6 +92,7 @@ export type AiChatChunk =
   | { reasoning: string }
   | { tool: Partial<AiToolCall> & { id: string } }
   | { cite: AiCitation }
+  | { view: unknown }
   | { type: "text"; text: string }
   | { type: "tool_call"; id: string; name: string; input?: unknown }
   | { type: "tool_result"; id: string; content?: unknown; error?: boolean | string | undefined };
@@ -207,6 +209,7 @@ interface Node {
   thoughtMs: Signal<number | undefined>;
   tools: Signal<AiToolCall[]>;
   cites: Signal<AiCitation[]>;
+  views: Signal<{ id: string; view: unknown }[]>;
   files: readonly AiAttachment[];
   status: Signal<AiChatStatus | undefined>;
   error: Signal<string | undefined>;
@@ -220,7 +223,7 @@ const now = (): number => globalThis.performance?.now() ?? Date.now();
 function node(role: "user" | "assistant", parent: Node | null, m: Partial<AiChatMessage> = {}): Node {
   return {
     id: m.id ?? uid(), role, parent, kids: signal<Node[]>([]), pick: signal(0), content: signal(m.content ?? ""), reasoning: signal(m.reasoning ?? ""),
-    thoughtMs: signal(m.thoughtMs), tools: signal([...(m.tools ?? [])]), cites: signal([...(m.citations ?? [])]), files: m.attachments ?? [],
+    thoughtMs: signal(m.thoughtMs), tools: signal([...(m.tools ?? [])]), cites: signal([...(m.citations ?? [])]), views: signal([]), files: m.attachments ?? [],
     status: signal(m.status ?? (role === "assistant" ? "done" : undefined)), error: signal(m.error), feedback: signal(m.feedback ?? null),
   };
 }
@@ -303,6 +306,9 @@ export function AiChat(props: AiChatProps): Element {
         const ts = a.tools.peek(), i = ts.findIndex((x) => x.id === c.tool.id);
         const merged = { ...(i >= 0 ? ts[i] : { name: "", status: "running" as const }), ...Object.fromEntries(Object.entries(c.tool).filter(([, v]) => v !== undefined)) } as AiToolCall;
         a.tools.set(i >= 0 ? ts.map((x, j) => (j === i ? merged : x)) : [...ts, merged]);
+      } else if ("view" in c) {
+        endThink();
+        a.views.set([...a.views.peek(), { id: uid(), view: c.view }]);
       } else if ("cite" in c) {
         const cs = a.cites.peek();
         if (!cs.some((x) => x.id === c.cite.id)) a.cites.set([...cs, c.cite]);
@@ -573,6 +579,7 @@ export function AiChat(props: AiChatProps): Element {
           props.model != null ? h("span", { class: "m-aichat-model" }, props.model) : null),
         reasoningBox(a),
         h("div", { class: "m-aichat-tools" }, h(For as never, { each: a.tools, key: "id", children: (tc: () => AiToolCall) => toolCard(tc) })),
+        h("div", { class: "m-aichat-views" }, h(For as never, { each: a.views, key: "id", children: (v: () => { view: unknown }) => untrack(() => { const x = v().view; return typeof x === "function" ? h(x as () => unknown, {}) : x; }) })),
         answerBody(a, lit),
         () => (a.status() === "stopped" ? h("div", { class: "m-aichat-note", role: "status" }, T().stopped ?? t`Stopped`) : null),
         () => (a.status() === "error" ? h(Alert, { tone: "danger", class: "m-aichat-error", actionPlacement: "below",

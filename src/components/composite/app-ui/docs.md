@@ -140,11 +140,27 @@ const debug = debuggerPlugin({ persist: "ide.debug", run: () => build(), reveal:
 // in build(): if (dbg.active()) files = await dbg.prepare(files)
 ```
 
+## AI
+
+`vaultPlugin()` adds the user's encrypted vault (march/vault) and the "AI keys" panel; `aiPlugin({ context, apply, open,
+system, workspace })` adds the "AI" panel: a chat about the open file with the user's own key (explain, fix, write
+tests, ask about the selection; a code block applies to the file). With the host's files (`workspace: { files, read,
+write, open?, problems? }`) the panel gets an Ask | Create switch: in Create an agent (march/ai/agent) lists, reads,
+writes and checks the files and fixes what `problems` reports; each step is listed under its answer, creating a file is
+free, and replacing a file the user has waits for an ActionApproval with the line diff (Deny, Always allow, Approve).
+`kit.service("ai").create(text)` and the "AI: create with AI" command open it.
+
+```tsx
+const ws = { files: () => [...files.keys()], read: (p) => files.get(p), write: (p, code) => files.set(p, code), problems: () => check() };
+<AppUI plugins={[vaultPlugin(), aiPlugin({ context, apply, open, workspace: ws }), codeEditorPlugin()]} … />
+```
+
 ## Accessibility
 
 The Layout menu is a Menu (a menu button, arrow keys among the entries, Escape closes); the workspace is a DockLayout.
 
 ## Composed of
 
-DockLayout (the workspace), Menu (the Layout menu), SourceEditor (the code editor plugin), ThemeMenu (the preview's theme)
-and Debugger (the debugger plugin).
+DockLayout (the workspace), Menu (the Layout menu), SourceEditor (the code editor plugin), ThemeMenu (the preview's theme),
+Debugger (the debugger plugin), Segmented (the AI panel's Ask | Create) and ActionApproval (an agent's request to
+replace a file).

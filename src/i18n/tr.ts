@@ -890,6 +890,8 @@ const tr: Record<string, string> = {
   "Stashes": "Raf",
   "Source control": "Kaynak denetimi",
   "Stopped": "Durduruldu",
+  "Declined": "Reddedildi",
+  "Not permitted": "İzin yok",
   "{0}: could not connect (is it running, does it allow this page?)": "{0}: bağlanılamadı (çalışıyor mu, bu sayfaya izin veriyor mu?)",
   "{0}: could not connect (the network or the page's permissions: connect-src {1})": "{0}: bağlanılamadı (ağ ya da sayfanın izinleri: connect-src {1})",
   "{0}: no API key": "{0}: API anahtarı yok",

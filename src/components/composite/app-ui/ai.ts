@@ -2,7 +2,7 @@
 // the "AI keys" panel (a key per provider, checked against the provider, a model each, a default). aiPlugin: the "AI"
 // panel (a chat about the open file with the user's own key; service "ai"), and commands: explain the file, fix it,
 // write its tests, ask about the selection. The host says what the editor has (`context`) and how a code block goes
-// into a file (`apply`).
+// into a file (`apply`); with its files (`workspace`) the panel can also "Create": an agent writes and checks them.
 import { signal } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
@@ -13,7 +13,7 @@ import { createVault, type Vault, type VaultOptions } from "../../../vault/index
 import { aiKeys, chat, provider, type AiKeys, type ChatRequest, type ChatResult } from "../../../ai/index.ts";
 import { definePlugin, type AppPlugin } from "./kit.ts";
 import type { DockPanel } from "../dock-layout/index.ts";
-import type { AiContext, AiChatProps } from "./ai-panels.tsx";
+import type { AiContext, AiChatProps, AiWorkspace } from "./ai-panels.tsx";
 
 // the panels load when one is first shown (a chunk of its own; nothing of them in the page's start)
 const panels = (): Promise<typeof import("./ai-panels.tsx")> => import("./ai-panels.tsx");
@@ -68,6 +68,11 @@ messages("tr", {
   "No keys yet. Add one: requests go from this browser straight to the provider and are billed to your account.": "Henüz anahtar yok. Bir tane ekle: istekler bu tarayıcıdan doğrudan sağlayıcıya gider, ücreti senin hesabından düşer.",
   "No key for this provider yet.": "Bu sağlayıcıda henüz anahtar yok.", "Key {0}": "Anahtar {0}", "no key": "anahtarsız", "in use": "kullanılıyor", "Use": "Kullan", "Remove?": "Silinsin mi?",
   "Ollama must allow this page: start it with OLLAMA_ORIGINS set to this site's address (or *).": "Ollama bu sayfaya izin vermeli: OLLAMA_ORIGINS bu sitenin adresi (ya da *) olarak başlat.",
+  "Ask": "Sor", "Create": "Oluştur", "What the AI does": "AI ne yapsın", "The AI writes the files of the workspace": "AI, çalışma alanının dosyalarını yazar",
+  "Describe what to build: the AI writes the files, checks them and fixes what fails. Replacing a file you have asks you first.": "Ne yapılacağını anlat: AI dosyaları yazar, denetler ve hatalı olanı düzeltir. Elindeki bir dosyayı değiştirmeden önce sana sorar.",
+  "Describe what to build… (Enter sends, Shift+Enter: new line)": "Ne yapılacağını anlat… (Enter gönderir, Shift+Enter: yeni satır)", "What the AI did": "AI'ın yaptıkları",
+  "approved": "onaylandı", "declined": "reddedildi", "not allowed": "izin yok", "failed": "başarısız", "Look at the files": "Dosyalara bak", "Check the code": "Kodu denetle",
+  "Read {0}": "{0} okunsun", "Create {0}": "{0} oluşturulsun", "Replace {0}": "{0} değiştirilsin", "AI: create with AI": "AI: AI ile oluştur",
   "In LM Studio: Developer › start the server and turn on CORS.": "LM Studio'da: Developer › sunucuyu başlat ve CORS'u aç.", "The answer reached the length limit.": "Yanıt uzunluk sınırına ulaştı.", "Continue": "Devam et", "Open AI keys": "AI anahtarlarını aç", "Open the vault in AI keys; the chat is ready here as soon as it is open.": "Kasayı AI anahtarları sekmesinde aç; açılınca sohbet burada hazır olur.",
 });
 
@@ -105,6 +110,8 @@ export interface AiService {
   current(): Promise<{ id: string; name: string; model: string } | "locked" | "none">;
   /** Opens the AI keys panel. */
   openKeys(): void;
+  /** Opens the AI panel in "Create" (with a workspace) and sends `text` there when given. */
+  create(text?: string): void;
 }
 export interface AiPluginOptions {
   /** The editor's state: the open file, its code, the selection, the problems, the last run error. */
@@ -121,6 +128,8 @@ export interface AiPluginOptions {
   reference?: ((text: string, context: AiContext) => Promise<string>) | undefined;
   /** The keys panel's id (default "ai-keys"). */
   keysPanel?: string | undefined;
+  /** The host's files: the panel's "Create" lets an agent list, read, write and check them (replacing a file asks first). */
+  workspace?: AiWorkspace | undefined;
 }
 /** The plugin that adds an AI assistant to an AppUI: a chat about the open file that uses the user's own API key (from vaultPlugin, which it requires) and the commands explain, fix, write tests and ask about the selection. `plugins={[vaultPlugin(), aiPlugin({ context, apply, open })]}` */
 export function aiPlugin(o: AiPluginOptions = {}): AppPlugin {
@@ -128,7 +137,7 @@ export function aiPlugin(o: AiPluginOptions = {}): AppPlugin {
     id: "march.ai", title: "AI", version: "1.0.0", requires: ["march.vault"],
     activate(ctx) {
       const v = ctx.service<VaultService>("vault")!;
-      const panelId = o.panel?.id ?? "ai", asked = signal<{ text: string; label?: string; n: number } | null>(null);
+      const panelId = o.panel?.id ?? "ai", asked = signal<{ text: string; label?: string; n: number } | null>(null), created = signal<{ text?: string; n: number } | null>(null);
       let n = 0;
       const svc: AiService = {
         async chat(r) {
@@ -147,10 +156,11 @@ export function aiPlugin(o: AiPluginOptions = {}): AppPlugin {
           return { id, name: p.name, model: s.models[id] ?? p.models[0] ?? "" };
         },
         openKeys() { o.open?.(o.keysPanel ?? "ai-keys"); },
+        create(text) { o.open?.(panelId); created.set({ ...(text ? { text } : {}), n: ++n }); },
       };
       ctx.provide("ai", svc);
       ctx.panel({ id: panelId, title: o.panel?.title ?? t("AI"), icon: sparkles, ...(o.panel?.place ? { place: o.panel.place } : {}),
-        content: () => h(ChatPanel, { vault: v.vault, keys: v.keys, context: o.context, apply: o.apply, system: o.system, reference: o.reference, ask: () => asked(), version: v.version,
+        content: () => h(ChatPanel, { vault: v.vault, keys: v.keys, context: o.context, apply: o.apply, system: o.system, reference: o.reference, ask: () => asked(), create: () => created(), workspace: o.workspace, version: v.version,
           openKeys: () => o.open?.(o.keysPanel ?? "ai-keys") }) });
       const cmds: [string, string, string, (() => boolean)?][] = [
         ["ai.explain", "AI: explain the file", "Explain what this code does, briefly, step by step."],
@@ -159,7 +169,8 @@ export function aiPlugin(o: AiPluginOptions = {}): AppPlugin {
         ["ai.selection", "AI: ask about the selection", "Explain the selected code and suggest a better version if there is one.", () => !!o.context?.().selection],
       ];
       for (const [id, title, text, when] of cmds) ctx.command({ id, title: () => t(title), group: "AI", icon: sparkles, ...(when ? { when } : {}), run: () => svc.ask(text, t(title).replace(/^AI: /, "")) });
+      if (o.workspace) ctx.command({ id: "ai.create", title: () => t("AI: create with AI"), group: "AI", icon: sparkles, run: () => svc.create() });
     },
   });
 }
-export type { AiContext };
+export type { AiContext, AiWorkspace };

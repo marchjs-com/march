@@ -11,6 +11,9 @@ own API key, so the user's account pays. One function covers every provider; it 
   `await keys.get(id)` as `key`.
 - Showing the user which models their key can use: **listModels()**.
 - A provider that is not built in: describe it with **customProvider / registerProvider**, then use its id here.
+- Letting the model call your app's functions or answer in a fixed shape: `tools` / `output` here for one request;
+  for the whole loop (run the calls, ask the user first, audit, send the results back) use **runAgent / createAgent**
+  from march/ai/agent.
 
 ## How it works
 
@@ -29,6 +32,13 @@ reads the server-sent-event stream. The key goes in a header, never in the URL, 
 - Failures are `AiError`s: `auth` (key missing or refused), `rate`, `quota`, `network`, `bad`, `server`, `abort`.
   A missing key throws `auth` before any request, except for local providers (Ollama, LM Studio), which need none.
 - A request is announced to the global load listener (`onLoad`) until the response headers arrive.
+- With `tools`, the model may ask for calls instead of (or besides) text: they come back in `toolCalls` as
+  `{ id, name, input }` (`bad: true` when its JSON could not be read), the same in every provider's format. `message`
+  is the model's turn with its calls: add it to `messages`, then a user turn whose `content` holds a
+  `{ type: "tool_result", id, name, content }` part per call, and send again. chat() never runs a tool itself.
+- With `output` (a JSON Schema), the model fills the shape through a tool named "answer" and `data` holds the value.
+- `retry` tries again after a rate limit, a provider error or a dropped connection, only before any of the answer
+  arrived (a half-streamed answer is never sent twice). The wait doubles each time; a provider's `retry-after` wins.
 
 ## Parameters
 
@@ -39,17 +49,23 @@ One object, `ChatRequest`:
 - `model` — the model id, for example `"claude-sonnet-5-5"`. `PROVIDERS[i].models` lists suggestions and
   `listModels()` reads the real list.
 - `system` — optional instructions for the model, sent separately from the conversation.
-- `messages` — the conversation: `{ role: "user" | "assistant", content: string }[]`, oldest first. Send the whole
+- `messages` — the conversation: `{ role: "user" | "assistant", content }[]`, oldest first, where `content` is a
+  string or a list of parts (`{ type: "text" }`, `{ type: "tool_call" }`, `{ type: "tool_result" }`). Send the whole
   history each time; the providers keep no state.
 - `maxTokens` — the longest answer, in tokens. Default 4096.
 - `temperature` — randomness, passed on only when you give it.
 - `cache` — see above. Default true.
 - `signal` — an `AbortSignal`; aborting rejects with an `AiError` whose code is `"abort"`.
 - `onText` — the streaming callback.
+- `tools` — `{ name, title?, description?, inputSchema? }[]`: the tools the model may call (the shape of an MCP tool
+  definition; a name is 1–64 letters, digits, _ or -). `toolChoice` — `"auto"` (default), `"any"`, `"none"` or
+  `{ name }`.
+- `output` — a JSON Schema the final answer must follow (march/ai/tools › `toJsonSchema` makes one from a March schema).
+- `retry` — a number of attempts or `{ attempts, delay, on }` (default none); `onRetry(error, attempt)` before each.
 
 ## Returns
 
-`Promise<ChatResult>`: `{ text, usage: { input, output, cached? }, model, stop? }`.
+`Promise<ChatResult>`: `{ text, usage: { input, output, cached? }, model, stop?, toolCalls, data?, message }`.
 
 ## Example
 
@@ -100,3 +116,15 @@ function Ask(props: { apiKey: string }) {
 - A key placed in your own source code or `localStorage` in plain text: keep keys in a vault with `aiKeys`.
 - Ollama and LM Studio must allow your page's origin (CORS); the provider's `hint` says how.
 - Building the answer by concatenating `delta` yourself when `text` is already the whole answer so far.
+- Running a tool call without checking it: the model's input is untrusted. runAgent checks the input against the
+  schema, the permission (`can`) and asks the user before a dangerous action; do the same if you run calls yourself.
+
+```ts
+// one tool call by hand (runAgent does this loop for you)
+const tools = [{ name: "add_task", description: "Adds a task", inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] } }];
+const r = await chat({ provider, key, model, tools, messages });
+if (r.toolCalls.length) {
+  const results = r.toolCalls.map((c) => ({ type: "tool_result" as const, id: c.id, name: c.name, content: addTask(String(c.input.title)) }));
+  const next = await chat({ provider, key, model, tools, messages: [...messages, r.message, { role: "user", content: results }] });
+}
+```
