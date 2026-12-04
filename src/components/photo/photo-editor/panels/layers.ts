@@ -7,7 +7,7 @@ import { signal, untrack, effect, onCleanup } from "../../../../core/reactive.ts
 import { h } from "../../../../dom/h.ts";
 import { For } from "../../../../dom/for.ts";
 import { t } from "../../../../core/i18n.ts";
-import { cx, setStyle, onVisible } from "../../../../core/util.ts";
+import { cx, setStyle, onVisible, clamp, on } from "../../../../core/util.ts";
 import { flip } from "../../../../motion/flip.ts";
 import { play } from "../../../../motion/play.ts";
 import { pointerDrag } from "../../../../behaviors/drag/drag.ts";
@@ -242,8 +242,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
     doc.begin(eyeDrag.on ? "Show Layer" : "Hide Layer");
     setVisible(doc, id, eyeDrag.on);
     doc.invalidate(null, true, true);
-    const up = (): void => { globalThis.removeEventListener("pointerup", up); if (eyeDrag) { eyeDrag = null; doc.commit(); } };
-    globalThis.addEventListener("pointerup", up);
+    const off = on(globalThis, "pointerup", (): void => { off(); if (eyeDrag) { eyeDrag = null; doc.commit(); } });
   };
   const eyeOver = (id: string): void => {
     if (!eyeDrag || eyeDrag.done.has(id)) return;
@@ -377,11 +376,11 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
       "aria-label": () => { const l = L(); return l ? `${l.name}, ${t(KIND_LABELS[l.kind])}${l.visible ? "" : `, ${t`hidden`}`}` : ""; },
       tabindex: () => (doc.activeId === id ? "0" : "-1"),
       onClick: (ev: MouseEvent) => { if ((ev.target as Element).closest?.("input")) return; choose(id, ev.ctrlKey || ev.metaKey, ev.shiftKey); },
-      onPointerdown: (ev: PointerEvent) => startDrag(id, ev),
+      onPointerDown: (ev: PointerEvent) => startDrag(id, ev),
     },
       h("span", { class: "m-pe-leye-cell" }, h(IconButton, {
         icon: ICONS.eye, size: "sm", variant: "ghost", class: () => cx("m-pe-eye", !L()?.visible && "is-off"), label: t`Visibility`, pressed: () => !!L()?.visible, tabindex: "-1",
-        onPointerdown: (ev: PointerEvent) => { ev.stopPropagation(); eyeDown(id, ev); },
+        onPointerDown: (ev: PointerEvent) => { ev.stopPropagation(); eyeDown(id, ev); },
         onPointerenter: () => eyeOver(id),
         onClick: (ev: MouseEvent) => { ev.stopPropagation(); if (!ev.detail) { if (ev.altKey) solo(id); else toggleEye(id); } },
       })),
@@ -431,7 +430,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
           onKeyDown: (ev: KeyboardEvent) => { ev.stopPropagation(); if (ev.key === "Enter") commitRename(id, (ev.target as HTMLInputElement).value); else if (ev.key === "Escape") { renaming.set(null); focusRow(id); } },
           onBlur: (ev: FocusEvent) => { if (untrack(renaming) === id) commitRename(id, (ev.target as HTMLInputElement).value); },
         }))
-        : h("span", { class: "m-pe-lname", onDblclick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => L()?.name ?? "")),
+        : h("span", { class: "m-pe-lname", onDblClick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => L()?.name ?? "")),
       () => { const l = L(); const icon = l && !isContainer(l) && l.kind !== "pixel" && l.kind !== "adjustment" ? KIND_ICON[l.kind] : null; return icon ? untrack(() => h("span", { class: `m-pe-lkind is-${l!.kind}`, title: t(KIND_LABELS[l!.kind]), "aria-hidden": "true" }, l!.kind === "text" ? "T" : svgIcon(icon, "m-svg"))) : null; },
       () => (L()?.data?.link ? h("span", { class: "m-pe-llinked", title: t`Linked`, "aria-hidden": "true" }, svgIcon(ICONS.link, "m-svg")) : null),
       () => { const c = L()?.color; return c && c !== "none" ? chip(TAG_COLORS[c], "m-pe-ltag") : null; },
@@ -455,7 +454,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
     return h("div", {
       class: () => cx("m-pe-lrow m-pe-lfxrow", !fxOn(id, key) && "is-hidden", !key && "is-head"), role: "treeitem", "data-fx": key, "aria-level": () => String(r().depth + 1),
       "aria-label": () => (key ? t(FX_LABELS[key]!) : t`Effects`), tabindex: "-1",
-      onDblclick: () => { if (doc.activeId !== id) choose(id); ed.run("layer.style", key || undefined); },
+      onDblClick: () => { if (doc.activeId !== id) choose(id); ed.run("layer.style", key || undefined); },
     },
       h("span", { class: "m-pe-leye-cell" }, h(IconButton, { icon: ICONS.eye, size: "sm", variant: "ghost", class: "m-pe-eye", tabindex: "-1", label: () => (key ? t(FX_LABELS[key]!) : t`Effects`), pressed: () => { S(); return fxOn(id, key); }, onClick: (ev: MouseEvent) => { ev.stopPropagation(); toggleFx(id, key); } })),
       h("span", { class: "m-pe-lindent", ref: (x: HTMLElement) => setStyle(x, { "--m-pe-depth": untrack(r).depth + 1 }) }),
@@ -513,7 +512,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
     const list = rows().filter((r) => r.fx === undefined);
     const i = list.findIndex((r) => r.id === id);
     const mod = ev.ctrlKey || ev.metaKey;
-    const go = (j: number): void => { const r = list[Math.max(0, Math.min(list.length - 1, j))]; if (r) { choose(r.id, false, ev.shiftKey); focusRow(r.id); } };
+    const go = (j: number): void => { const r = list[clamp(j, 0, list.length - 1)]; if (r) { choose(r.id, false, ev.shiftKey); focusRow(r.id); } };
     let handled = true;
     switch (ev.key) {
       case "ArrowUp": case "ArrowDown": {
@@ -599,7 +598,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
   );
 
   tree = h("div", {
-    class: "m-pe-ltree", role: "tree", "aria-label": t`Layers`, "aria-multiselectable": "true", onKeydown: keydown,
+    class: "m-pe-ltree", role: "tree", "aria-label": t`Layers`, "aria-multiselectable": "true", onKeyDown: keydown,
   }, h(For, { each: rows, key: "key", children: (r: () => Row) => (untrack(r).fx === undefined ? layerRow(r) : fxRow(r)) })) as HTMLElement;
 
   // a new row slides in (motion engine), the newest active row scrolls into view

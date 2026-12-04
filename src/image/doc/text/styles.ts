@@ -6,6 +6,7 @@
 
 import type { ImageDocument } from "../document.ts";
 import { DEFAULT_CHAR, DEFAULT_PARA, type CharStyle, type ParaStyle, type TextData, type TextParagraph, type TextRun } from "../text-model.ts";
+import { clamp } from "../../../core/util.ts";
 
 export interface NamedCharStyle { name: string; style: Partial<CharStyle>; basedOn?: string | undefined }
 export interface NamedParaStyle { name: string; style: Partial<ParaStyle>; char?: Partial<CharStyle> | undefined; basedOn?: string | undefined }
@@ -169,7 +170,7 @@ export function insertText(t: TextData, index: number, s: string, style?: { styl
 export function deleteRange(t: TextData, a: number, b: number): number {
   if (a > b) [a, b] = [b, a];
   const len = textLength(t);
-  a = Math.max(0, Math.min(len, a)); b = Math.max(0, Math.min(len, b));
+  a = clamp(a, 0, len); b = clamp(b, 0, len);
   if (a === b) return a;
   const s = locateIndex(t, a), e = locateIndex(t, b);
   const ps = t.paragraphs[s.para]!, pe = t.paragraphs[e.para]!;

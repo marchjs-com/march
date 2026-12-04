@@ -10,6 +10,7 @@ import { oklab } from "./paint.ts";
 import { border, combine, contract, expand, feather, smooth, type SelectOp } from "./selection.ts";
 import { Mask, type Rect } from "./tiles.ts";
 import { gradient, hookMask, samplePixels, type AiHooks } from "./tools/select-tools.ts";
+import { clamp } from "../../core/util.ts";
 
 type MaskResult = Mask | Promise<Mask>;
 const isPromise = <T>(v: unknown): v is Promise<T> => !!v && typeof (v as Promise<T>).then === "function";
@@ -42,7 +43,7 @@ function upsample(p: Float32Array, s: { w: number; h: number; k: number }, w: nu
     for (let x = 0; x < w; x++) {
       const fx = Math.max(0, Math.min(s.w - 1, (x + 0.5) / s.k - 0.5)), x0 = Math.floor(fx), x1 = Math.min(s.w - 1, x0 + 1), tx = fx - x0;
       const v = (p[y0 * s.w + x0]! * (1 - tx) + p[y0 * s.w + x1]! * tx) * (1 - ty) + (p[y1 * s.w + x0]! * (1 - tx) + p[y1 * s.w + x1]! * tx) * ty;
-      d[y * w + x] = Math.round(Math.max(0, Math.min(1, v)) * 255);
+      d[y * w + x] = Math.round(clamp(v, 0, 1) * 255);
     }
   }
   return m;
@@ -188,7 +189,7 @@ export function focusAreaMask(doc: ImageDocument, o: { range?: number; noise?: n
   blurPlane(sharp, w, h, Math.max(2, Math.min(w, h) * 0.02));
   let max = 1e-6;
   for (let i = 0; i < n; i++) if (sharp[i]! > max) max = sharp[i]!;
-  const t = 1 - Math.max(0, Math.min(1, o.range ?? 0.5)), m = new Mask(w, h);
+  const t = 1 - clamp(o.range ?? 0.5, 0, 1), m = new Mask(w, h);
   for (let i = 0; i < n; i++) {
     const v = sharp[i]! / max;
     m.data[i] = o.softEdge ? Math.round(Math.max(0, Math.min(1, (v - t) / 0.1 + 0.5)) * 255) : v >= t ? 255 : 0;
@@ -293,7 +294,7 @@ export function selectAndMask(doc: ImageDocument, o: RefineOptions = {}): Layer 
   const { alpha, fg } = refineMatte(doc, o, samplePixels(doc, true));
   const w = doc.width, h = doc.height, n = w * h, m = new Mask(w, h);
   for (let i = 0; i < n; i++) m.data[i] = Math.round(alpha[i]! * 255);
-  const out = o.output ?? "selection", dc = Math.max(0, Math.min(1, o.decontaminate ?? 0));
+  const out = o.output ?? "selection", dc = clamp(o.decontaminate ?? 0, 0, 1);
   let made: Layer | null = null;
   doc.change("Select and Mask", () => {
     if (out === "selection") { doc.selection = m.isEmpty() ? null : m; return; }

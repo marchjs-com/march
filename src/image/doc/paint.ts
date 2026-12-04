@@ -6,6 +6,7 @@ import type { Rect } from "./tiles.ts";
 import { hash01 } from "./blend.ts";
 import { linToOklab, oklabToLin } from "../color.ts";
 import { toLinear, toEncoded } from "../raster.ts";
+import { clamp } from "../../core/util.ts";
 
 const lab = [0, 0, 0], lin = [0, 0, 0];
 /** sRGB (encoded) → OKLab, through the engine's color maths (march/image). */
@@ -98,7 +99,7 @@ export function renderGradient(g: Gradient, r: Rect, out: Float32Array, box?: Re
     for (let x = 0; x < r.w; x++) {
       let t = gradientT(g.type, r.x + x + 0.5, r.y + y + 0.5, fx, fy, tx, ty);
       if (g.dither) t += (hash01(r.x + x, r.y + y, 7) - 0.5) / 255;
-      const k = Math.round(Math.max(0, Math.min(1, t)) * n) * 4, o = (y * r.w + x) * 4;
+      const k = Math.round(clamp(t, 0, 1) * n) * 4, o = (y * r.w + x) * 4;
       out[o] = lut[k]!; out[o + 1] = lut[k + 1]!; out[o + 2] = lut[k + 2]!; out[o + 3] = lut[k + 3]!;
     }
   }

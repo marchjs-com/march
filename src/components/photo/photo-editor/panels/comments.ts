@@ -6,7 +6,7 @@ import { signal, untrack } from "../../../../core/reactive.ts";
 import { h } from "../../../../dom/h.ts";
 import { For } from "../../../../dom/for.ts";
 import { t, locale } from "../../../../core/i18n.ts";
-import { cx } from "../../../../core/util.ts";
+import { cx, clamp } from "../../../../core/util.ts";
 import { roving } from "../../../../ui/focus.ts";
 import { Button } from "../../../actions/button/index.ts";
 import { IconButton } from "../../../actions/icon-button/index.ts";
@@ -74,7 +74,7 @@ function commentsOf(ed: Editor, e: DocEntry): unknown {
     if (!text || !l) return;
     const [vw, vh] = viewportOf(ed);
     const [x, y] = screenToDoc(untrack(e.view), vw / 2, vh / 2);
-    addComment(ed, l.id, text, [Math.round(Math.max(0, Math.min(doc.width, x))), Math.round(Math.max(0, Math.min(doc.height, y)))]);
+    addComment(ed, l.id, text, [Math.round(clamp(x, 0, doc.width)), Math.round(clamp(y, 0, doc.height))]);
     draft.set("");
     ed.announce(t`Comment added to ${l.name}`);
   };
@@ -84,7 +84,7 @@ function commentsOf(ed: Editor, e: DocEntry): unknown {
     return h("article", {
       class: () => cx("m-pe-cmrow", R().comment.resolved && "is-resolved"), role: "listitem", tabindex: "-1", "data-comment": untrack(x).comment.id,
       "aria-label": () => `${R().comment.author}, ${R().layerName}: ${R().comment.text}${R().comment.resolved ? `, ${t`resolved`}` : ""}`,
-      onKeydown: (ev: KeyboardEvent) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) { jump(R()); ev.preventDefault(); } },
+      onKeyDown: (ev: KeyboardEvent) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) { jump(R()); ev.preventDefault(); } },
     },
       h("header", { class: "m-pe-cmhead" },
         h("strong", { class: "m-pe-cmauthor" }, () => R().comment.author),
@@ -105,7 +105,7 @@ function commentsOf(ed: Editor, e: DocEntry): unknown {
 
   list = h("div", {
     class: "m-pe-cmlist", role: "list", "aria-label": t`Comments`,
-    onKeydown: (ev: KeyboardEvent) => { if (roving(ev, [...list.querySelectorAll<HTMLElement>(".m-pe-cmrow")])) ev.stopPropagation(); },
+    onKeyDown: (ev: KeyboardEvent) => { if (roving(ev, [...list.querySelectorAll<HTMLElement>(".m-pe-cmrow")])) ev.stopPropagation(); },
   },
     h(For, { each: rows, key: (r: CommentRow) => r.comment.id, children: row }),
     () => (rows().length ? null : h(Empty, { size: "sm", title: showResolved() ? t`No comments yet` : t`No open comments` })),

@@ -6,6 +6,7 @@ import type { CountGroup, ImageDocument, Note, Sampler } from "../document.ts";
 import { renderRegion } from "../composite.ts";
 import { hasRaster, newId, type RGBA } from "../layers.ts";
 import type { OverlayShape, Tool, ToolContext } from "./tool.ts";
+import { clamp } from "../../../core/util.ts";
 
 export type SampleSize = 1 | 3 | 5 | 11 | 31 | 51 | 101;
 /** The sample sizes of the eyedropper and color sampler: a point or a 3, 5, 11, 31, 51 or 101 pixel square average. */
@@ -102,7 +103,7 @@ export function colorSamplerTool(): Tool {
     move(ctx, p) {
       if (!drag) return;
       const id = drag.id, x = Math.floor(p.x + drag.dx), y = Math.floor(p.y + drag.dy);
-      ctx.doc.samplers = ctx.doc.samplers.map((s) => (s.id === id ? { ...s, x: Math.max(0, Math.min(ctx.doc.width - 1, x)), y: Math.max(0, Math.min(ctx.doc.height - 1, y)) } : s));
+      ctx.doc.samplers = ctx.doc.samplers.map((s) => (s.id === id ? { ...s, x: clamp(x, 0, ctx.doc.width - 1), y: clamp(y, 0, ctx.doc.height - 1) } : s));
       ctx.invalidate(null);
     },
     up(ctx) { if (drag) { drag = null; ctx.doc.commit(); } },

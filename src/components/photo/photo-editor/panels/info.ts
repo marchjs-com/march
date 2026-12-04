@@ -10,6 +10,7 @@ import { Select } from "../../../forms/select/index.ts";
 import { renderRegion, color as colorMod, type ImageDocument, type Sampler } from "../../../../image/doc/index.ts";
 import type { DocEntry, Editor } from "../editor.ts";
 import { forActive, later, chip, cssColor } from "./common.ts";
+import { clamp } from "../../../../core/util.ts";
 
 export type Readout = "rgb" | "hsb" | "lab" | "cmyk" | "gray" | "web";
 const READOUTS: Readout[] = ["rgb", "hsb", "lab", "cmyk", "gray", "web"];
@@ -30,7 +31,7 @@ export function sampleAt(doc: ImageDocument, x: number, y: number, size = 1): [n
 /** The rows of one readout of a straight sRGB-encoded color: [label, value][] in the document's profile. */
 export function readout(c: readonly number[], how: Readout, profile = "sRGB IEC61966-2.1"): [string, string][] {
   const [r, g, b] = [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0];
-  const i8 = (v: number): string => String(Math.round(Math.max(0, Math.min(1, v)) * 255));
+  const i8 = (v: number): string => String(Math.round(clamp(v, 0, 1) * 255));
   const pc = (v: number): string => `${Math.round(v * 100)}%`;
   switch (how) {
     case "rgb": return [["R", i8(r)], ["G", i8(g)], ["B", i8(b)]];

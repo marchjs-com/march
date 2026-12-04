@@ -5,6 +5,7 @@
 
 import { TiledRaster, rectIntersect, rectUnion, type Rect } from "../tiles.ts";
 import { makeSampler, rasterSource, fromPremul, tileBlocks, type ResampleMethod } from "./resample.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Liquify brushes. @tr Sıvılaştırma fırçaları. */
 export type LiquifyBrush = "forward" | "reconstruct" | "smooth" | "twirl-cw" | "twirl-ccw" | "pucker" | "bloat" | "push-left" | "freeze" | "thaw";
@@ -71,7 +72,7 @@ export class LiquifyField {
 
   /** Reconstruct all by an amount (0–1; 1 = back to the original), frozen areas kept. */
   reconstructAll(amount = 1): void {
-    const a = Math.max(0, Math.min(1, amount));
+    const a = clamp(amount, 0, 1);
     for (let i = 0; i < this.dx.length; i++) { const k = 1 - a * (1 - this.freeze[i]!); this.dx[i]! *= k; this.dy[i]! *= k; }
   }
   /** Restore all: no displacement and no freeze mask. */
@@ -90,7 +91,7 @@ export class LiquifyField {
     const i0 = Math.max(0, Math.floor(cx - R)), i1 = Math.min(this.w - 1, Math.ceil(cx + R));
     const j0 = Math.max(0, Math.floor(cy - R)), j1 = Math.min(this.h - 1, Math.ceil(cy + R));
     if (i1 < i0 || j1 < j0) return null;
-    const hard = Math.max(0, Math.min(1, o.density / 100)), strength = (o.pressure / 100) * pressure, rate = (o.rate / 100) * pressure;
+    const hard = clamp(o.density / 100, 0, 1), strength = (o.pressure / 100) * pressure, rate = (o.rate / 100) * pressure;
     const fall = (d: number): number => {
       const t = d / R;
       if (t >= 1) return 0;

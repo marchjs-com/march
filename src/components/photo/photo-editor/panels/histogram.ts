@@ -73,8 +73,8 @@ function histogramOf(ed: Editor, e: DocEntry): unknown {
 
   const graph = h("div", {
     class: "m-pe-hgraph",
-    onPointermove: (ev: PointerEvent) => { const r = (ev.currentTarget as HTMLElement).getBoundingClientRect(); if (r.width > 0) hover.set(Math.max(0, Math.min(255, Math.round(((ev.clientX - r.left) / r.width) * 255)))); },
-    onPointerleave: () => hover.set(null),
+    onPointerMove: (ev: PointerEvent) => { const r = (ev.currentTarget as HTMLElement).getBoundingClientRect(); if (r.width > 0) hover.set(Math.max(0, Math.min(255, Math.round(((ev.clientX - r.left) / r.width) * 255)))); },
+    onPointerLeave: () => hover.set(null),
   }, h(ImageHistogram, {
     get source() { return hist(); }, get mode() { return mode(); }, height: 110, label: t`Histogram`, motion: moving(ed),
     onClip: (side: "low" | "high", on: boolean) => { ed.shared.clipWarning = { ...((ed.shared.clipWarning as object | undefined) ?? {}), [side]: on }; doc.invalidate(null, false, true); },

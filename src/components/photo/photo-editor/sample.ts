@@ -3,6 +3,7 @@
 // to work on. Made here; free to use under March's licence (MIT).
 
 import { ImageDocument, type RGBA } from "../../../image/doc/index.ts";
+import { clamp } from "../../../core/util.ts";
 
 const mix = (a: RGBA, b: RGBA, t: number): RGBA => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
 const hash = (x: number, y: number): number => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -55,7 +56,7 @@ export function samplePhoto(width = 1600, height = 1000): ImageDocument {
   layer("Sun", (px) => {
     for (let y = Math.floor(sunY - sunR - 2); y <= sunY + sunR + 2; y++) for (let x = Math.floor(sunX - sunR - 2); x <= sunX + sunR + 2; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      const d = Math.hypot(x - sunX, y - sunY), a = Math.max(0, Math.min(1, sunR - d + 0.5));
+      const d = Math.hypot(x - sunX, y - sunY), a = clamp(sunR - d + 0.5, 0, 1);
       const i = (y * W + x) * 4;
       px[i] = 1; px[i + 1] = 0.9 - (y - sunY + sunR) / (sunR * 2) * 0.25; px[i + 2] = 0.62; px[i + 3] = a;
     }

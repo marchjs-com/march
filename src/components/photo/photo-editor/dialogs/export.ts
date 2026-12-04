@@ -104,7 +104,7 @@ export default function exportDialog(ed: Editor, req: DialogRequest, ctx: Dialog
       h("div", { class: "m-pe-ex-side" },
         section(t`Files`,
           row(t`Export`, () => seg(per, [{ value: "document", label: t`Document` }, { value: "layer", label: t`Layers` }, { value: "artboard", label: t`Artboards` }, { value: "slice", label: t`Slices` }], t`Export`)),
-          () => h("div", { class: "m-pe-ex-list", role: "list" }, items().length ? items().map((it, i) => h("div", { class: () => `m-pe-ex-item${focus() === i ? " is-on" : ""}`, role: "listitem", onFocusin: () => focus.set(i), onClick: () => focus.set(i) },
+          () => h("div", { class: "m-pe-ex-list", role: "list" }, items().length ? items().map((it, i) => h("div", { class: () => `m-pe-ex-item${focus() === i ? " is-on" : ""}`, role: "listitem", onFocusIn: () => focus.set(i), onClick: () => focus.set(i) },
             h(Checkbox, { "aria-label": t`Export ${it.name}`, value: it.on, onChange: (v: boolean) => { items.set(untrack(items).map((x, j) => (j === i ? { ...x, on: !!v } : x))); } }),
             h(TextInput, { size: "sm", "aria-label": t`File name for ${it.name}`, value: it.file, onChange: (v: string) => { items.set(untrack(items).map((x, j) => (j === i ? { ...x, file: v } : x))); } }),
             h("small", {}, `${it.rect.w} × ${it.rect.h}`))) : h("p", { class: "m-pe-dlg-note" }, t`Nothing to export here.`))),

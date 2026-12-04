@@ -4,7 +4,7 @@
 import { signal, effect, untrack } from "../../../../core/reactive.ts";
 import { h } from "../../../../dom/h.ts";
 import { t } from "../../../../core/i18n.ts";
-import { setStyle } from "../../../../core/util.ts";
+import { setStyle, clamp } from "../../../../core/util.ts";
 import { pointerDrag } from "../../../../behaviors/drag/drag.ts";
 import { IconButton } from "../../../actions/icon-button/index.ts";
 import { NumberInput } from "../../../forms/number-input/index.ts";
@@ -30,13 +30,13 @@ export function viewRect(v: ViewState, vw: number, vh: number, dw: number, dh: n
 export function panTo(ed: Editor, e: DocEntry, x: number, y: number): void {
   const [vw, vh] = viewportOf(ed);
   const v = untrack(e.view);
-  e.view.set({ ...v, ...centerOn(v, Math.max(0, Math.min(e.doc.width, x)), Math.max(0, Math.min(e.doc.height, y)), vw, vh) });
+  e.view.set({ ...v, ...centerOn(v, clamp(x, 0, e.doc.width), clamp(y, 0, e.doc.height), vw, vh) });
 }
 /** Zoom about the view's center. */
 export function zoomTo(ed: Editor, e: DocEntry, z: number): void {
   const [vw, vh] = viewportOf(ed);
   const v = untrack(e.view);
-  e.view.set({ ...v, ...zoomAt(v, Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z)), vw / 2, vh / 2) });
+  e.view.set({ ...v, ...zoomAt(v, clamp(z, MIN_ZOOM, MAX_ZOOM), vw / 2, vh / 2) });
 }
 
 const LOG_MIN = Math.log(MIN_ZOOM), LOG_MAX = Math.log(MAX_ZOOM);
@@ -68,13 +68,13 @@ function navigatorOf(ed: Editor, e: DocEntry): unknown {
   const stage: HTMLElement = h("div", {
     class: "m-pe-navstage", role: "slider", tabindex: "0", "aria-label": t`View position`,
     "aria-valuetext": () => { const r = rect(); return t`Showing ${Math.round(r.x)}, ${Math.round(r.y)} to ${Math.round(r.x + r.w)}, ${Math.round(r.y + r.h)}`; },
-    onPointerdown: (ev: PointerEvent) => {
+    onPointerDown: (ev: PointerEvent) => {
       if (ev.button !== 0) return;
       const [x, y] = toDoc(stage, ev.clientX, ev.clientY);
       panTo(ed, e, x, y);
       pointerDrag(ev, { threshold: 0, onMove: (p) => { const [mx, my] = toDoc(stage, p.clientX, p.clientY); panTo(ed, e, mx, my); } });
     },
-    onKeydown: (ev: KeyboardEvent) => {
+    onKeyDown: (ev: KeyboardEvent) => {
       const r = rect(), k = ev.shiftKey ? 0.5 : 0.1;
       const d: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       const m = d[ev.key];

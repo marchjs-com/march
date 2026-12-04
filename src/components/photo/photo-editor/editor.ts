@@ -8,6 +8,7 @@ import {
   type DocInit, type Layer, type RGBA, type Rect, type BlendMode,
 } from "../../../image/doc/index.ts";
 import { allTools, getTool, registerTool, toolDefaults, type Tool, type ToolContext } from "../../../image/doc/tools/tool.ts";
+import { load, save } from "../../../core/util.ts";
 
 export type ScreenMode = "standard" | "full-menu" | "full";
 export type Workspace = "essentials" | "photography" | "painting" | "design";
@@ -132,10 +133,7 @@ export type EditorEvent = "doc:open" | "doc:close" | "doc:change" | "doc:active"
 const PREFS_KEY = "march.photo-editor.prefs";
 
 function loadPrefs(): Prefs {
-  try {
-    const raw = globalThis.localStorage?.getItem(PREFS_KEY);
-    return raw ? { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<Prefs>) } : { ...DEFAULT_PREFS };
-  } catch { return { ...DEFAULT_PREFS }; }
+  return { ...DEFAULT_PREFS, ...load<Partial<Prefs>>(PREFS_KEY, {}) };
 }
 
 /** The photo editor's state and commands: open documents, active tool and options, colors, preferences, panels and plugins, as reactive signals. */
@@ -337,7 +335,7 @@ export class Editor {
   setPrefs(patch: Partial<Prefs>): void {
     const next = { ...untrack(this.prefs), ...patch };
     this.prefs.set(next);
-    try { globalThis.localStorage?.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+    save(PREFS_KEY, next);
     for (const e of untrack(this.docs)) { e.doc.history.limit = next.historyStates; e.doc.history.memoryCap = next.historyMB * 1024 * 1024; e.doc.history.trim(); }
     this.emit("prefs", next);
   }

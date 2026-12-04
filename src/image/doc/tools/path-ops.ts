@@ -12,6 +12,7 @@ import * as select from "../selection.ts";
 import { Mask, rectIntersect, type Rect } from "../tiles.ts";
 import { pathCoverage, setShapePath, strokePathPolygons } from "../shapes/render.ts";
 import type { ToolContext } from "./tool.ts";
+import { clamp } from "../../../core/util.ts";
 
 export interface PathTarget {
   kind: "doc" | "shape" | "vector-mask";
@@ -168,7 +169,7 @@ export function pathSelectionMask(doc: ImageDocument, path: PathData, antialias 
   let cov = pathCoverage(path, doc.bounds, antialias);
   if (feather > 0) cov = blurPlane(cov.slice(), doc.width, doc.height, feather);
   const d = m.data;
-  for (let i = 0; i < d.length; i++) d[i] = Math.round(Math.max(0, Math.min(1, cov[i]!)) * 255);
+  for (let i = 0; i < d.length; i++) d[i] = Math.round(clamp(cov[i]!, 0, 1) * 255);
   return m;
 }
 

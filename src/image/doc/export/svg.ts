@@ -10,6 +10,7 @@ import type { Anchor, PathData } from "../paths.ts";
 import { renderHooks, renderLayer, renderRegion } from "../composite.ts";
 import type { Rect } from "../tiles.ts";
 import { encodePng } from "./png.ts";
+import { clamp } from "../../../core/util.ts";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
@@ -36,7 +37,7 @@ export class XmlWriter {
 }
 
 const fmt = (v: number): string => (Number.isInteger(v) ? String(v) : String(Math.round(v * 1000) / 1000));
-const color = (c: RGBA): string => `#${[c[0], c[1], c[2]].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("")}`;
+const color = (c: RGBA): string => `#${[c[0], c[1], c[2]].map((v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0")).join("")}`;
 
 /** SVG path data of a March path (cubic segments; closed subpaths end with Z). */
 export function pathD(p: PathData): string {
@@ -82,8 +83,8 @@ async function pngDataUrl(px: Float32Array, w: number, h: number, premultiplied:
   const data = new Uint8Array(w * h * 4);
   for (let i = 0; i < data.length; i += 4) {
     const a = px[i + 3]!, k = premultiplied && a > 0 ? 1 / a : 1;
-    data[i] = Math.round(Math.max(0, Math.min(1, px[i]! * k)) * 255); data[i + 1] = Math.round(Math.max(0, Math.min(1, px[i + 1]! * k)) * 255);
-    data[i + 2] = Math.round(Math.max(0, Math.min(1, px[i + 2]! * k)) * 255); data[i + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255);
+    data[i] = Math.round(clamp(px[i]! * k, 0, 1) * 255); data[i + 1] = Math.round(clamp(px[i + 1]! * k, 0, 1) * 255);
+    data[i + 2] = Math.round(clamp(px[i + 2]! * k, 0, 1) * 255); data[i + 3] = Math.round(clamp(a, 0, 1) * 255);
   }
   return `data:image/png;base64,${b64(await encodePng({ width: w, height: h, channels: 4, depth: 8, data }))}`;
 }

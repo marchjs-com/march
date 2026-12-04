@@ -3,6 +3,7 @@
 // XYZ with Bradford chromatic adaptation (PCS = D50, like ICC). Rendering intents: relative colorimetric (gamut clip
 // toward gray at the same luminance), perceptual (soft compression of chroma near and beyond the gamut edge),
 // saturation (per-channel clip, keeps saturation) and absolute colorimetric (no white point adaptation).
+import { clamp } from "../../../core/util.ts";
 
 export type Vec3 = [number, number, number];
 /** Row-major 3×3 matrix. */
@@ -197,7 +198,7 @@ export function gamutMap(l: Vec3, intent: Intent, lum: Vec3 = [0.2126, 0.7152, 0
 /** XYZ D50 → a color in a profile (encoded 0–1), gamut mapped with `intent`. */
 export function fromPCS(p: Profile, xyz: Vec3, intent: Intent = "relative"): Vec3 {
   const x = mul3(bradford(D50, p.white), xyz);
-  if (p.kind === "gray") { const v = encode(p.trc, Math.max(0, Math.min(1, x[1] / p.white[1]))); return [v, v, v]; }
+  if (p.kind === "gray") { const v = encode(p.trc, clamp(x[1] / p.white[1], 0, 1)); return [v, v, v]; }
   const l = gamutMap(mul3(p.fromXYZ, x), intent, [p.toXYZ[3], p.toXYZ[4], p.toXYZ[5]]);
   return [encode(p.trc, l[0]), encode(p.trc, l[1]), encode(p.trc, l[2])];
 }

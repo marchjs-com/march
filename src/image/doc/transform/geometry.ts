@@ -9,6 +9,7 @@ import { clonePath, type PathData } from "../paths.ts";
 import { Mask, type Rect } from "../tiles.ts";
 import { apply, boundsOf, chain, isAffine, isIdentity, mapRect, tidy, toPathAffine, fromPathAffine, type Mat3 } from "./matrix.ts";
 import { replaceRaster, transformMask, transformRaster, type ResampleMethod } from "./resample.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Map every anchor and handle of a path (projective maps move handles as points: close for small perspective). */
 export function mapPath(p: PathData, m: Mat3): PathData {
@@ -130,7 +131,7 @@ export function mapDocument(doc: ImageDocument, m: Mat3, o: MapDocOptions): void
   doc.width = W; doc.height = H;
 }
 
-const clampTo = (v: number, max: number): number => Math.max(0, Math.min(max, v));
+const clampTo = (v: number, max: number): number => clamp(v, 0, max);
 
 /** Scale every length in a layer style (sizes, distances, softening; percentages and angles stay). */
 export function scaleStyles(s: Record<string, unknown>, k: number): void {

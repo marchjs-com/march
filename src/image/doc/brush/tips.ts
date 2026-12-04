@@ -2,6 +2,7 @@
 // from any RGBA or an imported .abr sample) or procedural (generated here from a seed: spatter, grass, leaves, stars…;
 // no third-party images). Tips are sampled at any size, angle, roundness and flip into a dab alpha plane; image tips
 // keep a small mip pyramid so a big sample shrunk to a few pixels stays smooth. Specs are plain JSON (presets save them).
+import { clamp } from "../../../core/util.ts";
 
 /** A tip as stored in a preset (JSON). @tr Fırça ucu tanımı. */
 export type TipSpec =
@@ -78,7 +79,7 @@ export function tipFromRGBA(width: number, height: number, px: ArrayLike<number>
   for (let i = 0; i < b.length; i++) {
     const r = px[i * 4]! / max, g = px[i * 4 + 1]! / max, bl = px[i * 4 + 2]! / max, a = px[i * 4 + 3]! / max;
     const v = useAlpha ? a : (1 - (0.299 * r + 0.587 * g + 0.114 * bl)) * a;
-    b[i] = Math.round(Math.max(0, Math.min(1, v)) * 255);
+    b[i] = Math.round(clamp(v, 0, 1) * 255);
   }
   return { type: "image", width, height, data: bytesToBase64(b) };
 }
@@ -116,7 +117,7 @@ function render(res: number, f: (u: number, v: number) => number): Float32Array 
   for (let y = 0; y < res; y++) for (let x = 0; x < res; x++) {
     let s = 0;
     for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++) s += f(-1 + (x + 0.25 + sx * 0.5) * k, -1 + (y + 0.25 + sy * 0.5) * k);
-    a[y * res + x] = Math.max(0, Math.min(1, s * 0.25));
+    a[y * res + x] = clamp(s * 0.25, 0, 1);
   }
   return a;
 }

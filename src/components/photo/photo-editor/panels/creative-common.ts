@@ -19,10 +19,11 @@ import { textLength } from "../../../../image/doc/text/styles.ts";
 import type { ImageDocument, RGBA, TextData, TextLayer } from "../../../../image/doc/index.ts";
 import type { Editor } from "../editor.ts";
 import tr from "./tr-creative.ts";
+import { clamp } from "../../../../core/util.ts";
 
 messages("tr", tr);
 
-const h2 = (v: number): string => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
+const h2 = (v: number): string => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0");
 /** "#rrggbb" of an RGBA (0–1). */
 export const hexOf = (c: ArrayLike<number>): string => `#${h2(c[0]!)}${h2(c[1]!)}${h2(c[2]!)}`;
 /** RGBA of "#rgb" / "#rrggbb" (null when it is not one). */

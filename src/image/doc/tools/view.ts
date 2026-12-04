@@ -7,6 +7,7 @@
 import type { ImageDocument } from "../document.ts";
 import type { Rect } from "../tiles.ts";
 import type { OverlayShape, PointerSample, Tool, ToolContext } from "./tool.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** @tr Görünüm durumu (yakınlaştırma, kaydırma, döndürme). */
 export interface ViewState { zoom: number; panX: number; panY: number; angle: number }
@@ -43,7 +44,7 @@ export function visibleDocRect(v: ViewState, viewW: number, viewH: number): Rect
   return { x, y, w: Math.ceil(Math.max(...xs) - 1e-9) - x, h: Math.ceil(Math.max(...ys) - 1e-9) - y };
 }
 
-const clampZoom = (z: number): number => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+const clampZoom = (z: number): number => clamp(z, MIN_ZOOM, MAX_ZOOM);
 
 /** Zoom to `zoom` keeping the document point under screen (sx, sy) fixed. */
 export function zoomAt(v: ViewState, zoom: number, sx: number, sy: number): ViewState {

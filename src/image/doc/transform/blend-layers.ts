@@ -8,6 +8,7 @@ import type { ImageDocument } from "../document.ts";
 import { hasRaster, type Layer } from "../layers.ts";
 import { blurPlane, distanceTo } from "../alpha.ts";
 import { Mask } from "../tiles.ts";
+import { clamp } from "../../../core/util.ts";
 
 export interface AutoBlendOptions {
   method: "panorama" | "stack";
@@ -67,9 +68,9 @@ function reduce(p: Float32Array, w: number, h: number, ch: number): { p: Float32
 function expand(p: Float32Array, w: number, h: number, W: number, H: number, ch: number): Float32Array {
   const o = new Float32Array(W * H * ch);
   for (let y = 0; y < H; y++) {
-    const fy = (y + 0.5) / 2 - 0.5, y0 = Math.max(0, Math.min(h - 1, Math.floor(fy))), y1 = Math.min(h - 1, y0 + 1), ay = Math.max(0, Math.min(1, fy - y0));
+    const fy = (y + 0.5) / 2 - 0.5, y0 = Math.max(0, Math.min(h - 1, Math.floor(fy))), y1 = Math.min(h - 1, y0 + 1), ay = clamp(fy - y0, 0, 1);
     for (let x = 0; x < W; x++) {
-      const fx = (x + 0.5) / 2 - 0.5, x0 = Math.max(0, Math.min(w - 1, Math.floor(fx))), x1 = Math.min(w - 1, x0 + 1), ax = Math.max(0, Math.min(1, fx - x0));
+      const fx = (x + 0.5) / 2 - 0.5, x0 = Math.max(0, Math.min(w - 1, Math.floor(fx))), x1 = Math.min(w - 1, x0 + 1), ax = clamp(fx - x0, 0, 1);
       for (let c = 0; c < ch; c++) {
         const a = p[(y0 * w + x0) * ch + c]! * (1 - ax) + p[(y0 * w + x1) * ch + c]! * ax, b = p[(y1 * w + x0) * ch + c]! * (1 - ax) + p[(y1 * w + x1) * ch + c]! * ax;
         o[(y * W + x) * ch + c] = a * (1 - ay) + b * ay;
@@ -116,8 +117,8 @@ export function multibandBlend(images: Float32Array[], weights: Float32Array[], 
   }
   const sum = cur;
   for (let i = 0; i < w * h; i++) {
-    const a = Math.max(0, Math.min(1, sum[i * 4 + 3]!));
-    for (let c = 0; c < 3; c++) sum[i * 4 + c] = a > 1e-6 ? Math.max(0, Math.min(1, sum[i * 4 + c]! / a)) : 0;
+    const a = clamp(sum[i * 4 + 3]!, 0, 1);
+    for (let c = 0; c < 3; c++) sum[i * 4 + c] = a > 1e-6 ? clamp(sum[i * 4 + c]! / a, 0, 1) : 0;
     sum[i * 4 + 3] = a;
   }
   return sum;

@@ -3,6 +3,7 @@
 
 import type { Mask, Rect } from "./tiles.ts";
 import { gaussPlane } from "../blur.ts";
+import { clamp } from "../../core/util.ts";
 
 /** Blur a float plane in place (Gaussian, sigma = radius / 2): the engine's gaussPlane (march/image). */
 export function blurPlane(a: Float32Array, w: number, h: number, radius: number): Float32Array {
@@ -60,5 +61,5 @@ export function maskToPlane(m: Mask): Float32Array {
 /** Writes a 0 to 1 float plane back into a mask as 8-bit values. */
 export function planeToMask(p: Float32Array, m: Mask): void {
   const d = m.writable();
-  for (let i = 0; i < p.length; i++) d[i] = Math.round(Math.max(0, Math.min(1, p[i]!)) * 255);
+  for (let i = 0; i < p.length; i++) d[i] = Math.round(clamp(p[i]!, 0, 1) * 255);
 }

@@ -12,6 +12,7 @@
 // - Krita's ABR notes for 16-bit samples (big-endian, scaled to 8-bit) and the per-row RLE byte counts.
 
 import type { BrushPreset } from "./presets.ts";
+import { clamp } from "../../../core/util.ts";
 
 class Reader {
   pos = 0;
@@ -94,7 +95,7 @@ function readV12(r: Reader, version: number, file: string): BrushPreset[] {
       out.push({
         id: `abr-${file}-${i}`, name: `${file || "Brush"} ${i + 1}`, category: file || "Imported",
         tip: { type: "round", hardness: Math.min(1, hardness / 100) }, size: Math.max(1, diameter),
-        roundness: Math.max(0.01, Math.min(1, roundness / 100)), angle, spacing: spacing / 100,
+        roundness: clamp(roundness / 100, 0.01, 1), angle, spacing: spacing / 100,
       });
     } else if (type === 2) {
       r.skip(4); // misc

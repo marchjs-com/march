@@ -17,6 +17,7 @@ import { renderItem, menuItems, itemVisible, isSep, type MenuItem } from "../men
 import { Chevron } from "../chevron/index.ts";
 import type { IconProp } from "../../../icons/types.ts";
 import tr from "./tr.ts";
+import { isActivateKey } from "../../../ui/behave.ts";
 
 messages("tr", tr);
 
@@ -79,7 +80,7 @@ export function MenuBar(props: MenuBarProps): Element {
       panelClass: cx("m-menu", "m-menubar-panel", o.level > 0 && "is-sub"),
       panelProps: {
         ref: (x: HTMLElement) => { el = x; },
-        onKeydown: (e: KeyboardEvent) => {
+        onKeyDown: (e: KeyboardEvent) => {
           const rtl = isRtl(bar), fwd = rtl ? "ArrowLeft" : "ArrowRight", back = rtl ? "ArrowRight" : "ArrowLeft";
           const row = (e.target as HTMLElement).closest?.("[data-sub]") as HTMLElement | null;
           if (e.key === fwd && row) { e.preventDefault(); subOpen.set(Number(row.dataset.sub)); focusFirst(document.getElementById(`${subId}-${row.dataset.sub}`) ?? undefined); return; }
@@ -117,7 +118,7 @@ export function MenuBar(props: MenuBarProps): Element {
   const onBarKey = (e: KeyboardEvent): void => {
     const i = buttons.indexOf(e.target as HTMLElement);
     if (i < 0) return;
-    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); open.set(i); focusFirst(panelOf(i)); return; }
+    if (e.key === "ArrowDown" || isActivateKey(e)) { e.preventDefault(); open.set(i); focusFirst(panelOf(i)); return; }
     if (e.key === "ArrowUp") { e.preventDefault(); open.set(i); focusFirst(panelOf(i), true); return; }
     roving(e, buttons, { horizontal: true });
   };
@@ -137,7 +138,7 @@ export function MenuBar(props: MenuBarProps): Element {
 
   const root = h("div", {
     class: () => cx("m-menubar", `m-menubar-${props.size ?? "sm"}`, val(props.class)), role: "menubar",
-    "aria-label": () => val(props.label) ?? t`Menu bar`, ref: (x: HTMLElement) => { bar = x; }, onKeydown: onBarKey,
+    "aria-label": () => val(props.label) ?? t`Menu bar`, ref: (x: HTMLElement) => { bar = x; }, onKeyDown: onBarKey,
   }, () => {
     const list = menus();
     buttons.length = 0;

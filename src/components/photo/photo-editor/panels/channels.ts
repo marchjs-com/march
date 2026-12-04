@@ -120,7 +120,7 @@ function channelsOf(ed: Editor, e: DocEntry): unknown {
           onKeyDown: (ev: KeyboardEvent) => { ev.stopPropagation(); if (ev.key === "Enter") commitRename(id, (ev.target as HTMLInputElement).value); else if (ev.key === "Escape") renaming.set(null); },
           onBlur: (ev: FocusEvent) => { if (untrack(renaming) === id) commitRename(id, (ev.target as HTMLInputElement).value); },
         }))
-        : h("span", { class: "m-pe-lname", onDblclick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => C()?.name ?? "")),
+        : h("span", { class: "m-pe-lname", onDblClick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => C()?.name ?? "")),
     );
   };
 
@@ -162,7 +162,7 @@ function channelsOf(ed: Editor, e: DocEntry): unknown {
     ev.preventDefault(); ev.stopPropagation();
   };
 
-  list = h("div", { class: "m-pe-ltree m-pe-chlist", role: "listbox", "aria-label": t`Channels`, tabindex: "0", onKeydown: keydown },
+  list = h("div", { class: "m-pe-ltree m-pe-chlist", role: "listbox", "aria-label": t`Channels`, tabindex: "0", onKeyDown: keydown },
     ...COMP.map(compRow),
     quickMaskRow,
     h(For, { each: chans, key: "id", children: alphaRow }),

@@ -19,6 +19,8 @@ import { SectionLabel } from "../../../typography/section-label/index.ts";
 import { BLEND_MODES, BLEND_LABELS, renderRegion, resampleRGBA, walk, type ImageDocument, type Layer, type RGBA, type BlendMode } from "../../../../image/doc/index.ts";
 import type { Editor } from "../editor.ts";
 import tr from "./tr-dialogs.ts";
+import { clamp, load, save } from "../../../../core/util.ts";
+import { download as imageDownload } from "../../../../image/export.ts";
 
 messages("tr", tr);
 
@@ -194,7 +196,7 @@ export const text = (v: Signal<string>, label?: string, placeholder?: string): u
 export const textRow = (label: string, v: Signal<string>, placeholder?: string): unknown => row(label, () => text(v, undefined, placeholder));
 
 // ——— colors ———
-export const hex = (c: RGBA | readonly number[]): string => `#${[c[0]!, c[1]!, c[2]!].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("")}`;
+export const hex = (c: RGBA | readonly number[]): string => `#${[c[0]!, c[1]!, c[2]!].map((v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0")).join("")}`;
 export const fromHex = (s: string, a = 1): RGBA => {
   let x = s.trim().replace("#", "");
   if (x.length === 3) x = [...x].map((c) => c + c).join("");
@@ -243,24 +245,14 @@ export function lengthRow(label: string, px: Signal<number>, unit: Signal<Unit>,
 }
 
 // ——— storage ———
-export function stored<T>(key: string, def: T): T {
-  try { const raw = globalThis.localStorage?.getItem(key); return raw ? (JSON.parse(raw) as T) : def; } catch { return def; }
-}
-export function store(key: string, v: unknown): void {
-  try { globalThis.localStorage?.setItem(key, JSON.stringify(v)); } catch { /* private mode or full */ }
-}
+export const stored = <T>(key: string, def: T): T => load(key, def);
+export const store = (key: string, v: unknown): void => save(key, v);
 
 // ——— files ———
-/** Hand a file to the user: a Blob URL on a hidden link Button with `download`. */
+/** Hand a file to the user: march/image's download (a Blob URL on a detached link; nothing is added to the page). */
 export function download(blob: Blob, name: string): void {
-  const d = globalThis.document, U = globalThis.URL as typeof URL | undefined;
-  if (!d || !U?.createObjectURL) return;
-  const url = U.createObjectURL(blob);
-  const a = h(Button, { href: url as `${string}:${string}`, download: name, class: "m-sr-only", tabindex: "-1" }, name) as HTMLElement;
-  d.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => U.revokeObjectURL(url), 60_000);
+  if (!globalThis.document || !globalThis.URL?.createObjectURL) return;
+  imageDownload(blob, name);
 }
 
 /** Draw RGBA bytes into a canvas element (previews). */

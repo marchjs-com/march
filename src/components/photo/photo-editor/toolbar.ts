@@ -88,7 +88,7 @@ export function Toolbar(props: ToolbarProps): Element {
       onPointerUp: () => clearTimeout(press),
       onPointerLeave: () => clearTimeout(press),
       onContextmenu: (e: MouseEvent) => { if (flyout) { e.preventDefault(); openSlot.set(i); } },
-      onKeydown: (e: KeyboardEvent) => {
+      onKeyDown: (e: KeyboardEvent) => {
         if (flyout && (e.key === "Enter" && e.altKey || e.key === "ArrowRight")) { e.preventDefault(); openSlot.set(i); return; }
         roving(e, buttons.filter(Boolean));
       },

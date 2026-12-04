@@ -19,9 +19,9 @@ const asFiles = (v: unknown): File[] => (Array.isArray(v) ? v : v ? [v] : []).fi
 export function pickFiles(accept = ACCEPT, multiple = true): Promise<File[]> {
   const d = globalThis.document;
   return new Promise((resolve) => {
-    const input = h("input", { type: "file", accept, multiple, hidden: true, onChange: () => { resolve([...(input.files ?? [])]); input.remove(); } }) as HTMLInputElement;
-    d.body.append(input);
-    input.addEventListener("cancel", () => { resolve([]); input.remove(); });
+    // a detached file input opens the picker in every current browser: nothing is added to the page
+    const input = h("input", { type: "file", accept, multiple, hidden: true, onChange: () => { resolve([...(input.files ?? [])]); } }) as HTMLInputElement;
+    input.addEventListener("cancel", () => { resolve([]); });
     input.click();
   });
 }

@@ -15,6 +15,7 @@ import { DEFAULT_PREFS, type Editor, type Prefs, type EditorCommand } from "../e
 import type { DialogRequest, DialogContext } from "./index.ts";
 import { dialog, row, num, pick, check, seg, color, section, unitOptions, fromHex, hex, type Opt } from "./kit.ts";
 import type { RGBA } from "../../../../image/doc/index.ts";
+import { isActivateKey } from "../../../../ui/behave.ts";
 
 /** Preferences the dialogs add beside the editor's own (kept in ed.prefs too). */
 export interface MorePrefs {
@@ -190,7 +191,7 @@ function shortcutsPage(ed: Editor): unknown {
         onClick: (e: MouseEvent) => { editing.set(c.id); note.set(t`Press the new shortcut for ${t(c.label)} (Backspace removes it, Esc cancels)`); (e.currentTarget as HTMLElement).focus(); },
         onKeyDown: (e: KeyboardEvent) => {
           if (untrack(editing) === c.id) { assign(c, e); return; }
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); editing.set(c.id); note.set(t`Press the new shortcut for ${t(c.label)} (Backspace removes it, Esc cancels)`); }
+          if (isActivateKey(e)) { e.preventDefault(); editing.set(c.id); note.set(t`Press the new shortcut for ${t(c.label)} (Backspace removes it, Esc cancels)`); }
         },
       },
       h("span", { role: "gridcell", class: "m-pe-keys-name" }, t(c.label)),

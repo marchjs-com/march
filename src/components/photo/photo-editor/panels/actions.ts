@@ -233,8 +233,8 @@ function actionsOf(ed: Editor): unknown {
   const importIt = (): void => {
     const d = globalThis.document;
     if (!d) return;
-    const input = h("input", { type: "file", accept: ".json,application/json", hidden: true, onChange: () => { const f = input.files?.[0]; input.remove(); if (f) void f.text().then(importText); } }) as HTMLInputElement;
-    d.body.append(input);
+    // a detached file input opens the picker: nothing is added to the page
+    const input = h("input", { type: "file", accept: ".json,application/json", hidden: true, onChange: () => { const f = input.files?.[0]; if (f) void f.text().then(importText); } }) as HTMLInputElement;
     input.click();
   };
 
@@ -259,7 +259,7 @@ function actionsOf(ed: Editor): unknown {
       "aria-selected": () => String(chosen() === r.key), "aria-expanded": r.kind === "step" ? null : () => String(isOpen()),
       "aria-label": () => `${name()}${recording() === r.key ? `, ${t`recording`}` : ""}`,
       onClick: (ev: MouseEvent) => { if (!(ev.target as Element).closest?.("input, button")) chosen.set(r.key); },
-      onDblclick: () => { if (r.kind !== "step") renaming.set(r.key); },
+      onDblClick: () => { if (r.kind !== "step") renaming.set(r.key); },
     },
       check,
       r.kind === "step" ? h("span", { class: "m-pe-amodal" }, dialogStep ? h(IconButton, {
@@ -300,7 +300,7 @@ function actionsOf(ed: Editor): unknown {
     ev.preventDefault(); ev.stopPropagation();
   };
 
-  list = h("div", { class: "m-pe-ltree m-pe-alist", role: "tree", "aria-label": t`Actions`, onKeydown: keydown },
+  list = h("div", { class: "m-pe-ltree m-pe-alist", role: "tree", "aria-label": t`Actions`, onKeyDown: keydown },
     h(For, { each: rows, key: "key", children: rowEl }),
   ) as HTMLElement;
 

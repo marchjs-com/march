@@ -16,6 +16,7 @@ import {
   dialog, preview, livePreview, previewToggle, row, numRow, sliderRow, pickRow, textRow, check, seg, section, blendOptions, layerOptions, pct, hex, fromHex, nothing, type Opt,
 } from "./kit.ts";
 import { prefSignal } from "./preferences.ts";
+import { clamp } from "../../../../core/util.ts";
 
 const opts = <T extends string>(o: [T, string][]): Opt<T>[] => o.map(([value, label]) => ({ value, label }));
 const MODE_LABEL = (m: ColorMode): string => ({ rgb: t`RGB Color`, gray: t`Grayscale`, cmyk: t`CMYK Color`, lab: t`Lab Color`, indexed: t`Indexed Color`, bitmap: t`Bitmap` }[m]);
@@ -168,7 +169,7 @@ function calculationsDialog(ed: Editor, doc: ImageDocument): Promise<unknown> {
       const dst = plane(b);
       compositeInto(dst, plane(a), { mode: untrack(mode), opacity: untrack(opacity) });
       const m = new Mask(doc.width, doc.height);
-      for (let i = 0; i < m.data.length; i++) m.data[i] = Math.round(Math.max(0, Math.min(1, dst[i * 4]!)) * 255);
+      for (let i = 0; i < m.data.length; i++) m.data[i] = Math.round(clamp(dst[i * 4]!, 0, 1) * 255);
       const r = untrack(result);
       if (r === "document") {
         const e = ed.newDoc({ width: doc.width, height: doc.height, name: t`${doc.name} calculations`, mode: "gray", background: "transparent" });

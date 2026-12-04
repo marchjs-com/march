@@ -22,6 +22,7 @@ import {
   type Mat3, type Numeric, type Pt, type Quad,
 } from "./matrix.ts";
 import { replaceRaster, sampleRect, rasterSource, fromPremul, transformMask, transformRaster, type ResampleMethod } from "./resample.ts";
+import { clamp } from "../../../core/util.ts";
 import {
   dragMeshSurface, evalMesh, meshHandles, moveMeshPoint, renderWarp, setWarpPreset, splitMesh, warpMap, warpState,
   type WarpState, type WarpStyle,
@@ -561,7 +562,7 @@ export function maskToRaster(m: Mask): TiledRaster {
 export function rasterToMask(r: TiledRaster, w: number, h: number, outside = 0): Mask {
   const m = new Mask(w, h), px = r.read(0, 0, w, h);
   m.outside = outside;
-  for (let i = 0; i < w * h; i++) m.data[i] = Math.round(Math.max(0, Math.min(1, px[i * 4 + 3]!)) * 255);
+  for (let i = 0; i < w * h; i++) m.data[i] = Math.round(clamp(px[i * 4 + 3]!, 0, 1) * 255);
   return m;
 }
 

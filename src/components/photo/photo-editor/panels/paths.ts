@@ -180,7 +180,7 @@ function pathsOf(ed: Editor, e: DocEntry): unknown {
           onKeyDown: (ev: KeyboardEvent) => { ev.stopPropagation(); if (ev.key === "Enter") commitRename(id, (ev.target as HTMLInputElement).value); else if (ev.key === "Escape") { renaming.set(null); focusRow(id); } },
           onBlur: (ev: FocusEvent) => { if (untrack(renaming) === id) commitRename(id, (ev.target as HTMLInputElement).value); },
         }))
-        : h("span", { class: "m-pe-lname", onDblclick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => (P()?.work ? t`Work Path` : P()?.name ?? ""))),
+        : h("span", { class: "m-pe-lname", onDblClick: (ev: MouseEvent) => { ev.stopPropagation(); renaming.set(id); } }, () => (P()?.work ? t`Work Path` : P()?.name ?? ""))),
       () => (clippingPathId(doc) === id ? h("span", { class: "m-pe-pbadge", title: t`Clipping path`, "aria-hidden": "true" }, t`Clip`) : null),
     );
   };
@@ -200,7 +200,7 @@ function pathsOf(ed: Editor, e: DocEntry): unknown {
   };
 
   list = h("div", {
-    class: "m-pe-ltree m-pe-plist", role: "listbox", "aria-label": t`Paths`, onKeydown: keydown,
+    class: "m-pe-ltree m-pe-plist", role: "listbox", "aria-label": t`Paths`, onKeyDown: keydown,
     onClick: (ev: MouseEvent) => { if (ev.target === list) choose(null); },
   },
     h(For, { each: items, key: "id", children: row }),

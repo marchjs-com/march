@@ -7,6 +7,7 @@ import type { WarpStyle } from "../text-model.ts";
 import { TiledRaster, type Rect } from "../tiles.ts";
 import { apply, type Mat3, type Pt } from "./matrix.ts";
 import { gridMesh, renderMesh, type ResampleMethod } from "./resample.ts";
+import { clamp } from "../../../core/util.ts";
 
 export type { WarpStyle };
 /** The warp presets (arc, arch, bulge, shells, flag, wave, fish, rise and more) with their labels. */
@@ -22,7 +23,7 @@ export const WARP_STYLES: { value: WarpStyle; label: string }[] = [
  * coordinates. `bend`, `h` and `v` are percentages (−100…100). Every style is the identity at bend 0 and h = v = 0.
  */
 export function warpPreset(style: WarpStyle, bend: number, h = 0, v = 0): (x: number, y: number) => Pt {
-  const b = Math.max(-1, Math.min(1, bend / 100)), hd = Math.max(-1, Math.min(1, h / 100)), vd = Math.max(-1, Math.min(1, v / 100));
+  const b = clamp(bend / 100, -1, 1), hd = clamp(h / 100, -1, 1), vd = clamp(v / 100, -1, 1);
   const PI = Math.PI;
   const base = (x: number, y: number): Pt => {
     if (!b) return [x, y];
@@ -83,7 +84,7 @@ export function evalMesh(m: WarpMesh, u: number, v: number, su = 1, sv = 1): [nu
   const pick = (t: number, n: number, side: number): [number, number] => {
     const f = t * n;
     let i = side < 0 ? Math.ceil(f) - 1 : Math.floor(f);
-    i = Math.max(0, Math.min(n - 1, i));
+    i = clamp(i, 0, n - 1);
     return [i, f - i];
   };
   const [pi, s] = pick(u, m.cols, su), [pj, t] = pick(v, m.rows, sv);

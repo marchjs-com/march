@@ -20,6 +20,7 @@ import type { Rect } from "../tiles.ts";
 import type { CharStyle, ParaStyle, TextData, TextWarp } from "../text-model.ts";
 import { hyphenPoints, upper, type HyphenMin } from "./hyphen-tr.ts";
 import { emptySheet, resolveChar, resolvePara, type StyleSheet } from "./styles.ts";
+import { clamp } from "../../../core/util.ts";
 
 // ——— measuring ———
 
@@ -496,7 +497,7 @@ function placeOnPath(glyphs: Glyph[], frame: Extract<TextData["frame"], { type: 
   for (const g of glyphs) {
     const mid = frame.offset + g.x + g.adv / 2;
     if (mid < 0 || mid > total || g.y !== glyphs[0]!.y) { g.hidden = true; }
-    const [px, py, ang] = at(Math.max(0, Math.min(total, mid)));
+    const [px, py, ang] = at(clamp(mid, 0, total));
     // baseline start: back half an advance along the tangent; baseline shift along the normal (up)
     const ux = Math.sin(ang), uy = -Math.cos(ang);
     g.x = px - Math.cos(ang) * g.adv / 2 + ux * g.shift;
@@ -550,7 +551,7 @@ export function carets(L: TextLayout): Caret[] {
 }
 
 /** The caret bar at an index. */
-export const caretAt = (L: TextLayout, index: number): Caret => carets(L)[Math.max(0, Math.min(L.text.length, index))]!;
+export const caretAt = (L: TextLayout, index: number): Caret => carets(L)[clamp(index, 0, L.text.length)]!;
 
 /** Axis-aligned box of a line (caret bars and glyph boxes). */
 export function lineBox(L: TextLayout, line: number): Rect {
@@ -619,7 +620,7 @@ const WORD = /[\p{L}\p{N}_]/u;
 
 /** Move the caret: left / right / up / down / line start / line end / word left / word right / text start / end. */
 export function moveCaret(L: TextLayout, index: number, how: "left" | "right" | "up" | "down" | "home" | "end" | "wordLeft" | "wordRight" | "start" | "finish"): number {
-  const n = L.text.length, cs = carets(L), cur = cs[Math.max(0, Math.min(n, index))]!;
+  const n = L.text.length, cs = carets(L), cur = cs[clamp(index, 0, n)]!;
   switch (how) {
     case "left": return Math.max(0, index - 1);
     case "right": return Math.min(n, index + 1);

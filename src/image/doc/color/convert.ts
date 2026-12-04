@@ -2,6 +2,7 @@
 // nearest web-safe color and color differences. RGB values are 0–1 floats in the given profile (sRGB by default).
 
 import { D50, fromPCS, getProfile, toPCS, type Intent, type Profile, type Vec3 } from "./profiles.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** H 0–360, S and B 0–1. */
 export function rgbToHsb(r: number, g: number, b: number): Vec3 {
@@ -76,11 +77,11 @@ export function deltaE2000(l1: ArrayLike<number>, l2: ArrayLike<number>): number
   if (Cp1 * Cp2 === 0) dh = 0; else if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
   const dH = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin((dh * Math.PI) / 360);
   const Lm = (L1 + L2) / 2, Cpm = (Cp1 + Cp2) / 2;
-  let hm = h1 + h2;
-  if (Cp1 * Cp2 !== 0) hm = Math.abs(h1 - h2) > 180 ? (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2 : (h1 + h2) / 2;
+  let hMean = h1 + h2;
+  if (Cp1 * Cp2 !== 0) hMean = Math.abs(h1 - h2) > 180 ? (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2 : (h1 + h2) / 2;
   const rad = Math.PI / 180;
-  const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
-  const dTheta = 30 * Math.exp(-(((hm - 275) / 25) ** 2));
+  const T = 1 - 0.17 * Math.cos((hMean - 30) * rad) + 0.24 * Math.cos(2 * hMean * rad) + 0.32 * Math.cos((3 * hMean + 6) * rad) - 0.2 * Math.cos((4 * hMean - 63) * rad);
+  const dTheta = 30 * Math.exp(-(((hMean - 275) / 25) ** 2));
   const Rc = 2 * Math.sqrt(Cpm ** 7 / (Cpm ** 7 + 25 ** 7));
   const Sl = 1 + (0.015 * (Lm - 50) ** 2) / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + 0.045 * Cpm, Sh = 1 + 0.015 * Cpm * T;
   const Rt = -Math.sin(2 * dTheta * rad) * Rc;
@@ -91,7 +92,7 @@ export function deltaE2000(l1: ArrayLike<number>, l2: ArrayLike<number>): number
 
 /** "#rrggbb" (or "#rrggbbaa" when alpha < 1). */
 export function toHex(r: number, g: number, b: number, a = 1): string {
-  const h = (v: number): string => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
+  const h = (v: number): string => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0");
   return `#${h(r)}${h(g)}${h(b)}${a < 1 ? h(a) : ""}`;
 }
 /** Parse "#rgb", "#rgba", "#rrggbb", "#rrggbbaa" (the # is optional); null when not a hex color. */
@@ -106,7 +107,7 @@ export function parseHex(s: string): [number, number, number, number] | null {
 }
 /** The nearest of the 216 web-safe colors (each channel a multiple of 0x33). */
 export function nearestWebSafe(r: number, g: number, b: number): Vec3 {
-  const q = (v: number): number => Math.round(Math.max(0, Math.min(1, v)) * 5) / 5;
+  const q = (v: number): number => Math.round(clamp(v, 0, 1) * 5) / 5;
   return [q(r), q(g), q(b)];
 }
 export const isWebSafe = (r: number, g: number, b: number): boolean => { const w = nearestWebSafe(r, g, b); return Math.abs(w[0] - r) < 1 / 510 && Math.abs(w[1] - g) < 1 / 510 && Math.abs(w[2] - b) < 1 / 510; };

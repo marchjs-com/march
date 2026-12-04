@@ -5,6 +5,7 @@ import { blendColor, type BlendMode } from "../blend.ts";
 import type { Rect } from "../tiles.ts";
 import { bool, optBool, optBrush, optHardness, optPct, optSampleAll, optSize, optSmoothing, optStr, pct, readMerged, strokeTool, type PaintHooks, type PaintTool } from "./paint-common.ts";
 import type { ToolContext } from "./tool.ts";
+import { clamp } from "../../../core/util.ts";
 
 const focusModes: [string, string][] = [["normal", "Normal"], ["darken", "Darken"], ["lighten", "Lighten"], ["hue", "Hue"], ["saturation", "Saturation"], ["color", "Color"], ["luminosity", "Luminosity"]];
 const modeOpt = { key: "mode", label: "Mode", kind: "choice" as const, default: "normal", options: focusModes.map(([value, label]) => ({ value, label })) };
@@ -14,9 +15,9 @@ function box3(src: Float32Array, w: number, h: number, out: Float32Array): Float
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     let r = 0, g = 0, b = 0, a = 0, n = 0;
     for (let dy = -1; dy <= 1; dy++) {
-      const yy = Math.max(0, Math.min(h - 1, y + dy));
+      const yy = clamp(y + dy, 0, h - 1);
       for (let dx = -1; dx <= 1; dx++) {
-        const xx = Math.max(0, Math.min(w - 1, x + dx)), i = (yy * w + xx) * 4, al = src[i + 3]!;
+        const xx = clamp(x + dx, 0, w - 1), i = (yy * w + xx) * 4, al = src[i + 3]!;
         r += src[i]! * al; g += src[i + 1]! * al; b += src[i + 2]! * al; a += al; n++;
       }
     }
@@ -87,8 +88,8 @@ export const sharpenTool: PaintTool = strokeTool({
           for (let i = 0; i < src.length; i += 4) {
             for (let c = 0; c < 3; c++) {
               let d = (src[i + c]! - bl[i + c]!) * k;
-              if (protect) d = Math.max(-0.15, Math.min(0.15, d)); // no halos or clipped noise
-              sharp[i + c] = Math.max(0, Math.min(1, src[i + c]! + d));
+              if (protect) d = clamp(d, -0.15, 0.15); // no halos or clipped noise
+              sharp[i + c] = clamp(src[i + c]! + d, 0, 1);
             }
             sharp[i + 3] = src[i + 3]!;
           }

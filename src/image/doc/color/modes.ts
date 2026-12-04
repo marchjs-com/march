@@ -7,6 +7,7 @@ import type { ColorMode, ImageDocument } from "../document.ts";
 import { hasRaster, walk, type Layer, type Paint, type RGBA } from "../layers.ts";
 import { TILE, keyTx, keyTy, type BitDepth, type TiledRaster } from "../tiles.ts";
 import { converter, getProfile, type Intent } from "./profiles.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Run fn over every stored tile of a raster as a document-space straight RGBA float block (written back). */
 export function mapRasterTiles(r: TiledRaster, fn: (px: Float32Array, x: number, y: number, w: number, h: number) => void): void {
@@ -188,7 +189,7 @@ export function quantize(px: Float32Array, w: number, h: number, pal: RGBA[], di
     if (px[i + 3]! <= 0) continue;
     let r = px[i]!, g = px[i + 1]!, b = px[i + 2]!;
     if (err) { r += err[p * 3]!; g += err[p * 3 + 1]!; b += err[p * 3 + 2]!; }
-    const key = (Math.round(Math.max(0, Math.min(1, r)) * 255) << 16) | (Math.round(Math.max(0, Math.min(1, g)) * 255) << 8) | Math.round(Math.max(0, Math.min(1, b)) * 255);
+    const key = (Math.round(clamp(r, 0, 1) * 255) << 16) | (Math.round(clamp(g, 0, 1) * 255) << 8) | Math.round(clamp(b, 0, 1) * 255);
     let k = memo.get(key);
     if (k === undefined) { k = nearestIndex(pal, r, g, b); memo.set(key, k); }
     const c = pal[k]!;

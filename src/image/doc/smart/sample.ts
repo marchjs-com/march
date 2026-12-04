@@ -4,6 +4,7 @@
 // (warps): each cell of a grid becomes two triangles mapped affinely.
 
 import type { Rect } from "../tiles.ts";
+import { clamp } from "../../../core/util.ts";
 
 export type Mat3 = number[];
 
@@ -76,7 +77,7 @@ export function sampleProjective(src: Float32Array, sw: number, sh: number, m: M
   if (!inv) return out;
   // how much the placement shrinks: supersample to average the source area
   const sx = Math.hypot(m[0]!, m[3]!), sy = Math.hypot(m[1]!, m[4]!);
-  const n = Math.max(1, Math.min(4, Math.ceil(1 / Math.max(1e-6, Math.min(sx, sy)) - 1e-9)));
+  const n = Math.max(1, Math.min(4, Math.ceil(1 / clamp(sy, 1e-6, sx) - 1e-9)));
   const acc = new Float64Array(4), wgt = 1 / (n * n);
   for (let y = 0; y < r.h; y++) {
     for (let x = 0; x < r.w; x++) {

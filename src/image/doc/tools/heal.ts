@@ -23,6 +23,7 @@ import {
 } from "./paint-common.ts";
 import { setSource, sourceOffset, sourceOverlay } from "./stamp.ts";
 import type { OverlayShape, ToolContext } from "./tool.ts";
+import { clamp } from "../../../core/util.ts";
 
 // ——— the solver ———
 
@@ -82,7 +83,7 @@ export function healBlend(src: Float32Array, dst: Float32Array, mask: Float32Arr
   laplace(c, inside, w, h, sweeps);
   const out = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
-    for (let k = 0; k < 3; k++) out[i * 4 + k] = Math.max(0, Math.min(1, src[i * 4 + k]! + c[i * 3 + k]!));
+    for (let k = 0; k < 3; k++) out[i * 4 + k] = clamp(src[i * 4 + k]! + c[i * 3 + k]!, 0, 1);
     out[i * 4 + 3] = dst[i * 4 + 3]! > 0 ? Math.max(dst[i * 4 + 3]!, src[i * 4 + 3]!) : src[i * 4 + 3]!;
   }
   return out;
@@ -273,7 +274,7 @@ export function spotHeal(ctx: ToolContext, surface: PaintSurface, region: Rect, 
     const off = type === "proximity" ? proximityOffset(img, w, h, hard, { x: hx0, y: hy0, w: hx1 - hx0 + 1, h: hy1 - hy0 + 1 }) : null;
     if (off) {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const sx = Math.max(0, Math.min(w - 1, x + off[0])), sy = Math.max(0, Math.min(h - 1, y + off[1]));
+        const sx = clamp(x + off[0], 0, w - 1), sy = clamp(y + off[1], 0, h - 1);
         const i = (y * w + x) * 4, j = (sy * w + sx) * 4;
         src[i] = img[j]!; src[i + 1] = img[j + 1]!; src[i + 2] = img[j + 2]!; src[i + 3] = img[j + 3]!;
       }

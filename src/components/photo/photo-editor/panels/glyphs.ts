@@ -41,7 +41,7 @@ export const BLOCKS: GlyphBlock[] = [
 /** Words the search knows (English and Turkish). */
 const WORDS: Record<string, string> = {
   arrow: "←↑→↓↔↕⇐⇒⇔➔➜➤", ok: "←↑→↓↔↕⇐⇒⇔➔➜➤", heart: "♥♡❤❥", kalp: "♥♡❤❥", star: "★☆✦✧✩✪✫✬✭✮✯", "yıldız": "★☆✦✧✩✪",
-  check: "✓✔☑", onay: "✓✔☑", cross: "✗✘×☒", "çarpı": "✗✘×", lira: "₺", tl: "₺", euro: "€", avro: "€", dollar: "$", dolar: "$",
+  check: "✓✔☑", "onay": "✓✔☑", cross: "✗✘×☒", "çarpı": "✗✘×", lira: "₺", tl: "₺", euro: "€", avro: "€", dollar: "$", dolar: "$",
   pound: "£", yen: "¥", copyright: "©", registered: "®", trademark: "™", degree: "°", derece: "°", bullet: "•◦‣⁃", madde: "•◦",
   dash: "‐‑‒–—―", tire: "‐–—", quote: "“”‘’«»‹›„", "tırnak": "“”‘’«»", ellipsis: "…", "üç nokta": "…", section: "§", paragraph: "¶",
   "plus minus": "±", infinity: "∞", "sonsuz": "∞", music: "♩♪♫♬", "müzik": "♪♫", sun: "☀☼", "güneş": "☀", smile: "☺☻", fraction: "½⅓⅔¼¾⅛",

@@ -6,7 +6,7 @@
 import { signal, computed, untrack, effect } from "../../../../core/reactive.ts";
 import { h } from "../../../../dom/h.ts";
 import { t } from "../../../../core/i18n.ts";
-import { cx } from "../../../../core/util.ts";
+import { cx, clamp } from "../../../../core/util.ts";
 import { Button } from "../../../actions/button/index.ts";
 import { IconButton } from "../../../actions/icon-button/index.ts";
 import { Segmented } from "../../../forms/segmented/index.ts";
@@ -36,7 +36,7 @@ export function strokePreview(p: BrushPreset, w: number, hh: number, size?: numb
   const doc = new ImageDocument({ width: w, height: hh, background: "transparent" });
   const l = doc.newPixelLayer("Preview");
   doc.layers.push(l);
-  const s = Math.max(1, Math.min(size ?? p.size, hh * 0.62));
+  const s = clamp(hh * 0.62, 1, size ?? p.size);
   const stroke = new BrushStroke(new PaintSurface(doc, l), { preset: p, size: s, seed: 7, fg: [0, 0, 0, 1], bg: [0.5, 0.5, 0.5, 1], smoothing: 0, opacity: 1, flow: 1 });
   const pad = s / 2 + 2, n = 40, amp = Math.max(0, hh / 2 - pad) * 0.7;
   const at = (i: number) => {

@@ -6,7 +6,7 @@ import "./panels.css";
 import { untrack, onCleanup } from "../../../../core/reactive.ts";
 import { h } from "../../../../dom/h.ts";
 import { t, messages } from "../../../../core/i18n.ts";
-import { setStyle } from "../../../../core/util.ts";
+import { setStyle, clamp } from "../../../../core/util.ts";
 import { still } from "../../../../motion/engine/parts.ts";
 import { nextFrame } from "../../../../motion/engine/clock.ts";
 import { pointerDrag } from "../../../../behaviors/drag/drag.ts";
@@ -23,7 +23,7 @@ messages("tr", tr);
 
 // ——— basics ———
 
-export const hex = (c: readonly number[]): string => `#${[0, 1, 2].map((i) => Math.round(Math.max(0, Math.min(1, c[i] ?? 0)) * 255).toString(16).padStart(2, "0")).join("")}`;
+export const hex = (c: readonly number[]): string => `#${[0, 1, 2].map((i) => Math.round(clamp(c[i] ?? 0, 0, 1) * 255).toString(16).padStart(2, "0")).join("")}`;
 export const fromHex = (s: string, a = 1): RGBA => { const n = parseInt(s.replace("#", "").slice(0, 6), 16) || 0; return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, a]; };
 export const cssColor = (c: readonly number[]): string => `rgba(${Math.round((c[0] ?? 0) * 255)}, ${Math.round((c[1] ?? 0) * 255)}, ${Math.round((c[2] ?? 0) * 255)}, ${c[3] ?? 1})`;
 
@@ -227,10 +227,10 @@ export interface ScrubOpts {
 /** Label (drag it sideways to scrub) · number field · slider popover. Every drag is one undo step. */
 export function scrubField(ed: Editor, o: ScrubOpts): Element {
   const k = o.scale ?? 1, edit = liveEdit(ed, o.step);
-  const clampV = (v: number): number => Math.max(o.min, Math.min(o.max, v));
+  const clampV = (v: number): number => clamp(v, o.min, o.max);
   const label = h("span", {
     class: "m-pe-scrub", "aria-hidden": "true",
-    onPointerdown: (e: PointerEvent) => {
+    onPointerDown: (e: PointerEvent) => {
       if (o.disabled?.()) return;
       const v0 = o.get();
       pointerDrag(e, {

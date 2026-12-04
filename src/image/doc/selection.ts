@@ -8,6 +8,7 @@ import { newId, type RGBA } from "./layers.ts";
 import { fillPolygons, pathToMask, type PathData } from "./paths.ts";
 import { Mask, type Rect } from "./tiles.ts";
 import { renderRegion } from "./composite.ts";
+import { clamp } from "../../core/util.ts";
 
 /** How a new shape combines with the selection. @tr Yeni seçimin eskisiyle birleşimi. */
 export type SelectOp = "new" | "add" | "subtract" | "intersect";
@@ -39,7 +40,7 @@ export function rectMask(doc: ImageDocument, r: Rect, antialias = true): Mask {
     const cy = antialias ? Math.min(1, y + 1 - r.y, r.y + r.h - y) : 1;
     for (let x = x0; x < x1; x++) {
       const cx = antialias ? Math.min(1, x + 1 - r.x, r.x + r.w - x) : 1;
-      d[y * doc.width + x] = Math.round(Math.max(0, Math.min(1, cx)) * Math.max(0, Math.min(1, cy)) * 255);
+      d[y * doc.width + x] = Math.round(clamp(cx, 0, 1) * clamp(cy, 0, 1) * 255);
     }
   }
   return m;

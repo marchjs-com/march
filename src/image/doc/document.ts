@@ -12,6 +12,7 @@ import { Mask, TiledRaster, TILE, rectUnion, type BitDepth, type Rect } from "./
 import type { PathData } from "./paths.ts";
 import type { GlobalLight } from "./styles.ts";
 import type { TextData } from "./text-model.ts";
+import { clamp } from "../../core/util.ts";
 
 /** Color mode. CMYK is edited as RGB with a CMYK soft proof. @tr Renk kipi. */
 export type ColorMode = "rgb" | "gray" | "cmyk" | "lab" | "bitmap" | "indexed";
@@ -300,7 +301,7 @@ export class ImageDocument {
     loc.list.splice(loc.index, 1);
     const target = parent ? (this.find(parent) as ContainerLayer | null)?.children ?? this.layers : this.layers;
     if (target === loc.list && index > loc.index) index--;
-    target.splice(Math.max(0, Math.min(target.length, index)), 0, layer);
+    target.splice(clamp(index, 0, target.length), 0, layer);
   }
 
   /** Raise / lower by one in its list (Ctrl+] / Ctrl+[), or to the top / bottom. */

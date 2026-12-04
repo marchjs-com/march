@@ -18,6 +18,7 @@ import { saveDocument, loadDocument, type ImageDocument, type Snapshot, type Ste
 import { ICONS } from "../icons.ts";
 import type { DocEntry, Editor } from "../editor.ts";
 import { forActive, moving } from "./common.ts";
+import { isActivateKey } from "../../../../ui/behave.ts";
 
 const HICONS = {
   snapshot: defineIcon("pe-h-snapshot", ["b:3,7,18,13,2", "o:12,13.5,3.5", "M8 7l1.5-3h5L16 7"]),
@@ -160,7 +161,7 @@ function historyOf(ed: Editor, e: DocEntry): unknown {
           onKeyDown: (ev: KeyboardEvent) => { ev.stopPropagation(); if (ev.key === "Enter") commitRename(sn, (ev.target as HTMLInputElement).value); else if (ev.key === "Escape") renaming.set(null); },
           onBlur: (ev: FocusEvent) => { if (untrack(renaming) === sn) commitRename(sn, (ev.target as HTMLInputElement).value); },
         }))
-        : h("span", { class: "m-pe-lname", onDblclick: (ev: MouseEvent) => { if (sn != null) { ev.stopPropagation(); renaming.set(sn); } } }, () => { R(); return name(it); })),
+        : h("span", { class: "m-pe-lname", onDblClick: (ev: MouseEvent) => { if (sn != null) { ev.stopPropagation(); renaming.set(sn); } } }, () => { R(); return name(it); })),
     );
   };
 
@@ -172,14 +173,14 @@ function historyOf(ed: Editor, e: DocEntry): unknown {
     const k = (ev.target as HTMLElement).dataset?.key;
     const it = untrack(items).find((x) => x.key === k);
     if (!it) return;
-    if (ev.key === "Enter" || ev.key === " ") activate(it);
+    if (isActivateKey(ev)) activate(it);
     else if (ev.key === "Delete" || ev.key === "Backspace") { chosen.set(it.key); remove(); }
     else if (ev.key === "F2" && it.kind === "snap") renaming.set(it.snap.id);
     else return;
     ev.preventDefault(); ev.stopPropagation();
   };
 
-  list = h("div", { class: "m-pe-ltree m-pe-hlist", role: "listbox", "aria-label": t`History states`, onKeydown: keydown },
+  list = h("div", { class: "m-pe-ltree m-pe-hlist", role: "listbox", "aria-label": t`History states`, onKeyDown: keydown },
     h(For, { each: items, key: "key", children: row }),
   ) as HTMLElement;
 

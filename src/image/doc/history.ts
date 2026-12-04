@@ -3,6 +3,7 @@
 // step can be read back (history brush source).
 
 import { Mask, TiledRaster, keyTx, keyTy, setEdit, type Edit, type PixelArray } from "./tiles.ts";
+import { clamp } from "../../core/util.ts";
 
 export interface TileDelta { raster: TiledRaster; key: number; before: PixelArray | null; after: PixelArray | null }
 export interface MaskDelta { mask: Mask; before: Uint8Array; after: Uint8Array }
@@ -155,7 +156,7 @@ export class History {
 
   /** Go to the state after step `i` steps (0 = the opening state). */
   jump(i: number): void {
-    i = Math.max(0, Math.min(this.steps.length, i));
+    i = clamp(i, 0, this.steps.length);
     if (this.open || i === this.index) return;
     while (this.index > i) this.undoStep(this.steps[--this.index]!);
     while (this.index < i) this.redoStep(this.steps[this.index++]!);

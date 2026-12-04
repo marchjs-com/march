@@ -7,6 +7,7 @@ import type { Layer } from "../layers.ts";
 import type { Rect } from "../tiles.ts";
 import { sampleRect, toPremul, fromPremul } from "./resample.ts";
 import { seamCarveMasked } from "../../ops/seam-carve.ts";
+import { clamp } from "../../../core/util.ts";
 
 export interface CasOptions {
   /** 0–1 per pixel: protected content (an alpha channel). */
@@ -45,7 +46,7 @@ function padEdge(d: Float32Array, w: number, h: number): Float32Array {
 /** Content-aware scale of a straight RGBA buffer to nw × nh. */
 export function contentAwareScale(px: Float32Array, w: number, h: number, nw: number, nh: number, o: CasOptions = {}): Float32Array {
   nw = Math.max(1, Math.round(nw)); nh = Math.max(1, Math.round(nh));
-  const amount = Math.max(0, Math.min(100, o.amount ?? 100)) / 100;
+  const amount = clamp(o.amount ?? 100, 0, 100) / 100;
   const normal = amount < 1 ? scaleBuffer(px, w, h, nw, nh) : null;
   if (amount <= 0) return normal!;
   // the seams themselves are march/image's seam carver; this layer adds the per-pixel protection (an alpha channel,

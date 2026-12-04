@@ -18,6 +18,7 @@ import { writePathRecords } from "./path.ts";
 import { textToTySh, writeTySh } from "./text.ts";
 import { encodeJson } from "./json.ts";
 import type { PsdLayerData } from "./read.ts";
+import { clamp } from "../../core/util.ts";
 
 export interface PsdWriteOptions {
   /** Large document format (PSB): needed above 30 000 px. Default: chosen by size. */
@@ -81,8 +82,8 @@ function planes(src: (r: Rect) => Float32Array, rect: Rect, depth: number): Uint
     for (let i = 0; i < rect.w * sh; i++) {
       for (let c = 0; c < 4; c++) {
         const v = px[i * 4 + c]!, j = base + i;
-        if (depth === 8) out[c]![j] = Math.round(Math.max(0, Math.min(1, v)) * 255);
-        else if (depth === 16) dvs[c]!.setUint16(j * 2, Math.round(Math.max(0, Math.min(1, v)) * 65535));
+        if (depth === 8) out[c]![j] = Math.round(clamp(v, 0, 1) * 255);
+        else if (depth === 16) dvs[c]!.setUint16(j * 2, Math.round(clamp(v, 0, 1) * 65535));
         else dvs[c]!.setFloat32(j * 4, v);
       }
     }
@@ -136,7 +137,7 @@ function blendRanges(l: LayerBase | null): Uint8Array {
   const bi = l?.blendIf;
   if (bi) {
     const c = ["gray", "red", "green", "blue"].indexOf(bi.channel);
-    out.set([...bi.thisLayer, ...bi.underlying].map((v) => Math.round(Math.max(0, Math.min(255, v)))), Math.max(0, c) * 8);
+    out.set([...bi.thisLayer, ...bi.underlying].map((v) => Math.round(clamp(v, 0, 255))), Math.max(0, c) * 8);
   }
   return out;
 }

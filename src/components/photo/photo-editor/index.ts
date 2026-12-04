@@ -116,7 +116,8 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
   ed.shared.ui = (what: string, data?: unknown) => openDialog(ed, what, data, {
     save: props.onSave, export: props.onExport, root: () => root,
   });
-  if (props.onChange) ed.on("doc:change", (d) => { const e = (d as { entry?: DocEntry }).entry; if (e) props.onChange!(e.doc); });
+  // doc:change also carries pointer moves (the Info panel reads them): only real document changes reach onChange
+  if (props.onChange) ed.on("doc:change", (d) => { const x = d as { entry?: DocEntry; change?: unknown }; if (x.entry && x.change) props.onChange!(x.entry.doc); });
 
   // documents to start with
   const start = async (): Promise<void> => {
@@ -292,7 +293,7 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
     class: () => cx("m-pe", `m-pe-ui-${ed.prefs().uiColor}`, ed.prefs().highContrast && "m-pe-hc", `m-pe-screen-${ed.screenMode()}`, ed.uiHidden() && "m-pe-ui-hidden", !ed.prefs().motion && "m-pe-still", val(props.class)),
     role: "application", "aria-label": () => L().editor ?? t`Photo editor`, "m:theme": ed.prefs().uiColor === "light" ? undefined : "night",
     style: () => ({ height: props.height ?? "100%" }),
-    onDragover: (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); }, onDrop,
+    onDragOver: (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); }, onDrop,
   },
     () => (ed.screenMode() === "full" || ed.uiHidden() ? null : top),
     () => (props.optionsBar === false || ed.screenMode() === "full" || ed.uiHidden() ? null : untrack(() => h(OptionsBar, { editor: ed, motion: props.motion !== false }))),

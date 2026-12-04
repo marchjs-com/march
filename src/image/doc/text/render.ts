@@ -17,6 +17,7 @@ import { addPrepare, markShown, replaceRaster, stableKey, upToDate } from "../sh
 import { meshMap, premul, unpremul } from "../smart/sample.ts";
 import { applyFont, canvas2d, currentMeasurer, glyphQuad, layoutText, textEnv, textTransform, type Glyph, type TextLayout } from "./layout.ts";
 import { deleteRange, insertText, styleSheet } from "./styles.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** Layout of a text layer in its document (style sheet and dpi from the document). */
 export function layoutOf(doc: ImageDocument, t: TextData): TextLayout {
@@ -63,8 +64,8 @@ function fillInto(buf: Float32Array, r: Rect, polys: Poly[], color: RGBA): void 
 }
 
 function cssColor(c: RGBA): string {
-  const b = (v: number): number => Math.round(Math.max(0, Math.min(1, v)) * 255);
-  return `rgba(${b(c[0])}, ${b(c[1])}, ${b(c[2])}, ${Math.max(0, Math.min(1, c[3]))})`;
+  const b = (v: number): number => Math.round(clamp(v, 0, 1) * 255);
+  return `rgba(${b(c[0])}, ${b(c[1])}, ${b(c[2])}, ${clamp(c[3], 0, 1)})`;
 }
 
 /** Draw glyphs with a canvas (fillText); returns straight float RGBA over r, or null without a canvas. */
@@ -115,12 +116,12 @@ function drawWithCanvas(L: TextLayout, r: Rect): Float32Array | null {
 
 /** Alpha curve of an anti-alias mode. */
 export function antialiasCurve(mode: CharStyle["antialias"]): ((a: number) => number) | null {
-  const clamp = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const unit = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
   switch (mode) {
     case "none": return (a) => (a >= 0.5 ? 1 : 0);
-    case "sharp": return (a) => clamp((a - 0.5) * 1.8 + 0.5);
-    case "crisp": return (a) => clamp((a - 0.5) * 1.35 + 0.5);
-    case "strong": return (a) => clamp(a * 1.35);
+    case "sharp": return (a) => unit((a - 0.5) * 1.8 + 0.5);
+    case "crisp": return (a) => unit((a - 0.5) * 1.35 + 0.5);
+    case "strong": return (a) => unit(a * 1.35);
     default: return null;
   }
 }

@@ -13,6 +13,7 @@ import { registerTool, type OverlayShape, type PointerSample, type Tool, type To
 import { moveTool } from "./move.ts";
 import { colorSamplerTool, countTool, eyedropperTool, noteTool, rulerTool } from "./measure.ts";
 import { handTool, rotateViewTool, zoomTool } from "./view.ts";
+import { clamp } from "../../../core/util.ts";
 
 // ——— shared ———
 
@@ -272,7 +273,7 @@ export class LiveWire {
   /** The strongest edge pixel within `radius` of (x, y) (the magnetic lasso's width). */
   snap(x: number, y: number, radius: number): [number, number] {
     const xi = Math.round(x), yi = Math.round(y), r = Math.max(0, Math.round(radius));
-    let best: [number, number] = [Math.max(0, Math.min(this.w - 1, xi)), Math.max(0, Math.min(this.h - 1, yi))], bc = Infinity;
+    let best: [number, number] = [clamp(xi, 0, this.w - 1), clamp(yi, 0, this.h - 1)], bc = Infinity;
     for (let yy = yi - r; yy <= yi + r; yy++) for (let xx = xi - r; xx <= xi + r; xx++) {
       if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h || (xx - xi) ** 2 + (yy - yi) ** 2 > r * r) continue;
       // prefer strong edges, then closeness to the pointer

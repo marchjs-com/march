@@ -22,6 +22,7 @@ import { builtinPatterns } from "../paint.ts";
 import { Mask, TILE, TiledRaster, currentEdit, tileKey, type PixelArray, type Rect } from "../tiles.ts";
 import { dabRect, rasterDab, rng, tipShape, type DabGeometry, type TipShape } from "./tips.ts";
 import type { BrushControl, BrushPreset, TextureSettings } from "./presets.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** A brush's paint mode: a layer blend mode, or "behind" (only under existing paint) and "clear" (erase). */
 export type PaintMode = BlendMode | "behind" | "clear";
@@ -280,7 +281,7 @@ export class PaintSurface {
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const i = ((y - r.y) * r.w + (x - r.x)) * 4;
         const v = lum(res[i]!, res[i + 1]!, res[i + 2]!);
-        d[y * m.width + x] = Math.round(Math.max(0, Math.min(1, v)) * 255);
+        d[y * m.width + x] = Math.round(clamp(v, 0, 1) * 255);
       }
     } else this.raster!.write(r.x, r.y, r.w, r.h, res);
   }
@@ -381,7 +382,7 @@ interface PenState { x: number; y: number; pressure: number; tiltX: number; tilt
 const toPen = (p: BrushSample): PenState => ({
   x: p.x, y: p.y,
   // a mouse has no pressure: it paints at full pressure
-  pressure: p.pointerType === "mouse" ? 1 : Math.max(0, Math.min(1, p.pressure)),
+  pressure: p.pointerType === "mouse" ? 1 : clamp(p.pressure, 0, 1),
   tiltX: p.tiltX ?? 0, tiltY: p.tiltY ?? 0, twist: p.twist ?? 0, wheel: p.wheel ?? 1,
 });
 

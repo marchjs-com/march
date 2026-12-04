@@ -11,6 +11,7 @@ import { renderRegion } from "../composite.ts";
 import { Mask, type Rect } from "../tiles.ts";
 import { rgbToLab, deltaE76 } from "./convert.ts";
 import { SRGB, bradford, decode, encode, getProfile, invert3, matMul, mul3, type Mat3, type Profile, type Vec3 } from "./profiles.ts";
+import { clamp } from "../../../core/util.ts";
 
 /** A CMYK press simulation. @tr CMYK baskı benzetimi. */
 export interface ProofSetup {
@@ -89,7 +90,7 @@ const tmpD: Vec3 = [0, 0, 0];
 /** Separate linear sRGB reflectance into printed coverages [c, m, y, k] (intended, before dot gain compensation). */
 function separate(m: Model, lr: number, lg: number, lb: number, out: number[]): number[] {
   const s = m.s;
-  const R = Math.max(MIN_REFLECT, Math.min(1, lr)), G = Math.max(MIN_REFLECT, Math.min(1, lg)), B = Math.max(MIN_REFLECT, Math.min(1, lb));
+  const R = clamp(lr, MIN_REFLECT, 1), G = clamp(lg, MIN_REFLECT, 1), B = clamp(lb, MIN_REFLECT, 1);
   tmpD[0] = -Math.log10(R); tmpD[1] = -Math.log10(G); tmpD[2] = -Math.log10(B);
   const gray = Math.min(tmpD[0], tmpD[1], tmpD[2]);
   // GCR: black takes a share of the gray component, growing with darkness
@@ -171,7 +172,7 @@ export class ProofLut {
   apply(px: Float32Array): Float32Array {
     const n = this.n, T = this.table, s = n - 1;
     for (let i = 0; i < px.length; i += 4) {
-      const fr = Math.max(0, Math.min(1, px[i]!)) * s, fg = Math.max(0, Math.min(1, px[i + 1]!)) * s, fb = Math.max(0, Math.min(1, px[i + 2]!)) * s;
+      const fr = clamp(px[i]!, 0, 1) * s, fg = clamp(px[i + 1]!, 0, 1) * s, fb = clamp(px[i + 2]!, 0, 1) * s;
       const r0 = Math.min(s - 1, fr | 0), g0 = Math.min(s - 1, fg | 0), b0 = Math.min(s - 1, fb | 0);
       const dr = fr - r0, dg = fg - g0, db = fb - b0;
       for (let c = 0; c < 3; c++) {
