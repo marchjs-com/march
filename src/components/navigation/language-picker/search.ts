@@ -3,6 +3,7 @@
 // ignores accents, case and the Turkish dotted / dotless i (the shared rank()) and finds a language by its own name,
 // its name in the current language, its English name or its code. With no search, the visitor's own languages
 // (navigator.languages found in the list) and the recent picks sit on top in their own groups.
+import "./search.css";
 import { h } from "../../../dom/h.ts";
 import { t, locale } from "../../../core/i18n.ts";
 import { signal, computed, effect, untrack } from "../../../core/reactive.ts";
