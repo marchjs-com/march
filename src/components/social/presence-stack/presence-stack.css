@@ -1,0 +1,55 @@
+/* March — PresenceStack. Each avatar in its peer colour (data-m-color sets --m-accent); state ring + dot, typing bubble,
+   name / activity tag. Theme tokens, logical properties, no @keyframes (joins, leaves and ring fades: motion engine). */
+.m-presence { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; }
+.m-presence-avatars { display: inline-flex; align-items: center; }
+.m-presence-item { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: .25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 999px; transition: transform var(--m-dur-fast) var(--m-ease); -webkit-tap-highlight-color: transparent; }
+.m-presence-stack .m-presence-item + .m-presence-item { margin-inline-start: -.625rem; }
+.m-presence-stack.m-presence-sm .m-presence-item + .m-presence-item, .m-presence-stack.m-presence-xs .m-presence-item + .m-presence-item { margin-inline-start: -.4375rem; }
+.m-presence-stack.m-presence-lg .m-presence-item + .m-presence-item { margin-inline-start: -1rem; }
+.m-presence-stack .m-presence-item:hover, .m-presence-stack .m-presence-item:focus-visible { z-index: 2; transform: translateY(-2px); }
+.m-presence-item:focus-visible { outline: none; }
+.m-presence-item:focus-visible .m-presence-face { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 4px; border-radius: 50%; }
+.m-presence-item.is-leaving { pointer-events: none; }
+.m-presence-face { position: relative; display: inline-grid; place-items: center; border-radius: 50%; }
+.m-presence-face > .m-avatar { box-shadow: 0 0 0 2px var(--m-surface); }
+/* the state ring: online solid, idle dashed and softer, away dotted grey, offline none (the avatar greys out) */
+.m-presence-rings { position: absolute; inset: -3px; pointer-events: none; }
+.m-presence-rings.is-off { display: none; }
+.m-presence-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--m-accent, var(--m-primary)); }
+.m-presence-ring.is-idle { border-style: dashed; opacity: .65; }
+.m-presence-ring.is-away { border: 2px dotted var(--m-muted); }
+.m-presence-ring.is-offline { border-color: transparent; }
+.m-presence-item.is-offline .m-avatar { filter: grayscale(1); opacity: .55; }
+.m-presence-item.is-following .m-presence-ring { border-width: 3px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-primary)) 22%, transparent); }
+.m-presence-dot { position: absolute; inset-block-end: -1px; inset-inline-end: -1px; box-shadow: 0 0 0 2px var(--m-surface); }
+.m-presence-lg .m-presence-dot { inset-block-end: 2px; inset-inline-end: 2px; }
+/* typing: a small bubble on the top end corner */
+.m-presence-typing { position: absolute; inset-block-start: -.625rem; inset-inline-end: -.75rem; z-index: 1; pointer-events: none; }
+.m-presence-typing .m-typing-bubble .m-typing-dots { padding: .25rem .375rem; gap: 2px; border-radius: .75rem .75rem .75rem .25rem; box-shadow: 0 2px 6px color-mix(in srgb, var(--m-scrim) 14%, transparent); }
+.m-presence-typing .m-status-dot { inline-size: .25rem; block-size: .25rem; }
+.m-presence-typing .m-typing[data-m-color] { --m-accent: inherit; }
+/* the tag: under the avatar (row), or a floating pill on hover / focus (stack) */
+.m-presence-tag { display: flex; flex-direction: column; align-items: center; line-height: 1.15; max-inline-size: 7rem; text-align: center; }
+.m-presence-name { font-size: var(--m-text-xs); font-weight: 700; color: var(--m-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
+.m-presence-activity { font-size: .6875rem; color: var(--m-text-2, var(--m-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
+.m-presence-stack .m-presence-tag { position: absolute; inset-block-start: calc(100% + .375rem); z-index: 3; padding: .25rem .5rem; border-radius: .5rem; background: var(--m-text); pointer-events: none; opacity: 0; transform: translateY(-3px); transition: opacity var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease); }
+.m-presence-stack .m-presence-tag .m-presence-name { color: var(--m-surface); }
+.m-presence-stack .m-presence-tag .m-presence-activity { color: color-mix(in srgb, var(--m-surface) 75%, transparent); }
+.m-presence-stack .m-presence-item:hover .m-presence-tag, .m-presence-stack .m-presence-item:focus-visible .m-presence-tag { opacity: 1; transform: none; }
+.m-presence-row .m-presence-avatars { gap: .75rem; align-items: flex-start; }
+/* "+N" */
+.m-presence-more.is-empty { display: none; }
+.m-presence-more-btn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.m-presence-more-btn:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.m-presence-more-btn .m-avatar-more { background: var(--m-surface-3); color: var(--m-text-2); text-shadow: none; box-shadow: 0 0 0 2px var(--m-surface); font-weight: 800; }
+.m-presence-more-btn:hover .m-avatar-more { color: var(--m-text); }
+/* the list in the panel, grouped by state */
+.m-presence-list { display: flex; flex-direction: column; padding-block: .25rem; max-block-size: 22rem; overflow: auto; min-inline-size: 15rem; }
+.m-presence-group-title { display: flex; align-items: center; gap: .375rem; padding: .5rem .75rem .25rem; font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--m-text-2, var(--m-muted)); }
+.m-presence-row { display: flex; align-items: center; gap: .625rem; padding: .375rem .75rem; }
+.m-presence-row:hover { background: var(--m-surface-2); }
+.m-presence-row > .m-avatar { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-primary)); }
+.m-presence-group.is-offline .m-presence-row > .m-avatar { filter: grayscale(1); opacity: .6; box-shadow: none; }
+.m-presence-row-text { display: flex; flex-direction: column; min-inline-size: 0; flex: 1; }
+.m-presence-row .m-typing-text { font-size: .6875rem; }
+.m-presence-row.is-following { background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 8%, transparent); }

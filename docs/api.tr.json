@@ -195,7 +195,8 @@
   "ListRow": "Listelerin yapıldığı tek satır: baş (ikon, avatar), başlık, alt metin ve son yuva. href ile bağlantı, onClick ile düğme ya da her rolü alan düz öge olur; menüler, kenar çubukları ve ağaçlar bununla çizilir.",
   "StatTile": "Bir rakamı neyi saydığıyla birlikte gösteren karo (\"128 · Gönderi\"); isteğe bağlı ipucu satırı vardır. onClick ile düğme, href ile bağlantı, term ile <dl> içinde <dt>/<dd> olur.",
   "Timeline": "Olayları dikey bir çizgiyle bağlı, sırayla gösteren liste (<ol>): her girdinin zamanı, başlığı, gövdesi ve renkli noktası olabilir. Gerçek tarihleri okuyucunun diline göre biçimler, serbest metni olduğu gibi bırakır.",
-  "Tree": "Küçük hiyerarşiler için açılıp kapanan ağaç (role=tree): ikon, meta metni ve iç içe düğümler; oklarla gezilir, seçim onSelect ile bildirilir. Binlerce düğüm ya da sonradan yükleme için TreeView kullanılır."
+  "Tree": "Küçük hiyerarşiler için açılıp kapanan ağaç (role=tree): ikon, meta metni ve iç içe düğümler; oklarla gezilir, seçim onSelect ile bildirilir. Binlerce düğüm ya da sonradan yükleme için TreeView kullanılır.",
+  "QrCode": "Bir metin (bağlantı, bilet, Wi-Fi bilgisi, 2FA sırrı) için net bir SVG QR kodu çizer; kare, yuvarlak ya da noktalı modüller, özel göz biçimi, ortada logo ve alt yazı sunar. Karanlık modda da okunabilsin diye açık renkli bir kart üzerinde durur."
  },
  "march/schema": {
   "fieldType": "Kayıt defterine yeni bir alan türü ekler (IBAN, plaka…): ham girdiyi nasıl temizleyeceğini ve nasıl denetleyeceğini tarif edersiniz, sonra adını şemalarda `type` olarak kullanırsınız.",
@@ -641,7 +642,16 @@
   "_resetLanguagePicker": "Testler için: bir LanguagePicker'ın başlangıç dilini zaten uyguladığını unutturur; sonraki seçici yeniden algılar.",
   "Knob": "Döner kontrol: sürükle, tekerlek, tuşlar; çift tıklayınca sıfırlanır.",
   "TransferRow": "Tek bir yükleme veya indirmeyi satır olarak gösterir: küçük resim, ad, ilerleme, sayılar, durum ve durumun izin verdiği düğmeler.",
-  "transferText": "Sayı satırının metinlerini üretir: \"12 MB / 40 MB\", \"3,2 MB/sn\", \"0:12 kaldı\" (UploadQueue özetiyle ortak)."
+  "transferText": "Sayı satırının metinlerini üretir: \"12 MB / 40 MB\", \"3,2 MB/sn\", \"0:12 kaldı\" (UploadQueue özetiyle ortak).",
+  "Comment": "Tek bir yorum: yazarın renkli avatarı, doğrulama işareti ve rol rozetiyle adı, zaman, @bahsetmeleri öne çıkarılmış metin, tepkiler, Yanıtla düğmesi ve \"⋯\" menüsü. Veriden çizer ve yapılanı bildirir; tartışmanın tamamı CommentThread'dedir.",
+  "CommentThread": "Comment'ten kurulmuş eksiksiz yorum bölümü: iç içe yanıtlar, sabitlenen ve çözülen yorumlar, sıralama anahtarı, yuvarlanan sayaç ve @bahsetme önerili yazma kutusu. Eylemleri iyimser gösterir, kancan reddederse geri alır.",
+  "PollCard": "Bir kart içinde anket: soru, cevaplar ve oylar. Oy verince cevaplar paylarına doğru büyüyen sonuç çubuklarına döner; çoktan seçmeli, oyu değiştirme, bitiş zamanı, nihai sonuçlar ve doğru cevaplı sınav desteği vardır.",
+  "PresenceStack": "Şu an kimin burada olduğunu gösteren üst üste binen avatarlar: kişinin renginde halka, durum noktası, yazıyor balonu ve \"görüntülüyor\" / \"düzenliyor\" etiketi. \"+N\" durumlara göre gruplanmış listeyi Takip et düğmesiyle açar.",
+  "peersFromPresence": "Bir PresenceManager'ın eşlerini PresenceStack'in çizdiği kişilere (`meta`'dan ad, src, typing, activity, color okuyarak) dönüştürür.",
+  "LiveCursors": "Başkalarının imleçlerini bir alanın üstüne çizer: kişinin renginde ok ya da metin imleci, ad, seçimler, tıklama dalgası ve sohbet balonu. Seyrek gelen konumlar tek bir yay üzerinde akıcı kaydırılır.",
+  "trackCursor": "Bir öğe üzerindeki kendi işaretçini, başkalarına gönderilecek kısılmış konumlara çevirir (alandan çıkınca `null`). Durdurmak için `stop()` döndürür; sahibi kaldırılınca da kendiliğinden durur.",
+  "NotificationCenter": "Üst çubuktaki bildirim çanı ve paneli: okunmamış rozeti, filtre sekmeleri, gün grupları, konu yığınları, hızlı araçlar (oku, arşivle, sessize al, ertele), satır içi eylemler, sonsuz yükleme ve tür/kanal bazlı ayarlar.",
+  "Inbox": "Eksiksiz mesajlaşma gelen kutusu: bir yanda sanallaştırılmış konuşma listesi, diğer yanda açık konu (ChatThread + ChatComposer) ve sayılı etiketler. Arşivle, yıldızla, sabitle, ertele gibi eylemler, toplu seçim, kaydırma ve klavye kısayolları vardır."
  },
  "march/table": {
   "CellEditor": "Hücre düzenleme sırasında çıkan satır içi düzenleyiciyi kurar: sütun türüne uygun girdi, doğrulama iletisi, Enter ile kaydet, Escape ile vazgeç. `<Table>` ve `DataGrid` bunu kendisi kullanır.",
@@ -3490,5 +3500,16 @@
   "fx": "Bir efekti hareket motorunda oynatır ya da hareket fonksiyonuna verir.",
   "motionSpec": "Bir `motion` değerini okur (null: hareket yok).",
   "paint": "Bir satır metnini sözdizimi renkleri ve değişen parçalarla düğümlere çevirir."
+ },
+ "march/qr": {
+  "qr": "Metni bir QR sembolü olarak kodlar; sığmazsa RangeError fırlatır. Kipi (sayısal, alfanümerik, bayt), en küçük sürümü ve cezası en düşük maskeyi seçer.",
+  "qrPath": "Koyu modüllerin, modül biriminde bir SVG yol `d` metnini döndürür.",
+  "qrDataCodewords": "Bir sürümün belirli bir düzeyde veri kod sözcüklerini (hata düzeltmeden sonra metne kalan yer) döndürür.",
+  "qrBlocks": "Bir sürümün belirli bir düzeydeki Reed–Solomon düzenini döndürür: `[blok sayısı, blok başına hata düzeltme kod sözcüğü]`.",
+  "qrAlignment": "Bir sürümün hizalama desenlerinin merkezlerini döndürür (x ve y için aynı liste).",
+  "qrReedSolomon": "`data` için Reed–Solomon hata düzeltme kod sözcüklerini (`n` tane) hesaplar.",
+  "qrFormatBits": "15 biçim bitini (düzey ve maske, BCH kodlu ve maskeli) tek bir sayı olarak döndürür; 14. bit önce gelir.",
+  "qrVersionBits": "18 sürüm bitini (7–40. sürümler için) döndürür.",
+  "qrPenalty": "Tamamlanmış bir sembolün cezasını (standardın N1–N4 kuralları) hesaplar; cezası en düşük maske kullanılır."
  }
 }

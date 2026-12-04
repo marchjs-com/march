@@ -581,7 +581,16 @@
     "./components/office/block-notes": "./src/components/office/block-notes/index.ts",
     "./components/office/diff-viewer": "./src/components/office/diff-viewer/index.ts",
     "./components/office/merge-resolver": "./src/components/office/merge-resolver/index.ts",
-    "./components/office/spreadsheet": "./src/components/office/spreadsheet/index.ts"
+    "./components/office/spreadsheet": "./src/components/office/spreadsheet/index.ts",
+    "./qr": "./src/qr/index.ts",
+    "./components/social/comment": "./src/components/social/comment/index.ts",
+    "./components/social/comment-thread": "./src/components/social/comment-thread/index.ts",
+    "./components/composite/inbox": "./src/components/composite/inbox/index.ts",
+    "./components/social/live-cursors": "./src/components/social/live-cursors/index.ts",
+    "./components/social/notification-center": "./src/components/social/notification-center/index.ts",
+    "./components/social/poll-card": "./src/components/social/poll-card/index.ts",
+    "./components/social/presence-stack": "./src/components/social/presence-stack/index.ts",
+    "./components/data/qr-code": "./src/components/data/qr-code/index.ts"
   },
   "imports": {
     "#code-engine/*": {

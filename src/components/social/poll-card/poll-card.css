@@ -1,0 +1,39 @@
+/* March — PollCard. Choices before the vote, result bars (Progress) after it, the leader and your choice marked; quiz
+   marks right / wrong. Theme tokens, logical properties, no @keyframes (motion engine). */
+.m-poll { display: block; max-inline-size: 30rem; }
+.m-poll-card { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-poll-author { display: flex; align-items: center; gap: var(--m-space-2); font-size: var(--m-text-sm); color: var(--m-text-2); font-weight: var(--m-weight-medium); }
+.m-poll-question { margin: 0; font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold); line-height: var(--m-leading-tight); color: var(--m-text); }
+.m-poll-options { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-poll-option { position: relative; display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 2.75rem; padding: .5rem .875rem; border-radius: var(--m-radius-3); border: 1.5px solid var(--m-border-subtle); background: var(--m-surface); color: var(--m-text); font-size: var(--m-text-md); cursor: pointer; transition: border-color var(--m-dur-fast) var(--m-ease), background-color var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease); -webkit-tap-highlight-color: transparent; }
+.m-poll-option[role]:hover { border-color: var(--m-accent, var(--m-primary)); background: var(--m-accent-soft, var(--m-primary-soft)); }
+.m-poll-option[role]:active { transform: scale(.985); }
+.m-poll-option:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.m-poll-option[aria-disabled="true"] { cursor: default; }
+.m-poll-option.is-picked { border-color: var(--m-accent, var(--m-primary)); background: var(--m-accent-soft, var(--m-primary-soft)); }
+.m-poll-tick { inline-size: 1.125rem; block-size: 1.125rem; flex: none; border-radius: 50%; border: 2px solid var(--m-border-strong); transition: border-color var(--m-dur-fast) var(--m-ease), border-width var(--m-dur-fast) var(--m-ease); }
+.m-poll-option[role="checkbox"] .m-poll-tick { border-radius: var(--m-radius-1); }
+.m-poll-option.is-picked .m-poll-tick { border-color: var(--m-accent, var(--m-primary)); border-width: 6px; }
+.m-poll-emoji { font-size: 1.125rem; line-height: 1; }
+.m-poll-label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.m-poll-mark { display: inline-grid; place-items: center; inline-size: 1.125rem; block-size: 1.125rem; border-radius: 50%; background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent); }
+.m-poll-mark.is-right { background: var(--m-success-solid); }
+.m-poll-mark.is-wrong { background: var(--m-danger-solid); }
+.m-poll-mark-icon { inline-size: .75rem; block-size: .75rem; }
+/* results: the bar fills the row behind the text */
+.m-poll-option.is-result { padding: 0; overflow: hidden; border-color: transparent; background: var(--m-bg-subtle); }
+.m-poll-option.is-result:not([role]) { cursor: default; }
+.m-poll-bar { position: absolute; inset: 0; block-size: 100%; }
+.m-poll-bar .m-progress-track, .m-poll-bar { border-radius: inherit; background: transparent; }
+.m-poll-bar .m-progress-fill { block-size: 100%; border-radius: 0; opacity: .22; }
+.m-poll-option.is-leader .m-poll-bar .m-progress-fill { opacity: .38; }
+.m-poll-option.is-right .m-poll-bar .m-progress-fill { background: var(--m-success-solid); }
+.m-poll-option.is-wrong .m-poll-bar .m-progress-fill { background: var(--m-danger-solid); }
+.m-poll-row { position: relative; display: flex; align-items: center; gap: var(--m-space-2); inline-size: 100%; padding: .5rem .875rem; }
+.m-poll-option.is-leader .m-poll-label, .m-poll-option.is-mine .m-poll-label { font-weight: var(--m-weight-semibold); }
+.m-poll-pct { font-variant-numeric: tabular-nums; font-weight: var(--m-weight-semibold); min-inline-size: 3ch; text-align: end; }
+.m-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); flex-wrap: wrap; min-block-size: 2rem; }
+.m-poll-status { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: var(--m-text-sm); color: var(--m-text-2); }
+.m-poll-status > * + *::before { content: "·"; margin-inline-end: .5rem; color: var(--m-faint); }
+.m-poll-status > .m-badge::before { content: none; }
+.m-poll-total { font-variant-numeric: tabular-nums; }
