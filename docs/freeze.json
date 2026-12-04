@@ -292,7 +292,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "fe546d62d755f43fe72742879409ce0f"
+   "hash": "aaa568b18cde717e06c3cf56f924b273"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -6075,6 +6075,12 @@
    "name": "Debugger",
    "what": "thaw",
    "reason": "Custom sections (panels prop): MediaInspector's mediaPanel(video) adds a Media section"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "pinnedRows (frozen rows) and api (cursor, go, focus, table, scroller) for components built on the grid: Spreadsheet drives the cursor with it"
   }
  ]
 }

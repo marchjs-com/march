@@ -1,0 +1,40 @@
+/* MergeResolver: conflicts are cards on the diff surface (DiffViewer's stylesheet carries the shared parts): ours on the
+   start side, theirs on the end side, the base above when shown; a resolved card turns calm and shows its lines. */
+.m-mr-scroll { padding: var(--m-space-2); font-family: var(--m-font-mono); }
+.m-mr-rows { display: grid; gap: var(--m-space-1); min-inline-size: 0; }
+.m-mr-bar { row-gap: var(--m-space-1); }
+.m-mr-progress { display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: min(100%, 16rem); flex: 0 1 22rem; font-family: var(--m-font, inherit); }
+.m-mr-progress > .m-progress2 { flex: 1 1 auto; min-inline-size: 4rem; }
+.m-mr-progress-text { font-size: var(--m-text-xs, .8rem); color: var(--m-text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-mr-line { padding-inline: var(--m-space-2); white-space: pre-wrap; overflow-wrap: anywhere; min-block-size: 1.55em; }
+.m-mr-line.is-del .m-dv-mark { background: color-mix(in srgb, var(--m-info, var(--m-primary)) 30%, transparent); }
+.m-mr-line.is-add .m-dv-mark { background: color-mix(in srgb, var(--m-brand-purple, var(--m-accent, var(--m-primary))) 30%, transparent); }
+.m-mr-clean { color: var(--m-text-2); }
+.m-mr-card {
+  display: grid; gap: var(--m-space-2); padding: var(--m-space-2); border-radius: var(--m-radius-2, var(--m-radius));
+  border: var(--m-border-w, 1px) solid color-mix(in srgb, var(--m-warn) 55%, var(--m-border));
+  background: color-mix(in srgb, var(--m-warn) 6%, var(--m-surface)); font-family: var(--m-font, inherit);
+  transition: border-color var(--m-dur-fast) var(--m-ease), background-color var(--m-dur-fast) var(--m-ease);
+}
+.m-mr-card:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.m-mr-card.is-current { border-color: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 1px var(--m-accent, var(--m-primary)); }
+.m-mr-card.is-resolved { border-color: color-mix(in srgb, var(--m-success) 45%, var(--m-border)); background: color-mix(in srgb, var(--m-success) 5%, var(--m-surface)); }
+.m-mr-head { display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 1.75rem; }
+.m-mr-badge {
+  padding: 1px var(--m-space-2); border-radius: 999px; font-size: var(--m-text-xs, .8rem); font-weight: var(--m-weight-semibold);
+  background: color-mix(in srgb, var(--m-warn) 22%, transparent); color: var(--m-warn-text, var(--m-text));
+}
+.m-mr-card.is-resolved .m-mr-badge { background: color-mix(in srgb, var(--m-success) 20%, transparent); color: var(--m-success-text, var(--m-text)); }
+.m-mr-state { display: inline-flex; align-items: center; gap: var(--m-space-1); font-size: var(--m-text-xs, .8rem); color: var(--m-text-2); }
+.m-mr-check { color: var(--m-success); font-weight: var(--m-weight-bold); }
+.m-mr-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-space-2); }
+.m-mr-side { min-inline-size: 0; border-radius: var(--m-radius); overflow: hidden; font-family: var(--m-font-mono); font-size: var(--m-text-sm); line-height: 1.55; }
+.m-mr-side.is-ours { background: color-mix(in srgb, var(--m-info, var(--m-primary)) 9%, var(--m-surface)); border-inline-start: 3px solid var(--m-info, var(--m-primary)); }
+.m-mr-side.is-theirs { background: color-mix(in srgb, var(--m-brand-purple, var(--m-accent, var(--m-primary))) 9%, var(--m-surface)); border-inline-start: 3px solid var(--m-brand-purple, var(--m-accent, var(--m-primary))); }
+.m-mr-side.is-base { background: var(--m-surface-2); border-inline-start: 3px solid var(--m-border-strong, var(--m-border)); }
+.m-mr-side-head { padding: 2px var(--m-space-2); font-family: var(--m-font, inherit); font-size: var(--m-text-xs, .8rem); font-weight: var(--m-weight-semibold); color: var(--m-text-2); }
+.m-mr-none { padding: 2px var(--m-space-2); color: var(--m-muted); font-style: italic; font-family: var(--m-font, inherit); }
+.m-mr-choices { display: flex; flex-wrap: wrap; gap: var(--m-space-1); }
+.m-mr-resolved { border-radius: var(--m-radius); background: var(--m-surface); font-family: var(--m-font-mono); font-size: var(--m-text-sm); line-height: 1.55; padding-block: 2px; }
+.m-mr-edit textarea { font-family: var(--m-font-mono); }
+@media (max-width: 640px) { .m-mr-sides { grid-template-columns: minmax(0, 1fr); } }

@@ -112,6 +112,9 @@
     "./editors/types": "./src/editors/types.ts",
     "./vault": "./src/vault/index.ts",
     "./git": "./src/git/index.ts",
+    "./sheet": "./src/sheet/index.ts",
+    "./diff": "./src/diff/index.ts",
+    "./collab": "./src/collab/index.ts",
     "./ai": "./src/ai/index.ts",
     "./props": "./src/props/index.ts",
     "./app-ui": "./src/app-ui/index.ts",
@@ -573,7 +576,12 @@
     "./components/library/share-outputs": "./src/components/library/share-outputs/index.ts",
     "./components/library/size-target": "./src/components/library/size-target/index.ts",
     "./components/feedback/transfer-row": "./src/components/feedback/transfer-row/index.ts",
-    "./components/library/upload-queue": "./src/components/library/upload-queue/index.ts"
+    "./components/library/upload-queue": "./src/components/library/upload-queue/index.ts",
+    "./office": "./src/components/office/index.ts",
+    "./components/office/block-notes": "./src/components/office/block-notes/index.ts",
+    "./components/office/diff-viewer": "./src/components/office/diff-viewer/index.ts",
+    "./components/office/merge-resolver": "./src/components/office/merge-resolver/index.ts",
+    "./components/office/spreadsheet": "./src/components/office/spreadsheet/index.ts"
   },
   "imports": {
     "#code-engine/*": {

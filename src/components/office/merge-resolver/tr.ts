@@ -1,0 +1,27 @@
+// Turkish texts of MergeResolver (the navigator and the shared parts come from DiffViewer's). English source → Turkish.
+const tr: Record<string, string> = {
+  "Merge": "Birleştirme",
+  "Ours": "Bizimki",
+  "Theirs": "Onlarınki",
+  "Base": "Ortak ata",
+  "Use ours": "Bizimkini al",
+  "Use theirs": "Onlarınkini al",
+  "Both": "İkisi de",
+  "Both, theirs first": "İkisi de, önce onlarınki",
+  "Edit": "Düzenle",
+  "Save": "Kaydet",
+  "Cancel": "Vazgeç",
+  "Change": "Değiştir",
+  "All ours": "Hepsi bizimki",
+  "All theirs": "Hepsi onlarınki",
+  "Conflict {0}": "Çakışma {0}",
+  "{0} of {1} resolved": "{0} / {1} çözüldü",
+  "All conflicts resolved": "Tüm çakışmalar çözüldü",
+  "No conflicts": "Çakışma yok",
+  "Previous conflict": "Önceki çakışma",
+  "Next conflict": "Sonraki çakışma",
+  "Resolve": "Çöz",
+  "(removed)": "(silindi)",
+  "n / p: next / previous conflict; o / t / b: ours / theirs / both": "n / p: sonraki / önceki çakışma; o / t / b: bizimki / onlarınki / ikisi de",
+};
+export default tr;

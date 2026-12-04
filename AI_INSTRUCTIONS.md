@@ -708,6 +708,43 @@ let editor: Editor | null = null;
 editor?.run("image.autoTone");   // every menu entry is a command id
 ```
 
+## 17e. Working together, sheets, diffs (march/collab, march/sheet, march/diff, march/office)
+
+**One collaboration core: `march/collab`.** Every editor that several people use at once (Spreadsheet, BlockNotes, the
+video editor's review, your own whiteboard or form builder) runs on it; never write a second sync engine, op log or
+presence model.
+- The document is plain JSON. `collab.apply({ path, value })` / `{ path, del: true }` writes one field; arrays of
+  `{ id }` objects are addressed by id (`["blocks", "b7", "text"]`). Each write is an op with a Lamport clock and the
+  actor id; per path the newest wins, so replicas that received the same ops in any order hold the same document. A
+  newer write on a parent (replace / delete) hides older writes below it.
+- Order in a list is data: `order: orderKey(prev?.order, next?.order)`, read with `ordered(list)`;
+  `listChanges(path, before, after)` turns an edited list into field-level changes.
+- `collab.doc()` and `collab.peers()` are reactive. Presence: `setPresence({ cursor: { x, y }, selection: [...] })`;
+  pass `presence: presence()` (march/managers/presence) to report peers app-wide; `cursorsOf(peers)` gives LiveCursors'
+  shape. Colours: `peer.color` or `peerColor(peer.actor)` (ui/format), the same everywhere.
+- Undo: `collab.undo()` takes back only this person's steps (a field someone else wrote since is kept); hand
+  `collab.history` to UndoRedo. Long edits can take a lock (`acquire({ kind, id })`, `locksFor` decides what it guards).
+- Transport is yours (`{ send, onMessage }`): `broadcastTransport(room)` (tabs), `memoryRoom()` (one page: demos,
+  tests, two editors side by side), `socketTransport(ws)` (a relay that forwards to the room). Messages are validated.
+- Same field edited at once: the later write wins. Character-level merging inside one text is the code editor's job
+  (SourceEditor's OT collab), not this core's.
+
+**One diff engine: `march/diff`** (Myers in linear space, cancelable; `diffLines`, `diffWords`, `diffAsync`, `hunks`,
+`fold`, `diffJson`, patches, `merge3`). march/git's diff and merge run on it. Views: `DiffViewer`, `MergeResolver`.
+
+**One spreadsheet engine: `march/sheet`** (A1 refs, parser, dependency graph with incremental recalculation, #CYCLE!,
+locale-aware `display` / `parseInput`, TSV). The view is `Spreadsheet` (on DataGrid through its `api`).
+
+```tsx
+import { createCollab, memoryRoom, broadcastTransport } from "march/collab";
+import { Spreadsheet, BlockNotes, DiffViewer, MergeResolver } from "march/office";
+const sheet = createCollab({ base: { cells: {} }, transport: broadcastTransport("budget"), name: "Ada" });
+<Spreadsheet collab={sheet} />                                  // or bind:cells={$cells} alone
+<BlockNotes collab={createCollab({ base: { blocks: {} }, transport })} />
+<DiffViewer before={a} after={b} lang="ts" review onReview={(d, text) => save(text)} />
+<MergeResolver base={o} ours={x} theirs={y} bind:value={$merged} />
+```
+
 ## 18. Speed (rules for changing March itself)
 
 March must stay faster and smaller than the other libraries in the site's comparison (marchjs.com › Hız). When you change
@@ -1060,6 +1097,15 @@ March must stay faster and smaller than the other libraries in the site's compar
 | ShareOutputs | experimental | One picture or video → every share size at once: live crop tiles (story, posts, covers, video, sending) with safe-area overlays, a draggable focal point all crops follow, cover / contain / blur-fill, one Create all with a ring per output, then download, share (Web Share files) or save to the media library. | Card, Button, IconButton, ChoicePicker, ProgressRing, Badge, Media |
 | SizeTarget | experimental | Compress a photo, video or sound to a size: target presets or your own size, a gauge of the file against the target, live progress, before / after for images, download and save to library. | FileUpload, ChoicePicker, NumberInput, Button, ProgressRing, BeforeAfter, Picture, Card, Badge |
 | UploadQueue | experimental | The upload queue on screen: a summary (3 of 5 · 42 MB/s · 0:12 left) with pause / resume / cancel all and clear finished, a TransferRow per file; a list, a compact list or a floating tray that folds into a progress ring. Follows the upload manager or any task list. | TransferRow, IconButton, Progress, ProgressRing |
+
+### Office — `march/office`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BlockNotes | experimental | A block-based notes editor: text, three headings, bulleted and numbered lists, to-dos, quotes, callouts, toggles, code (SourceEditor), dividers, images and your own block types. "/" commands, Markdown shortcuts while typing, a formatting bar over selected text, a hover gutter to add and drag blocks, block selection with Shift and arrows, Markdown in and out, undo. With march/collab several people write one page and see who is in which block. Blocks rise in, collapse out, glide when reordered. | IconButton, Button, Chevron, Checkbox, OptionList, TextInput, Alert, Popover, Picture, Kbd, FormatToolbar, SourceEditor |
+| DiffViewer | experimental | What changed between two texts or two JSON values, side by side or in one column: march/diff's line diff with word or character highlights inside changed lines, syntax colours, folded unchanged runs, a change navigator (n / p), a mini-map, ignore whitespace / case, line wrap, and a review mode that accepts or rejects each change and hands back the text. Big inputs are compared in slices; rows glide and unfold on the motion engine. | Segmented, Toggle, Button, IconButton, Spinner |
+| MergeResolver | experimental | Settle the conflicts of a three-way merge: march/diff's diff3 folds what merged by itself, every conflict is a card with ours and theirs side by side (changed words marked, the base on request) and one press takes ours, theirs, both in either order or your own text. Progress, n / p and the mini-map walk the conflicts, o / t / b decide; the merged text comes back as you go. | Button, IconButton, Progress, Textarea |
+| Spreadsheet | experimental | A spreadsheet on DataGrid and march/sheet: formulas with a dependency graph (incremental recalculation, #CYCLE!), Turkish numbers, dates, percent and currency, a formula bar with a name box, range selection by keys and drag, a fill handle that repeats or continues a series, TSV copy / paste that moves formulas, bold / italic / strikethrough, number formats and decimals, row / column insert and delete, sum / average / count of the selection, undo; changed values tick, the frame glides, the references of a formula light up. With march/collab several people edit one sheet and see each other's cursors. | DataGrid, TextInput, IconButton, Menu, UndoRedo, ContextMenu |
 
 ### Studio — `march/studio`
 

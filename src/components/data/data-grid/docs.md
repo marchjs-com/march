@@ -40,6 +40,8 @@ import { DataGrid } from "march/components/data/data-grid";
 | `filename` | string | `"data"` | CSV file name |
 | `onActivate` | `(row, key) => void` | — | Enter / double-click on a cell that is not editable |
 | `label` | string | "Data grid" | accessible name |
+| `pinnedRows` | number / accessor | `0` | the first N rows stay under the header while the rest scrolls (off while grouped) |
+| `api` | `(api) => void` | — | for components built on the grid: `{ cursor(), go(r, c), focus(), table, scroller }` (Spreadsheet drives the cursor with it) |
 | `class` | class | — | extra class on the root |
 
 ```tsx

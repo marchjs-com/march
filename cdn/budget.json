@@ -788,6 +788,30 @@
   "march/components/library/flash-report": {
    "limit": 31744,
    "why": "photosensitivity check: Alert (warning gate), Badge, Button, Progress and march/media-tools/flash (WCAG 2.3.1 / 2.3.2 flash, red flash and pattern analysis, frame sampling) (measured 29.0 KB, 4 Dec 2026)"
+  },
+  "march/office": {
+   "limit": 174080,
+   "why": "the office barrel (Spreadsheet on DataGrid, BlockNotes, DiffViewer, MergeResolver) with march/sheet, march/diff and march/collab; pages load one component's own entry (march/components/office/<name>), not this barrel (measured 158.2 KB, 4 Dec 2026)"
+  },
+  "march/components/office/spreadsheet": {
+   "limit": 112640,
+   "why": "a spreadsheet on DataGrid (80 KB of it: virtual rows and columns, the table engine, column resize) plus march/sheet (formula parser, dependency graph, locale formats), the formula bar, toolbar (UndoRedo, Menu) and ContextMenu (measured 99.0 KB, 4 Dec 2026)"
+  },
+  "march/components/office/block-notes": {
+   "limit": 81920,
+   "why": "a block editor: the rich-text ops, FormatToolbar, OptionList (slash menu), Popover, Alert (callouts), Checkbox, Picture, the safe content core (markdown in / out, sanitize), drag + ghost, dropzone and march/collab; SourceEditor loads only with the first code block (measured 74.1 KB, 4 Dec 2026)"
+  },
+  "march/components/office/diff-viewer": {
+   "limit": 29696,
+   "why": "march/diff (Myers in linear space, words, hunks, fold), the shared tokenizer (syntax colours), Segmented, Toggle, Button, Spinner and the change navigator / mini-map parts (measured 27.5 KB, 4 Dec 2026)"
+  },
+  "march/components/office/merge-resolver": {
+   "limit": 27648,
+   "why": "march/diff's merge3 and word diff, the shared tokenizer, Progress, Textarea, Button and DiffViewer's parts (navigator, mini-map, FLIP) (measured 25.3 KB, 4 Dec 2026)"
+  },
+  "march/components/library/safe-embed": {
+   "limit": 26624,
+   "why": "measured 25.0 KB (25 622 bytes, 22 over the default): ui/format gained peerColor, one person's colour on every screen (presence, comments, collab cursors) (4 Dec 2026)"
   }
  }
 }

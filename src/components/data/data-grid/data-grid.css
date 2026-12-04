@@ -57,6 +57,9 @@
   transition: transform var(--m-dur-fast) var(--m-ease), opacity var(--m-dur-fast) var(--m-ease); }
 [dir="rtl"] .m-dg-drop { inset-inline-start: auto; inset-inline-end: 0; }
 .m-dg-head-row { position: relative; }
+/* pinned (frozen) rows: drawn in the sticky head, under the header row */
+.m-dg-pinned .m-dg-row { background: var(--m-surface); }
+.m-dg-pinned:not(:empty) { box-shadow: 0 1px 0 var(--m-border-strong); }
 
 /* filter row */
 .m-dg-filter-row { background: var(--m-surface); }

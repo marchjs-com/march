@@ -325,6 +325,15 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | SizeTarget | experimental | Compress a photo, video or sound to a size: target presets or your own size, a gauge of the file against the target, live progress, before / after for images, download and save to library. | [FileUpload](#fileupload), [ChoicePicker](#choicepicker), [NumberInput](#numberinput), [Button](#button), [ProgressRing](#progressring), [BeforeAfter](#beforeafter), [Picture](#picture), [Card](#card), [Badge](#badge) |
 | UploadQueue | experimental | The upload queue on screen: a summary (3 of 5 · 42 MB/s · 0:12 left) with pause / resume / cancel all and clear finished, a TransferRow per file; a list, a compact list or a floating tray that folds into a progress ring. Follows the upload manager or any task list. | [TransferRow](#transferrow), [IconButton](#iconbutton), [Progress](#progress), [ProgressRing](#progressring) |
 
+### Office — `march/office`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BlockNotes | experimental | A block-based notes editor: text, three headings, bulleted and numbered lists, to-dos, quotes, callouts, toggles, code (SourceEditor), dividers, images and your own block types. "/" commands, Markdown shortcuts while typing, a formatting bar over selected text, a hover gutter to add and drag blocks, block selection with Shift and arrows, Markdown in and out, undo. With march/collab several people write one page and see who is in which block. Blocks rise in, collapse out, glide when reordered. | [IconButton](#iconbutton), [Button](#button), [Chevron](#chevron), [Checkbox](#checkbox), [OptionList](#optionlist), [TextInput](#textinput), [Alert](#alert), [Popover](#popover), [Picture](#picture), [Kbd](#kbd), [FormatToolbar](#formattoolbar), [SourceEditor](#sourceeditor) |
+| DiffViewer | experimental | What changed between two texts or two JSON values, side by side or in one column: march/diff's line diff with word or character highlights inside changed lines, syntax colours, folded unchanged runs, a change navigator (n / p), a mini-map, ignore whitespace / case, line wrap, and a review mode that accepts or rejects each change and hands back the text. Big inputs are compared in slices; rows glide and unfold on the motion engine. | [Segmented](#segmented), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [Spinner](#spinner) |
+| MergeResolver | experimental | Settle the conflicts of a three-way merge: march/diff's diff3 folds what merged by itself, every conflict is a card with ours and theirs side by side (changed words marked, the base on request) and one press takes ours, theirs, both in either order or your own text. Progress, n / p and the mini-map walk the conflicts, o / t / b decide; the merged text comes back as you go. | [Button](#button), [IconButton](#iconbutton), [Progress](#progress), [Textarea](#textarea) |
+| Spreadsheet | experimental | A spreadsheet on DataGrid and march/sheet: formulas with a dependency graph (incremental recalculation, #CYCLE!), Turkish numbers, dates, percent and currency, a formula bar with a name box, range selection by keys and drag, a fill handle that repeats or continues a series, TSV copy / paste that moves formulas, bold / italic / strikethrough, number formats and decimals, row / column insert and delete, sum / average / count of the selection, undo; changed values tick, the frame glides, the references of a formula light up. With march/collab several people edit one sheet and see each other's cursors. | [DataGrid](#datagrid), [TextInput](#textinput), [IconButton](#iconbutton), [Menu](#menu), [UndoRedo](#undoredo), [ContextMenu](#contextmenu) |
+
 ### Studio — `march/studio`
 
 | Component | Status | What | Composed of |
@@ -746,6 +755,22 @@ Composed of: [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconB
 ```
 
 Full page: src/components/video/billboard/docs.md
+
+## BlockNotes
+
+A block-based notes editor. The document is a flat JSON list of blocks (nesting is `indent`): text, headings 1–3, bulleted and numbered lists, to-dos, quotes, callouts, toggles, code (with a language, in SourceEditor), dividers, images, and block types of your own. Every block has a hover gutter: "+" adds a block below, "⋮⋮" drags it and opens its menu (turn into, duplicate, delete, move). Markdown goes in and out through the safe content core.
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Chevron](#chevron), [Checkbox](#checkbox), [OptionList](#optionlist), [TextInput](#textinput), [Alert](#alert), [Popover](#popover), [Picture](#picture), [Kbd](#kbd), [FormatToolbar](#formattoolbar), [SourceEditor](#sourceeditor)
+
+```tsx
+import { BlockNotes } from "march/office";
+
+<BlockNotes bind:blocks={$page} />
+<BlockNotes markdown={"# Plan\n\n- [ ] Bütçe\n- [x] Tasarım"} placeholder="'/' ile blok ekleyin" />
+<BlockNotes collab={room} />                         // createCollab({ base: { blocks: {} }, transport })
+```
+
+Full page: src/components/office/block-notes/docs.md
 
 ## BottomNav
 
@@ -1575,6 +1600,22 @@ Composed of: Portal, [PanelHeader](#panelheader), [IconButton](#iconbutton), [Bu
 ```
 
 Full page: src/components/overlays/dialog/docs.md
+
+## DiffViewer
+
+What changed between two texts or two JSON values, side by side (`split`) or in one column (`inline`). The diff is `march/diff` (Myers' algorithm in linear space, the same engine `march/git` uses), with word or character highlights inside a changed line, syntax colours from the shared tokenizer, and long unchanged runs folded into "show N hidden lines". A navigator, `n` / `p` (or Alt+↓ / Alt+↑) and the mini-map move between changes; review mode accepts or rejects each change and hands back the resulting text.
+
+Composed of: [Segmented](#segmented), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [Spinner](#spinner)
+
+```tsx
+import { DiffViewer } from "march/office";
+
+<DiffViewer before={oldCode} after={newCode} lang="ts" />
+<DiffViewer before={v1} after={v2} json view="inline" />                    // JSON: sorted keys, only real changes
+<DiffViewer before={draft} after={edited} review onReview={(d, text) => save(text)} />
+```
+
+Full page: src/components/office/diff-viewer/docs.md
 
 ## Disclosure
 
@@ -2863,6 +2904,21 @@ Composed of: [Button](#button), [Popover](#popover), [ListRow](#listrow), [Chevr
 ```
 
 Full page: src/components/actions/menu-bar/docs.md
+
+## MergeResolver
+
+Two people changed the same text; settle every conflict and get one text back. The three-way merge is `march/diff`'s (`merge3`, the same engine as `march/git`'s merge): runs that merged by themselves fold away, every conflict is a card with ours and theirs side by side (changed words marked, the base on request), and one press takes ours, theirs, both (either order) or your own text.
+
+Composed of: [Button](#button), [IconButton](#iconbutton), [Progress](#progress), [Textarea](#textarea)
+
+```tsx
+import { MergeResolver } from "march/office";
+
+<MergeResolver base={original} ours={mine} theirs={incoming} bind:value={$merged}
+  onResolve={(text) => save(text)} />
+```
+
+Full page: src/components/office/merge-resolver/docs.md
 
 ## Metronome
 
@@ -4284,6 +4340,22 @@ Composed of: [ResizeHandle](#resizehandle)
 ```
 
 Full page: src/components/layout/splitter/docs.md
+
+## Spreadsheet
+
+Cells, formulas and formats, the way people expect a sheet to work. The engine is `march/sheet` (A1 references, a formula parser, a dependency graph that recalculates only what depends on a change, `#CYCLE!` for loops, numbers and dates read and written in the app's language); the grid is `DataGrid` (virtual rows **and** columns, pinned row numbers, column resize), driven through its `api`. Over the grid sit the selection frame with its fill handle, the in-cell editor and, when people work together, everyone else's selection with their name.
+
+Composed of: [DataGrid](#datagrid), [TextInput](#textinput), [IconButton](#iconbutton), [Menu](#menu), [UndoRedo](#undoredo), [ContextMenu](#contextmenu)
+
+```tsx
+import { Spreadsheet } from "march/office";
+
+<Spreadsheet bind:cells={$budget} rows={60} cols={8} />
+<Spreadsheet cells={{ A1: { v: "Gelir" }, B1: { v: 1250 }, B2: { f: "B1*1.2", s: { fmt: "currency" } } }} readonly />
+<Spreadsheet collab={room} />                       // createCollab({ base: { cells: {} }, transport })
+```
+
+Full page: src/components/office/spreadsheet/docs.md
 
 ## Stack
 
