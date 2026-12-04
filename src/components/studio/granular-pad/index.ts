@@ -85,10 +85,10 @@ export function GranularPad(props: GranularPadProps): Element {
   const params = computed<GranularParams>(() => ({ ...GRANULAR_DEFAULTS, ...raw() }));
   const set = (patch: Partial<GranularParams>): void => setRaw({ ...untrack(params), ...patch });
   const playing = signal(false);
-  const peaks = (() => {
+  const peaks = computed(() => {
     const d = props.buffer ? props.buffer.getChannelData(0) : renderPadTone(4000, 4);
     return Array.from({ length: 96 }, (_, i) => { let m = 0; for (let k = Math.floor((i * d.length) / 96), e = Math.floor(((i + 1) * d.length) / 96); k < e; k += 4) m = Math.max(m, Math.abs(d[k]!)); return m; });
-  })();
+  });
   const valueText = (): string => {
     const p = params(), pos = Math.round(p.position * 100);
     return lb().valueText?.(p.position, p.density) ?? t`Position ${pos} %, ${p.density} grains per second`;
@@ -109,6 +109,18 @@ export function GranularPad(props: GranularPadProps): Element {
   };
   const stop = (): void => { if (!untrack(playing)) return; engine?.stop(); playing.set(false); props.onStop?.(); };
   effect(() => { const p = params(); untrack(() => engine?.set(p)); });
+  // a new buffer: the next grains come from it (a playing pad keeps playing, on the new sound)
+  let first = true;
+  effect(() => {
+    void props.buffer;
+    if (first) { first = false; return; }
+    untrack(() => {
+      if (!engine) return;
+      const was = playing();
+      engine.stop(0); engine = null;
+      if (was) { playing.set(false); start(); }
+    });
+  });
   onCleanup(() => engine?.stop(0));
   const head = (): number => (engine && playing() ? engine.head() : params().position);
 

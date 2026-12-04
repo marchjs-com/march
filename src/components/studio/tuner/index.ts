@@ -25,7 +25,7 @@ import { glyph } from "../../../ui/util.ts";
 import { onFrame } from "../../../motion/engine/clock.ts";
 import { play as playFx } from "../../../motion/play.ts";
 import { still } from "../../../motion/engine/parts.ts";
-import { toAudioSource, type AudioSourceLike } from "../../../audio/index.ts";
+import { audioSource, toAudioSource, type AudioSourceLike } from "../../../audio/index.ts";
 import { detectPitch, hzToMidi, midiToHz, midiToName, type PitchOptions } from "../../../av/pitch.ts";
 
 /** Note names: "en" (C D E), "solfege" (Do Re Mi) or your own twelve. @tr Nota adları: "en" (C D E), "solfege" (Do Re Mi) ya da kendi on ikiniz. */
@@ -128,7 +128,11 @@ export function Tuner(props: TunerProps): Element {
   const names = (): NoteNames => val(props.names) ?? (locale().startsWith("tr") ? "solfege" : "en");
 
   // the source: its waveform, read when it updates (the engine's read phase, only while on screen)
-  const src = toAudioSource(props.source ?? "mic", { fftSize: 4096, smoothing: 0 });
+  // the microphone opens on Start (or autoStart) only, never on some other click on the page; other sources start
+  // with the page's first gesture as march/audio does
+  const input = props.source ?? "mic", opts = { fftSize: 4096, smoothing: 0 };
+  const src = input === "mic" ? audioSource("mic", opts) : toAudioSource(input, opts);
+  if (input === "mic") onCleanup(() => src.stop());
   const note = signal<NoteInfo | null>(null), cents = signal(0), inTune = signal(false);
   let buf = new Float32Array(4096), quiet = 0, steady = 0, odd = false;
   function analyze(): void {

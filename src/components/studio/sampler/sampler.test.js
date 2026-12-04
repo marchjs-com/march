@@ -124,6 +124,17 @@ test("Sampler: keys mode plays the selected pad chromatically on PianoKeys", () 
   assert.deepEqual(eng.calls.at(-1), ["on", 64, 0.8]);
 });
 
+test("Sampler: mode sets the view, the Pads/Keys switch still changes it and reports onModeChange", () => {
+  const seen = [];
+  const { el } = mount(() => h(Sampler, { engine: fakeEngine(), mode: "keys", onModeChange: (m) => seen.push(m) }));
+  assert.ok(el.querySelector(".m-sampler-keys"), "starts in keys mode");
+  const padsBtn = [...el.querySelectorAll(".m-sampler-head [role=radio]")].find((b) => b.textContent.includes("Pads"));
+  padsBtn.click();
+  assert.equal(el.querySelector(".m-sampler-keys"), null, "the switch is not locked by the prop");
+  assert.ok(el.querySelector(".m-sampler-pads"));
+  assert.deepEqual(seen, ["pads"]);
+});
+
 test("Sampler: own labels, parts off, no key hints; motion off; own hit motion", () => {
   const seen = [];
   const { el } = mount(() => [

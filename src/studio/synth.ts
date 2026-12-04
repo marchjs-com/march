@@ -647,10 +647,18 @@ export interface KitVoice {
  * @tr StepSequencer için isteğe bağlı, yerleşik setle çalan ses: set bir kez çizilir, her vuruş kendi ses zamanında bir arabellek çalar.
  */
 export function kitVoice(ctx: BaseAudioContext | null | undefined, o: KitVoiceOptions = {}): KitVoice {
-  let kit: Partial<Record<KitSound, AudioBuffer>> = {};
+  let kit: Partial<Record<KitSound, AudioBuffer>> = {}, loaded = false;
+  // hits that arrive while the kit is still rendering wait for it; those whose time has not passed then still sound
+  // (the clock schedules ahead, so the first beats after the first Play are not lost)
+  let waiting: [row: Parameters<KitVoice>[0], time: number, velocity: number][] = [];
   const map: Record<string, KitSound> = { ...KIT_ROWS, ...o.map };
-  const ready = ctx ? kitBuffers(ctx, o).then((k) => { kit = k; }, () => {}) : Promise.resolve();
+  const ready = ctx ? kitBuffers(ctx, o).then((k) => { kit = k; }, () => {}).then(() => {
+    loaded = true;
+    const late = waiting; waiting = [];
+    for (const [row, time, v] of late) if (time >= ctx.currentTime - 0.01) voice(row, time, v);
+  }) : Promise.resolve();
   const voice = ((row, time, velocity) => {
+    if (ctx && !loaded) { if (velocity > 0 && waiting.length < 256) waiting.push([row, time, velocity]); return; }
     const name = map[row.id] ?? ((KIT_SOUNDS as readonly string[]).includes(row.id) ? row.id as KitSound : undefined);
     const buf = name && kit[name];
     if (!ctx || !buf || velocity <= 0) return;
