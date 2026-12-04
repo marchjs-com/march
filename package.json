@@ -590,7 +590,21 @@
     "./components/social/notification-center": "./src/components/social/notification-center/index.ts",
     "./components/social/poll-card": "./src/components/social/poll-card/index.ts",
     "./components/social/presence-stack": "./src/components/social/presence-stack/index.ts",
-    "./components/data/qr-code": "./src/components/data/qr-code/index.ts"
+    "./components/data/qr-code": "./src/components/data/qr-code/index.ts",
+    "./location": "./src/components/location/index.ts",
+    "./time": "./src/components/time/index.ts",
+    "./components/location/address-autocomplete": "./src/components/location/address-autocomplete/index.ts",
+    "./components/time/availability-grid": "./src/components/time/availability-grid/index.ts",
+    "./components/time/countdown": "./src/components/time/countdown/index.ts",
+    "./components/time/free-slot-finder": "./src/components/time/free-slot-finder/index.ts",
+    "./components/location/map-view": "./src/components/location/map-view/index.ts",
+    "./components/time/pomodoro": "./src/components/time/pomodoro/index.ts",
+    "./components/time/recurrence-editor": "./src/components/time/recurrence-editor/index.ts",
+    "./components/location/seat-picker": "./src/components/location/seat-picker/index.ts",
+    "./components/time/stage-timer": "./src/components/time/stage-timer/index.ts",
+    "./components/time/time-tracker": "./src/components/time/time-tracker/index.ts",
+    "./components/time/time-zone-converter": "./src/components/time/time-zone-converter/index.ts",
+    "./components/location/tr-region-picker": "./src/components/location/tr-region-picker/index.ts"
   },
   "imports": {
     "#code-engine/*": {

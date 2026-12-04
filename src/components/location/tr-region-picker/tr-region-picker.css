@@ -1,0 +1,19 @@
+/* March — TrRegionPicker: il → ilçe → mahalle, three Comboboxes in a row, a column or one joined field. */
+.m-trrp { display: grid; gap: var(--m-space-3); inline-size: 100%; }
+.m-trrp-row { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); align-items: start; }
+.m-trrp-column { grid-template-columns: minmax(0, 1fr); }
+.m-trrp-level { min-inline-size: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.m-trrp-level[hidden] { display: none; }
+.m-trrp-level.is-off { opacity: .62; }
+.m-trrp-level .m-field { margin: 0; }
+/* compact: one bordered field, the levels split by a hairline; the accent ring when any level has focus */
+.m-trrp-compact {
+  display: flex; flex-wrap: wrap; gap: 0; border: var(--m-border-w, 1px) solid var(--m-border-strong);
+  border-radius: var(--m-radius); background: var(--m-surface); overflow: hidden;
+}
+.m-trrp-compact:focus-within { border-color: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-primary)) 22%, transparent); }
+.m-trrp-compact > .m-trrp-level { flex: 1 1 9rem; }
+.m-trrp-compact > .m-trrp-level + .m-trrp-level { border-inline-start: var(--m-border-w, 1px) solid var(--m-border); }
+.m-trrp-compact .m-input { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.m-trrp-compact .m-trrp-il { flex: 1.2 1 9rem; }
+@media (prefers-reduced-motion: reduce) { .m-trrp-level { transition: none; } }

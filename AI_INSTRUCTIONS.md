@@ -1236,4 +1236,26 @@ March must stay faster and smaller than the other libraries in the site's compar
 | StatsBand | experimental | Row of big numbers that count up (or roll) when visible, with labels and notes; plain, divided or cards. | Counter, Reveal, StatTile |
 | Testimonials | experimental | Customer quotes as a grid, two drifting Marquee rows, a masonry wall with Show more, or a Carousel; Avatar and Rating. | Card, Avatar, Rating, Marquee, Carousel, Button, ListRow, Reveal |
 | VideoBackground | experimental | Muted looping video behind content: poster first (and on save-data / reduced motion), plays only while visible, readable tint, pause button. | Overlay, IconButton |
+
+### Location — `march/location`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AddressAutocomplete | experimental | Address search on a Combobox with your service as a hook: debounced, stale requests aborted, matched text highlighted, recent picks first. | Combobox, Spinner |
+| MapView | experimental | Slippy map on Web Mercator: tiles from your URL template or your own canvas drawing (a calm grid without them), markers as buttons with roving focus, clusters that split and merge, heat, routes that draw themselves, shapes and draw tools; drag with inertia, pinch, wheel and keys; flyTo / fitBounds on the motion engine. | IconButton |
+| SeatPicker | experimental | Seat and table picker for halls, concerts, theatres and restaurants: price zones, live availability, max / together / no-gap rules, zoom, pan, pinch, minimap, tooltip, legend and a summary with the total. | IconButton, Toolbar, Chip |
+| TrRegionPicker | experimental | Chained, Turkish-aware İl → İlçe → Mahalle picker: 81 provinces with plate codes, all 973 districts loaded on first use, neighbourhoods from a hook. | Combobox, Field |
+
+### Time — `march/time`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AvailabilityGrid | experimental | Days × time slots: paint your free times by dragging (keyboard too), see a group's heat map with who is free and the best slots glowing, or book a slot with capacity; Intl dates, time-zone aware. | AvatarGroup, LiveStatus |
+| Countdown | experimental | Counts down to a moment in days, hours, minutes and seconds as split-flap cards, rolling digits, rings or text, then shows a replaceable end state. | CountRoll, ProgressRing |
+| FreeSlotFinder | experimental | When can everyone meet: attendees' busy times and working hours (in their own time zones) on one timeline, a meeting length switch, ranked common free times as chips and the picked one as a band over every row. | Segmented, AvatarGroup, Avatar, TimeRuler, Chip, LiveStatus |
+| Pomodoro | experimental | Focus / short break / long break cycle around a large ring that runs down, morphs its colour on a phase change and breathes in breaks: phase chips, start / pause / skip / reset, session dots, auto start, a task field, the day's focus total, Space / S keys and an onAlert hook for your sound. | ProgressRing, Segmented, Button, IconButton, TextInput, StatusDot, LiveStatus |
+| RecurrenceEditor | experimental | Repeat rule editor (RRULE): presets, every N days / weeks / months / years, weekday chips, n-th weekday, end after N times or on a date, a sentence in the locale and the next dates; pure parse / format / expand / describe. | RadioGroup, Segmented, CheckboxGroup, NumberInput, DatePicker |
+| StageTimer | experimental | A presenter's timer: counts a duration down (or up with laps), turns warning and danger colors at set limits, counts overtime up and pulses; start / pause / reset / +1 min, keys Space / R / L. | Button |
+| TimeTracker | experimental | Track time on tasks and projects: start / stop with a live elapsed time, the week as seven growing bars, entries grouped by day with totals, description, start and end edited in place, manual entries, delete with undo; plain JSON entries through bind:entries. | TextInput, TimeInput, ChoicePicker, Button, IconButton, StatusDot, LiveStatus, Empty, Toast |
+| TimeZoneConverter | experimental | Time zones on one 24-hour ruler: a cursor across every row (drag or keys), local times, offsets, the difference and +1 day to the home zone, night shading, a working-hours band; add by city search, remove, reorder; summer time from Intl. | Combobox, RowTools, Badge, PeriodNav |
 <!-- components:end -->

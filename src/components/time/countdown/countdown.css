@@ -1,0 +1,40 @@
+/* Countdown: units in a row (flip cards, rolling digits, rings or plain text), unit words under them, the end slot. */
+.m-cd { --m-cd-fs: 2rem; display: inline-flex; flex-direction: column; align-items: center; color: var(--m-text); font-variant-numeric: tabular-nums; }
+.m-cd-sm { --m-cd-fs: 1.25rem; } .m-cd-lg { --m-cd-fs: 3rem; } .m-cd-xl { --m-cd-fs: clamp(3rem, 9vw, 5.5rem); }
+.m-cd-units { display: inline-flex; align-items: flex-start; gap: calc(var(--m-cd-fs) * .22); }
+.m-cd-unit { display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-1); min-width: 0; }
+.m-cd-value { display: inline-flex; font-family: var(--m-font-display, inherit); font-size: var(--m-cd-fs); font-weight: 750; line-height: 1.15; letter-spacing: -.01em; }
+.m-cd-label { color: var(--m-muted); font-size: max(.6875rem, calc(var(--m-cd-fs) * .3)); font-weight: 550; letter-spacing: .04em; text-transform: uppercase; }
+.m-cd-sep { color: var(--m-muted); font-size: var(--m-cd-fs); font-weight: 650; line-height: 1.15; opacity: .7; }
+
+/* flip: a card in two halves; the folding halves turn on the middle line */
+.m-cd-flip .m-cd-value { line-height: 1; }
+.m-cd-flip .m-cd-sep { line-height: 1.4; }
+.m-cd-card { position: relative; display: inline-block; width: calc(var(--m-cd-chars, 2) * 1ch + .5em); height: 1.4em; border-radius: calc(var(--m-cd-fs) * .16);
+  perspective: 5em; color: var(--m-cd-card-text, var(--m-text)); }
+.m-cd-half { position: absolute; inset-inline: 0; height: 50%; overflow: hidden; background: var(--m-cd-card, var(--m-surface-2)); backface-visibility: hidden;
+  box-shadow: inset 0 0 0 var(--m-border-w, 1px) color-mix(in srgb, var(--m-border) 70%, transparent); }
+.m-cd-top { top: 0; border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0; transform-origin: 50% 100%; }
+.m-cd-bottom { bottom: 0; border-radius: inherit; border-start-start-radius: 0; border-start-end-radius: 0; transform-origin: 50% 0;
+  background: color-mix(in srgb, var(--m-cd-card, var(--m-surface-2)) 92%, var(--m-text)); }
+.m-cd-face { display: block; height: 200%; line-height: 1.4em; text-align: center; }
+.m-cd-bottom .m-cd-face { transform: translateY(-50%); }
+.m-cd-fold { z-index: 1; }
+.m-cd-card::after { content: ""; position: absolute; inset-inline: 0; top: 50%; z-index: 2; height: 1px; background: color-mix(in srgb, var(--m-scrim) 55%, transparent); }
+
+/* ring: the number sits in the ring */
+.m-cd-ring .m-cd-value { font-size: inherit; }
+.m-cd-ring .m-ring-text { font-size: calc(var(--m-cd-fs) * .55); font-weight: 750; }
+.m-cd-ring .m-cd-units { gap: var(--m-space-3); }
+
+/* plain: number and word on one line */
+.m-cd-plain .m-cd-units { align-items: baseline; flex-wrap: wrap; }
+.m-cd-plain .m-cd-unit { flex-direction: row; align-items: baseline; gap: .25em; }
+.m-cd-plain .m-cd-label { text-transform: none; letter-spacing: 0; font-size: calc(var(--m-cd-fs) * .5); }
+
+/* the end slot and its glow ring */
+.m-cd-end { position: relative; display: inline-grid; place-items: center; padding: .25em .75em; font-size: var(--m-cd-fs); font-weight: 800; line-height: 1.2; }
+.m-cd-end > * { grid-area: 1 / 1; }
+.m-cd-glow { width: 100%; aspect-ratio: 1; max-width: 6em; border-radius: 50%; opacity: 0; pointer-events: none;
+  box-shadow: 0 0 0 .12em var(--m-accent, var(--m-primary)), 0 0 1.2em var(--m-accent, var(--m-primary)); }
+.m-cd-end-text { position: relative; background: linear-gradient(90deg, var(--m-accent, var(--m-primary)), var(--m-text)); -webkit-background-clip: text; background-clip: text; color: transparent; }

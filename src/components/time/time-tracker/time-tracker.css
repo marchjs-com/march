@@ -1,0 +1,38 @@
+/* TimeTracker: the bar on top, the week bars, the day groups with their entries. A project's colour is the
+   data-m-color of its row (--m-accent): the dot, and the running bar's edge. */
+.m-time-tracker { display: flex; flex-direction: column; gap: var(--m-space-4, 1rem); inline-size: 100%; }
+.m-time-tracker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3, .75rem); padding: var(--m-space-3, .75rem);
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-lg, .75rem); background: var(--m-surface); }
+.m-time-tracker-bar.is-running { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 55%, var(--m-border)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); }
+.m-time-tracker-what { flex: 1 1 14rem; min-inline-size: 0; }
+.m-time-tracker-what .m-input { inline-size: 100%; }
+.m-time-tracker-project { flex: 0 1 auto; min-inline-size: 0; }
+.m-time-tracker-elapsed { min-inline-size: 5.5ch; font-size: var(--m-text-lg, 1.125rem); font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.m-time-tracker-bar.is-running .m-time-tracker-elapsed { color: var(--m-accent-text, var(--m-accent, var(--m-primary))); }
+
+.m-time-tracker-week { display: flex; flex-direction: column; gap: var(--m-space-2, .5rem); }
+.m-time-tracker-week-head { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--m-text-sm, .875rem); color: var(--m-muted); }
+.m-time-tracker-week-total { color: var(--m-text); font-variant-numeric: tabular-nums; }
+.m-time-tracker-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--m-space-2, .5rem); }
+.m-time-tracker-day { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.m-time-tracker-track { position: relative; display: block; inline-size: min(2.25rem, 100%); block-size: 4.5rem; border-radius: var(--m-radius-md, .5rem); overflow: clip;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface-2, var(--m-surface))); }
+.m-time-tracker-fill { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scaleY(0); border-radius: inherit;
+  background: linear-gradient(to top, var(--m-accent, var(--m-primary)), color-mix(in oklab, var(--m-accent, var(--m-primary)) 60%, white)); }
+.m-time-tracker-dayname { font-size: var(--m-text-xs, .75rem); color: var(--m-muted); }
+.m-time-tracker-day.is-today .m-time-tracker-dayname { color: var(--m-text); font-weight: 700; }
+
+.m-time-tracker-actions { display: flex; justify-content: flex-end; }
+.m-time-tracker-days { display: flex; flex-direction: column; gap: var(--m-space-4, 1rem); }
+.m-time-tracker-group-head { display: flex; justify-content: space-between; align-items: baseline; padding-block-end: .35rem; border-block-end: 1px solid var(--m-border);
+  font-size: var(--m-text-sm, .875rem); font-weight: 600; }
+.m-time-tracker-group-total { font-variant-numeric: tabular-nums; }
+.m-time-tracker-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.m-time-tracker-entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, .5rem); padding-block: .4rem; border-block-end: 1px dashed var(--m-border); }
+.m-time-tracker-entry .m-time-tracker-desc { flex: 1 1 10rem; min-inline-size: 0; border-color: transparent; background: transparent; }
+.m-time-tracker-entry .m-time-tracker-desc:hover, .m-time-tracker-entry .m-time-tracker-desc:focus { border-color: var(--m-border); background: var(--m-surface); }
+.m-time-tracker-times { display: inline-flex; align-items: center; gap: .25rem; }
+.m-time-tracker-times .m-input { inline-size: 6.5rem; }
+.m-time-tracker-now { inline-size: 6.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--m-accent-text, var(--m-accent, var(--m-primary))); }
+.m-time-tracker-spent { min-inline-size: 5.5ch; text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+.m-time-tracker-dash { color: var(--m-muted); }

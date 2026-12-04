@@ -1,0 +1,25 @@
+// Turkish texts of TimeTracker. English source → Turkish.
+const tr: Record<string, string> = {
+  "What are you working on?": "Ne üzerinde çalışıyorsun?",
+  "Description": "Açıklama",
+  "Project": "Proje",
+  "No project": "Projesiz",
+  "Start": "Başlat",
+  "Stop": "Durdur",
+  "Elapsed": "Geçen süre",
+  "Tracking started": "Takip başladı",
+  "Stopped: {0}": "Durdu: {0}",
+  "Add entry": "Kayıt ekle",
+  "Delete entry": "Kaydı sil",
+  "Entry deleted": "Kayıt silindi",
+  "Undo": "Geri al",
+  "Start time": "Başlangıç saati",
+  "End time": "Bitiş saati",
+  "This week": "Bu hafta",
+  "Today": "Bugün",
+  "Yesterday": "Dün",
+  "No entries yet": "Henüz kayıt yok",
+  "{0} h {1} min": "{0} sa {1} dk",
+  "{0} min": "{0} dk",
+};
+export default tr;

@@ -464,6 +464,28 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Testimonials | experimental | Customer quotes as a grid, two drifting Marquee rows, a masonry wall with Show more, or a Carousel; Avatar and Rating. | [Card](#card), [Avatar](#avatar), [Rating](#rating), Marquee, [Carousel](#carousel), [Button](#button), [ListRow](#listrow), [Reveal](#reveal) |
 | VideoBackground | experimental | Muted looping video behind content: poster first (and on save-data / reduced motion), plays only while visible, readable tint, pause button. | [Overlay](#overlay), [IconButton](#iconbutton) |
 
+### Location — `march/location`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AddressAutocomplete | experimental | Address search on a Combobox with your service as a hook: debounced, stale requests aborted, matched text highlighted, recent picks first. | [Combobox](#combobox), [Spinner](#spinner) |
+| MapView | experimental | Slippy map on Web Mercator: tiles from your URL template or your own canvas drawing (a calm grid without them), markers as buttons with roving focus, clusters that split and merge, heat, routes that draw themselves, shapes and draw tools; drag with inertia, pinch, wheel and keys; flyTo / fitBounds on the motion engine. | [IconButton](#iconbutton) |
+| SeatPicker | experimental | Seat and table picker for halls, concerts, theatres and restaurants: price zones, live availability, max / together / no-gap rules, zoom, pan, pinch, minimap, tooltip, legend and a summary with the total. | [IconButton](#iconbutton), Toolbar, [Chip](#chip) |
+| TrRegionPicker | experimental | Chained, Turkish-aware İl → İlçe → Mahalle picker: 81 provinces with plate codes, all 973 districts loaded on first use, neighbourhoods from a hook. | [Combobox](#combobox), Field |
+
+### Time — `march/time`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AvailabilityGrid | experimental | Days × time slots: paint your free times by dragging (keyboard too), see a group's heat map with who is free and the best slots glowing, or book a slot with capacity; Intl dates, time-zone aware. | [AvatarGroup](#avatargroup), [LiveStatus](#livestatus) |
+| Countdown | experimental | Counts down to a moment in days, hours, minutes and seconds as split-flap cards, rolling digits, rings or text, then shows a replaceable end state. | [CountRoll](#countroll), [ProgressRing](#progressring) |
+| FreeSlotFinder | experimental | When can everyone meet: attendees' busy times and working hours (in their own time zones) on one timeline, a meeting length switch, ranked common free times as chips and the picked one as a band over every row. | [Segmented](#segmented), [AvatarGroup](#avatargroup), [Avatar](#avatar), [TimeRuler](#timeruler), [Chip](#chip), [LiveStatus](#livestatus) |
+| Pomodoro | experimental | Focus / short break / long break cycle around a large ring that runs down, morphs its colour on a phase change and breathes in breaks: phase chips, start / pause / skip / reset, session dots, auto start, a task field, the day's focus total, Space / S keys and an onAlert hook for your sound. | [ProgressRing](#progressring), [Segmented](#segmented), [Button](#button), [IconButton](#iconbutton), [TextInput](#textinput), [StatusDot](#statusdot), [LiveStatus](#livestatus) |
+| RecurrenceEditor | experimental | Repeat rule editor (RRULE): presets, every N days / weeks / months / years, weekday chips, n-th weekday, end after N times or on a date, a sentence in the locale and the next dates; pure parse / format / expand / describe. | [RadioGroup](#radiogroup), [Segmented](#segmented), [CheckboxGroup](#checkboxgroup), [NumberInput](#numberinput), [DatePicker](#datepicker) |
+| StageTimer | experimental | A presenter's timer: counts a duration down (or up with laps), turns warning and danger colors at set limits, counts overtime up and pulses; start / pause / reset / +1 min, keys Space / R / L. | [Button](#button) |
+| TimeTracker | experimental | Track time on tasks and projects: start / stop with a live elapsed time, the week as seven growing bars, entries grouped by day with totals, description, start and end edited in place, manual entries, delete with undo; plain JSON entries through bind:entries. | [TextInput](#textinput), [TimeInput](#timeinput), [ChoicePicker](#choicepicker), [Button](#button), [IconButton](#iconbutton), [StatusDot](#statusdot), [LiveStatus](#livestatus), [Empty](#empty), [Toast](#toast) |
+| TimeZoneConverter | experimental | Time zones on one 24-hour ruler: a cursor across every row (drag or keys), local times, offsets, the difference and +1 day to the home zone, night shading, a working-hours band; add by city search, remove, reorder; summer time from Intl. | [Combobox](#combobox), [RowTools](#rowtools), [Badge](#badge), [PeriodNav](#periodnav) |
+
 ## Accordion
 
 Stacked sections with a header button each. By default opening one closes the others; `multiple` lets several stay open. The panel height animates, ↑ ↓ Home End move between headers, and closed panels are inert. Headers can carry an icon and a subtitle; `variant="contained"` draws one framed list instead of separate cards.
@@ -494,6 +516,19 @@ Composed of: [Tabs](#tabs), [Badge](#badge), [Tooltip](#tooltip)
 ```
 
 Full page: src/components/navigation/activity-bar/docs.md
+
+## AddressAutocomplete
+
+An address search field on a Combobox. The search is **your** service, given as a hook: `search(query, { signal }) => Promise<AddressSuggestion[]>`; March ships no geocoder and makes no request itself. The typing is debounced, a request that a newer query replaced is aborted through its `signal`, a busy ring shows while waiting, the typed text is marked inside each suggestion (Turkish-aware: "kadi" marks "Kadı" in "Kadıköy") and, while the field is empty, the recent picks come first.
+
+Composed of: [Combobox](#combobox), [Spinner](#spinner)
+
+```tsx
+<AddressAutocomplete bind:value={$place} search={(q, { signal }) => geo.search(q, { signal })}
+  onPick={(s) => map.flyTo([s.lng, s.lat])} />
+```
+
+Full page: src/components/location/address-autocomplete/docs.md
 
 ## AdjustSlider
 
@@ -653,6 +688,20 @@ A wrapper that makes anything move with a sound. On each reading of its `source`
 ```
 
 Full page: src/components/media/audio-reactive/docs.md
+
+## AvailabilityGrid
+
+Days across, time slots down: one grid for three jobs. In **paint** mode people mark when they are free by pressing and dragging over the cells (a press on a painted cell erases instead); the value is a list of merged `{ start, end }` ranges in local wall time ("YYYY-MM-DDTHH:mm"). In **group** mode it shows `people` as a heat map: the more people free, the stronger the accent; hovering or focusing a cell lists who is free and who is busy, and the best runs glow. In **book** mode it shows bookable `slots` with a capacity; full ones are struck through, picking one sets the value and calls `onBook`. Dates and times are formatted with Intl; `timeZone` names the zone of the times and, when the viewer is elsewhere, every row also shows the viewer's own time.
+
+Composed of: [AvatarGroup](#avatargroup), [LiveStatus](#livestatus)
+
+```tsx
+<AvailabilityGrid bind:value={$free} from="2026-03-02" days={5} startHour={9} endHour={21} />
+<AvailabilityGrid mode="group" people={organizers} from="2026-03-02" days={7} best={3} timeZone="Europe/Istanbul" />
+<AvailabilityGrid mode="book" slots={coachSlots} bind:value={$booking} onBook={(slot) => api.book(slot.id)} />
+```
+
+Full page: src/components/time/availability-grid/docs.md
 
 ## Avatar
 
@@ -1425,6 +1474,21 @@ An odometer number for likes, comments and followers. When the value changes onl
 
 Full page: src/components/social/count-roll/docs.md
 
+## Countdown
+
+Counts down to a moment: an event that starts soon, a sale that ends, a launch. `to` takes an ISO time with its offset (`"2026-12-31T21:00:00+03:00"`), epoch ms or a Date. Choose the units (a missing unit's time moves into the next smaller one) and the look: split-flap cards, rolling digits, a ring per unit or plain text. Leading units that are 0 collapse. When the time comes the units give way to an end slot with a short celebration; `onEnd` fires once.
+
+Composed of: [CountRoll](#countroll), [ProgressRing](#progressring)
+
+```tsx
+<Countdown to="2026-12-31T21:00:00+03:00" onEnd={() => $live = true} />
+<Countdown to={$start} variant="roll" units={["hours", "minutes", "seconds"]} size="lg" />
+<Countdown to={$start} variant="ring" labels={{ name: "Kapıların açılmasına" }} end={<Badge tone="success">Kapılar açık</Badge>} />
+<Countdown to={$start} variant="plain" now={() => Date.now() + serverOffset} motion={false} />
+```
+
+Full page: src/components/time/countdown/docs.md
+
 ## CountdownOverlay
 
 Big animated numbers over a viewfinder: the self-timer before a shot, a photo booth's "3, 2, 1", a stream's "starting soon". Each new `count` pops in (or fades, flips, or plays your own animation, such as a text animation from `march/motion/text`); a ring of ticks drains through each step and a white flash goes off at 0. `null` hides it. The parent must be positioned. `countdown(from, { onTick })` runs the numbers for you.
@@ -2044,6 +2108,19 @@ Composed of: Toolbar, [IconButton](#iconbutton), Divider
 ```
 
 Full page: src/components/composite/format-toolbar/docs.md
+
+## FreeSlotFinder
+
+When can everyone meet? Each attendee is a row on a shared timeline (one day or a few): their busy blocks, the hours outside their working day (hatched, in their own time zone), and a last row with the stretches where everyone is free for the chosen length. A Segmented switches the meeting length; the common free times are ranked and offered as Chips, best first (when nobody-misses-out finds nothing, times where all but one are free, marked "5/6 free"). Picking one lays a band over every row, glides it on later picks, shows the pick in each other zone's own time and calls `onPick`.
+
+Composed of: [Segmented](#segmented), [AvatarGroup](#avatargroup), [Avatar](#avatar), [TimeRuler](#timeruler), [Chip](#chip), [LiveStatus](#livestatus)
+
+```tsx
+<FreeSlotFinder attendees={team} duration={60} workHours={{ start: "09:00", end: "18:00" }} bind:value={$meeting}
+  onPick={(slot) => invite(slot)} />
+```
+
+Full page: src/components/time/free-slot-finder/docs.md
 
 ## FunnelChart
 
@@ -2830,6 +2907,28 @@ An optional credit line: "Developed with MarchJS and 💗", with "MarchJS" as a 
 
 Full page: src/components/actions/made-with-march/docs.md
 
+## MapView
+
+The base map of the location components (PlacePicker, EventMap, VenueCard and FloorPlan build on it): a slippy map in Web Mercator with a fractional zoom. Points are `[lng, lat]` (GeoJSON order) or `{ lng, lat }`. March ships no map service: tiles are a hook — a URL template, a function, or `renderTile` that draws each tile on a canvas (your vector tiles; you decode them). Without tiles the map draws a calm grid in theme colours, so it never looks broken.
+
+Composed of: [IconButton](#iconbutton)
+
+```tsx
+<MapView bind:center={$center} bind:zoom={$zoom} label="Etkinlikler"
+  tiles="https://{s}.tiles.example/{z}/{x}/{y}{r}.png" attribution="© Example contributors"
+  markers={events} cluster bind:selected={$picked} onMarkerSelect={(m) => open(m.data)}
+  routes={[{ id: "walk", path: walk, color: "brand-blue", moving: true }]}
+  controls={["zoom", "locate", "home"]} api={(m) => map = m} />
+
+map.flyTo([27.14, 38.42], 13)          // animated (a jump when motion is off)
+map.fitBounds(events.map((e) => [e.lng, e.lat]), { padding: 48 })
+
+// vector tiles you draw yourself (project gives tile pixels; color reads a theme token)
+<MapView renderTile={(ctx, { project, color, size }) => { ctx.fillStyle = color("surface-2"); ctx.fillRect(0, 0, size, size); … }} />
+```
+
+Full page: src/components/location/map-view/docs.md
+
 ## MarkdownEditor
 
 Markdown source with a live preview. Four views: **write**, **preview**, **split** (resizable; both panes scroll together) and **rich** (the same value in a RichTextEditor, loaded the first time it is opened). The toolbar and shortcuts write Markdown syntax as native undo steps (Ctrl+Z keeps working); Enter continues lists and quotes, Tab / Shift+Tab indent list lines; HTML pasted from a web page or an office suite becomes Markdown through the safe content core.
@@ -3550,6 +3649,21 @@ Composed of: [Card](#card), [Progress](#progress), [CountRoll](#countroll), [Ava
 
 Full page: src/components/social/poll-card/docs.md
 
+## Pomodoro
+
+A focus timer in the Pomodoro rhythm: focus, a short break, and after every `longEvery` focus sessions a long break. One large ring (ProgressRing) runs down with the time left, the time rolls digit by digit in the middle, the session dots under it fill as focus sessions end. A phase change morphs the ring: it dips, loses its colour and comes back in the next phase's colour, and the whole timer (chips, dots, main button) follows. Running breaks breathe gently. Sound and notifications are yours: `onAlert(phase, next)` is the moment for them (March ships no audio).
+
+Composed of: [ProgressRing](#progressring), [Segmented](#segmented), [Button](#button), [IconButton](#iconbutton), [TextInput](#textinput), [StatusDot](#statusdot), [LiveStatus](#livestatus)
+
+```tsx
+let $task = ""
+let $today = 0                       // ms of focus today: keep it per day (store, server…)
+<Pomodoro bind:task={$task} bind:focusToday={$today} autoStartBreaks onAlert={(p) => chime.play()} />
+<Pomodoro focus={50} shortBreak={10} longBreak={30} longEvery={3} colors={{ focus: "brand-purple" }} ring="elapsed" />
+```
+
+Full page: src/components/time/pomodoro/docs.md
+
 ## Popover
 
 A trigger and a floating panel next to it: filters, a column picker, a link form, a date panel, a list of choices. The panel is placed beside the trigger (and flips at the screen edge), closes on a press outside or Escape, takes focus when it opens and gives it back to the trigger. The open state is its own or yours.
@@ -3850,6 +3964,20 @@ Composed of: [IconButton](#iconbutton)
 
 Full page: src/components/social/reaction-picker/docs.md
 
+## RecurrenceEditor
+
+Edit how something repeats, as an RRULE (RFC 5545): presets (every day, every weekday, weekly on the start's weekday, monthly on its n-th weekday, yearly), a custom part (every N days / weeks / months / years, weekday chips, the day of the month or the n-th / last weekday), the end (never, after N times, on a date), the rule as a sentence in the locale ("Her 2 haftada bir Salı ve Perşembe, 10 kez") and the next dates. The value is the RRULE string.
+
+Composed of: [RadioGroup](#radiogroup), [Segmented](#segmented), [CheckboxGroup](#checkboxgroup), [NumberInput](#numberinput), [DatePicker](#datepicker)
+
+```tsx
+let $rule = "FREQ=WEEKLY;BYDAY=TU,TH;COUNT=10"
+<RecurrenceEditor bind:value={$rule} dtstart="2026-03-10T19:00" />
+<RecurrenceEditor bind:value={$rule} presets={["weekly", "monthly", { value: "FREQ=WEEKLY;BYDAY=SA,SU", label: "Hafta sonları" }]} previewCount={4} />
+```
+
+Full page: src/components/time/recurrence-editor/docs.md
+
 ## ReelsFeed
 
 A vertical feed of short videos, one per screen. It scrolls on CSS scroll-snap (a swipe or a wheel moves one reel); only the reel in view plays, the others pause and go back to the start, and the next one preloads its metadata. A tap pauses or plays with a big glyph flash; a double tap likes with a heart burst where the finger is. Sound is one choice for the whole feed: one tap on "Tap for sound" (or the mute button) unmutes every reel, and the choice is remembered. Each reel has the side actions (LikeButton with its count, comment, share, more, mute), the author row (Avatar, name, VerifiedMark, an optional FollowButton), a ClampText caption, the music line and a thin progress line at the bottom. Under reduced motion nothing autoplays: the poster shows with a play button.
@@ -4108,6 +4236,29 @@ Composed of: [IconButton](#iconbutton), [Kbd](#kbd)
 ```
 
 Full page: src/components/forms/search-box/docs.md
+
+## SeatPicker
+
+Seats and tables on one SVG: a concert hall, a theatre, a cinema, a restaurant or a HADİ event. Price zones colour the seats, availability changes live (a seat someone else just booked flashes and turns taken), `max`, `minTogether` and the no-single-gap rule guide the pick, and the view zooms and pans with the wheel, a pinch, a drag or the buttons. A press on a section glides to it; a minimap shows where you are while zoomed in. Thousands of seats stay fast: they are drawn once, the SVG has one listener per event (delegation) and a change touches only the seats that changed.
+
+Composed of: [IconButton](#iconbutton), Toolbar, [Chip](#chip)
+
+```tsx
+import { SeatPicker, seatRows, seatRow, seatTable } from "march/location";
+
+const hall = {
+  categories: [{ id: "vip", name: "Sahne önü", price: 1200, color: "brand-orange" }, { id: "std", name: "Salon", price: 650, color: "brand-blue" }],
+  shapes: [{ kind: "stage", x: 400, y: 30, w: 360, h: 60, label: "Sahne", shape: "arc" }],
+  sections: [
+    { id: "front", name: "Sahne önü", category: "vip", rows: seatRows({ labels: "ABC", count: (i) => 14 + i * 2, x: 400, y: 120, curve: 520, gaps: [7], accessible: { A: [1] } }) },
+    { id: "hall", name: "Salon", category: "std", rows: seatRows({ labels: "DEFGH", count: 22, x: 400, y: 240, curve: 640 }) },
+  ],
+};
+<SeatPicker plan={hall} bind:value={$seats} status={$live} max={6} minTogether={2} gapRule="warn" />
+<SeatPicker plan={{ categories, sections: [{ id: "s", name: "Teras", tables: [seatTable({ id: "t1", label: "1", x: 120, y: 120, chairs: 6, whole: true })] }] }} />
+```
+
+Full page: src/components/location/seat-picker/docs.md
 
 ## Secret
 
@@ -4478,6 +4629,20 @@ Layout primitives. `Stack` lays children out in a column or a row with a gap fro
 ```
 
 Full page: src/components/layout/stack/docs.md
+
+## StageTimer
+
+The timer of a talk, a panel or a workshop on stage. It counts a `duration` down (or up as a stopwatch with laps), turns to the warning color at `warning` (default 5 minutes left) and to the danger color at `danger` (1 minute); past the end it counts overtime up in red and pulses. The digits are big and readable; `layout="full"` fills its box (a stage screen, fullscreen). Start / pause / resume, reset, lap and +1 min are Buttons; the keys work too.
+
+Composed of: [Button](#button)
+
+```tsx
+<StageTimer duration={20 * 60e3} title="Açılış konuşması" bind:running={$on} onPhase={(p) => p === "overtime" && notify()} />
+<StageTimer mode="up" laps layout="full" keys="global" />
+<StageTimer duration={45 * 60e3} warning={10 * 60e3} danger={2 * 60e3} step={5 * 60e3} labels={{ add: "+5 dk" }} />
+```
+
+Full page: src/components/time/stage-timer/docs.md
 
 ## Stat
 
@@ -4972,6 +5137,35 @@ The ruler above a timeline: ticks, time labels and a playhead. Read-only it show
 
 Full page: src/components/data/time-ruler/docs.md
 
+## TimeTracker
+
+Track the time spent on tasks and projects. The bar on top takes what you work on and the project, shows the live elapsed time and starts / stops; the week stands below it as seven bars that grow with each day's total; the entries follow grouped by day (Today, Yesterday, then dates) with the day's total. An entry's description, start and end are edited in place, an entry can be added by hand, and a deleted one comes back with the toast's Undo. The data is plain JSON (epoch ms) in `bind:entries`: the app keeps it where it wants (localStorage, a server…).
+
+Composed of: [TextInput](#textinput), [TimeInput](#timeinput), [ChoicePicker](#choicepicker), [Button](#button), [IconButton](#iconbutton), [StatusDot](#statusdot), [LiveStatus](#livestatus), [Empty](#empty), [Toast](#toast)
+
+```tsx
+let $entries: TimeEntry[] = load("time", [])
+<TimeTracker bind:entries={$entries} onChange={(l) => save("time", l)}
+  projects={[{ id: "hadi", name: "HADİ", color: "brand-orange" }, { id: "site", name: "Site", color: "brand-blue" }]} />
+```
+
+Full page: src/components/time/time-tracker/docs.md
+
+## TimeZoneConverter
+
+Several time zones on one shared 24-hour ruler, all aligned to one instant: the ruler is the home zone's day, and a time cursor runs across every row. Drag it on any ruler, or focus its handle and use the arrow keys; every row shows its local time, its offset, the difference to the home zone and "+1 day" / "−1 day" when its date is another one. Night is shaded, working hours are a band, local midnight is marked with the new date. Zones are added with a search over every zone Intl knows (by city, the zone's own name or region), removed and reordered by drag or the arrows. Everything comes from Intl: summer time is always right and there is no time zone table to ship.
+
+Composed of: [Combobox](#combobox), [RowTools](#rowtools), [Badge](#badge), [PeriodNav](#periodnav)
+
+```tsx
+let $at = Date.now()
+let $zones = ["Europe/Istanbul", "Europe/London", "America/New_York", "Asia/Tokyo"]
+<TimeZoneConverter bind:instant={$at} bind:zones={$zones} home="Europe/Istanbul" />
+<TimeZoneConverter instant={meeting.start} zones={team.zones} editable={false} workHours={[10, 19]} step={30} />
+```
+
+Full page: src/components/time/time-zone-converter/docs.md
+
 ## TimedComments
 
 Comments pinned to moments of a track. Avatars sit at their times along the track, above a waveform (the `waveform` slot, or `peaks` drawn as simple bars by Seekbar until a real Waveform is given); hover or focus shows the comment in a bubble; while the track plays, the comment at the current time pops up by itself; a press seeks there. Comments too close to tell apart gather into one pin with a count and open as a list. Arrow keys move between pins, and a field adds a comment at the moment you started typing.
@@ -5107,6 +5301,19 @@ A short hint for the element it wraps. It appears on hover after a short delay a
 ```
 
 Full page: src/components/overlays/tooltip/docs.md
+
+## TrRegionPicker
+
+Türkiye's İl → İlçe → Mahalle as three chained Comboboxes. Picking a province resets and enables the district, picking a district the neighbourhood. Search is Turkish-aware (İ/ı, case and accents are folded: "izmir", "IZMIR" and "ızm" all find İzmir) and a province is found by its plate code too ("06" → Ankara). The 81 provinces ship with the component; the 973 districts (official names, 2024) load with `import()` the first time a province is picked. Neighbourhoods are far too many to ship: give `loadNeighbourhoods` (your service), or the third level takes typed text.
+
+Composed of: [Combobox](#combobox), Field
+
+```tsx
+<TrRegionPicker bind:value={$region} />                       // { il: "İzmir", ilce: "Konak", mahalle: null }
+<TrRegionPicker bind:value={$r} loadNeighbourhoods={(il, ilce) => api.mahalleler(il, ilce)} layout="compact" required />
+```
+
+Full page: src/components/location/tr-region-picker/docs.md
 
 ## TrackPanel
 
