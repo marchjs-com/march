@@ -8,11 +8,11 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { aiFiles, repoFiles, componentPage, importOf, apiPage, guides, pageNames } from "../tools/ai-docs.mjs";
+import { aiFiles, repoFiles, componentPage, importOf, apiPage, guides, recipes, pageNames } from "../tools/ai-docs.mjs";
 import { writeAiFiles, aiFileText, AI_TOOLS, BEGIN, END } from "../cli/ai-files.js";
 import { projectFiles } from "../cli/templates.js";
 import { compile } from "../compiler/index.js";
-import { components, categories } from "../tools/gen-registry.js";
+import { components, categories, OUTSIDE_UI } from "../tools/gen-registry.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CLI = join(ROOT, "cli", "march.js");
@@ -59,6 +59,33 @@ test("the short rules name only real modules and functions", () => {
   assert.deepEqual([...calls, ...tags].filter((n) => !NOT_MARCH.has(n) && !names.has(n)), [], "named in docs/ai-rules.md but not exported by March");
 });
 
+test("the short rules: the families they say are outside march/ui are", () => {
+  const named = [...RULES.matchAll(/`march\/([a-z-]+)`/g)].map((m) => m[1]);
+  const rule = RULES.split("\n17. ")[1].split(/\n\d+\. /)[0];
+  const outside = [...rule.matchAll(/`march\/([a-z-]+)`/g)].map((m) => m[1]).filter((m) => m !== "ui");
+  assert.ok(outside.length >= 3 && named.length > outside.length);
+  assert.deepEqual(outside.filter((m) => !OUTSIDE_UI.has(m)), [], "named as outside march/ui but in its barrel");
+});
+
+test("recipes: a task, code and a test next to the README; every code marker resolves; each is an ai/ page", async () => {
+  const dir = join(ROOT, "docs", "recipes");
+  const list = recipes(ROOT);
+  assert.ok(Object.keys(list).length >= 1);
+  for (const [n, r] of Object.entries(list)) {
+    const own = readdirSync(join(dir, n));
+    assert.ok(own.some((f) => f.endsWith(".test.js")), `${n}: no test`);
+    assert.ok(r.task.length > 20, `${n}: no "> Task:" line`);
+    assert.doesNotMatch(r.md, /<!-- code:/, `${n}: a code marker names a file that is not there`);
+    for (const f of own.filter((f) => /\.(tsx?|js)$/.test(f))) assert.ok(r.md.includes(`// ${f}\n`),`${n}: ${f} is not shown in the README`);
+  }
+  const files = aiFiles({ version: "9.9.9", rules: RULES, instructions: "", guides: {}, recipes: list, categories: [], components: [] }, { base: "https://x/" });
+  for (const n of Object.keys(list)) {
+    assert.ok(files[`recipes/${n}.md`], n);
+    assert.ok(files["llms.txt"].includes(`(https://x/recipes/${n}.md)`), `${n} not in llms.txt`);
+    assert.ok(files["llms-full.txt"].includes(`<!-- recipes/${n}.md -->`), `${n} not in llms-full.txt`);
+  }
+});
+
 test("component pages: import line, status, parts, then the component's own docs", () => {
   const c = { folder: "actions/button", category: "actions", name: "button", meta: { name: "Button", status: "stable", since: "0.1.0", summary: "A button.", composedOf: ["Spinner"] }, docs: "# Button\n\nThe button.\n\n## Props\n\n| Prop | Type |\n|---|---|\n" };
   const page = componentPage(c, { version: "1.2.3" });
@@ -70,6 +97,7 @@ test("component pages: import line, status, parts, then the component's own docs
   assert.equal(importOf({ ...c, meta: { name: "FlowCanvas", entry: "march/flow" } }).from, "march/flow");
   assert.equal(importOf({ ...c, folder: "data/data-grid", meta: { name: "DataGrid", barrel: false } }).from, "march/components/data/data-grid");
   assert.equal(importOf({ ...c, category: "landing", meta: { name: "Hero" } }).ui, false);
+  for (const cat of OUTSIDE_UI) assert.equal(importOf({ ...c, category: cat }).ui, false, `${cat} is not in march/ui`);
   assert.deepEqual([...pageNames([{ folder: "a/card", name: "card", category: "a" }, { folder: "b/card", name: "card", category: "b" }]).values()], ["a-card", "b-card"]);
 });
 

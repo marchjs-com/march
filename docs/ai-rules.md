@@ -39,8 +39,10 @@ exists and every import below is a real export (`test/ai-docs.test.js`).
 16. **Head tags go through `march/seo`** (`installSeo`, route `head`, `useHead`); never `document.title =`. (§14a)
 
 ### UI and styling (§8, §14b, §14b2, §16)
-17. **Use March's components before writing your own;** look one up in the component pages. Extend with `extend()` /
-    `intercept()`, never with a wrapper component (`SmallButton`). (§2)
+17. **Use March's components before writing your own;** look one up in the component pages (each gives its import
+    line: `march/ui` or the category, while big families such as `march/landing`, `march/player` and `march/app` come
+    only from their own subpath). Extend with `extend()` / `intercept()`, never with a wrapper component
+    (`SmallButton`). (§2, §15a)
 18. **Common props `m:` work on every element and component:** `m:tip`, `m:reveal`, `m:can`, `m:color`, `m:test`,
     `m:no-select`. (§2)
 19. **Colors are theme tokens** (`color="primary|success|danger|brand-blue|…"`), never CSS colors; one app accent via
@@ -55,7 +57,8 @@ exists and every import below is a real export (`test/ai-docs.test.js`).
     no private `requestAnimationFrame`, `setInterval` or raw `el.animate()`. (§15a)
 24. **Animate only compositor properties** (`transform`, `opacity`, `filter`…) and honour reduced motion. (§15, §15a)
 25. **Interactions come from behaviors:** `draggable`, `rovingFocus`, `dismiss`, `dropzone`, `swipeable`,
-    `resizeHandle`; never your own pointer, arrow-key or outside-click loop. (§15a3)
+    `resizeHandle`, `use:mask` for formatted fields (`march/mask`); never your own pointer, arrow-key, outside-click or
+    digit-grouping loop. (§15a3)
 26. **Viewport, consent and commands come from managers** (`viewport()`, `consent`, `command()`); never `matchMedia`
     or resize listeners of your own. (§17)
 
@@ -97,4 +100,5 @@ exists and every import below is a real export (`test/ai-docs.test.js`).
 
 - A component: its page (`components/<name>.md`), with props, examples and accessibility.
 - A module's API: `api/<module>.md` (every export, its signature and summary).
+- A whole task (sign-in page, …): `recipes/<name>.md`, its code and the test that checks it.
 - Anything else: the full guide (`instructions.md`, the same text as AI_INSTRUCTIONS.md).

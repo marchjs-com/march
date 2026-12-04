@@ -9,6 +9,7 @@
 //     rules.md                docs/ai-rules.md: 30 rules and 20 mistakes, two pages
 //     instructions.md         AI_INSTRUCTIONS.md, the full guide
 //     guides/<name>.md        docs/<name>.md (core, ui, forms, table, motion, net, seo…)
+//     recipes/<name>.md       docs/recipes/<name>/: one task done the March way, its code and the test that checks it
 //     components/<name>.md    one page per component: import line, status, parts, then its docs.md
 //     api/<module>.md         one page per module (march/ui → api/ui.md): every export with signature and summary
 //     index.json              { version, files }
@@ -19,14 +20,15 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { OUTSIDE_UI } from "./gen-registry.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CDN = "https://cdn.marchjs.com";
 const SITE = "https://marchjs.com";
 /** docs/*.md that are not guides for app authors (the component checklist and freeze list are for March's own work). */
 const NOT_GUIDES = new Set(["ai-rules.md", "component-checklist.md", "freeze.md"]);
-/** The one-line summary of March, the blockquote of every llms.txt. */
-export const SUMMARY = "March is a small, fine-grained reactive TypeScript framework for web apps and sites: components run once, signals bind straight to DOM nodes (no virtual DOM), JSX is compiled by an esbuild plugin, and it ships 200+ accessible, animated components, a router, data, forms, tables, charts, motion, i18n and testing, all CSP and Trusted Types safe, with zero runtime dependencies.";
+/** The one-line summary of March, the blockquote of every llms.txt (`count`: the number of components, rounded down). */
+export const summary = (count) => `March is a small, fine-grained reactive TypeScript framework for web apps and sites: components run once, signals bind straight to DOM nodes (no virtual DOM), JSX is compiled by an esbuild plugin, and it ships ${Math.floor(count / 10) * 10}+ accessible, animated components, a router, data, forms, tables, charts, motion, i18n and testing, all CSP and Trusted Types safe, with zero runtime dependencies.`;
 
 const read = (root, rel) => readFileSync(join(root, rel), "utf8").replace(/\r\n/g, "\n");
 const flat = (s) => s.replace(/\s+/g, " ").trim();
@@ -48,6 +50,20 @@ export function guides(root = ROOT) {
   return Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith(".md") && !NOT_GUIDES.has(f)).sort().map((f) => [f.slice(0, -3), read(root, `docs/${f}`)]));
 }
 
+/** The recipes: docs/recipes/<name>/README.md with each `<!-- code: <file> -->` replaced by that file as a code block,
+ *  name → { md, task }. A recipe's code and test sit next to its README; the test runs with the others. */
+export function recipes(root = ROOT) {
+  const dir = join(root, "docs", "recipes");
+  if (!existsSync(dir)) return {};
+  const fence = "```";
+  const lang = (f) => (/\.tsx?$/.test(f) ? "tsx" : /\.[cm]?js$/.test(f) ? "js" : "");
+  return Object.fromEntries(readdirSync(dir).filter((n) => existsSync(join(dir, n, "README.md"))).sort().map((n) => {
+    const md = read(root, `docs/recipes/${n}/README.md`)
+      .replace(/<!-- code: ([\w.-]+) -->/g, (_, f) => `${fence}${lang(f)}\n// ${f}\n${read(root, `docs/recipes/${n}/${f}`).trim()}\n${fence}`);
+    return [n, { md, task: flat(/^> Task: (.+)$/m.exec(md)?.[1] ?? firstPara(md, 160)).replace(/^"|"$/g, "") }];
+  }));
+}
+
 /** Component page names: the folder name, or <category>-<name> when two categories share one. */
 export function pageNames(components) {
   const count = new Map();
@@ -56,12 +72,12 @@ export function pageNames(components) {
 }
 
 /** Where a component is imported from: its own entry (meta.entry), its own module (a large one outside the barrels) or its
- *  category barrel (also re-exported by march/ui, except landing). */
+ *  category barrel (also re-exported by march/ui, except the categories outside it: tools/gen-registry.js › OUTSIDE_UI). */
 export function importOf(c) {
   const name = c.meta?.name ?? c.name;
   if (c.meta?.entry) return { name, from: c.meta.entry };
   if (c.meta?.barrel === false) return { name, from: `march/components/${c.folder}` };
-  return { name, from: `march/${c.category}`, ui: c.category !== "landing" };
+  return { name, from: `march/${c.category}`, ui: !OUTSIDE_UI.has(c.category) };
 }
 
 /** One component's page. */
@@ -100,7 +116,7 @@ export function apiPage(sub, docs) {
 }
 
 /**
- * Everything under ai/, path → text. `input`: { version, rules, instructions, guides, categories, components, api }
+ * Everything under ai/, path → text. `input`: { version, rules, instructions, guides, recipes?, categories, components, api }
  * (api: [{ subpath, slug, docs: [...] }], optional). `base`: the absolute URL of the folder (links in llms.txt).
  */
 export function aiFiles(input, { base = "" } = {}) {
@@ -111,11 +127,13 @@ export function aiFiles(input, { base = "" } = {}) {
   files["rules.md"] = head("rules and mistakes") + input.rules.replace(/\]\(\.\.\/AI_INSTRUCTIONS\.md\)/g, "](instructions.md)");
   files["instructions.md"] = head("the full guide for AI assistants") + input.instructions;
   for (const [n, md] of Object.entries(input.guides)) files[`guides/${n}.md`] = head(`guide: ${n}`) + md;
+  const recipeList = Object.entries(input.recipes ?? {});
+  for (const [n, r] of recipeList) files[`recipes/${n}.md`] = head(`recipe: ${n}`) + r.md;
   for (const c of components) files[`components/${names.get(c.folder)}.md`] = componentPage(c, { version });
   for (const a of input.api ?? []) files[`api/${a.slug}.md`] = apiPage(a, a.docs);
   const link = (rel, text, note) => `- [${text}](${base}${rel})${note ? `: ${note}` : ""}`;
   const lines = [
-    "# March", "", `> ${SUMMARY}`, "",
+    "# March", "", `> ${summary(components.length)}`, "",
     `This index is for March ${version}; every link below is pinned to it. The site: ${SITE}. Source: https://github.com/marchjs-com/march (MIT). March is not on the npm registry: install it from GitHub (\`npm i github:marchjs-com/march#v${version}\`) or load it from ${CDN}/${version}/. Start a project with \`march create <dir>\`; \`march init-ai\` writes AGENTS.md and editor rule files into an existing one.`, "",
     "## Start here", "",
     link("rules.md", "30 rules and 20 mistakes", "the two pages to read before writing March code"),
@@ -124,6 +142,7 @@ export function aiFiles(input, { base = "" } = {}) {
     "## Guides", "",
     ...Object.entries(input.guides).map(([n, md]) => link(`guides/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];
+  if (recipeList.length) lines.push("## Recipes", "", ...recipeList.map(([n, r]) => link(`recipes/${n}.md`, title(r.md, n), r.task)), "");
   for (const cat of categories) {
     const list = components.filter((c) => c.category === cat.id);
     if (!list.length) continue;
@@ -133,8 +152,8 @@ export function aiFiles(input, { base = "" } = {}) {
   lines.push("## Optional", "", link("index.json", "File list", "every file of this folder, with the version"), `- [Changelog](https://github.com/marchjs-com/march/blob/v${version}/CHANGELOG.md)`, "");
   files["llms.txt"] = lines.join("\n");
   const page = (rel) => `\n\n<!-- ${rel} -->\n\n${files[rel].replace(/^<!-- March [^\n]*-->\n/, "")}`;
-  files["llms-full.txt"] = `# March ${version}: everything for AI agents in one file\n\n> ${SUMMARY}` +
-    ["rules.md", "instructions.md", ...Object.keys(input.guides).map((n) => `guides/${n}.md`), ...components.map((c) => `components/${names.get(c.folder)}.md`)].map(page).join("");
+  files["llms-full.txt"] = `# March ${version}: everything for AI agents in one file\n\n> ${summary(components.length)}` +
+    ["rules.md", "instructions.md", ...Object.keys(input.guides).map((n) => `guides/${n}.md`), ...recipeList.map(([n]) => `recipes/${n}.md`),...components.map((c) => `components/${names.get(c.folder)}.md`)].map(page).join("");
   files["index.json"] = `${JSON.stringify({ version, files: Object.keys(files).filter((f) => f !== "index.json").sort() }, null, 2)}\n`;
   return files;
 }
@@ -150,7 +169,7 @@ export function inputFromData(out, root = ROOT) {
   const bySub = new Map();
   for (const d of Object.values(all)) (bySub.get(d.subpath) ?? bySub.set(d.subpath, []).get(d.subpath)).push(d);
   const api = index.subpaths.filter((s) => bySub.has(s.subpath)).map((s) => ({ subpath: s.subpath, slug: s.slug.replace(/\//g, "-"), docs: bySub.get(s.subpath) }));
-  return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), guides: guides(root), categories, components, api };
+  return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), guides: guides(root), recipes: recipes(root), categories, components, api };
 }
 
 /** Write <out>/ai/ (out: a CDN version folder whose data/ is written). Returns the number of files. */
@@ -171,9 +190,10 @@ export async function repoFiles(root = ROOT) {
   const cats = await categories(root);
   const pkg = JSON.parse(read(root, "package.json"));
   const g = guides(root);
+  const rs = Object.entries(recipes(root));
   const link = (rel, text, note) => `- [${text}](${rel})${note ? `: ${note}` : ""}`;
   const lines = [
-    "# March", "", `> ${SUMMARY}`, "",
+    "# March", "", `> ${summary(list.length)}`, "",
     `Version ${pkg.version} of this repository. The same pages, pinned to each release, are on the CDN: ${CDN}/<version>/ai/llms.txt (also ${CDN}/latest/ai/llms.txt), and on the site: ${SITE}/llms.txt. March is not on the npm registry: install it from GitHub or load it from the CDN.`, "",
     "## Start here", "",
     link("docs/ai-rules.md", "30 rules and 20 mistakes", "the two pages to read before writing March code"),
@@ -183,6 +203,7 @@ export async function repoFiles(root = ROOT) {
     "## Guides", "",
     ...Object.entries(g).map(([n, md]) => link(`docs/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];
+  if (rs.length) lines.push("## Recipes", "", ...rs.map(([n, r]) => link(`docs/recipes/${n}/README.md`, title(r.md, n), r.task)), "");
   for (const cat of cats) {
     const own = list.filter((c) => c.category === cat.id);
     if (!own.length) continue;

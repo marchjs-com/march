@@ -30,7 +30,7 @@ function published() {
 const DEMO_NAMES = new Map([
   // the AI providers' product names (march/ai, its panels, and their API pages): which service a key is for, not who
   // wrote the code; and the AI coding tools whose rule files `march init-ai` writes (CLAUDE.md is the file that tool reads)
-  ["claude", /src[\/](ai[\/]|components[\/]composite[\/]app-ui[\/]ai)|docs[\/]api[\/](ai[\/]|ui[\/](ai|vault)Plugin\.)|cli[\/]ai-files\.js$/]]);
+  ["\\bclaude\\b", /src[\\/](ai[\\/]|components[\\/]composite[\\/]app-ui[\\/]ai)|docs[\\/]api[\\/](ai[\\/]|ui[\\/](ai|vault)Plugin\.)|cli[\\/]ai-files\.js$/]]);
 
 test("published files use product language only", () => {
   const hits = [];

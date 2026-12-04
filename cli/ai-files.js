@@ -50,7 +50,8 @@ re-render, no virtual DOM.
 
 ### Layout
 - \`src/main.tsx\` starts the router; \`src/pages/**\` are the routes (\`users/[id].tsx\` is \`/users/:id\`, \`_layout.tsx\` wraps a folder)
-- \`src/components/\`: the app's own components, auto-imported by file name; March's components come from \`march/ui\`
+- \`src/components/\`: the app's own components, auto-imported by file name; March's come from \`march/ui\` or their family's
+  subpath (\`march/landing\`, \`march/player\`…): each component page gives its import line
 - \`public/\`: static files (\`appUrl("media/a.jpg")\` from \`march/base\`)
 
 ### Docs for exactly this version
@@ -58,6 +59,7 @@ re-render, no virtual DOM.
 - Full guide: ${docs}instructions.md
 - One page per component: ${docs}components/<name>.md (e.g. ${docs}components/button.md)
 - One page per module: ${docs}api/<module>.md (\`march/ui\` is api/ui.md, \`march\` is api/core.md)
+- Recipes, tasks done the March way with the test that checks them: ${docs}recipes/<name>.md (listed in llms.txt)
 - Index of every page: ${docs}llms.txt; all in one file: ${docs}llms-full.txt
 Prefer these over memory: March changes between versions.
 
