@@ -2905,7 +2905,11 @@
   "recordType": "Bu tarayıcının kaydedebildiği ilk kayıt türü (yalnız video istenirse ses kodeki düşer).",
   "renderOffline": "Bir sesi efekt zincirinden gerçek zamandan hızlı geçirir; işlenmiş AudioBuffer ile çözülür.",
   "supports": "Bu tarayıcının neyi kodlayıp kaydedebildiğini bildirir.",
-  "webmMuxer": "Bir WebM birleştirici: kodlanmış parçalar eklenir, finish() dosya baytlarını döndürür."
+  "webmMuxer": "Bir WebM birleştirici: kodlanmış parçalar eklenir, finish() dosya baytlarını döndürür.",
+  "AUDIO_RECORD_TYPES": "Yalnız sesli bir akış için kayıt türleri, en iyisi önce.",
+  "RECORD_TYPES": "Video için kayıt kapsayıcı / kodek türleri, en iyisi önce.",
+  "recorder": "Herhangi bir MediaStream için March'ın tek kaydedicisi: start, pause, resume, stop() → Blob, cancel; durum ve geçen süre reaktif.",
+  "replayBuffer": "Akışın son N saniyesini her an kaydetmeye hazır tutar (örtüşen kaydediciler); save() dosyayı ve son saniyelerin başladığı yeri verir."
  },
  "march/studio/core": {
   "OPS": "`studio().do()` çağrısının bildiği düzenleme işlemleri, ada göre (her biri projenin saf bir fonksiyonu).",
@@ -3177,5 +3181,57 @@
  "march/components/video/video-monitor": {
   "rateText": "Bir oynatma hızını kısa metne çevirir (2×, −1×, ½×).",
   "VideoMonitor": "Profesyonel düzenleyicinin kaynak / program monitörü: zaman kodu, giriş-çıkış işaretleri, J-K-L, ekle / üzerine yaz."
+ },
+ "march/capture": {
+  "BroadcastStudio": "Tarayıcıda canlı yayın masası: sahneler, Önizleme ve Program, geçişler, alt bant, kayan yazı, okuma ekranı, kayıt, tekrar tamponu ve kendi kancanla Yayına geç: `<BroadcastStudio demo onGoLive={(stream, to) => publish(stream, to)} />`.",
+  "Camera": "Telefon kamerası: fotoğraf, video, portre, seri, zamanlayıcı, QR ve belge kipleri, görünümler, yakınlaştırma, dokunarak odak; bir basışla başlar: `<Camera onPhoto={(blob) => upload(blob)} />`.",
+  "CAMERA_MODES": "Yedi kamera kipi, kadran sırasıyla: photo, video, portrait, burst, timer, qr, document.",
+  "CaptureButton": "Kameranın deklanşörü: fotoğraf, video, dokun-ya-da-basılı-tut ve seri kipleri, ilerleme halkası, kayıtta kareye dönen disk: `<CaptureButton mode=\"video\" recording={$rec} onRecordStart={start} onRecordEnd={stop} />`.",
+  "CountdownOverlay": "Vizör üstünde büyük, hareketli geri sayım sayıları (zamanlayıcı, fotoğraf kabini), boşalan halka ve 0'da flaş: `<CountdownOverlay count={$n} ring flash />`.",
+  "FocusReticle": "Dokunarak odaklama karesi: iner, oturur ve solar (ya da AE/AF KİLİDİ ile kalır); isteğe bağlı pozlama kaydırıcısı: `<FocusReticle at={$pt} exposure={$ev} onExposure={setEv} />`.",
+  "LevelIndicator": "Vizör üstünde, eğime göre dönen ufuk çizgisi; tolerans içinde düzleşip vurgu rengiyle parlar: `<LevelIndicator source=\"device\" />`.",
+  "ModeDial": "Kamera kipi seçici: büyük harfli etiketler sırası, etkin olanı ortaya kaydırır; dokun, kaydır, ok tuşları: `<ModeDial options={modes} value={$mode} onChange={set} />`.",
+  "PhotoBooth": "Etkinlik fotoğraf kabini: tek basışla geri sayımlı 1–6 fotoğraf, şerit / ızgara / polaroid baskı, çerçeve, süzgeç; sonra Yeniden çek, İndir, Paylaş: `<PhotoBooth shots={4} onDone={(img) => upload(img)} />`.",
+  "ScreenRecorder": "Ekranı, balondaki kameranla ve sesinle kaydet: ne kaydedileceği, mikrofon, balonun köşesi ve şekli; Başlat'ta sorar, 3-2-1 sayar, duraklat / sustur / durdur çubuğu, sonra oynat, İndir, Kaydet, Düzenle: `<ScreenRecorder onSave={(file) => upload(file)} />`.",
+  "StoryCamera": "Tam ekran 9:16 hikâye kamerası: fotoğraf için dokun, video için basılı tut (klipler), kaydırarak süzgeç, müzik, çevir, flaş, eller serbest zamanlayıcı, gözden geçirme: `<StoryCamera source=\"camera\" onSave={save} />`.",
+  "Teleprompter": "Okuma çizgisinin önünden okuma hızında kendiliğinden kayan metin; sahne notları, hız, yazı boyutu, aynalama: `<Teleprompter text={script} speed={1.2} />`.",
+  "ViewfinderGrid": "Vizör üstünde kompozisyon kılavuzları: üçler kuralı, altın oran, kare, artı, köşegenler: `<ViewfinderGrid kind=\"thirds\" />`.",
+  "ZoomControl": "Kamera yakınlaştırma hapları (.5 · 1× · 2 · 3); basılı tutup sürükleyince ince ayar kadranı: `<ZoomControl value={$z} onChange={setZoom} max={5} />`.",
+  "boothFrame": "Bir fotoğraf kabini çerçeve temasının renkleri ve kenarları (adıyla).",
+  "brandColors": "HADİ marka renkleri (sayfanın belirteçlerinden, yoksa yerleşik değerler).",
+  "cameraStream": "Başlatılmamış bir kamera: `cameraStream({ facing })`; start() (bir tıklamadan), attach(video), flip(), zoom(), torch(), focusAt(), exposure(); durum, ileti, yetenekler ve aygıtlar sinyal olarak.",
+  "countdown": "Geri sayımı çalıştırır: her saniye onTick(n), sonunda true (iptalde false): `if (await countdown(3, { onTick: (n) => $n = n })) take()`.",
+  "deviceTilt": "Aygıtın hareket algılayıcılarından eğimi (roll, pitch, heading) sinyal olarak; iOS'ta izin start() ile, bir tıklamadan istenir.",
+  "drawFrame": "Bir video / tuval / görüntünün o anki karesini bir tuvale çizer: kırpma, yakınlaştırma, aynalama, CSS filtresi ve üste çizim.",
+  "drawStrip": "Fotoğraf kabininin baskısını (şerit, ızgara, polaroid) çerçeve, başlık ve tarihle bir tuvale çizer.",
+  "formatZoom": "Bir yakınlaştırma düzeyini dile göre yazar: \"2,5×\".",
+  "grabFrame": "O anki kareyi bir görüntü dosyası (Blob) yapar; yeniden kodlama tüm üst veriyi atar.",
+  "gridLines": "Bir kılavuz türünün çizgi parçaları, 100 × 100 kutuda, çerçevenin en-boy oranına göre.",
+  "mediaSupport": "Bu tarayıcıda kamera, ekran, kaydedici, WebRTC, WebXR, barkod ve yüz algılama olup olmadığı.",
+  "micStream": "Kayıt ve görüşmeler için bir mikrofon akışı (ölçerler march/audio kullanır); kameranın durum ve ileti düzeniyle.",
+  "parseScript": "Bir metni paragraflara ve [köşeli parantezli] sahne notlarına ayırır.",
+  "pinchZoom": "Bir vizöre iki parmakla sıkıştırarak yakınlaştırma ekler (sürükleme davranışı üstünde); durdurmayı döndürür.",
+  "policyAllows": "Sayfanın Permissions-Policy'si özelliğe (camera, display-capture, xr-spatial-tracking…) izin veriyor mu; tarayıcı söyleyemiyorsa true.",
+  "recorderLayers": "Ekran kaydının karıştırıcı katmanları: sığdırılmış ekran, kamera tam ya da köşede balonda (sağdan sola aynalı).",
+  "screenStream": "Başlatılmamış ekran / pencere / sekme paylaşımı: `screenStream({ audio, preferCurrentTab })`; paylaşılan yüzeyi ve bu sekme mi olduğunu söyler.",
+  "statusMessage": "Bir yakalama durumu (blocked, denied, unsupported…) için çevrilmiş, okunur ileti; bileşenler ham tarayıcı hatası yerine bunu gösterir.",
+  "stripGeometry": "Bir baskı düzeninin (strip, grid, polaroid) boyutu ve fotoğraf hücreleri.",
+  "studioLayers": "Bir stüdyo düzeninin (solo, pip, side, grid, set) resimleri üstündeki karıştırıcı katmanları; ad etiketleri, sağdan sola, sanal setin anahtarlayıcısı.",
+  "tapPoint": "Bir dokunuşun vizördeki yeri (0–1), aynalı önizlemede çevrilmiş."
+ },
+ "march/capture/compose": {
+  "compositor": "Canlı kaynakları tek bir resim ve akışta karıştıran tuval: sahneler, kaplamalar, kesme / solma ya da march/vfx geçişleri, katmanlarda march/vfx süzgeçleri (renk anahtarı), karışık ses ve kayıt / yayın için çıktı akışı.",
+  "drawLayer": "Tek bir katmanı (kamera, ekran, görüntü, metin ya da kendi çizimin) bir tuvale çizer: konum, sığdırma, şekil, aynalama, filtre, halka, yakınlaştırma."
+ },
+ "march/capture/demo": {
+  "demoSource": "Aygıt ve izin gerektirmeyen yedek kamera: march/vfx'in örnek sahneleri (stüdyoda kişi, şehir, yeşil perde) ya da bir uygulama penceresi, MediaStream olarak."
+ },
+ "march/capture/filters": {
+  "cameraFilters": "Kameranın yerleşik görünümleri (CSS filtreleri): doğal, canlı, sıcak, soğuk, siyah-beyaz…; fotoğraflara grabFrame({ filter }) ile işlenir."
+ },
+ "march/capture/peer": {
+  "hostRoom": "Stüdyo tarafı: verdiğin sinyalleşme taşıyıcısıyla katılan konukları WebRTC ile alır; konuklar ve akışları reaktif, kick(id).",
+  "joinRoom": "Konuk tarafı: kamerasını ev sahibine gönderir; durum ve ev sahibinin geri gönderdiği program reaktif.",
+  "localSignal": "Aynı tarayıcının sekmeleri arasında BroadcastChannel sinyalleşmesi (demolar ve testler için)."
  }
 }

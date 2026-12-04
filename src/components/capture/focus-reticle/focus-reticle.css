@@ -1,0 +1,33 @@
+/* FocusReticle. Theme tokens, logical properties where the layout is logical (the point itself is a physical 0–1 of
+   the picture), no @keyframes: the landing plays on the motion engine, the fade is an opacity transition. */
+.m-focus { --m-focus-c: var(--m-accent, var(--m-warning)); position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  transition: opacity var(--m-dur-slow) var(--m-ease); }
+.m-focus:not([data-m-color]) { --m-focus-c: var(--m-warning); }
+.m-focus.is-off { display: none; }
+.m-focus.is-faded { opacity: .0; }
+.m-focus.is-faded .m-focus-slider { pointer-events: none; }
+.m-focus-spot { position: absolute; inline-size: var(--m-focus-size, 76px); block-size: var(--m-focus-size, 76px); translate: -50% -50%; color: var(--m-focus-c); }
+.m-focus-box { position: absolute; inset: 0; border: 1.5px solid currentColor; border-radius: 3px;
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--m-scrim) 35%, transparent), inset 0 0 0 .5px color-mix(in srgb, var(--m-scrim) 35%, transparent); }
+/* the small marks in the middle of each side */
+.m-focus-box::before, .m-focus-box::after { content: ""; position: absolute; background: currentColor; }
+.m-focus-box::before { inset-inline-start: 50%; inset-block: -1px; inline-size: 1.5px; margin-inline-start: -.75px;
+  mask: linear-gradient(black 0 6px, transparent 6px calc(100% - 6px), black calc(100% - 6px)); }
+.m-focus-box::after { inset-block-start: 50%; inset-inline: -1px; block-size: 1.5px; margin-block-start: -.75px;
+  mask: linear-gradient(90deg, black 0 6px, transparent 6px calc(100% - 6px), black calc(100% - 6px)); }
+.m-focus-lock { position: absolute; inset-block-end: calc(100% + .5rem); inset-inline-start: 50%; translate: -50% 0; white-space: nowrap; padding: .125rem .5rem;
+  border-radius: var(--m-radius-sm, 4px); background: var(--m-focus-c); color: var(--m-on-warning-fill, var(--m-scrim)); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); letter-spacing: .06em; }
+.m-focus-lock[hidden] { display: none; }
+/* the exposure slider: a rail beside the square (on the other side near the right edge) */
+.m-focus-slider { position: absolute; inset-block: -18%; inset-inline-start: calc(100% + .375rem); inline-size: 1.75rem; display: grid; justify-items: center; pointer-events: auto; touch-action: none; cursor: ns-resize; border-radius: 999px; outline: none; }
+.m-focus-spot.is-flip .m-focus-slider { inset-inline-start: auto; inset-inline-end: calc(100% + .375rem); }
+.m-focus-slider[hidden] { display: none; }
+.m-focus-slider:focus-visible { box-shadow: 0 0 0 2px var(--m-focus-c); }
+.m-focus-rail { position: relative; inline-size: 100%; block-size: 100%; }
+.m-focus-rail-line { position: absolute; inset-block: 0; inset-inline-start: 50%; inline-size: 1.5px; margin-inline-start: -.75px; background: currentColor; opacity: .7;
+  mask: linear-gradient(black 0 calc(var(--m-focus-p) * 100% - 13px), transparent calc(var(--m-focus-p) * 100% - 13px) calc(var(--m-focus-p) * 100% + 13px), black calc(var(--m-focus-p) * 100% + 13px)); }
+.m-focus-sun { position: absolute; inset-inline-start: 50%; top: calc(var(--m-focus-p) * 100%); translate: -50% -50%; display: grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; }
+.m-focus-sun .m-svg, .m-focus-sun-icon { inline-size: 100%; block-size: 100%; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m-scrim) 50%, transparent)); }
+.m-focus-sun:empty { inline-size: .625rem; block-size: .625rem; border-radius: 50%; background: currentColor; }
+.m-focus.is-still { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-focus { transition: none; } }

@@ -1,0 +1,38 @@
+/* March — Teleprompter. Dark glass in every theme (media chrome tokens), big type, a reading line; the script moves on
+   transform only (the motion engine's clock), the lit paragraph glides with --m-dur tokens; no @keyframes. */
+.m-tp { --m-tp-size: 2.25rem; --m-tp-cue: .33; --m-tp-accent: var(--m-accent, var(--m-primary));
+  position: relative; display: flex; flex-direction: column; min-block-size: 16rem; block-size: 100%; overflow: hidden; isolation: isolate; outline: none;
+  border-radius: var(--m-radius-lg, 1rem); background: var(--m-scrim); color: var(--m-on-scrim); }
+.m-tp:focus-visible { box-shadow: 0 0 0 2px var(--m-focus, var(--m-primary)); }
+.m-tp-view { position: relative; flex: 1; min-block-size: 0; overflow: hidden; cursor: grab; touch-action: none; }
+.m-tp-view:active { cursor: grabbing; }
+.m-tp-scroll { position: absolute; inset-inline: 0; inset-block-start: calc(var(--m-tp-cue) * 100%); will-change: transform; }
+.m-tp.is-mirrored .m-tp-body { transform: scaleX(-1); }
+.m-tp-body { padding-inline: clamp(1rem, 6%, 4rem); padding-block-end: 70vh; font-size: var(--m-tp-size); line-height: 1.45; font-weight: 700; letter-spacing: -.005em; }
+.m-tp-para { margin: 0 0 .6em; opacity: .38; transition: opacity var(--m-dur-slow) var(--m-ease); }
+.m-tp-para.is-read { opacity: .2; }
+.m-tp-para.is-lit { opacity: 1; }
+.m-tp-note { margin: 0 0 .6em; font-size: .45em; line-height: 1.3; opacity: .55; transition: opacity var(--m-dur-slow) var(--m-ease); }
+.m-tp-note.is-lit { opacity: 1; }
+.m-tp-note-pill { display: inline-block; padding: .35em .85em; border-radius: var(--m-radius-full); background: color-mix(in srgb, var(--m-tp-accent) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-tp-accent) 60%, transparent); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.m-tp.is-still .m-tp-para, .m-tp.is-still .m-tp-note { transition: none; }
+
+/* the reading line: two arrows and a hairline at the cue */
+.m-tp-marker { position: absolute; inset-inline: 0; inset-block-start: calc(var(--m-tp-cue) * 100% + var(--m-tp-size) * .72); display: flex; align-items: center; gap: .5rem;
+  padding-inline: .375rem; pointer-events: none; }
+.m-tp-line { flex: 1; block-size: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--m-tp-accent) 70%, transparent), transparent 18%, transparent 82%, color-mix(in srgb, var(--m-tp-accent) 70%, transparent)); }
+.m-tp-arrow { inline-size: 0; block-size: 0; border-block: .5rem solid transparent; }
+.m-tp-arrow.is-start { border-inline-start: .75rem solid var(--m-tp-accent); }
+.m-tp-arrow.is-end { border-inline-end: .75rem solid var(--m-tp-accent); }
+.m-tp-fade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--m-scrim), transparent 18%, transparent 72%, var(--m-scrim)); }
+
+/* the control bar */
+.m-tp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .625rem .875rem; border-block-start: 1px solid color-mix(in srgb, var(--m-on-scrim) 14%, transparent);
+  background: color-mix(in srgb, var(--m-on-scrim) 6%, var(--m-scrim)); }
+.m-tp-bar .m-icon-btn { color: var(--m-on-scrim); }
+.m-tp-play.m-icon-btn { background: var(--m-tp-accent); color: var(--m-on-primary-fill, var(--m-on-scrim)); }
+.m-tp-field { display: inline-flex; align-items: center; gap: .5rem; flex: 1 1 9rem; min-inline-size: 8rem; font-size: var(--m-text-xs); font-weight: 600; opacity: .9; }
+.m-tp-field .m-slider { flex: 1; }
+.m-tp-field-label { white-space: nowrap; }

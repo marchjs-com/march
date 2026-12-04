@@ -720,6 +720,30 @@
   "march/components/photo/photo-editor": {
    "limit": 332800,
    "why": "measured 4 Dec 2026 at 317,310 bytes: a complete layered photo editor (menus, toolbar, options bar, docked panels, canvas view) on march/image/doc, which the canvas needs from the first stroke; its 19 panels and 11 dialog modules load on first use, and only pages that show the editor load this entry"
+  },
+  "march/capture": {
+   "limit": 137728,
+   "why": "the capture category barrel: march/capture/core and every capture component (Camera, StoryCamera, PhotoBooth, ScreenRecorder, BroadcastStudio, Teleprompter and the viewfinder parts) in one entry; pages use the per-component entries (measured 127.9 KB, 4 Dec 2026)"
+  },
+  "march/components/capture/broadcast-studio": {
+   "limit": 50176,
+   "why": "a production desk: Tabs, Segmented, Toggle, TextInput, LevelMeter (with march/audio's live source), Badge, StatusDot, the Teleprompter, the scene compositor, the recorder, the replay buffer and the WebRTC guest room; march/vfx and the stand-in scenes load only when used (measured 46.5 KB, 4 Dec 2026)"
+  },
+  "march/components/capture/camera": {
+   "limit": 46080,
+   "why": "a full camera app: CaptureButton, ModeDial, ZoomControl, FocusReticle, ViewfinderGrid, LevelIndicator, CountdownOverlay, Chip, Button, the camera stream, the recorder and the looks; the drawn stand-in loads only when used (measured 42.9 KB, 4 Dec 2026)"
+  },
+  "march/components/capture/photo-booth": {
+   "limit": 45056,
+   "why": "the booth with its print renderer (strip, grid, polaroid, frames, developing), ChoicePicker with live filter cards, CaptureButton, CountdownOverlay and the camera stream; the drawn stand-in loads only when used (measured 42.0 KB, 4 Dec 2026)"
+  },
+  "march/components/capture/screen-recorder": {
+   "limit": 44032,
+   "why": "the recorder with Segmented, Toggle, Media (playback), LevelMeter (march/audio's live source), CountdownOverlay, the screen / camera / microphone streams, the compositor and the one recorder (measured 41.2 KB, 4 Dec 2026)"
+  },
+  "march/components/capture/story-camera": {
+   "limit": 78848,
+   "why": "a full-screen story app: Drawer (music sheet), ListRow, Picture, ModeDial, ZoomControl, CaptureButton, CountdownOverlay, OverlayScope, the swipe and drag behaviors, text pop animations, the camera stream and the recorder; the drawn stand-in loads only when used (measured 73.2 KB, 4 Dec 2026)"
   }
  }
 }

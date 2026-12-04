@@ -1,0 +1,28 @@
+/* ZoomControl. Theme tokens, logical properties, no @keyframes; the ruler and the pills move by transform only. */
+.m-zoom { --m-zoom-c: var(--m-accent, var(--m-warning)); position: relative; display: inline-grid; justify-items: center; gap: .5rem; color: var(--m-on-scrim); }
+.m-zoom-pills { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem; border-radius: 999px; touch-action: none;
+  background: color-mix(in srgb, var(--m-scrim) 38%, transparent); backdrop-filter: blur(10px); }
+.m-zoom-pill { display: inline-grid; place-items: center; min-inline-size: 2.25rem; block-size: 2.25rem; padding: 0 .375rem; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--m-scrim) 45%, transparent); color: inherit; font: inherit; font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600);
+  font-variant-numeric: tabular-nums; cursor: pointer; transform: scale(.82); transition: transform var(--m-dur) var(--m-ease-spring, var(--m-ease)), color var(--m-dur) var(--m-ease); }
+.m-zoom:not([data-m-color]) { --m-zoom-c: var(--m-warning); }
+.m-zoom-pill.is-on { transform: scale(1); color: var(--m-zoom-c); }
+.m-zoom-pill:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+/* the fine dial: hidden until a press-and-drag or keyboard focus */
+.m-zoom-dial { position: absolute; inset-block-end: calc(100% + .5rem); inset-inline-start: 50%; translate: -50% 0; inline-size: min(18rem, 80vw); block-size: 3.5rem;
+  overflow: hidden; border-radius: var(--m-radius-md, 12px); outline: none; opacity: 0; pointer-events: none; transform: translateY(6px) scale(.96);
+  transition: opacity var(--m-dur) var(--m-ease), transform var(--m-dur) var(--m-ease);
+  mask: linear-gradient(90deg, transparent, black 22%, black 78%, transparent); }
+.m-zoom-dial[hidden] { display: none; }
+.m-zoom.is-open .m-zoom-dial { opacity: 1; transform: none; }
+.m-zoom-dial:focus-visible { mask: none; background: color-mix(in srgb, var(--m-scrim) 40%, transparent); box-shadow: 0 0 0 2px var(--m-focus, var(--m-primary)); }
+.m-zoom-value { position: absolute; inset-block-start: .125rem; inset-inline: 0; text-align: center; font-size: var(--m-text-sm); font-weight: var(--m-weight-semibold, 600);
+  font-variant-numeric: tabular-nums; color: var(--m-zoom-c); }
+/* the ruler starts at the needle (the middle) and slides left as the zoom grows; the ticks sit along it (direction-neutral: zoom grows to the right) */
+.m-zoom-ruler { position: absolute; inset-block-end: .25rem; inset-inline-start: 50%; block-size: 1.75rem; direction: ltr; transition: transform var(--m-dur-fast) linear; }
+.m-zoom-tick { position: absolute; inset-block-end: 0; inset-inline-start: 0; inline-size: 1px; block-size: .5rem; background: currentColor; opacity: .55; transform: translateX(var(--m-zoom-x)); }
+.m-zoom-tick.is-major { block-size: .875rem; opacity: 1; }
+.m-zoom-tick-label { position: absolute; inset-block-end: 1rem; inset-inline-start: 0; translate: -50% 0; font-size: .625rem; white-space: nowrap; }
+.m-zoom-needle { position: absolute; inset-block-end: 0; inset-inline-start: 50%; inline-size: 2px; block-size: 1.25rem; margin-inline-start: -1px; border-radius: 1px; background: var(--m-zoom-c); }
+.m-zoom.is-still .m-zoom-pill, .m-zoom.is-still .m-zoom-dial, .m-zoom.is-still .m-zoom-ruler { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-zoom-pill, .m-zoom-dial, .m-zoom-ruler { transition: none; } }

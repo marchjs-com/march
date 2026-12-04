@@ -1,0 +1,17 @@
+/* CountdownOverlay. Theme tokens, logical properties, no @keyframes (numbers, ticks and the flash play on the motion
+   engine through play(): transform / opacity only). */
+.m-countdown { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; pointer-events: none; color: var(--m-on-scrim); z-index: 1; }
+.m-countdown::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--m-scrim) 42%, transparent), transparent);
+  opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.m-countdown.is-veiled.is-on::before { opacity: 1; }
+.m-countdown-center { position: relative; display: grid; place-items: center; inline-size: min(70cqmin, 16rem); aspect-ratio: 1; }
+.m-countdown-center[hidden] { display: none; }
+.m-countdown-num { grid-area: 1 / 1; font-size: clamp(3rem, 38cqmin, 10rem); font-weight: var(--m-weight-bold, 700); line-height: 1; font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em; text-shadow: 0 .04em .25em color-mix(in srgb, var(--m-scrim) 55%, transparent); }
+.m-countdown-label { position: absolute; inset-block-start: calc(100% + .25rem); inset-inline: -50%; text-align: center; font-size: clamp(var(--m-text-md, 1rem), 7cqmin, 2rem);
+  font-weight: var(--m-weight-semibold, 600); text-shadow: 0 1px 8px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-countdown-ring { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; overflow: visible; }
+.m-countdown-ring[hidden] { display: none; }
+.m-countdown-tick { stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+.m-countdown-flash { position: absolute; inset: 0; background: var(--m-on-scrim); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .m-countdown::before { transition: none; } }

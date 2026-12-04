@@ -1,0 +1,20 @@
+/* ModeDial. Theme tokens, logical properties, no @keyframes; the row and the dot move by transform (play,
+   slidingIndicator). */
+.m-mode { --m-mode-c: var(--m-accent, var(--m-warning)); position: relative; overflow: hidden; inline-size: 100%; padding-block: .375rem .75rem; color: var(--m-on-scrim);
+  touch-action: pan-y; mask: linear-gradient(90deg, transparent, black 18%, black 82%, transparent); }
+.m-mode:not([data-m-color]) { --m-mode-c: var(--m-warning); }
+.m-mode-track { position: relative; display: inline-flex; gap: .5rem; inline-size: max-content; will-change: transform; }
+.m-mode-item { display: inline-flex; align-items: center; gap: .3rem; padding: .375rem .625rem; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer;
+  font: inherit; font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; opacity: .72;
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--m-scrim) 55%, transparent); transition: color var(--m-dur) var(--m-ease), opacity var(--m-dur) var(--m-ease); }
+.m-mode-item:hover { opacity: 1; }
+.m-mode-item.is-on { color: var(--m-mode-c); opacity: 1; }
+.m-mode-item:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 1px; }
+.m-mode-icon { display: inline-grid; inline-size: 1em; block-size: 1em; }
+.m-mode-icon .m-svg { inline-size: 100%; block-size: 100%; }
+/* the dot: a box as wide as the active item (slidingIndicator writes --m-mode-w), the dot centred in it */
+.m-mode-dot { position: absolute; inset-block-end: -.5rem; inset-inline-start: 0; top: auto; inline-size: var(--m-mode-w, 0); block-size: .3125rem; display: grid; place-items: center; opacity: 0; pointer-events: none; }
+.m-mode-dot > span { inline-size: .3125rem; block-size: .3125rem; border-radius: 50%; background: var(--m-mode-c); box-shadow: 0 0 6px var(--m-mode-c); }
+.m-mode-dot[hidden] { display: none; }
+.m-mode.is-still .m-mode-item { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-mode-item { transition: none; } }
