@@ -693,6 +693,21 @@ Components change the project only through studio operations (one undo step per 
 Sampler, StepSequencer, PianoKeys, Metronome, Tuner, SoundPad, AmbientMixer, GranularPad) take an injected engine or
 voice and work without Web Audio (silent, no crash).
 
+## 17d. Photo editor (march/photo-editor, march/image/doc)
+
+`<PhotoEditor />` (its own entry, `march/photo-editor`) is a complete layered editor; `march/image/doc` is its headless
+document core (layers, masks, selections, history, tools, the brush engine, text, vectors, export), usable in scripts and
+workers; `march/image/doc/transform` holds the geometry (free transform, warp, puppet, liquify, canvas size, crop) and
+`march/image/psd` reads and writes PSD/PSB. Adjustments and filters are march/image ops (one engine): a new one is a
+`defineOp`, never a filter of the editor's own. Every document change goes through `doc.change(label, fn)` (one undo
+step).
+```tsx
+import { PhotoEditor, type Editor } from "march/photo-editor";
+let editor: Editor | null = null;
+<PhotoEditor documents={[file]} workspace="photography" api={(ed) => (editor = ed)} onExport={(blob, name) => upload(blob, name)} />
+editor?.run("image.autoTone");   // every menu entry is a command id
+```
+
 ## 18. Speed (rules for changing March itself)
 
 March must stay faster and smaller than the other libraries in the site's comparison (marchjs.com › Hız). When you change

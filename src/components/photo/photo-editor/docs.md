@@ -77,7 +77,8 @@ announced; high contrast mode; Turkish and English texts.
 
 ## Composed of
 
-MenuBar, TabList, DockLayout, StatusBar, Window (floating documents), IconButton, Button, Segmented, NumberInput,
-Slider, Select, Toggle, ColorInput, TextInput, Swatch, ListRow, Kbd, Popover, Menu, ContextMenu, Empty, Spinner,
-Dialog, CommandPalette; panels and dialogs compose ColorPicker, GradientEditor, FontPicker, PropertyGrid, TreeView,
-Disclosure and the form controls.
+MenuBar, Tabs (TabList for the documents), DockLayout, StatusBar, Window (floating documents), IconButton, Button,
+Segmented, NumberInput, Slider, Select, Toggle, Checkbox, ColorInput, TextInput, Textarea, SearchBox, Swatch, ListRow,
+Kbd, Popover, Menu, ContextMenu, Disclosure, SectionLabel, Empty, Spinner, Progress, Dialog and FileUpload; the panels
+and dialogs compose ColorPicker, GradientEditor, FontPicker and the photo parts AdjustSlider, CurveEditor and
+ImageHistogram. Adjustments and filters are march/image ops; geometry is march/image/doc/transform.
