@@ -315,6 +315,13 @@
    ],
    "hash": "21267a3d514ecbd68fb68eefe1c51b17"
   },
+  "Debugger": {
+   "frozen": "2026-12-04",
+   "paths": [
+    "src/components/composite/debugger"
+   ],
+   "hash": "50de73c71d8764e46bbce9c98a74dbdd"
+  },
   "DevicePicker": {
    "frozen": "2026-11-20",
    "paths": [
@@ -1133,6 +1140,13 @@
     "src/components/social/story-ring"
    ],
    "hash": "3e5ce744c94bc22002112e8e0667bf81"
+  },
+  "StoryViewer": {
+   "frozen": "2026-12-04",
+   "paths": [
+    "src/components/composite/story-viewer"
+   ],
+   "hash": "13a5703b00af4c97292af94c540b528b"
   },
   "Swatch": {
    "frozen": "2026-11-20",
