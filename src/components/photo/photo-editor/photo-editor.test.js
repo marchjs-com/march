@@ -118,3 +118,18 @@ test("Area commands: canvas rotation and crop from march/image/doc/transform, au
   ed.run("canvas.cropToSelection");
   assert.deepEqual([e.doc.width, e.doc.height], [40, 20]);
 });
+
+test("PhotoEditor renders: the start screen without a document, the menu bar, part switches", async () => {
+  const { createRoot } = await import("../../../core/reactive.ts");
+  const { h } = await import("../../../dom/h.ts");
+  const { PhotoEditor } = await import("./index.ts");
+  let dispose = () => {};
+  const el = createRoot((d) => { dispose = d; return h(PhotoEditor, { sample: false, statusBar: false, labels: { editor: "Test editor" } }); });
+  document.body.append(el);
+  try {
+    assert.equal(el.getAttribute("aria-label"), "Test editor");
+    assert.ok(el.querySelector(".m-pe-start"), "no document: the start screen");
+    assert.ok(el.querySelector("[role=menubar]"), "the menu bar");
+    assert.ok(!el.querySelector(".m-sbar"), "statusBar={false} leaves the status bar out");
+  } finally { dispose(); el.remove(); }
+});

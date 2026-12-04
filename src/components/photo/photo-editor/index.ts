@@ -204,6 +204,17 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
     tabs: () => ed.docs().filter((d) => !d.floating()).map((d) => ({ id: d.id, label: () => `${d.doc.name} @ ${Math.round(d.view().zoom * 100)}%`, closable: true, dirty: () => { d.srev(); d.rev(); return d.doc.dirtySinceSave; }, icon: ICONS.fill })),
     value: () => ed.activeId(), onSelect: (id: string) => ed.activate(id), onClose: (id: string) => ed.shared.ui && (ed.shared.ui as (w: string, d?: unknown) => void)("close", id),
   });
+  // the start screen (no document): new, open, recent sizes (defined before the document area that shows it)
+  const startScreen = (): unknown => h("div", { class: "m-pe-start" },
+    h(Empty, {
+      title: () => L().start ?? t`Start a new picture`, description: () => L().startHint ?? t`Create a document, open an image or drop one here.`,
+      action: [
+        h(Button, { variant: "primary", icon: ICONS.newLayer, onClick: () => ed.run("file.new") }, () => L().newDoc ?? t`New document`),
+        h(Button, { variant: "secondary", icon: ICONS.folder, onClick: () => ed.run("file.open") }, () => L().open ?? t`Open…`),
+      ],
+    }),
+  );
+
   const docArea = h("div", { class: "m-pe-docs" },
     () => (ed.docs().some((d) => !d.floating()) ? docTabs : null),
     () => {
@@ -215,17 +226,6 @@ export function PhotoEditor(props: PhotoEditorProps): Element {
       title: () => d.doc.name, chrome: "hadi", width: 560, height: 420, onClose: () => d.floating.set(false), open: () => d.floating(),
       children: h(CanvasView, { editor: ed, entry: d }),
     }))),
-  );
-
-  // the start screen (no document): new, open, recent sizes
-  const startScreen = (): unknown => h("div", { class: "m-pe-start" },
-    h(Empty, {
-      title: () => L().start ?? t`Start a new picture`, description: () => L().startHint ?? t`Create a document, open an image or drop one here.`,
-      action: [
-        h(Button, { variant: "primary", icon: ICONS.newLayer, onClick: () => ed.run("file.new") }, () => L().newDoc ?? t`New document`),
-        h(Button, { variant: "secondary", icon: ICONS.folder, onClick: () => ed.run("file.open") }, () => L().open ?? t`Open…`),
-      ],
-    }),
   );
 
   // drop files to open them
