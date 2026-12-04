@@ -29,6 +29,7 @@ export const CATEGORIES = [
   { id: "library", title: "Library", desc: "Media library, uploads and downloads for offline, safe video embeds, share outputs and media tools: inspector, codec support, compress to a size, quality compare, flash safety (on march/media-lib and march/media-tools)." },
   { id: "office", title: "Office", desc: "Documents and data people work on together: spreadsheet, block notes, diff and merge (on march/sheet, march/diff and march/collab)." },
   { id: "studio", title: "Studio", desc: "Video and audio editing and music tools: timelines, mixers, effect chains, synths, sequencers, tuners (on march/vfx and march/afx)." },
+  { id: "app", title: "App", desc: "The app around the content: offline band, error pages, update prompt, usage meter, the AI assistant (chat, prompt editor, ghost text, action approval), the accessibility panel and unit pickers (on march/managers and march/sw)." },
   { id: "motion", title: "Motion", desc: "Animated components on the motion engine." },
   { id: "social", title: "Social", desc: "Avatars, reactions, comments, feeds, presence." },
   { id: "composite", title: "Composite", desc: "Components built from other components (composedOf)." },

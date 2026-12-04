@@ -1,0 +1,9 @@
+/* LanguagePicker's "search" look (search.ts, loaded the first time one is drawn): a field over the list, the visitor's languages and recent picks in groups on top */
+.m-popover-panel.m-langpick-pop { inline-size: min(20rem, calc(100vw - 16px)); }
+.m-langpick-sheet { display: flex; flex-direction: column; min-block-size: 0; }
+.m-langpick-find { padding: var(--m-space-2); border-block-end: var(--m-border-w, 1px) solid var(--m-border); }
+.m-langpick-options { max-block-size: min(22rem, 52vh); overflow-y: auto; padding: var(--m-space-1); }
+.m-langpick-native { font-weight: var(--m-weight-medium, 500); unicode-bidi: isolate; }
+.m-langpick-tag { display: inline-grid; place-items: center; min-inline-size: 2rem; padding: 1px 6px; border-radius: var(--m-radius-1);
+  font: var(--m-weight-bold, 700) var(--m-text-xs) / 1.4 var(--m-font-mono); letter-spacing: .04em; color: var(--m-muted); background: var(--m-surface-2); }
+.m-langpick-trigger .m-langpick-name { display: inline-block; }

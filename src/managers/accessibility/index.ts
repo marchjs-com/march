@@ -1,14 +1,17 @@
 // AccessibilityManager: the user's accessibility preferences, kept and applied app-wide, plus a quick page audit.
 //
 //   import { a11y, configureA11y } from "march/managers/accessibility";
-//   a11y.prefs()                         // { motion, contrast, fontScale, underlineLinks, textSpacing, strongFocus } (reactive)
+//   a11y.prefs()                         // { motion, contrast, fontScale, underlineLinks, textSpacing, strongFocus,
+//                                        //   lineHeight, letterSpacing, dyslexiaFont, colorFilter, readingRuler, bigCursor } (reactive)
 //   a11y.set({ fontScale: 1.25 })        // saved (localStorage) and applied to <html> at once
 //   a11y.reset()
 //   a11y.audit(document.body)            // [{ rule, message, el }]: missing alt, unnamed buttons, unlabeled fields…
 //
-// Applied as attributes on <html> (data-m-a11y-contrast, -links, -spacing, -focus) that accessibility.css styles,
-// a root font-size for text scale (every size is in rem), and the motion engine's reduced-motion override.
-// The settings panel is lazy: march/managers/accessibility/ui.
+// Applied as attributes on <html> (data-m-a11y-contrast, -links, -spacing, -focus, -lh, -ls, -font, -filter, -cursor)
+// that accessibility.css styles, CSS variables for the chosen values, a root font-size for text scale (every size is in
+// rem), and the motion engine's reduced-motion override. The colour-vision filters (SVG colour matrices) and the
+// reading ruler live in effects.ts, loaded the first time one of them is turned on.
+// The settings panel is lazy: march/managers/accessibility/ui (AccessibilityPanel).
 import "./accessibility.css";
 import { signal, untrack } from "../../core/reactive.ts";
 import { setReducedOverride } from "../../motion/engine/prefs.ts";
@@ -16,6 +19,14 @@ import { focusables } from "../../ui/focus.ts";
 import { defineManager, emit } from "../manager.ts";
 
 export type MotionPref = "system" | "reduce" | "full";
+/** A colour filter over the whole page: help for a colour-vision type, grey, or stronger contrast. */
+export type ColorFilter = "none" | "protanopia" | "deuteranopia" | "tritanopia" | "grayscale" | "contrast";
+/** Every colour filter, in the order a picker shows them. */
+export const COLOR_FILTERS: readonly ColorFilter[] = ["none", "protanopia", "deuteranopia", "tritanopia", "grayscale", "contrast"];
+/** The easy-to-read font: a CSS font-family stack and, optionally, the stylesheet that brings it. */
+export interface ReadableFont { family: string; url?: string | null | undefined }
+/** Default easy-to-read stack: openly licensed reading fonts when installed, then wide, clear system faces. No file is shipped. */
+export const READABLE_FONT: ReadableFont = { family: "\"OpenDyslexic\", \"Atkinson Hyperlegible\", \"Lexend\", Verdana, Tahoma, \"Trebuchet MS\", sans-serif" };
 
 export interface A11yPrefs {
   /** Animations: follow the system, always reduce, or always run. */
@@ -30,6 +41,18 @@ export interface A11yPrefs {
   textSpacing: boolean;
   /** A thick, always-visible focus ring. */
   strongFocus: boolean;
+  /** Line height of text (0 = the page's own; else 1.2…2.4). */
+  lineHeight: number;
+  /** Extra space between letters in em (0 = none; up to 0.3). */
+  letterSpacing: number;
+  /** The easy-to-read font (configureA11y({ readableFont })) for all text. */
+  dyslexiaFont: boolean;
+  /** A colour filter on the page root. */
+  colorFilter: ColorFilter;
+  /** A reading band that follows the pointer and the keyboard focus, the rest of the page dimmed. */
+  readingRuler: boolean;
+  /** A large pointer. */
+  bigCursor: boolean;
 }
 
 interface KeyStore { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -43,6 +66,10 @@ export interface A11yConfig {
   storage: KeyStore | null | undefined;
   /** Apply to <html> (default true). */
   apply: boolean;
+  /** The easy-to-read font used by `dyslexiaFont` (default READABLE_FONT: no file is loaded). */
+  readableFont: ReadableFont;
+  /** Colour-vision filters: "correct" (default: shift the colours so they can be told apart) or "simulate" (show the page as that type sees it). */
+  filterMode: "correct" | "simulate";
 }
 
 /** One audit finding. `message` is English source text (the UI translates it with t()). */
@@ -58,16 +85,32 @@ export interface A11y {
 }
 
 /** Default accessibility preferences: system motion, normal contrast and size, no extra underline, spacing or focus ring. */
-export const DEFAULT_PREFS: A11yPrefs = { motion: "system", contrast: false, fontScale: 1, underlineLinks: false, textSpacing: false, strongFocus: false };
+export const DEFAULT_PREFS: A11yPrefs = {
+  motion: "system", contrast: false, fontScale: 1, underlineLinks: false, textSpacing: false, strongFocus: false,
+  lineHeight: 0, letterSpacing: 0, dyslexiaFont: false, colorFilter: "none", readingRuler: false, bigCursor: false,
+};
 
 const clampScale = (n: unknown): number => { const v = Number(n); return Number.isFinite(v) ? Math.min(2, Math.max(0.85, Math.round(v * 100) / 100)) : 1; };
+// a number in [min, max] rounded to hundredths; 0 stays 0 (off); garbage gives the base
+const clampOr = (n: unknown, min: number, max: number, base: number): number => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return base;
+  return v === 0 ? 0 : Math.min(max, Math.max(min, Math.round(v * 100) / 100));
+};
+const bool = (v: unknown, base: boolean): boolean => (typeof v === "boolean" ? v : base);
 const clean = (p: Partial<A11yPrefs>, base: A11yPrefs): A11yPrefs => ({
   motion: p.motion === "reduce" || p.motion === "full" || p.motion === "system" ? p.motion : base.motion,
-  contrast: typeof p.contrast === "boolean" ? p.contrast : base.contrast,
+  contrast: bool(p.contrast, base.contrast),
   fontScale: p.fontScale !== undefined ? clampScale(p.fontScale) : base.fontScale,
-  underlineLinks: typeof p.underlineLinks === "boolean" ? p.underlineLinks : base.underlineLinks,
-  textSpacing: typeof p.textSpacing === "boolean" ? p.textSpacing : base.textSpacing,
-  strongFocus: typeof p.strongFocus === "boolean" ? p.strongFocus : base.strongFocus,
+  underlineLinks: bool(p.underlineLinks, base.underlineLinks),
+  textSpacing: bool(p.textSpacing, base.textSpacing),
+  strongFocus: bool(p.strongFocus, base.strongFocus),
+  lineHeight: p.lineHeight !== undefined ? clampOr(p.lineHeight, 1.2, 2.4, base.lineHeight) : base.lineHeight,
+  letterSpacing: p.letterSpacing !== undefined ? clampOr(p.letterSpacing, 0.01, 0.3, base.letterSpacing) : base.letterSpacing,
+  dyslexiaFont: bool(p.dyslexiaFont, base.dyslexiaFont),
+  colorFilter: COLOR_FILTERS.includes(p.colorFilter as ColorFilter) ? (p.colorFilter as ColorFilter) : base.colorFilter,
+  readingRuler: bool(p.readingRuler, base.readingRuler),
+  bigCursor: bool(p.bigCursor, base.bigCursor),
 });
 
 const storageOf = (c: A11yConfig): KeyStore | null => {
@@ -75,7 +118,31 @@ const storageOf = (c: A11yConfig): KeyStore | null => {
   try { return globalThis.localStorage ?? null; } catch { return null; }
 };
 
-const FLAGS: [keyof A11yPrefs, string][] = [["contrast", "data-m-a11y-contrast"], ["underlineLinks", "data-m-a11y-links"], ["textSpacing", "data-m-a11y-spacing"], ["strongFocus", "data-m-a11y-focus"]];
+const FLAGS: [keyof A11yPrefs, string][] = [
+  ["contrast", "data-m-a11y-contrast"], ["underlineLinks", "data-m-a11y-links"], ["textSpacing", "data-m-a11y-spacing"], ["strongFocus", "data-m-a11y-focus"],
+  ["dyslexiaFont", "data-m-a11y-font"], ["bigCursor", "data-m-a11y-cursor"],
+];
+// a pref shown through an attribute and a CSS variable (off: both removed)
+const setVar = (root: HTMLElement, on: boolean, attr: string, name: string, value: string): void => {
+  if (on) { root.setAttribute(attr, ""); root.style.setProperty(name, value); } else { root.removeAttribute(attr); root.style.removeProperty(name); }
+};
+const CVD = new Set<ColorFilter>(["protanopia", "deuteranopia", "tritanopia"]);
+
+// the readable font's stylesheet, added once to <head> when the app gives one
+const fontLinks = new Set<string>();
+function loadSheet(url: string): void {
+  const d = globalThis.document;
+  if (!d?.head || fontLinks.has(url)) return;
+  fontLinks.add(url);
+  const link = d.createElement("link");
+  link.rel = "stylesheet"; link.href = url; link.setAttribute("data-m-a11y-font", "");
+  d.head.appendChild(link);
+}
+
+// effects.ts (filters, ruler): its own lazy part
+type Effects = typeof import("./effects.ts");
+let fx: Promise<Effects> | null = null;
+const effects = (): Promise<Effects> => (fx ??= import("./effects.ts"));
 
 function create(cfg: A11yConfig): A11y {
   const store = storageOf(cfg);
@@ -88,12 +155,25 @@ function create(cfg: A11yConfig): A11y {
 
   const apply = (p: A11yPrefs): void => {
     if (!cfg.apply) return;
+    latest = p;
     setReducedOverride(p.motion === "system" ? null : p.motion === "reduce");
     if (!root) return;
     for (const [k, attr] of FLAGS) { if (p[k]) root.setAttribute(attr, ""); else root.removeAttribute(attr); }
     if (p.fontScale !== 1) root.style.setProperty("font-size", `${p.fontScale * 100}%`);
     else if (before) root.style.setProperty("font-size", before); else root.style.removeProperty("font-size");
+    setVar(root, p.lineHeight > 0, "data-m-a11y-lh", "--m-a11y-lh", String(p.lineHeight));
+    setVar(root, p.letterSpacing > 0, "data-m-a11y-ls", "--m-a11y-ls", `${p.letterSpacing}em`);
+    if (p.dyslexiaFont) { root.style.setProperty("--m-a11y-font", cfg.readableFont.family); if (cfg.readableFont.url) loadSheet(cfg.readableFont.url); }
+    else root.style.removeProperty("--m-a11y-font");
+    if (p.colorFilter === "none") root.removeAttribute("data-m-a11y-filter");
+    else root.setAttribute("data-m-a11y-filter", p.colorFilter);
+    // the SVG matrices and the ruler: loaded on first use, switched off again without loading anything
+    const needFilters = CVD.has(p.colorFilter);
+    if (needFilters || p.readingRuler) void effects().then((e) => { if (alive) e.sync(latest, cfg.filterMode); });
+    else if (fx) void fx.then((e) => { if (alive) e.sync(latest, cfg.filterMode); });
   };
+  let alive = true;
+  let latest: A11yPrefs = cfg.defaults;
   apply(untrack(prefs));
 
   const commit = (next: A11yPrefs): A11yPrefs => {
@@ -116,6 +196,9 @@ function create(cfg: A11yConfig): A11y {
     dispose() {
       globalThis.removeEventListener?.("storage", onStorage);
       apply({ ...DEFAULT_PREFS });
+      alive = false;
+      // filters and ruler off (resolves before anything a next instance asks for)
+      if (fx && cfg.apply) void fx.then((e) => e.sync(DEFAULT_PREFS, cfg.filterMode));
     },
   };
 }
@@ -159,7 +242,7 @@ export function audit(root: Element | undefined): A11yIssue[] {
   return out;
 }
 
-const manager = defineManager<A11y, A11yConfig>("accessibility", create, { defaults: DEFAULT_PREFS, storageKey: "m.a11y", storage: undefined, apply: true });
+const manager = defineManager<A11y, A11yConfig>("accessibility", create, { defaults: DEFAULT_PREFS, storageKey: "m.a11y", storage: undefined, apply: true, readableFont: READABLE_FONT, filterMode: "correct" });
 
 /** The accessibility manager. Every method goes to the one instance (created on first use). */
 export const a11y: A11y = {

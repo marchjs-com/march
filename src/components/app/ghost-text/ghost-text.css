@@ -1,0 +1,21 @@
+/* GhostText: a mirror of the field over it; the typed part is invisible, the suggestion faint after the caret. */
+.m-ghost-text {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  margin: 0;
+  color: transparent;
+  background: none;
+  border-style: solid;
+  border-color: transparent;
+  visibility: hidden;
+  z-index: 1;
+}
+.m-ghost-text.is-shown { visibility: visible; }
+.m-ghost-text-line { white-space: pre; }
+.m-ghost-text-multi { white-space: pre-wrap; overflow-wrap: break-word; }
+.m-ghost-text-hint {
+  /* faint by its colour, so the fade-in (opacity) ends where it should */
+  color: var(--m-ghost-text-color, color-mix(in srgb, var(--m-muted) 80%, transparent));
+}
+.m-ghost-text-sr { position: absolute; }

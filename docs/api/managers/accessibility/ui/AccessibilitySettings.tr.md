@@ -14,28 +14,23 @@ hatırlanır.
 
 ## Nasıl çalışır
 
-Bileşen prop almaz ve kendi durumunu tutmaz: her denetim `a11y.prefs()`'i okur ve `a11y.set(...)` ile yazar; bu yüzden
-ekranda birden çok kopya ya da başka bir sekmede yapılan değişiklik eşitlenir. Çerçevenin kendi denetimleriyle
-kurulmuştur (`Field`, `Segmented`, `Slider`, `Toggle`).
-
-- **Hareket (Motion)**: Segmented; Sistem (işletim sistemini izle), Azalt (hep sakin) ve Tam (hep animasyonlu).
-- **Yazı boyutu (Text size)**: %85'ten %200'e, 5'er adımlı bir kaydırıcı; `fontScale` olarak (0,85 – 2) saklanır.
-  March'ta boyutlar `rem`'dir, bu yüzden her şey ölçeklenir.
-- **Yüksek karşıtlık**, **Bağlantıların altını çiz**, **Metin aralığı** (WCAG 1.4.12 değerleri) ve **Güçlü odak
-  halkası**: anahtarlar.
-- Kapanışta ayarların bu cihazda saklandığını söyleyen bir not vardır. Etiketler `t()`'den geçer ve Türkçe katalog
-  kayıtlıdır; uygulama diline uyarlar.
+Satır içi `AccessibilityPanel`'dir (march/app), önizleme kartı olmadan (`hide: ["preview"]`). Kendi durumunu tutmaz:
+her denetim `a11y.prefs()`'i okur ve `a11y.set(...)` ile yazar; bu yüzden ekranda birden çok kopya ya da başka bir
+sekmede yapılan değişiklik eşitlenir. Gruplar: Metin (yazı boyutu %85–200, satır yüksekliği, harf aralığı, kolay okunur
+yazı tipi, metin aralığı), Renk (yüksek karşıtlık, renk görme filtreleri), Okuma (okuma cetveli, büyük imleç, vurgulu
+bağlantılar, güçlü odak halkası), Hareket (animasyonları durdur) ve Konuşma (sesli okuma). Etiketler `t()`'den geçer ve
+Türkçe katalog kayıtlıdır; uygulama diline uyarlar.
 
 Tercihler `localStorage`'da saklanır (anahtar `m.a11y`, değiştirilebilir) ve `<html>` üzerinde nitelikler, kök yazı boyutu
 ve hareket motorunun azaltılmış hareket geçersiz kılması olarak uygulanır.
 
 ## Parametreler
 
-Yok.
+`props` (isteğe bağlı): `view` dışında AccessibilityPanel'in prop'ları (`hide`, `sections`, `font`, `speak`, `labels`…).
 
 ## Dönüş değeri
 
-Alanları içeren bir `<div class="m-a11y-settings">`.
+Satır içi panel (`.m-a11y-panel`).
 
 ## Örnek
 
@@ -58,4 +53,4 @@ function SettingsPage() {
 ## Sık yapılan hatalar
 
 - Giriş paketine hevesle içe aktarmak: Dialog, Slider ve form denetimlerini de getirir; `lazy` ile yükle.
-- Prop vermek: yoktur; varsayılanlar ve saklama anahtarı burada değil `configureA11y` (yönetici) ile ayarlanır.
+- Varsayılanları ve saklama anahtarını prop ile vermek: onlar burada değil `configureA11y` (yönetici) ile ayarlanır.

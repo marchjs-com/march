@@ -8,7 +8,43 @@
   --m-border-subtle: color-mix(in srgb, var(--m-text) 40%, var(--m-bg));
   --m-border-strong: var(--m-text);
 }
-html[data-m-a11y-links] a:where(:not([role]):not(.m-btn)) { text-decoration-line: underline; text-underline-offset: .18em; }
+html[data-m-a11y-links] a:where(:not([role]):not(.m-btn)) { text-decoration-line: underline; text-underline-offset: .18em; text-decoration-thickness: max(2px, .1em); background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 12%, transparent); border-radius: 2px; }
 html[data-m-a11y-spacing] body { line-height: 1.5; letter-spacing: .12em; word-spacing: .16em; }
 html[data-m-a11y-spacing] p { margin-block-end: 2em; }
 html[data-m-a11y-focus] :focus-visible { outline: 3px solid var(--m-focus) !important; outline-offset: 2px !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--m-focus) 25%, transparent) !important; }
+
+/* line height and letter spacing chosen by the user (they win over the text spacing preset above) */
+html[data-m-a11y-lh] body, html[data-m-a11y-lh] body :where(p, li, dt, dd, blockquote, figcaption, td, th, label, h1, h2, h3, h4, h5, h6) { line-height: var(--m-a11y-lh) !important; }
+html[data-m-a11y-ls] body, html[data-m-a11y-ls] body :where(p, li, dt, dd, blockquote, figcaption, td, th, label, a, button, input, textarea, h1, h2, h3, h4, h5, h6) { letter-spacing: var(--m-a11y-ls) !important; word-spacing: calc(var(--m-a11y-ls) * 1.4) !important; }
+
+/* the easy-to-read font: the theme's font tokens, and text that names its own family */
+:root:root:root[data-m-a11y-font] { --m-font: var(--m-a11y-font); --m-font-display: var(--m-a11y-font); }
+html[data-m-a11y-font] body, html[data-m-a11y-font] body :where(input, textarea, select, button) { font-family: var(--m-a11y-font) !important; }
+
+/* colour filters on the page root (the root keeps fixed layers working) */
+html[data-m-a11y-filter="protanopia"] { filter: url(#m-a11y-protanopia); }
+html[data-m-a11y-filter="deuteranopia"] { filter: url(#m-a11y-deuteranopia); }
+html[data-m-a11y-filter="tritanopia"] { filter: url(#m-a11y-tritanopia); }
+html[data-m-a11y-filter="grayscale"] { filter: grayscale(1); }
+html[data-m-a11y-filter="contrast"] { filter: contrast(1.35) saturate(1.15); }
+.m-a11y-filters { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+
+/* a large pointer: an arrow, and a coloured one over things you can press */
+html[data-m-a11y-cursor], html[data-m-a11y-cursor] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9.5-6.6 1.3 3.9 7.2-2.9 1.6-3.9-7.3L4 19z' fill='%23111' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, auto;
+}
+html[data-m-a11y-cursor] :where(a[href], button, [role=button], [role=link], [role=tab], [role=option], [role=menuitem], [role=switch], [role=checkbox], [role=radio], label, summary, select) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9.5-6.6 1.3 3.9 7.2-2.9 1.6-3.9-7.3L4 19z' fill='%232563eb' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 8 4, pointer;
+}
+html[data-m-a11y-cursor] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable]) { cursor: text; }
+
+/* the reading ruler: a clear band at the pointer, the rest of the page dimmed (transform moves it) */
+.m-a11y-ruler {
+  position: fixed; inset-inline: 0; inset-block-start: 0; block-size: var(--m-a11y-ruler-h, 2.75rem); margin-block-start: calc(var(--m-a11y-ruler-h, 2.75rem) / -2);
+  pointer-events: none; opacity: 0; transition: opacity .2s;
+  border-block: 2px solid color-mix(in srgb, var(--m-accent, var(--m-primary)) 70%, transparent);
+  background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 7%, transparent);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, #000 var(--m-a11y-ruler-dim, 34%), transparent);
+}
+.m-a11y-ruler.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .m-a11y-ruler { transition: none; } }

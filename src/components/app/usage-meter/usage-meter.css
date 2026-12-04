@@ -1,0 +1,35 @@
+/* March — UsageMeter. Imported by its component module; tokens.css provides the variables. */
+.m-um { display: flex; flex-direction: column; gap: var(--m-space-3); min-width: 0; }
+.m-um-list { display: flex; flex-direction: column; gap: var(--m-space-4); }
+.m-um-sm .m-um-list { gap: var(--m-space-3); }
+.m-um-item { display: flex; align-items: center; gap: var(--m-space-3); min-width: 0; }
+.m-um-body { display: flex; flex-direction: column; gap: .375rem; flex: 1; min-width: 0; }
+.m-um-top { display: flex; align-items: center; gap: var(--m-space-2); min-width: 0; }
+.m-um-label { display: inline-flex; align-items: center; gap: .375rem; flex: 1; min-width: 0; font-weight: 600; color: var(--m-text); font-size: var(--m-text-md); }
+.m-um-sm .m-um-label { font-size: var(--m-text-sm); }
+.m-um-lg .m-um-label { font-size: var(--m-text-lg); }
+.m-um-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-um-icon { flex: none; color: var(--m-muted); }
+.m-um-nums { flex: none; font-size: var(--m-text-sm); color: var(--m-text-2); font-variant-numeric: tabular-nums; transition: color var(--m-dur) var(--m-ease); }
+.m-um-item.is-warn .m-um-nums { color: var(--m-warn-text); }
+.m-um-item.is-danger .m-um-nums { color: var(--m-danger-text); }
+/* stacked parts: Progress layers in one grid cell, the largest sum at the bottom */
+.m-um-stack { display: grid; }
+.m-um-stack > .m-um-layer { grid-area: 1 / 1; }
+.m-um-stack > .m-um-layer:not(.m-um-layer-base) .m-progress2-fill { box-shadow: 2px 0 0 var(--m-surface); }
+.m-um-stack > .m-um-layer:not(.m-um-layer-base) .m-progress2-fill:dir(rtl) { box-shadow: -2px 0 0 var(--m-surface); }
+.m-um-stack.is-danger { border-radius: var(--m-radius-full); outline: 2px solid color-mix(in srgb, var(--m-danger-solid) 45%, transparent); outline-offset: 2px; }
+.m-um-stack.is-warn { border-radius: var(--m-radius-full); outline: 2px solid color-mix(in srgb, var(--m-warn-solid) 35%, transparent); outline-offset: 2px; }
+.m-um-foot-wrap:empty { display: none; }
+.m-um-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem var(--m-space-3); font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-um-legend { display: flex; flex-wrap: wrap; gap: .25rem var(--m-space-3); margin: 0; padding: 0; list-style: none; flex: 1; min-width: 0; }
+.m-um-key { display: inline-flex; align-items: center; gap: .375rem; }
+.m-um-key-label { color: var(--m-text-2); }
+.m-um-key-value { font-variant-numeric: tabular-nums; }
+.m-um-hint { flex: 1; min-width: 0; }
+.m-um-rest { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.m-um-rest.is-over { color: var(--m-danger-text); font-weight: 600; }
+.m-um-end { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-3); flex-wrap: wrap; }
+.m-um-end > .m-um-upgrade:only-child { margin-inline-start: auto; }
+.m-um-resets { font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-um-badge { flex: none; }
