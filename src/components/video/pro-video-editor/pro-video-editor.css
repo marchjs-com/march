@@ -1,0 +1,11 @@
+/* March — ProVideoEditor. Imported by its component module; tokens.css provides the variables. VideoEditor draws the
+   frame (monitor, timeline, side panel); these rules lay out the pro panels inside the side panel: a wider panel for
+   the monitors, the source monitor with its edit buttons, the grade sliders and the timeline badges. */
+.m-pve { --m-ve-side-w: 25rem; }
+.m-pve-source { display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; }
+.m-pve-source-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+.m-pve-source-actions > * { flex: 1 1 10rem; }
+.m-pve-color { display: flex; flex-direction: column; gap: var(--m-space-2); padding-block: var(--m-space-1); }
+.m-pve-reset { align-self: flex-end; }
+.m-pve-badges { display: inline-flex; gap: .25rem; }
+.m-pve-badge { font-variant-numeric: tabular-nums; }

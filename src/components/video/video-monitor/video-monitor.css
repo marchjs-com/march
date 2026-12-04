@@ -1,0 +1,65 @@
+/* March — VideoMonitor. Imported by its component module; tokens.css provides the variables. Dark cinematic surface
+   (--m-scrim / --m-on-scrim), accent hairlines for the marks, tabular timecode, a glass transport. */
+.m-vm { --m-vm-accent: var(--m-accent, var(--m-primary)); --m-vm-line: color-mix(in srgb, var(--m-on-scrim) 14%, transparent);
+  position: relative; display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; padding: var(--m-space-2);
+  border: var(--m-border-w, 1px) solid var(--m-vm-line); border-radius: var(--m-radius-3); outline: none;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--m-vm-accent) 10%, var(--m-scrim)), var(--m-scrim)); color: var(--m-on-scrim); }
+.m-vm:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-focus); }
+.m-vm.is-disabled { opacity: .6; pointer-events: none; }
+
+/* head row: mode chip, timecode, marked duration */
+.m-vm-head-row { display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 2rem; }
+.m-vm-mode { flex: none; }
+.m-vm-program .m-vm-mode { --m-chip-accent: var(--m-vm-accent); }
+.m-vm-tc { display: flex; align-items: center; gap: var(--m-space-3); margin-inline-start: auto; font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; }
+.m-vm-time { padding: .125rem .5rem; border: 0; border-radius: var(--m-radius-2); background: transparent; color: inherit; font: inherit; font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold);
+  letter-spacing: .02em; cursor: text; transition: background-color var(--m-dur-fast) var(--m-ease); }
+.m-vm-time:hover { background: var(--m-vm-line); }
+.m-vm-time:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 1px; }
+.m-vm-goto.m-input, .m-vm-goto .m-input { inline-size: 9.5rem; font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; }
+.m-vm-dur { display: inline-flex; align-items: baseline; gap: .375rem; font-size: var(--m-text-sm); color: var(--m-vm-accent); }
+.m-vm-dur-k { font-size: var(--m-text-2xs); text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--m-on-scrim) 60%, transparent); }
+
+/* picture: letterboxed in the stage (the frame is sized from script, the stage keeps the aspect) */
+.m-vm-screen { position: relative; }
+.m-vm-stage { display: flex; align-items: center; justify-content: center; inline-size: 100%; aspect-ratio: var(--m-vm-ar, 16 / 9); max-block-size: var(--m-vm-max-h, 70vh);
+  overflow: hidden; border-radius: var(--m-radius-2); background: var(--m-scrim); }
+.m-vm-frame { position: relative; flex: none; max-inline-size: 100%; max-block-size: 100%; box-shadow: 0 0 0 1px var(--m-vm-line); }
+.m-vm-canvas, .m-vm-video { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; background: var(--m-scrim); }
+.m-vm-guides { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; overflow: visible; }
+.m-vm-guides * { fill: none; stroke: color-mix(in srgb, var(--m-on-scrim) 55%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.m-vm-safe.is-title { stroke-dasharray: 4 3; }
+.m-vm-thirds { stroke: color-mix(in srgb, var(--m-on-scrim) 35%, transparent); }
+.m-vm-center { stroke: var(--m-vm-accent); }
+.m-vm-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; border: 2px solid var(--m-vm-accent); box-shadow: inset 0 0 24px color-mix(in srgb, var(--m-vm-accent) 50%, transparent); }
+.m-vm-rate { position: absolute; inset-block-start: var(--m-space-2); inset-inline-end: var(--m-space-2); font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; pointer-events: none; }
+.m-vm-rate[hidden] { display: none; }
+
+/* mark bar: in / out range, markers, the playhead (time runs left to right in every writing direction) */
+.m-vm-bar { position: relative; block-size: 1.5rem; margin-inline: .5rem; }
+.m-vm-track { position: absolute; inset-inline: 0; inset-block-start: 50%; block-size: 4px; margin-block-start: -2px; border-radius: 2px; background: var(--m-vm-line); pointer-events: none; }
+.m-vm-range { position: absolute; inset-block: 0; inset-inline-start: var(--m-vm-a); inline-size: calc(var(--m-vm-b) - var(--m-vm-a)); border-radius: 2px;
+  background: var(--m-vm-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--m-vm-accent) 60%, transparent); }
+.m-vm-range::before, .m-vm-range::after { content: ""; position: absolute; inset-block: -5px; inline-size: 1px; background: var(--m-vm-accent); }
+.m-vm-range::before { inset-inline-start: 0; }
+.m-vm-range::after { inset-inline-end: 0; }
+.m-vm-range[hidden] { display: none; }
+.m-vm-range.is-open-start::before, .m-vm-range.is-open-end::after { display: none; }
+.m-vm-range.is-open-start { opacity: .45; }
+.m-vm-range.is-open-end { opacity: .45; }
+.m-vm-marker { position: absolute; inset-block: -6px; inset-inline-start: var(--m-vm-at); inline-size: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--m-vm-mc, var(--m-warn, var(--m-vm-accent))); pointer-events: auto; }
+.m-vm-ruler.m-time-ruler { position: absolute; inset: 0; block-size: auto; border: 0; }
+.m-vm-head.m-time-ruler-head { background: var(--m-on-scrim); }
+.m-vm-head .m-time-ruler-grip { inset-block-start: -.125rem; background: var(--m-on-scrim); box-shadow: 0 0 0 1px var(--m-scrim), 0 2px 8px -1px var(--m-scrim); }
+
+/* transport: a glass toolbar */
+.m-vm-transport.m-toolbar { flex-wrap: wrap; gap: var(--m-space-1); padding: .25rem .375rem; border: var(--m-border-w, 1px) solid var(--m-vm-line); border-radius: var(--m-radius-full);
+  background: color-mix(in srgb, var(--m-on-scrim) 6%, transparent); backdrop-filter: blur(12px) saturate(140%); }
+.m-vm-transport .m-toolbar-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--m-space-1); flex: 1 1 auto; }
+.m-vm-play.m-icon-btn { inline-size: 2.25rem; block-size: 2.25rem; box-shadow: 0 6px 16px -6px var(--m-vm-accent); transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-vm-play:hover { transform: scale(1.06); }
+.m-vm-play:active { transform: scale(.94); }
+.m-vm.is-playing .m-vm-play.m-icon-btn { box-shadow: 0 0 0 4px color-mix(in srgb, var(--m-vm-accent) 25%, transparent), 0 6px 16px -6px var(--m-vm-accent); }
+.m-vm-mark-in, .m-vm-mark-out { color: var(--m-vm-accent); }
+.m-vm-shuttle.m-slider-wrap { flex: 0 1 8rem; min-inline-size: 5rem; margin-inline: var(--m-space-2); }
+@media (prefers-reduced-motion: reduce) { .m-vm-play.m-icon-btn, .m-vm-time { transition: none; } }

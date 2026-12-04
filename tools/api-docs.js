@@ -49,6 +49,9 @@ export const MD_PENDING = new Set([
   "march/studio/core", "march/studio/audio", "march/studio/render", "march/studio/view", "march/studio/clock", "march/studio/synth", "march/studio/sounds", "march/studio/ui-sounds", "march/studio/vfx",
   // the video family (streaming players and browse screens): its pages come next
   "march/video", "march/components/video/video-360",
+  // professional video editing (the pro editor and its parts, each its own entry): its pages come next
+  "march/components/video/pro-video-editor", "march/components/video/media-bins", "march/components/video/video-monitor",
+  "march/components/video/trim-monitor", "march/components/video/time-remap-editor",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

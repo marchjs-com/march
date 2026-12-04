@@ -175,6 +175,8 @@ export interface VideoEditorProps {
   library?: MediaLibraryLike | undefined;
   /** The effects (list + runner, e.g. `vfxEffects()`); absent or false: no Effects panel, effects are not drawn. @tr Efektler (liste + çalıştırıcı); yoksa Efektler paneli yok. */
   effects?: EffectsProvider | false | undefined;
+  /** The Effects panel when `effects` are given (default true); false: they still draw, without the panel (an editor that applies its own looks). @tr `effects` verilince Efektler paneli (varsayılan true); false: efektler yine çizilir, panel olmadan. */
+  effectsPanel?: boolean | undefined;
   /** Frame-by-frame encoder for export (WebCodecs + muxer). @tr Dışa aktarma için kare kare kodlayıcı. */
   encoder?: VideoEncoderFactory | undefined;
   /** Real-time recorder for export (march/capture/record). @tr Dışa aktarma için gerçek zamanlı kaydedici. */
@@ -559,7 +561,7 @@ export function VideoEditor(props: VideoEditorProps): Element {
     if (props.media !== false) list.push({ id: "media", label: L().media ?? t`Media`, icon: film, content: mediaPanel });
     if (props.text !== false) list.push({ id: "text", label: L().text ?? t`Text`, icon: heading, content: textPanel });
     if (props.inspector !== false) list.push({ id: "inspector", label: L().inspector ?? t`Inspector`, icon: sliders, content: inspectorPanel });
-    if (fxp()) list.push({ id: "effects", label: L().effects ?? t`Effects`, icon: sparkles, content: effectsPanel });
+    if (fxp() && props.effectsPanel !== false) list.push({ id: "effects", label: L().effects ?? t`Effects`, icon: sparkles, content: effectsPanel });
     for (const x of props.panels ?? []) list.push({ id: x.id, label: x.label, icon: x.icon as TabSpec["icon"], content: () => x.content(api) });
     return list;
   });
