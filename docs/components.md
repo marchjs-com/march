@@ -128,6 +128,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Odometer | experimental | A counter on number drums (a mileage counter, a meter, a flip clock): fixed digits with leading zeros, red fraction drums, a unit; mechanical, digital or flip look. Rolls through CountRoll. | [CountRoll](#countroll) |
 | PieChart | experimental | Pie or donut chart: shares of a whole, the total in the donut hole, slices that turn to new angles, keyboard slices, tooltip, legend and a data table for screen readers. | — |
 | ProgressRing | experimental | A score ring 0–100 (or 0–max) with the number in the middle: low / mid / high levels from thresholds, one theme color or several (gradient, segments, flowing). | — |
+| QrCode | experimental | QR code as SVG from march/qr: square, rounded or dotted modules, finder eyes in their own shape and colour, a logo in a cleared centre (error correction H), a caption; dark on a light card so it scans in dark mode; a new value reveals in a wave from the centre. | [Picture](#picture) |
 | RadarChart | experimental | Radar (spider) chart: one spoke per row, series as filled polygons with dots, polygon or circle grid, shared or per-axis scale, smooth shapes; shapes grow from the center and morph, keyboard spokes, tooltip, legend toggles and a data table for screen readers. | — |
 | RadialBarChart | experimental | Radial bar chart: concentric rings of round-capped bars on tracks, full circle or gauge arc, a max per chart or per row, the active ring's value in the middle; rings sweep in, morph and unwind, keyboard rings, tooltip and a data table for screen readers. | — |
 | SankeyChart | experimental | Sankey diagram: flows between nodes in columns, ribbons as wide as their value (gradient or source colored), hover lights a whole flow; ribbons draw in from their source and morph on change; keyboard nodes and links, tooltip and a data table. | — |
@@ -343,10 +344,16 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | Avatar | stable | A person's picture, or initials on a colour taken from the name when there is no image; own text, icon, colour, shape and accessible name. | — |
 | AvatarGroup | stable | Overlapping avatars with a "+N" bubble for the people that do not fit; own bubble, spacing, colour and shape. | [Avatar](#avatar) |
 | ChatBubble | experimental | Chat message: Aktivite gradient (mine) or card (theirs), run corners with a tail, sender color, reply quote, emoji-only size, time and ticks, reaction chips, drag to reply. | [Button](#button), [IconButton](#iconbutton), [ReplyQuote](#replyquote) |
+| Comment | experimental | One comment: avatar in the author's colour, name with verified mark and role, relative time, body with @mentions, edited mark, reaction chips with rolling counts and a reaction picker, Reply and a ⋯ menu; pending, failed (Retry) and a one-time highlight. | [Avatar](#avatar), [VerifiedMark](#verifiedmark), [CountRoll](#countroll), [ReactionPicker](#reactionpicker), [Chip](#chip), [Button](#button), [IconButton](#iconbutton), [Menu](#menu), [Popover](#popover), [Badge](#badge) |
+| CommentThread | experimental | A discussion from Comment: nested replies on a guide line, pinned first, resolved threads folded, long reply lists folded, oldest / newest / top sort, a rolling count and a composer with @mention chips; optimistic sends, reactions, pins and resolves with rollback; new comments slide in and flash. | [Comment](#comment), [Avatar](#avatar), [CountRoll](#countroll), [Button](#button), [Chip](#chip), [Badge](#badge), [Textarea](#textarea), [Segmented](#segmented), [Empty](#empty) |
 | CountRoll | experimental | Odometer number: only the changed digits roll (up when it grows, down when it shrinks), compact in the active locale. | — |
 | FollowButton | experimental | Follow → Following / Requested with a morph: the pill's width springs, fill turns into outline, + turns into a tick, a four-color burst on follow; red hover before unfollow. | [Button](#button) |
 | LikeButton | experimental | Heart toggle: spring pop, ring and a four-color HADİ particle burst on the motion engine; rolling count; heartBurst() for any element. | [CountRoll](#countroll), [Button](#button) |
+| LiveCursors | experimental | Other people's cursors over any container: an arrow or a text caret in each person's colour with a name tag, selections, click ripples and cursor chat; positions from any channel glide on one spring (transform only), idle cursors fade; trackCursor() sends yours. | — |
 | MediaGrid | experimental | Post photos: 1 at its own shape, 2 side by side, 3 big + stacked, 4 as 2×2, more with +N; Skeleton until loaded; tap opens, double tap likes. | [Skeleton](#skeleton), [CornerMark](#cornermark), [Picture](#picture) |
+| NotificationCenter | experimental | In-app notification center: a bell that swings with a rolling unread badge opens a popover (a bottom sheet on phones) or sits inline; filter tabs, day groups, threads stacked under their newest item, unread tint and dot, hover tools and swipe (read, archive, mute, snooze), inline actions, infinite loading, an empty state and a preferences pane per kind and channel with quiet hours; optimistic with rollback; NotificationManager source. | [IconButton](#iconbutton), [Button](#button), [Badge](#badge), [CountRoll](#countroll), [Avatar](#avatar), [AvatarGroup](#avatargroup), [Popover](#popover), [Drawer](#drawer), [Tabs](#tabs), [Skeleton](#skeleton), [Empty](#empty), [Toggle](#toggle), [TimeInput](#timeinput) |
+| PollCard | experimental | A poll in a Card: choices before the vote (one tap, or pick several then Vote), result bars that grow to their share with rolling percents after it, your choice and the leader marked, voter avatars, change vote, an end time or closed state, quiz mode with the right answer; optimistic votes with rollback, live votes glide. | [Card](#card), [Progress](#progress), [CountRoll](#countroll), [Avatar](#avatar), [AvatarGroup](#avatargroup), [Button](#button), [Badge](#badge) |
+| PresenceStack | experimental | Who is here: overlapping avatars in each person's colour with an online / idle / away ring and dot, a typing bubble and a viewing / editing tag; +N opens everyone grouped by state with Follow; joins pop in, leaves shrink out, state rings cross-fade; from props or a PresenceManager. | [Avatar](#avatar), [StatusDot](#statusdot), [TypingIndicator](#typingindicator), [Popover](#popover), [Button](#button) |
 | ReactionPicker | experimental | Emoji row (reactions) or grid (emoji panel): pop-in with staggered emoji, picked one on a soft circle, arrow keys (RTL mirrored), optional +. | [IconButton](#iconbutton) |
 | ReplyQuote | experimental | The quoted message of a reply: name + a cut of the text behind a coloured bar; a quote inside a bubble or the "replying to" preview above a message field with a cancel button. | [ClampText](#clamptext), [IconButton](#iconbutton) |
 | StoryProgress | experimental | Segmented story bars (a line Progress): done, current filling over its duration on the motion engine (pause holds it), onDone when full; RTL fills from the right. | [Progress](#progress) |
@@ -376,6 +383,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | FormatToolbar | experimental | The formatting bar of a text editor: tools in your order (bold, italic, headings, lists, link, undo…), toggle state, shortcut hints, own names and icons; one Tab stop. | Toolbar, [IconButton](#iconbutton), Divider |
 | GradientEditor | experimental | CSS gradient builder: linear / radial / conic, angle dial, draggable color stops, ColorPicker for the selected stop, HADİ presets, CSS to copy. | [ColorPicker](#colorpicker), [Card](#card), [Stack](#stack), [Segmented](#segmented), [IconButton](#iconbutton), [Swatch](#swatch), [NumberInput](#numberinput), [CopyButton](#copybutton) |
 | ImageCropper | experimental | Image cropper: centered resizable frame, pan, zoom (wheel, slider, keys), 90° and fine rotation, mirror, aspect ratios; the image always covers the frame; canvas / Blob output. | [Card](#card), [Segmented](#segmented), [Slider](#slider), [IconButton](#iconbutton) |
+| Inbox | experimental | A messaging inbox for mail, DMs or support: a virtualized list of threads (sender, subject, snippet or live typing, unread weight and dot, star, pin, label chips, attachment and mention marks), search, views and labels with rolling counts as a sidebar or chips, multi-select with a bulk bar, swipe actions, rows dragged onto a label, and a thread pane (ChatThread + ChatComposer, quick replies, optimistic sends) beside the list or sliding over it; keyboard shortcuts. | [ListRow](#listrow), [VirtualList](#virtuallist), [Avatar](#avatar), [AvatarGroup](#avatargroup), [TypingIndicator](#typingindicator), [CountRoll](#countroll), [Chip](#chip), [IconButton](#iconbutton), [Menu](#menu), [Checkbox](#checkbox), [SearchBox](#searchbox), [StatusDot](#statusdot), [Empty](#empty), [Skeleton](#skeleton), [ChatThread](#chatthread), [ChatComposer](#chatcomposer) |
 | JsonEditor | experimental | JSON as text (parse errors with line / column, Format) or as a tree (TreeEditor, loaded on first use); one schema checks both views. | [TreeEditor](#treeeditor), [Textarea](#textarea), [Button](#button), [Tabs](#tabs) |
 | KeyframeTimeline | experimental | Keyframe timeline on the motion engine: transport, scrub ruler and playhead, colored lanes with value curves, draggable keyframes, EasingCurveEditor per keyframe. | [EasingCurveEditor](#easingcurveeditor), [Card](#card), [TimeRuler](#timeruler), [ListRow](#listrow), [StatusDot](#statusdot), [IconButton](#iconbutton), [Segmented](#segmented), [NumberInput](#numberinput) |
 | MarkdownEditor | experimental | Markdown source with live preview: write / preview / resizable split with synced scrolling / rich view, toolbar, list continuation, HTML paste → Markdown. | [EditorFrame](#editorframe), [FormatToolbar](#formattoolbar), [Splitter](#splitter), [Tabs](#tabs), [RichTextEditor](#richtexteditor) |
@@ -1242,6 +1250,32 @@ registerCommands([{ id: "doc.new", title: "New document", group: "Document", sho
 ```
 
 Full page: src/components/composite/command-palette/docs.md
+
+## Comment
+
+One comment: the avatar in the author's colour (the same colour as in PresenceStack and LiveCursors), the name with a VerifiedMark and a role badge, a relative time with the exact time in its tooltip, the body with @mentions picked out, an "edited" mark, reaction chips whose counts roll, a "+" that opens a ReactionPicker, a Reply button and a "⋯" menu. An optimistic comment on its way is dimmed ("Sending…"), a failed one offers Retry, and `highlight` washes it once in the accent colour. CommentThread builds whole threads from it.
+
+Composed of: [Avatar](#avatar), [VerifiedMark](#verifiedmark), [CountRoll](#countroll), [ReactionPicker](#reactionpicker), [Chip](#chip), [Button](#button), [IconButton](#iconbutton), [Menu](#menu), [Popover](#popover), [Badge](#badge)
+
+```tsx
+<Comment author={{ name: "Ayşe", verified: true }} time={at} body="Great point @Mert" reactions={$reactions}
+  onReact={(emoji, on) => toggle(emoji, on)} onReply={() => reply()} />
+```
+
+Full page: src/components/social/comment/docs.md
+
+## CommentThread
+
+A whole discussion built from Comment: nested replies on a guide line (up to `maxDepth`; deeper ones stay at the last level), pinned comments first, resolved threads folded into one line, long reply lists folded ("View 4 more replies"), an oldest / newest / top sort and a count that rolls. The composer (Textarea + Send, Ctrl/Cmd+Enter) suggests people after "@" as Chips; Reply opens the same composer under the comment. Sends, reactions, pins and resolves are optimistic and roll back when your hook rejects; a failed send stays with Retry. New comments slide in and flash once, deleted ones leave before they go.
+
+Composed of: [Comment](#comment), [Avatar](#avatar), [CountRoll](#countroll), [Button](#button), [Chip](#chip), [Badge](#badge), [Textarea](#textarea), [Segmented](#segmented), [Empty](#empty)
+
+```tsx
+<CommentThread bind:comments={$comments} me={me} mentions={team}
+  onSend={(text, parentId) => api.post({ text, parentId })} onReact={(c, emoji, on) => api.react(c.id, emoji, on)} />
+```
+
+Full page: src/components/social/comment-thread/docs.md
 
 ## CompareVideo
 
@@ -2173,6 +2207,19 @@ const blob = await view.toBlob({ type: "image/webp", quality: 0.85 })
 
 Full page: src/components/photo/image-view/docs.md
 
+## Inbox
+
+A messaging inbox for mail, direct messages or support. A virtualized list of threads (ListRow rows: Avatar or AvatarGroup, sender, subject, snippet or a live TypingIndicator, time, unread weight and dot, star, pin, coloured label Chips, attachment and mention marks), a SearchBox, views and labels with rolling counts as a sidebar or a row of chips, multi-select with Checkboxes (shift ranges, select all) and a bulk bar that slides in, swipe actions on touch, rows dragged onto a label, and a thread pane made of ChatThread + ChatComposer with quick-reply chips and optimistic sends. Two or three panes side by side; in a narrow box the thread slides over the list with a back button.
+
+Composed of: [ListRow](#listrow), [VirtualList](#virtuallist), [Avatar](#avatar), [AvatarGroup](#avatargroup), [TypingIndicator](#typingindicator), [CountRoll](#countroll), [Chip](#chip), [IconButton](#iconbutton), [Menu](#menu), [Checkbox](#checkbox), [SearchBox](#searchbox), [StatusDot](#statusdot), [Empty](#empty), [Skeleton](#skeleton), [ChatThread](#chatthread), [ChatComposer](#chatcomposer)
+
+```tsx
+<Inbox threads={$threads} labels={labels} onArchive={(ids) => api.archive(ids)} onReply={(th, text) => api.reply(th.id, text)}
+  loadThread={(th) => api.messages(th.id)} details={(th) => <ContactCard id={th.id} />} />
+```
+
+Full page: src/components/composite/inbox/docs.md
+
 ## JogWheel
 
 A DJ-style scrub wheel. Drag around it to scrub (one turn = `secondsPerTurn`), flick it and it coasts on, slowing to rest on the motion engine; detent ticks ring it, and with `spin` it turns with playback like a record (still under reduced motion). Hold it and the player pauses, let go and it plays again. Give it a `player` and it seeks it; without one it is a value in seconds (`bind:value`).
@@ -2540,6 +2587,18 @@ import { splitFlap } from "march/motion/text"
 ```
 
 Full page: src/components/landing/live-counter/docs.md
+
+## LiveCursors
+
+Other people's cursors over any container: a layer that fills its positioned parent (no pointer events, hidden from screen readers) draws each remote cursor in the person's colour (the same as PresenceStack and Comment) with a name tag, optional selection rectangles, click ripples and a cursor-chat bubble. Positions arrive at 10–20 Hz from any channel you carry (the `cursors` prop or the `api`), and one spring on the shared motion clock glides every cursor to its target, writing only `transform`, so fifty cursors stay cheap. Idle cursors fade; a cursor near the end edge flips its tag inward. `trackCursor()` / `onLocalMove` turn your own pointer into throttled positions to send.
+
+```tsx
+<div class="board">
+  <LiveCursors cursors={$cursors} onLocalMove={(p) => channel.send({ cursor: p })} />
+</div>
+```
+
+Full page: src/components/social/live-cursors/docs.md
 
 ## LiveFeed
 
@@ -2940,6 +2999,19 @@ Composed of: [CheckMark](#checkmark), [ListRow](#listrow)
 
 Full page: src/components/landing/not-for-you/docs.md
 
+## NotificationCenter
+
+The in-app notification center. A bell (IconButton) with an unread Badge whose number rolls and pops, and a bell that swings when something new arrives; it opens the panel in a Popover (a bottom Drawer on narrow screens), or the panel sits in the page with `inline`. The panel has filter tabs (All / Unread / Mentions / your own), day groups (Today / Yesterday / This week / Earlier), threads stacked under their newest item ("+3 more"), unread tints and dots that shrink away when read, mark one / mark all, hover tools and swipe (read, archive, mute thread, snooze), inline actions (accept / decline), infinite loading with Skeleton rows, an empty state and a preferences pane (per kind: in-app / push / e-mail, quiet hours) that slides in. Every write is optimistic and rolls back when your hook rejects.
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Badge](#badge), [CountRoll](#countroll), [Avatar](#avatar), [AvatarGroup](#avatargroup), [Popover](#popover), [Drawer](#drawer), [Tabs](#tabs), [Skeleton](#skeleton), [Empty](#empty), [Toggle](#toggle), [TimeInput](#timeinput)
+
+```tsx
+<NotificationCenter bind:items={$items} onOpen={(n) => go(n)} loadMore={older} onArchive={(n) => api.archive(n.id)} />
+<NotificationCenter source="manager" />
+```
+
+Full page: src/components/social/notification-center/docs.md
+
 ## NumberInput
 
 A locale-aware number: accepts `12,5` and `12.5`, never produces `NaN` (bad text marks the field invalid and is put back on blur), clamps to `min` / `max` and steps with ArrowUp / ArrowDown. The family: **IntInput** (0 decimals), **MoneyInput** (the currency symbol on the locale's side, the currency's decimals, grouping) and **PercentInput** (shows 12.5 % for a stored 0.125).
@@ -3300,6 +3372,19 @@ import { PodcastApp } from "march/player";
 
 Full page: src/components/player/podcast-app/docs.md
 
+## PollCard
+
+A poll in a Card. Before you vote the options are choices: one tap votes, or with `multiple` you pick several and press Vote. After it every option turns into a result bar that grows to its share while the percent rolls up, your choice gets a check, the leader stands out, voter avatars sit on the bar, and the total rolls too. Quiz mode (`correct`) marks the right answer and yours. Votes show at once and roll back when `onVote` rejects; others' votes (a live `options` change) glide the bars. Voting ends at `endsAt` ("Ends in 2 days") or when `closed`.
+
+Composed of: [Card](#card), [Progress](#progress), [CountRoll](#countroll), [Avatar](#avatar), [AvatarGroup](#avatargroup), [Button](#button), [Badge](#badge)
+
+```tsx
+<PollCard question="Where do we meet on Saturday?" options={$options} bind:voted={$mine}
+  onVote={(ids) => api.vote(pollId, ids)} endsAt={friday} />
+```
+
+Full page: src/components/social/poll-card/docs.md
+
 ## Popover
 
 A trigger and a floating panel next to it: filters, a column picker, a link form, a date panel, a list of choices. The panel is placed beside the trigger (and flips at the screen edge), closes on a press outside or Escape, takes focus when it opens and gives it back to the trigger. The open state is its own or yours.
@@ -3330,6 +3415,19 @@ Composed of: [Card](#card), [Avatar](#avatar), [Menu](#menu), [MediaGrid](#media
 ```
 
 Full page: src/components/composite/post-card/docs.md
+
+## PresenceStack
+
+Who is here, at a glance: overlapping avatars, each in the person's own colour (a stable colour from the id, the same one LiveCursors and Comment use), with a ring and a dot for online / idle / away / offline, a typing bubble and a "viewing" / "editing" tag on hover. "+N" opens a Popover with everyone grouped by state and a Follow action. Joins pop and slide into the stack, leaves shrink out (kept until their animation ends), a state change cross-fades the ring. The people come from `peers` or from a PresenceManager.
+
+Composed of: [Avatar](#avatar), [StatusDot](#statusdot), [TypingIndicator](#typingindicator), [Popover](#popover), [Button](#button)
+
+```tsx
+<PresenceStack peers={$peers} max={4} following={$follow} onFollow={(p) => $follow = p?.id ?? null} />
+<PresenceStack presence={presence()} announce />
+```
+
+Full page: src/components/social/presence-stack/docs.md
 
 ## Presentation
 
@@ -3488,6 +3586,18 @@ Composed of: [Button](#button)
 ```
 
 Full page: src/components/feedback/pull-to-refresh/docs.md
+
+## QrCode
+
+A QR code drawn as SVG from `march/qr` (the encoder: numeric, alphanumeric and UTF-8 byte modes, error correction L–H, versions 1–40, the mask with the lowest penalty). Modules can be square, rounded or dots, the three finder "eyes" have their own shape and colour, and a logo sits in a cleared centre (the error correction goes up to H by itself). By default the code is dark on a light card in both themes, so every scanner reads it. A new value reveals in a wave from the centre while the old code fades out; reduced motion shows it at once.
+
+Composed of: [Picture](#picture)
+
+```tsx
+<QrCode value="https://hadi.app/i/7Q2" logo="/logo.svg" shape="rounded" eyes="rounded" caption="Scan to join" />
+```
+
+Full page: src/components/data/qr-code/docs.md
 
 ## QualityMenu
 

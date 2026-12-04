@@ -1,7 +1,8 @@
 // Small text and number helpers shared by components (one definition each, no copies):
 //   formatDuration(83000) → "1:23"      formatSeconds(1234) → "1.23 s"      formatCount(1234) → "1.2K"
 //   errorText(e)          the message of a caught value                    hashString(s) a stable number for a string
-//   snap(v, 16)           the nearest grid step
+//   snap(v, 16)           the nearest grid step                            peerColor(id) one person's colour everywhere
+import type { ColorToken } from "../theme/colors.ts";
 import { untrack } from "../core/reactive.ts";
 import { locale } from "../core/i18n.ts";
 import { applyPipe } from "../core/pipes.ts";
@@ -52,6 +53,11 @@ export function hashString(s: unknown): number {
   for (const c of String(s ?? "")) x = (x * 31 + (c.codePointAt(0) ?? 0)) >>> 0;
   return x;
 }
+
+/** The default palette of people's colours (PresenceStack, LiveCursors, comments): six HADİ colours and two category colours. */
+export const PEER_PALETTE: readonly ColorToken[] = ["brand-blue", "brand-orange", "brand-green", "brand-purple", "brand-pink", "brand-gold", "cat-2", "cat-5"];
+/** A stable colour for a person's id: the same person gets the same colour on every screen. */
+export const peerColor = (id: string, palette: readonly ColorToken[] = PEER_PALETTE): ColorToken => palette[hashString(id) % palette.length] ?? "primary";
 
 /** `v` moved to the nearest multiple of `step`; a step of 0 (or less) leaves it as it is. */
 export const snap = (v: number, step: number): number => (step > 0 ? Math.round(v / step) * step : v);

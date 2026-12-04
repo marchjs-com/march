@@ -1,0 +1,20 @@
+/* QrCode: the code as SVG on a card. paper: dark modules on a light card in both themes (scanners need the contrast);
+   theme: the page colours; none: no card. The reveal runs on the motion engine (no @keyframes). */
+.m-qr { display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-2); margin: 0; }
+.m-qr-card { position: relative; inline-size: var(--m-qr-size, 192px); block-size: var(--m-qr-size, 192px); max-inline-size: 100%; aspect-ratio: 1; border-radius: var(--m-radius-3); color: var(--m-text); --m-qr-fg: currentColor; --m-qr-eye: var(--m-qr-fg); }
+.m-qr-bg-paper .m-qr-card { background: light-dark(var(--m-surface), var(--m-inverse-bg)); color: light-dark(var(--m-text), var(--m-inverse-text)); box-shadow: var(--m-shadow-1); }
+.m-qr-bg-theme .m-qr-card { background: var(--m-surface); box-shadow: 0 0 0 1px var(--m-border-subtle); }
+.m-qr[data-m-color] .m-qr-card { --m-qr-fg: var(--m-accent); }
+.m-qr-card[data-m-eye-color] { --m-qr-eye: var(--m-accent); }
+.m-qr-stage { position: absolute; inset: 0; display: grid; }
+.m-qr-svg { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; display: block; }
+.m-qr-svg.is-leaving { pointer-events: none; }
+.m-qr-band { fill: var(--m-qr-fg); transform-box: fill-box; transform-origin: center; }
+.m-qr-eye { transform-box: fill-box; transform-origin: center; }
+.m-qr-eye-ring { fill: none; stroke: var(--m-qr-eye); stroke-width: 1; }
+.m-qr-eye-ball { fill: var(--m-qr-eye); }
+.m-qr-logo { position: absolute; inset: 0; margin: auto; inline-size: calc(var(--m-qr-size, 192px) * var(--m-qr-logo, .22)); block-size: calc(var(--m-qr-size, 192px) * var(--m-qr-logo, .22)); display: grid; place-items: center; padding: 4px; border-radius: var(--m-radius-2); background: light-dark(var(--m-surface), var(--m-inverse-bg)); box-sizing: border-box; }
+.m-qr-logo:empty { display: none; }
+.m-qr-logo > *, .m-qr-logo-img, .m-qr-logo-img img { max-inline-size: 100%; max-block-size: 100%; border-radius: var(--m-radius-1); }
+.m-qr-error { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--m-space-3); text-align: center; font-size: var(--m-text-sm); color: var(--m-text-2); }
+.m-qr-caption { font-size: var(--m-text-sm); color: var(--m-text-2); text-align: center; max-inline-size: var(--m-qr-size, 192px); }
