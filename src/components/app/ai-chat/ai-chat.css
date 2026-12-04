@@ -79,6 +79,8 @@ a.m-aichat-source-card:hover { border-color: var(--m-border-strong, var(--m-bord
 .m-aichat-think-text { padding: 0 .875rem .75rem; white-space: pre-wrap; color: var(--m-text-2); font-size: var(--m-text-sm); line-height: 1.6; border-inline-start: 2px solid var(--m-border); margin-inline-start: .875rem; }
 .m-aichat-tools { display: flex; flex-direction: column; gap: var(--m-space-2); }
 .m-aichat-tools:empty { display: none; }
+.m-aichat-views { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-aichat-views:empty { display: none; }
 .m-aichat-tool-mark { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; }
 .m-aichat-tool-name { font-family: var(--m-font-mono); font-size: .8125rem; font-weight: 600; color: var(--m-text); }
 .m-aichat-tool-status { font-size: var(--m-text-xs); }

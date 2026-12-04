@@ -55,6 +55,10 @@ export interface CommandSpec<A extends unknown[] = unknown[], R = unknown> {
   concurrency?: Concurrency;
   /** Listed in the command palette (default true). */
   palette?: boolean;
+  /** What an agent fills in to run it (march/ai/tools › commandTools): a March schema, its spec or a JSON Schema; run() then gets the values as its argument. */
+  input?: unknown;
+  /** false: never offered to an agent as a tool, even when its group is picked. */
+  agent?: boolean;
   run(ctx: CommandContext, ...args: A): R | Promise<R>;
 }
 

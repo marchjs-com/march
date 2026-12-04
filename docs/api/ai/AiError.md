@@ -21,6 +21,9 @@ You rarely construct it; you catch it around `chat()`, `listModels()` and the `a
 - `"server"` — the provider failed (5xx) or sent an error inside the stream.
 - `"abort"` — the request was stopped through its `AbortSignal` (a Stop button). Not a real failure; do not show it.
 
+`retryAfter` (ms, at most two minutes) is set when the provider said how long to wait (its `retry-after` header);
+`chat({ retry })` waits that long before trying again.
+
 The `message` already names the provider and carries the provider's own text (cut to 300 characters). It never
 contains the API key. The wording of the library's own messages ("Stopped", "could not connect", "no API key"...) is
 written in English at the source through the `t` tag, so it follows the app's language: Turkish when Turkish is active. The

@@ -130,6 +130,13 @@
 .m-ai-code .m-code-pre { max-block-size: min(28rem, 60vh); }
 .m-ai-cut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); color: var(--m-muted); font-size: var(--m-text-xs); }
 .m-ai-meta { margin: 0; color: var(--m-muted); font: var(--m-text-xs) var(--m-font-mono); }
+.m-ai-steps { display: grid; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; font-size: var(--m-text-sm); }
+.m-ai-step { display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; }
+.m-ai-step-mark { display: inline-flex; flex: none; color: var(--m-success-text, var(--m-success)); }
+.m-ai-step.is-denied .m-ai-step-mark, .m-ai-step.is-blocked .m-ai-step-mark, .m-ai-step.is-failed .m-ai-step-mark { color: var(--m-danger-text, var(--m-danger)); }
+.m-ai-step-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--m-font-mono); }
+.m-ai-step-why { flex: none; color: var(--m-muted); font-size: var(--m-text-xs); }
+.m-ai-approval { flex: none; margin: var(--m-space-2); max-block-size: 50%; overflow: auto; }
 .m-ai-wait { display: flex; gap: .3rem; margin: 0; }
 .m-ai-wait > i { inline-size: .4rem; block-size: .4rem; border-radius: 50%; background: var(--m-muted); opacity: .35; animation: m-fade-in var(--m-dur-slow) infinite alternate; }
 .m-ai-wait > i:nth-child(2) { animation-delay: var(--m-dur-fast); }

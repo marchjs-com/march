@@ -629,6 +629,38 @@ value (all outputs), `emit({ port: value })` (chosen outputs) or throws (fails; 
 `<Field label="…">{control}</Field>` (march/forms, src/forms/field.ts) labels a control without the form engine.
 A heavy feature like this marks `entry` in its meta.ts: it stays out of the ui barrel and its page imports its demo.
 
+## 16c. Agents inside your app (march/ai/agent, march/ai/tools)
+
+An agent acts only through the app's own commands and forms: the same permission, availability and danger flags the
+UI uses. The user's own key comes from march/vault (`aiKeys(vault).get(provider)`); never put an app's key in the browser.
+The conversation UI is AiChat (march/app) and the yes before a dangerous action is ActionApproval: never a second copy.
+```tsx
+import { command } from "march/managers/command";
+import { agentRespond, createAgent } from "march/ai/agent";
+import { commandTools, formTool } from "march/ai/tools";
+import { auditLog } from "march/ai/audit";
+import { screenContext } from "march/ai/context";
+import { AiChat, approvalCard } from "march/app";
+command({ id: "task.add", title: "Add a task", group: "Tasks", input: { title: { type: "text", required: true } }, run: (_, v) => add(v.title) })
+command({ id: "task.clear", title: "Delete all tasks", group: "Tasks", danger: true, can: "tasks.edit", run: clear })   // asks the user first
+const audit = auditLog()
+const tools = () => [...commandTools({ group: "Tasks" }), formTool(form, { name: "fill_profile" })]
+<AiChat respond={agentRespond({ provider, key, model, tools, audit, card: approvalCard, context: () => screenContext(main) })} />
+// without AiChat: const agent = createAgent({ provider, key, model, tools, audit }); await agent.run("…");
+// agent.pending() → <ActionApproval request={agent.pending()} onDecide={(d) => agent.answer(d)} />
+```
+- A tool the user may not use (`can`) is not offered and a call to it is blocked; `when` false → not offered this step.
+- `danger: true` (or `(input) => boolean`) waits for approval; with no approval UI it is declined, never run unasked.
+  "Always allow" (`{ always: true }`) skips the card for that tool for the rest of the conversation.
+- Every call goes to the audit log (`allowed` · `approved` · `denied` · `blocked` · `failed`), input masked
+  (march/ai/mask). `formTool` fills the form on screen; the user sends it (`submit: true` sends, and asks first).
+- `screenContext(el)` is what the user sees as short lines (names, values, focus, selection), masked; a password's
+  value is never read, `data-ai="off"` leaves a part out, `data-ai="private"` keeps a control but not its value.
+- One request: `chat({ …, tools })` → `toolCalls`; `chat({ …, output: toJsonSchema(MySchema) })` → `data`; `retry: 2`.
+  A tool is `{ name, title?, description?, inputSchema? }`: the MCP tool definition's shape.
+- `command:` input schemas use the March schema vocabulary (§5); a command with `agent: false` is never a tool.
+- Tool names are 1–64 letters, digits, _ or - and unique per step (M3061, M3062): `toolName("doc.save")` → `doc_save`.
+
 ## 17. Managers (march/managers/*)
 
 One instance each, started on first use, `configureX()` for global options, `disposeX()` to shut down. Import each
@@ -1190,7 +1222,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
-| AppUI | experimental | march-app-ui, the core of March IDE: a top bar (title, your tools, the Layout menu with presets, saved layouts and the panel list) over a DockLayout; plugins add file types (the code editor opens code files), panels, commands and services. | DockLayout, Menu, SourceEditor, ThemeMenu, Joined, Debugger, IconButton, Button, PasswordInput, Textarea, Select, Alert, StatusDot, CodeView, TextInput, Popover, DevicePicker, DevicePreview, NetworkThrottle |
+| AppUI | experimental | march-app-ui, the core of March IDE: a top bar (title, your tools, the Layout menu with presets, saved layouts and the panel list) over a DockLayout; plugins add file types (the code editor opens code files), panels, commands and services. | DockLayout, Menu, SourceEditor, ThemeMenu, Joined, Debugger, IconButton, Button, PasswordInput, Textarea, Select, Alert, StatusDot, CodeView, TextInput, Popover, DevicePicker, DevicePreview, NetworkThrottle, Segmented, ActionApproval |
 | BottomNav | experimental | Mobile tab bar: sliding colored bubble, count / dot badges, raised Create button with a turning four-color HADİ ring. | Badge, OverflowText, ListRow, Drawer |
 | ChatComposer | experimental | Message field: attach Menu (+ turns 45°), growing Textarea, emoji panel (ReactionPicker grid), mic ↔ send morph, recording with timer and live waveform, reply preview. | Menu, Textarea, ReactionPicker, IconButton, StatusDot, ReplyQuote, Waveform |
 | ChatThread | experimental | Conversation: ChatBubble runs per sender, day separators, TypingIndicator, ReactionPicker under a message, send / arrive motion, stick to bottom with a "N new" jump. | ChatBubble, TypingIndicator, ReactionPicker, Avatar, Button, Picture |

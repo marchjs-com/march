@@ -1646,6 +1646,32 @@
   "endpointOf": "Bir API adresinin anahtar göndermek için güvenli olup olmadığını denetler (https ya da localhost'ta http, parolasız ve sorgusuz); temizlenmiş adresi ve origin'i verir, olmazsa null döner.",
   "registerProvider": "Özel bir sağlayıcıyı kimliğiyle march/ai'a tanıtır, böylece chat() ve listModels() onu bulur; ikinci argüman null ise unutur. Yalnız bellekte tutulur."
  },
+ "march/ai/agent": {
+  "runAgent": "Bir yapay zekâ ajanını bir kez çalıştırır: model araçları çağırır, girdiyi şemaya ve izne göre denetler, tehlikeli işlemden önce kullanıcıya sorar, sonuçları modele geri verir; cevap, adımlar ve token'lar döner.",
+  "createAgent": "Arayüz için durumlu bir ajan kurar: konuşma, adımlar, onay bekleyen eylem, meşgul bilgisi; run(), answer() ve cancel() ile yönetilir.",
+  "agentRespond": "Ajanı AiChat'in `respond` işlevi olarak verir: cevap akar, her araç çağrısı bir kart olur ve onay cevabın içinde çizilir."
+ },
+ "march/ai/tools": {
+  "toJsonSchema": "Bir March şemasını modelin dolduracağı alanları içeren JSON Schema'ya çevirir (dosya, parola, salt okunur ve gizli alanlar dışarıda kalır).",
+  "checkJson": "Bir değeri JSON Schema'nın araçlarda kullanılan alt kümesine göre denetler; ilk sorunu modelin anlayıp düzeltebileceği bir iletiyle, sorun yoksa null döndürür.",
+  "commandTool": "Uygulamanın bir komutunu araç yapar: aynı izin (`can`), uygunluk (`when`), tehlike ve çalıştırma kuralları geçerlidir.",
+  "commandTools": "Uygulamanın komutlarını kimlik, grup ya da süzgeçle seçip araç yapar; `agent: false` olan komut hiçbir zaman araç olmaz.",
+  "formTool": "Bir formu (useForm) araç yapar: ajan alanlarını ekranda doldurur, `submit: true` ile formu gönderir de.",
+  "defineTool": "Bir aracı tipli tanımlar: `defineTool<{ title: string }>({ name, description, inputSchema, run })`.",
+  "toolName": "Bir komut kimliğini (\"doc.save\") araç adına (\"doc_save\") çevirir: harf, rakam, _ ve -, en çok 64 karakter.",
+  "permitted": "Bir aracın izninin şu anda geçip geçmediğini söyler."
+ },
+ "march/ai/audit": {
+  "auditLog": "Ajanın (ve kullanıcının) eylemlerini maskelenmiş, tepkisel bir kayıt olarak tutar; `sink` her yeni girdiyi bir sunucuya, günlüğe ya da depoya iletir."
+ },
+ "march/ai/mask": {
+  "maskText": "Metindeki kişisel verileri maskeler: e-posta, telefon, kart (Luhn), IBAN ve T.C. kimlik numarası.",
+  "maskData": "Nesne, dizi ve metinlerde gizli alanları adına göre saklar, metinlerdeki kişisel verileri maskeler; girdiyi asla değiştirmez.",
+  "SECRET_KEYS": "Değerleri tümüyle gizlenen alan adlarını (parola, token, kart numarası, IBAN, kimlik…) eşleyen düzenli ifade."
+ },
+ "march/ai/context": {
+  "screenContext": "Kullanıcının ekranda gördüğünü kısa satırlar olarak verir: başlıklar, değerleriyle denetimler, odak ve seçim; kişisel veriler maskelenir."
+ },
  "march/behaviors/mask": {
   "mask": "Bir <input>'a yazılanı yazarken biçimlendiren use: eylemi (telefon, kart, tarih…): uymayan karakter reddedilir ve alan kısa sallanır, imleç doğru kalır. Motoru march/mask'tır."
  },

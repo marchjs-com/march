@@ -1,6 +1,6 @@
 // modules codes (M3xxx): see catalog.js for the entry shape.
 // db M3001–M3009 · forms / schema M3010–M3019 · net M3020–M3029 · managers M3030–M3049 · theme / ui M3050–M3059
-// · vault M3060 · motion M3070–M3079 · channel M3080–M3084 · sw M3085 · testing M3090–M3099
+// · vault M3060 · ai M3061–M3069 · motion M3070–M3079 · channel M3080–M3084 · sw M3085 · testing M3090–M3099
 // · editors M3100–M3104 · fs M3105–M3109 · media-lib M3110–M3114 · qr M3115–M3119 · studio M3120–M3139
 const since = "0.3";
 
@@ -210,6 +210,23 @@ export const MODULES = {
     fix: "Serve the page over https (or from localhost).",
     bad: "// served from http://192.168.1.5:8080\nawait createVault().create(pass);",
     good: "// served from https://app.example.com (or http://localhost:8080)\nawait createVault().create(pass);",
+  },
+  // ------------------------------------------------------------------------------------------------------- ai
+  M3061: {
+    title: "A tool name the providers refuse", severity: "error", since,
+    what: "An agent tool's name is not 1–64 letters, digits, _ or -.",
+    why: "Every AI provider checks tool names against that pattern and rejects the whole request otherwise; March stops before sending so the user's tokens are not spent on a request that cannot work.",
+    fix: "Rename the tool; toolName(id) turns a command id such as \"doc.save\" into \"doc_save\".",
+    bad: 'runAgent({ …, tools: [defineTool({ name: "doc.save", run: save })] });',
+    good: 'runAgent({ …, tools: [defineTool({ name: toolName("doc.save"), run: save })] });',
+  },
+  M3062: {
+    title: "Two tools with one name", severity: "error", since,
+    what: "Two tools offered to an agent in the same step share a name.",
+    why: "The model calls a tool by its name; with two of them March could not know which one the model meant, and running the wrong one could change the wrong data.",
+    fix: "Give one of them another name: commandTool(cmd, { name }) or formTool(form, { name }).",
+    bad: 'tools: [commandTool("task.add"), defineTool({ name: "task_add", run: add })]',
+    good: 'tools: [commandTool("task.add"), defineTool({ name: "task_add_many", run: addMany })]',
   },
   // --------------------------------------------------------------------------------------------------- motion
   M3070: {

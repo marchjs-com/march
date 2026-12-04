@@ -33,7 +33,7 @@
    "paths": [
     "src/components/composite/app-ui"
    ],
-   "hash": "4eab7ee1faa506103d135586e581a955"
+   "hash": "c44da3f4f7cfdef72fdaa4636ed11e79"
   },
   "Avatar": {
    "frozen": "2026-11-20",
@@ -6129,6 +6129,12 @@
    "name": "IconButton",
    "what": "refresh",
    "reason": "ai-verify: errors carry stable codes (March M5xxx: <what>. Fix: <fix> → marchjs.com/e/<code>; the text only in development builds); same checks, same behaviour"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "AppUI",
+   "what": "refresh",
+   "reason": "ai-in-app: the AI panel gets Ask | Create (an agent builds in the host's files; replacing a file waits for an ActionApproval)"
   }
  ]
 }

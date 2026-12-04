@@ -21,6 +21,16 @@ import { chat } from "march/ai";
 What `respond` may yield: a text delta (`"Hello"` or `{ text }`), `{ reasoning }`, `{ tool: { id, name, input, status,
 output, error } }` (merged by id), `{ cite: { id, title, href, snippet } }`; march/ai's parts (`{ type: "text" }`,
 `{ type: "tool_call" }`, `{ type: "tool_result" }`) work as they are.
+`{ view }` puts your own node in the answer, under its tool cards: an approval card while an agent waits for a yes.
+
+An agent that acts in the app (march/ai/agent) plugs in as it is, its approvals drawn with ActionApproval:
+
+```tsx
+import { agentRespond } from "march/ai/agent";
+import { commandTools } from "march/ai/tools";
+import { approvalCard } from "march/app";
+<AiChat respond={agentRespond({ provider, key, model, tools: () => commandTools({ group: "Tasks" }), card: approvalCard })} />
+```
 
 ChatThread and ChatComposer (march/composite) are the person-to-person chat (bubbles, reactions, voice notes); an
 assistant's answer is a page of Markdown with tools and sources, and its composer stops a running answer, so AiChat

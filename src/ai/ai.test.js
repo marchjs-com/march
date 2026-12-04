@@ -19,7 +19,7 @@ test("anthropic: browser header, system, stream, usage", async () => {
   ]));
   const parts = [];
   const r = await chat({ provider: "anthropic", key: "sk-ant-X", model: "claude-sonnet-5-5", system: "sys", messages: [{ role: "user", content: "hi" }], onText: (d) => parts.push(d) });
-  assert.deepEqual(r, { text: "Merhaba", usage: { input: 12, output: 3, cached: 10 }, model: "claude-sonnet-5-5", stop: "end_turn" });
+  assert.deepEqual(r, { text: "Merhaba", usage: { input: 12, output: 3, cached: 10 }, model: "claude-sonnet-5-5", stop: "end_turn", toolCalls: [], message: { role: "assistant", content: "Merhaba" } });
   assert.deepEqual(parts, ["Mer", "haba"]);
   assert.equal(last.url, "https://api.anthropic.com/v1/messages");
   assert.equal(last.init.headers["x-api-key"], "sk-ant-X");
