@@ -292,7 +292,7 @@
    "paths": [
     "src/components/data/data-grid"
    ],
-   "hash": "fe546d62d755f43fe72742879409ce0f"
+   "hash": "9191eb3e0a9749f5dcdcc67241f1520d"
   },
   "DatePicker": {
    "frozen": "2026-11-26",
@@ -6075,6 +6075,18 @@
    "name": "Debugger",
    "what": "thaw",
    "reason": "Custom sections (panels prop): MediaInspector's mediaPanel(video) adds a Media section"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "pinnedRows (frozen rows) and api (cursor, go, focus, table, scroller) for components built on the grid: Spreadsheet drives the cursor with it"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "DataGrid",
+   "what": "refresh",
+   "reason": "test reads the row transform through getPropertyValue (the test DOM keeps setStyle values there)"
   }
  ]
 }
