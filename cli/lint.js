@@ -43,7 +43,10 @@ export function scanTags(s) {
   let m;
   while ((m = re.exec(s))) {
     const before = s.slice(Math.max(0, m.index - 12), m.index).replace(/\s+$/, "");
-    if (before && !/(?:[([{},;=>?:&|!]|\breturn|^)$/.test(before)) continue;
+    // after text on the same line (`<p>Rating <img …/>`): a lowercase tag with a space before it (a comparison is
+    // written `a < b`, a generic `Array<T>`); otherwise only where an expression or a child can start
+    const afterText = /\s/.test(s[m.index - 1] ?? "") && /^[a-z]/.test(m[1]) && /[\w.,!?)]$/.test(before) && !/\breturn$/.test(before);
+    if (before && !afterText && !/(?:[([{},;=>?:&|!]|\breturn|^)$/.test(before)) continue;
     const tag = { name: m[1], start: m.index, end: -1, selfClosing: false, attrs: [] };
     let i = m.index + m[0].length;
     for (;;) {

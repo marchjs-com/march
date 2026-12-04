@@ -12,7 +12,7 @@ export function setFlipHook(fn: FlipHook | null): void { flipHook = fn; }
 
 export interface ForProps<T> {
   /** Array (or signal / function returning one); null/undefined renders as empty. @tr Dizi (ya da onu döndüren sinyal / fonksiyon); null/undefined boş liste sayılır. */
-  each: unknown;
+  each: readonly T[] | null | undefined | (() => readonly T[] | null | undefined);
   /** Property name or key function; default: the item itself. @tr Özellik adı ya da anahtar fonksiyonu; varsayılan: öğenin kendisi. */
   key?: string | ((x: T) => unknown);
   /** Row function `(item, index) => content`; both are accessors. @tr Satır fonksiyonu `(item, index) => content`; ikisi de erişimcidir. */
