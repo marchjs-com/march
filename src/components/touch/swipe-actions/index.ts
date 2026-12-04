@@ -84,6 +84,8 @@ const openRows = new Map<string, () => void>();
 
 /** `<SwipeActions trailing={[{ label: "Delete", icon: trash, destructive: true, onSelect: remove }]}><ListRow title="…" /></SwipeActions>` */
 export function SwipeActions(props: SwipeActionsProps): Element {
+  // disabled may be an accessor (it follows a toggle): read it each time
+  const off = (): boolean => locked({ disabled: val(props.disabled) });
   const lead = props.leading ?? [], trail = props.trailing ?? [];
   const side = signal<SwipeSide | null>(null);
   const full = signal(false);
@@ -149,7 +151,7 @@ export function SwipeActions(props: SwipeActionsProps): Element {
   /** Run an action (from a button, the menu or a full swipe). */
   const runAction = async (s: SwipeSide, i: number, swept = false): Promise<void> => {
     const a = (s === "leading" ? lead : trail)[i];
-    if (!a || locked(props) || val(a.disabled)) return;
+    if (!a || off() || val(a.disabled)) return;
     if (swept) await settle(s === "leading" ? rowW() : -rowW(), ms() ? 200 : 0);
     try { await a.onSelect?.(); } catch { /* the caller reports its own errors; the row still settles */ }
     props.onAction?.(s, i);
@@ -160,7 +162,7 @@ export function SwipeActions(props: SwipeActionsProps): Element {
   const gesture = (el: HTMLElement): void => {
     swipeable(el, {
       axis: "x", ignore: "input, textarea, select, [contenteditable], [role=slider]",
-      onPress: () => { openAtPress = side.peek() != null; return !locked(props) && (lead.length > 0 || trail.length > 0); },
+      onPress: () => { openAtPress = side.peek() != null; return !off() && (lead.length > 0 || trail.length > 0); },
       onStart: () => { run?.cancel(); x0 = x; root.classList.add("is-dragging"); },
       onMove: (p) => {
         const raw = x0 + p.di;
@@ -198,24 +200,24 @@ export function SwipeActions(props: SwipeActionsProps): Element {
   }, h("div", { class: "m-swipe-set", ref: (x: HTMLElement) => { if (s === "leading") leadSet = x; else trailSet = x; } },
     acts.map((a, i) => h(Button, {
       class: cx("m-swipe-act", a.destructive && "is-destructive"), variant: "ghost", icon: a.icon,
-      "data-m-color": toneOf(a, s), disabled: () => !!val(a.disabled) || locked(props), tabindex: () => (side() === s ? null : "-1"),
+      "data-m-color": toneOf(a, s), disabled: () => !!val(a.disabled) || off(), tabindex: () => (side() === s ? null : "-1"),
       onClick: () => { void runAction(s, i); },
     }, () => val(a.label)))));
 
   const items = (): MenuItem[] => [
-    ...lead.map((a, i) => ({ label: () => val(a.label), icon: a.icon, danger: !!a.destructive, disabled: () => !!val(a.disabled) || locked(props), onSelect: () => { void runAction("leading", i); } })),
+    ...lead.map((a, i) => ({ label: () => val(a.label), icon: a.icon, danger: !!a.destructive, disabled: () => !!val(a.disabled) || off(), onSelect: () => { void runAction("leading", i); } })),
     ...(lead.length && trail.length ? ["-" as const] : []),
-    ...trail.map((a, i) => ({ label: () => val(a.label), icon: a.icon, danger: !!a.destructive, disabled: () => !!val(a.disabled) || locked(props), onSelect: () => { void runAction("trailing", i); } })),
+    ...trail.map((a, i) => ({ label: () => val(a.label), icon: a.icon, danger: !!a.destructive, disabled: () => !!val(a.disabled) || off(), onSelect: () => { void runAction("trailing", i); } })),
   ];
 
   return h("div", {
-    class: () => cx("m-swipe", side() && `is-open-${side()}`, full() && "is-full", locked(props) && "is-disabled", val(props.class)),
+    class: () => cx("m-swipe", side() && `is-open-${side()}`, full() && "is-full", off() && "is-disabled", val(props.class)),
     ref: (x: HTMLElement) => { root = x; },
   },
   set("leading", lead), set("trailing", trail),
   h("div", { class: "m-swipe-row", ref: (x: HTMLElement) => { row = x; gesture(x); } }, props.children),
   props.menu !== false && (lead.length > 0 || trail.length > 0) && h(Menu, {
     icon: more, label: () => props.labels?.menu ?? t`More actions`, class: "m-swipe-menu", variant: "ghost", size: "sm", placement: "bottom-end",
-    disabled: () => locked(props), items,
+    disabled: () => off(), items,
   }));
 }
