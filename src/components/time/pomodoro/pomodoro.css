@@ -1,0 +1,22 @@
+/* Pomodoro: phase chips, the face (halo + ring + centre), controls, task field and the day's total. The phase colour is
+   the root's data-m-color (--m-accent): the ring, the halo, the dots and the main button follow it. */
+.m-pomodoro { --m-pomodoro-size: 260px; display: flex; flex-direction: column; align-items: center; gap: var(--m-space-4, 1rem); inline-size: 100%; max-inline-size: 26rem; margin-inline: auto; }
+.m-pomodoro-face { position: relative; display: grid; place-items: center; inline-size: min(var(--m-pomodoro-size), 100%); aspect-ratio: 1; }
+.m-pomodoro-face > * { grid-area: 1 / 1; }
+.m-pomodoro-ring { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
+.m-pomodoro-ring .m-ring { inline-size: 100%; block-size: auto; }
+.m-pomodoro-ring .m-ring-track { stroke: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, var(--m-chart-grid, var(--m-border))); }
+.m-pomodoro-halo { inline-size: 78%; block-size: 78%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--m-accent, var(--m-primary)) 22%, transparent), transparent); }
+.m-pomodoro-center { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
+.m-pomodoro-phase { font-size: var(--m-text-sm, .875rem); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--m-accent-text, var(--m-accent, var(--m-primary))); }
+.m-pomodoro-time { font-size: calc(var(--m-pomodoro-size) * .2); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--m-text); }
+.m-pomodoro-digits { display: inline-flex; }
+.m-pomodoro-digits .m-roll-slot { overflow: clip; }
+.m-pomodoro-dots { display: inline-flex; gap: .45rem; min-block-size: .75rem; align-items: center; }
+.m-pomodoro-controls { display: flex; align-items: center; justify-content: center; gap: var(--m-space-3, .75rem); }
+.m-pomodoro-toggle { min-inline-size: 9rem; }
+.m-pomodoro-task { inline-size: 100%; }
+.m-pomodoro-task .m-input { inline-size: 100%; text-align: center; }
+.m-pomodoro-today { margin: 0; font-size: var(--m-text-sm, .875rem); color: var(--m-muted); }
+.m-pomodoro-today-value { color: var(--m-text); font-variant-numeric: tabular-nums; }

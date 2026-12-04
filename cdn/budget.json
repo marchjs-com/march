@@ -837,6 +837,54 @@
    "limit": 81920,
    "why": "a full messaging inbox: VirtualList of ListRows, SearchBox, Checkbox, Chip, Menu, the thread pane (ChatThread + ChatComposer, themselves 40 / 55 KB), swipe and drag behaviours; measured 78.0 KB (4 Dec 2026): its weight is its job"
   },
+  "march/location": {
+   "limit": 86528,
+   "why": "the location category barrel: MapView, SeatPicker, TrRegionPicker and AddressAutocomplete with their geo, cluster, heat and seat-plan helpers in one entry; pages use the per-component entries (measured 79.4 KB, 4 Dec 2026)"
+  },
+  "march/time": {
+   "limit": 128512,
+   "why": "the time category barrel: Countdown, StageTimer, Pomodoro, TimeTracker, AvailabilityGrid, FreeSlotFinder, TimeZoneConverter and RecurrenceEditor with the RRULE and time-zone helpers in one entry; pages use the per-component entries (measured 118.2 KB, 4 Dec 2026)"
+  },
+  "march/components/location/address-autocomplete": {
+   "limit": 27648,
+   "why": "address search on Combobox (listbox, keys, highlight) with a Spinner, a debounced search hook that aborts the stale request and recent picks: its weight is its job (measured 25.2 KB, 4 Dec 2026)"
+  },
+  "march/components/location/tr-region-picker": {
+   "limit": 28672,
+   "why": "three chained Combobox fields (Field labels) with Turkish folding search and the 81 provinces; the 973 districts are a separate file loaded on first use: its weight is its job (measured 26.4 KB, 4 Dec 2026)"
+  },
+  "march/components/location/seat-picker": {
+   "limit": 32256,
+   "why": "an SVG hall plan with zoom and pan, spatial keyboard focus, a minimap, a tooltip, Toolbar, IconButton and Chip legend and the seat-plan builders: its weight is its job (measured 29.7 KB, 4 Dec 2026)"
+  },
+  "march/components/location/map-view": {
+   "limit": 55296,
+   "why": "a slippy map: Web Mercator maths, tile layer, markers with roving focus, clustering, a heat canvas, routes, shapes and draw tools, inertia drag, pinch and wheel zoom, flyTo on the motion engine, the LocationManager and the announcer: its weight is its job (measured 50.8 KB, 4 Dec 2026)"
+  },
+  "march/components/time/countdown": {
+   "limit": 30208,
+   "why": "four looks (flip cards, CountRoll digits, ProgressRing rings, plain text) on the motion engine with the end celebration: its weight is its job (measured 27.6 KB, 4 Dec 2026)"
+  },
+  "march/components/time/free-slot-finder": {
+   "limit": 34816,
+   "why": "a shared timeline on TimeRuler with AvatarGroup rows, Segmented lengths, Chip suggestions, the free-slot search and time-zone shifting: its weight is its job (measured 32.0 KB, 4 Dec 2026)"
+  },
+  "march/components/time/pomodoro": {
+   "limit": 43008,
+   "why": "a ProgressRing that morphs and breathes on the motion engine, Segmented phases, Button / IconButton controls, a TextInput task, StatusDot session dots and LiveStatus: its weight is its job (measured 39.3 KB, 4 Dec 2026)"
+  },
+  "march/components/time/time-zone-converter": {
+   "limit": 51712,
+   "why": "a ruler of zone rows with a Combobox of every Intl zone, RowTools reordering, Badge offsets, PeriodNav days and a draggable cursor: its weight is its job (measured 47.5 KB, 4 Dec 2026)"
+  },
+  "march/components/time/time-tracker": {
+   "limit": 55808,
+   "why": "a time tracker: TextInput and ChoicePicker for the entry, TimeInput in-place edits, week bars, day groups, Toast undo, Empty, StatusDot and LiveStatus: its weight is its job (measured 51.0 KB, 4 Dec 2026)"
+  },
+  "march/components/time/recurrence-editor": {
+   "limit": 62464,
+   "why": "an RRULE editor: RadioGroup presets, Segmented frequency, CheckboxGroup weekdays, NumberInput intervals, DatePicker (with its Calendar) for the end, the RRULE parser / expander and the Turkish sentence: its weight is its job (measured 57.3 KB, 4 Dec 2026)"
+  },
   "march/app": {
    "limit": 153600,
    "why": "the app category barrel (OfflineBand, ErrorPage, UpdatePrompt, UsageMeter, AiChat, PromptEditor, GhostText, ActionApproval, AccessibilityPanel, UnitPicker / CurrencyPicker) outside the ui barrel; pages load one component's own entry (march/components/app/<name>), not this barrel (measured 139.5 KB, 4 Dec 2026)"

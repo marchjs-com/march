@@ -1,0 +1,34 @@
+/* StageTimer: a heading, big rolling digits over a halo, a thin progress bar, the buttons and the laps. The phase sets
+   one tone (--m-stage-tone) that the digits, the halo and the bar follow. Sizes follow the box (container units). */
+.m-stage { --m-stage-tone: var(--m-accent, var(--m-primary)); container-type: inline-size; display: flex; flex-direction: column; align-items: center;
+  gap: var(--m-space-3); padding: var(--m-space-5); border-radius: var(--m-radius-3); background: var(--m-surface); color: var(--m-text);
+  box-shadow: inset 0 0 0 var(--m-border-w, 1px) var(--m-border); font-variant-numeric: tabular-nums; outline: none; }
+.m-stage:focus-visible { box-shadow: inset 0 0 0 var(--m-border-w, 1px) var(--m-border), 0 0 0 3px var(--m-focus-ring, color-mix(in srgb, var(--m-primary) 45%, transparent)); }
+.m-stage-warning { --m-stage-tone: var(--m-warn); }
+.m-stage-danger, .m-stage-overtime { --m-stage-tone: var(--m-danger); }
+.m-stage-title { color: var(--m-muted); font-size: var(--m-text-md); font-weight: 600; text-align: center; }
+
+.m-stage-display { position: relative; display: grid; place-items: center; padding: .05em .3em; font-family: var(--m-font-display, inherit);
+  font-size: clamp(2.75rem, 17cqi, 6rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.m-stage-display > * { grid-area: 1 / 1; }
+.m-stage-digits { position: relative; color: var(--m-stage-tone); }
+.m-stage-normal .m-stage-digits { color: var(--m-text); }
+.m-stage-halo { inset: -.15em -.2em; align-self: stretch; justify-self: stretch; border-radius: .25em; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m-stage-tone) 38%, transparent), transparent); }
+
+.m-stage-bar { width: min(100%, 28rem); height: 4px; overflow: hidden; border-radius: 999px; background: var(--m-surface-2); }
+.m-stage-fill { display: block; height: 100%; background: var(--m-stage-tone); transform-origin: 0 50%; }
+.m-stage-fill:dir(rtl) { transform-origin: 100% 50%; }
+
+.m-stage-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-2); }
+.m-stage-laps { display: flex; flex-direction: column; gap: 2px; width: min(100%, 22rem); max-height: 12rem; margin: 0; padding: 0; overflow: auto; list-style: none; font-size: var(--m-text-sm); }
+.m-stage-lap-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--m-space-3); padding: .25rem .5rem; border-radius: var(--m-radius-2, 6px); }
+.m-stage-lap-row:first-child { background: var(--m-surface-2); }
+.m-stage-lap-n { color: var(--m-muted); }
+.m-stage-lap-at { color: var(--m-muted); min-width: 4.5em; text-align: end; }
+
+/* full: fills its box, the digits as wide as it allows (a stage screen, fullscreen) */
+.m-stage-full { justify-content: center; width: 100%; height: 100%; min-height: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; }
+.m-stage-full .m-stage-display { font-size: clamp(3rem, 24cqi, 22rem); }
+.m-stage-full .m-stage-title { font-size: clamp(1rem, 3.2cqi, 2.5rem); }
+.m-stage-full .m-stage-bar { width: min(100%, 60cqi); height: 6px; }

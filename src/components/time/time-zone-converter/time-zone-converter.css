@@ -1,0 +1,73 @@
+/* March — TimeZoneConverter (rows of time zones on one 24-hour ruler). Imported by its component module; tokens.css
+   provides the variables. Every row is the same grid: info · ruler · tools, so the rulers line up and the cursor marks
+   form one line across the rows. */
+.m-tzc {
+  --m-tzc-accent: var(--m-accent, var(--m-primary));
+  --m-tzc-info: 13rem;
+  --m-tzc-tools: 0px;
+  --m-tzc-night: color-mix(in oklab, var(--m-text) 10%, transparent);
+  --m-tzc-work: color-mix(in oklab, var(--m-tzc-accent) 22%, transparent);
+  container-type: inline-size;
+  display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0;
+}
+.m-tzc.is-editable { --m-tzc-tools: 8.5rem; }
+.m-tzc-nav .m-period-nav-title { font-weight: 600; }
+.m-tzc-body { position: relative; display: flex; flex-direction: column; gap: var(--m-space-1); }
+
+/* the handle row above the rulers */
+.m-tzc-scale, .m-tzc-row { display: grid; grid-template-columns: var(--m-tzc-info) minmax(0, 1fr) var(--m-tzc-tools); align-items: center; column-gap: var(--m-space-3); }
+.m-tzc-scale { block-size: 2rem; padding-inline: calc(var(--m-space-2) + 1px); }
+.m-tzc-scale-track { position: relative; block-size: 100%; cursor: ew-resize; touch-action: none; }
+.m-tzc-cursor { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; pointer-events: none; will-change: transform; }
+.m-tzc-handle {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0; translate: -50% 0; pointer-events: auto; cursor: grab;
+  display: inline-flex; align-items: center; block-size: 1.75rem; padding-inline: var(--m-space-2); border-radius: 999px;
+  background: var(--m-tzc-accent); color: var(--m-on-accent, var(--m-on-primary-fill)); font-weight: 700; font-size: var(--m-text-sm);
+  font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: var(--m-shadow-2);
+}
+[dir="rtl"] .m-tzc-handle, .m-tzc-handle:dir(rtl) { translate: 50% 0; }
+.m-tzc-handle:focus-visible { outline: 2px solid var(--m-tzc-accent); outline-offset: 3px; }
+.m-tzc-handle:active { cursor: grabbing; }
+
+/* rows */
+.m-tzc-rows { position: relative; display: flex; flex-direction: column; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; }
+.m-tzc-row { padding-block: var(--m-space-2); padding-inline: var(--m-space-2); border-radius: var(--m-radius-lg, var(--m-radius)); background: var(--m-surface); border: 1px solid var(--m-border); }
+.m-tzc-row.is-home { border-color: color-mix(in oklab, var(--m-tzc-accent) 55%, var(--m-border)); }
+.m-tzc-row.is-dragging { box-shadow: var(--m-shadow-3); z-index: 2; }
+.m-tzc-row.is-sliding { transition: translate var(--m-dur) var(--m-ease-out); }
+.m-tzc-info { display: grid; gap: 2px; min-inline-size: 0; }
+.m-tzc-place { display: flex; align-items: center; gap: var(--m-space-1); min-inline-size: 0; }
+.m-tzc-city { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-tzc-home { display: inline-flex; color: var(--m-tzc-accent); }
+.m-tzc-home-icon { inline-size: 1em; block-size: 1em; }
+.m-tzc-now { display: flex; align-items: baseline; gap: var(--m-space-2); }
+.m-tzc-time { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.m-tzc-row.is-night .m-tzc-time { color: var(--m-muted); }
+.m-tzc-date { font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-tzc-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* the ruler: 24 hour cells, night shaded, working hours as a band, midnight marked */
+.m-tzc-track { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); block-size: 2.75rem; border-radius: var(--m-radius); overflow: hidden; background: var(--m-surface-2); cursor: ew-resize; touch-action: none; }
+.m-tzc-hour { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-block-end: 4px; border-inline-start: 1px solid color-mix(in oklab, var(--m-border) 60%, transparent); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--m-muted); }
+.m-tzc-hour.is-night { background: var(--m-tzc-night); }
+.m-tzc-hour.is-work { color: var(--m-text); }
+.m-tzc-hour.is-work::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 4px; background: var(--m-tzc-accent); opacity: .85; }
+.m-tzc-hour.is-work { background-image: linear-gradient(var(--m-tzc-work), var(--m-tzc-work)); }
+.m-tzc-hour.is-midnight { border-inline-start: 2px solid var(--m-text); }
+.m-tzc-day { position: absolute; inset-block-start: 6px; inset-inline-start: 3px; font-size: 10px; font-weight: 700; color: var(--m-text); white-space: nowrap; z-index: 1; }
+.m-tzc-mark { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%; pointer-events: none; will-change: transform; }
+.m-tzc-mark::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1px; inline-size: 2px; background: var(--m-tzc-accent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--m-surface) 70%, transparent); }
+
+/* adding a zone */
+.m-tzc-add { max-inline-size: 26rem; }
+
+/* narrow: the ruler goes under the info, full width; every third hour keeps its number */
+@container (max-width: 640px) {
+  .m-tzc { --m-tzc-info: 0px; }
+  .m-tzc-scale { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .m-tzc-scale-track { grid-column: 1; }
+  .m-tzc-scale-pad { display: none; }
+  .m-tzc-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--m-space-2); }
+  .m-tzc-track { grid-column: 1 / -1; grid-row: 2; }
+  .m-tzc-hour:not(:nth-child(3n + 1)) .m-tzc-num { visibility: hidden; }
+}
