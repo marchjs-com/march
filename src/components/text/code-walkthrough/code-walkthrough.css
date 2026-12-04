@@ -1,0 +1,34 @@
+/* March — CodeWalkthrough (src/components/text/code-walkthrough). The code stays in view (sticky) while the notes
+   scroll; the active step's lines stand out, the others dim. --m-walk-top: the sticky offset (a fixed top bar). */
+.m-walk { --m-walk-top: var(--m-space-4, 16px); display: grid; gap: var(--m-space-5, 24px); align-items: start; min-inline-size: 0; }
+.m-walk-split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.m-walk-code { position: sticky; inset-block-start: var(--m-walk-top); z-index: 1; display: grid; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-walk-split .m-walk-code { order: 2; }
+.m-walk-stacked .m-walk-code { background: var(--m-bg, var(--m-surface)); padding-block-end: var(--m-space-2, 8px); }
+.m-walk-stacked .m-walk-code .m-code-pre { max-height: 42vh; }
+.m-walk-code .m-code-pre { max-height: calc(100vh - var(--m-walk-top) * 2 - 6rem); }
+.m-walk-head { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-walk-where { display: grid; flex: 1; min-inline-size: 0; }
+.m-walk-count { font-size: var(--m-text-xs, 0.75rem); font-weight: var(--m-weight-semibold, 600); letter-spacing: 0.04em; text-transform: uppercase; color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+.m-walk-title { font-weight: var(--m-weight-semibold, 600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-walk-nav { display: flex; gap: 2px; }
+/* the lines */
+.m-walk-code .m-code-line { transition: opacity var(--m-dur-slow) var(--m-ease, ease), background-color var(--m-dur-slow) var(--m-ease, ease); border-inline-start: 3px solid transparent; }
+.m-walk-code .m-code-line.is-focus { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 11%, transparent); border-inline-start-color: var(--m-accent, var(--m-primary)); }
+.m-walk-code.is-dimming .m-code-line:not(.is-focus) { opacity: 0.38; }
+/* the notes: room enough that each one reaches the middle of the screen */
+.m-walk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--m-walk-gap, 38vh); padding-block: 8vh 36vh; min-inline-size: 0; }
+.m-walk-stacked .m-walk-steps { gap: var(--m-walk-gap, 24vh); padding-block: 2vh 30vh; }
+.m-walk-step { display: grid; grid-template-columns: auto 1fr; gap: var(--m-space-3, 12px); padding: var(--m-space-4, 16px); border-radius: var(--m-radius-3, 10px);
+  border: var(--m-border-w, 1px) solid transparent; color: var(--m-text-2); cursor: pointer;
+  transition: border-color var(--m-dur) var(--m-ease, ease), background-color var(--m-dur) var(--m-ease, ease), color var(--m-dur) var(--m-ease, ease), opacity var(--m-dur) var(--m-ease, ease); opacity: 0.7; }
+.m-walk-step.is-active { opacity: 1; color: var(--m-text); border-color: var(--m-border); background: var(--m-surface, var(--m-bg)); box-shadow: var(--m-shadow-1); }
+.m-walk-step:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-walk-num { display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: var(--m-radius-full, 999px); font-size: var(--m-text-sm, 0.875rem);
+  font-weight: var(--m-weight-bold, 700); background: var(--m-surface-2, var(--m-bg-subtle)); color: var(--m-text-2); transition: background-color var(--m-dur) var(--m-ease, ease), color var(--m-dur) var(--m-ease, ease); }
+.m-walk-step.is-active .m-walk-num { background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-walk-note { min-inline-size: 0; }
+.m-walk-step-title { margin: 0 0 var(--m-space-1, 4px); font-size: var(--m-text-base, 1rem); line-height: 1.35; }
+.m-walk-body { line-height: 1.6; }
+.m-walk-body > :first-child { margin-block-start: 0; }
+.m-walk-body > :last-child { margin-block-end: 0; }

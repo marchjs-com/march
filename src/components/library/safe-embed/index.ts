@@ -19,6 +19,7 @@ import { Spinner } from "../../feedback/spinner/index.ts";
 import { consent } from "../../../managers/consent/index.ts";
 import { play as playIcon } from "../../../icons/glyphs/play.ts";
 import { externalLink } from "../../../icons/glyphs/externalLink.ts";
+import { embedFrame, onFrameBlocked } from "./frame.ts";
 import { parseEmbed, embedUrl, embedPageUrl, embedProvider, type EmbedInfo } from "../../../media-lib/embed.ts";
 import tr from "./tr.ts";
 
@@ -209,14 +210,7 @@ export function SafeEmbed(props: SafeEmbedProps): Element {
     }));
     if (!src) { phase.set("blocked"); return; }
     // h() refuses <iframe>: the frame is made here, its src only ever an embedUrl() on the provider's fixed origin
-    const f = document.createElement("iframe");
-    f.setAttribute("class", "m-embed-frame");
-    f.setAttribute("title", untrack(title));
-    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
-    f.setAttribute("allowfullscreen", "");
-    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-popups");
-    f.setAttribute("loading", "lazy");
+    const f = embedFrame(src, { class: "m-embed-frame", title: untrack(title), allow: "autoplay; encrypted-media; picture-in-picture; fullscreen" });
     f.addEventListener("load", () => {
       if (frame !== f || untrack(phase) === "blocked") return;
       phase.set("playing");
@@ -229,22 +223,13 @@ export function SafeEmbed(props: SafeEmbedProps): Element {
       props.onLoad?.(f);
     });
     frame = f; frameSrc = src;
-    f.setAttribute("src", src);
     frameBox.replaceChildren(f);
     phase.set("loading");
     props.onActivate?.("frame", i);
   };
 
   // the page's CSP refused the frame: fall back to the provider's page
-  onCleanup(on(document, "securitypolicyviolation", (e: SecurityPolicyViolationEvent) => {
-    if (!frame || !frameSrc) return;
-    const dir = e.effectiveDirective || e.violatedDirective || "";
-    if (!/^(frame-src|child-src|default-src)/.test(dir)) return;
-    const b = e.blockedURI || "";
-    let origin = "";
-    try { origin = new URL(frameSrc).origin; } catch { /* stays empty */ }
-    if (b && (frameSrc.startsWith(b) || (!!origin && b.startsWith(origin)))) { dropFrame(); gone.set(false); phase.set("blocked"); }
-  }));
+  onFrameBlocked(() => (frame ? frameSrc : ""), () => { dropFrame(); gone.set(false); phase.set("blocked"); });
   onCleanup(dropFrame);
   // a new link starts over
   effect(() => { info(); untrack(() => { dropFrame(); setStyle(frameBox, { opacity: null }); gone.set(false); phase.set("idle"); }); });

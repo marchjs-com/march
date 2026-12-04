@@ -3706,5 +3706,27 @@
   "OneHanded": "Telefon düzenleri için tek el kipi: uygulama başparmak bölgesine kayar; tutamaçla, düğmeyle ya da kaydırarak açılır, başparmak haritası gösterilebilir.",
   "SwipeActions": "Kaydırınca eylemlerini gösteren satır: baştan ve sondan eylemler, tam kaydırmayla en dıştakini çalıştırma, dokunsal geri bildirim, klavye için eylem menüsü.",
   "showGestureHint": "Bir hedefte hareket ipucunu bileşensiz gösterir (bir tur adımı gibi); kapatma işlevini döndürür."
+ },
+ "march/text": {
+  "addGlossary": "Uygulamanın sözlüğüne girdi ekler ya da var olanı değiştirir.",
+  "CodeWalkthrough": "Adım adım kod turu: notlar kayarken kod görünür kalır, her adımın satırları parlar, diğerleri soluklaşır; önceki / sonraki, bind:step.",
+  "ConsentEmbed": "Tıklanana kadar başka siteden hiçbir şey yüklemeyen üçüncü taraf çerçeve (harita, gönderi, form): sağlayıcıyı ve uyarıyı gösteren kart, hatırlanan izin, CSP reddinde bağlantı.",
+  "embedSrc": "Çerçevelenebilecek tam adresi verir: https ya da sitenin kendi kökenindeki bir sayfa (göreli yol da olur); değilse null.",
+  "Footnote": "Kelimeye numaralı not: geniş ekranda paragrafın yanında yan not, yüzen panel ya da satır içi not; okuma sırasıyla kendini numaralar.",
+  "glossaryEntry": "Bir terimin sözlük girdisini (anahtar ya da takma adla, büyük küçük harf ayırmadan) verir.",
+  "GlossaryTerm": "Üzerine gelince ya da odaklanınca anlamını ipucunda gösteren kelime; tanım yanında ya da uygulama sözlüğünden gelir.",
+  "HandMark": "Görününce metnin üstüne kendini çizen el çizimi işaret: alt çizgi, dalgalı çizgi, daire, kutu, fosforlu kalem, üstü çizili, çarpı, köşeli ayraç.",
+  "handMarkPaths": "Satır kutularının çevresinde el çizimi işaretin çizgilerini (yol verisi) üretir; aynı tohum aynı titremeyi verir.",
+  "KineticText": "Hareketle gelen metin: daktilo, karışıp yerine oturma, kelime kelime, harf harf, satır satır ya da herhangi bir march/motion/text animasyonu; baştan sona okunabilir.",
+  "languageName": "Bir dil kodunun adını başka bir dilde verir (\"tr\" → \"Turkish\").",
+  "LinkPreview": "Bağlantıyı karta açar (site, başlık, açıklama, görsel): veri verilir ya da kancandan gelir, varsayılan olarak hiçbir şey çekilmez.",
+  "parseLines": "\"3-5, 9\" gibi satır tanımını satır numaraları kümesine çevirir.",
+  "safeHttpUrl": "Adres http ya da https ise URL'sini, değilse null döndürür (javascript: ve data: bağlantı olmaz).",
+  "setGlossary": "Uygulamanın sözlüğünü kurar (terimler, tanımlar, takma adlar); GlossaryTerm tanımları buradan okur.",
+  "Spoiler": "Okur isteyene kadar gizli metin ya da blok: bulanık, dolu şerit ya da kumlu örtü; tıklama, Enter ya da Space gösterir.",
+  "TerminalDemo": "Kendi komutlarını yazan ve çıktısını basan terminal: görününce başlar, döngü, duraklat / yeniden oynat, komutları kopyalar.",
+  "TextOnPath": "Bir eğri boyunca yazılan metin (yay, dalga, daire, çizgi ya da kendi SVG yolun): yerine kayar, bant gibi akar ya da daire rozet olarak döner.",
+  "textPathD": "Yerleşik bir şeklin (yay, dalga, daire, çizgi) SVG yol verisini verir.",
+  "TranslatedText": "Okurun dilinde metin ve Özgününü göster düğmesi: çeviri verilir ya da kancandan gelir; yükleniyor, hata ve yeniden dene."
  }
 }

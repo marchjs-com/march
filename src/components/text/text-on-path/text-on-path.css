@@ -1,0 +1,8 @@
+/* March — TextOnPath (src/components/text/text-on-path). Real SVG text along a path; the size follows the box. */
+.m-tpath { display: inline-block; inline-size: 100%; max-inline-size: 100%; color: inherit; line-height: 0; }
+.m-tpath-svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.m-tpath-circle { max-inline-size: 16rem; }
+.m-tpath-text { fill: currentColor; font-family: inherit; font-weight: var(--m-weight-bold, 700); letter-spacing: 0.04em; }
+.m-tpath-guide { fill: none; stroke: none; }
+.m-tpath-guide.is-shown { stroke: var(--m-border-strong, var(--m-border)); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.m-tpath-spin { transform-box: view-box; transform-origin: 50% 50%; }

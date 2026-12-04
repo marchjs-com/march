@@ -1,0 +1,34 @@
+/* March — ConsentEmbed (src/components/text/consent-embed). The box keeps its shape from the first paint (no layout
+   shift when the frame arrives): the placeholder card on top, the frame under it, faded in by the motion engine. */
+.m-cembed { inline-size: 100%; max-inline-size: 100%; }
+.m-cembed-box { position: relative; aspect-ratio: var(--m-cembed-ratio, 1.7778); block-size: var(--m-cembed-h, auto); overflow: hidden; isolation: isolate;
+  border-radius: var(--m-radius-3, 10px); border: var(--m-border-w, 1px) solid var(--m-border); background: var(--m-surface-2, var(--m-bg-subtle)); container-type: inline-size; }
+.m-cembed-frame-box { position: absolute; inset: 0; opacity: 0; }
+.m-cembed-frame { display: block; inline-size: 100%; block-size: 100%; border: 0; background: var(--m-surface, var(--m-bg)); }
+.m-cembed-card { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; overflow: auto; }
+.m-cembed-art { position: absolute; inset: 0; overflow: hidden; }
+.m-cembed-art > * { inline-size: 100%; block-size: 100%; }
+.m-cembed-img { object-fit: cover; filter: saturate(0.85); }
+.m-cembed-plain { background:
+  radial-gradient(110% 80% at 90% 0%, color-mix(in oklab, var(--m-accent, var(--m-primary)) 22%, transparent), transparent 60%),
+  radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--m-info) 16%, transparent), transparent 65%),
+  repeating-linear-gradient(135deg, color-mix(in oklab, var(--m-text) 4%, transparent) 0 1px, transparent 1px 10px),
+  var(--m-surface-2, var(--m-bg-subtle)); }
+.m-cembed-art:not(.m-cembed-plain)::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--m-bg, var(--m-surface)) 72%, transparent); backdrop-filter: blur(10px); }
+.m-cembed-body { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 100%; padding: var(--m-space-4, 16px); box-sizing: border-box; }
+.m-cembed-panel { display: grid; justify-items: center; gap: var(--m-space-2, 8px); max-inline-size: 30rem; text-align: center; }
+.m-cembed-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--m-radius-full, 999px); font-size: var(--m-text-xs, 0.75rem);
+  font-weight: var(--m-weight-semibold, 600); letter-spacing: 0.02em; color: var(--m-text-2); background: color-mix(in oklab, var(--m-surface, var(--m-bg)) 80%, transparent);
+  border: var(--m-border-w, 1px) solid var(--m-border); }
+.m-cembed-shield { inline-size: 1.1em; block-size: 1.1em; color: var(--m-success); }
+.m-cembed-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); line-height: 1.3; text-wrap: balance; }
+.m-cembed-desc { margin: 0; color: var(--m-text-2); font-size: var(--m-text-sm, 0.875rem); }
+.m-cembed-notice { margin: 0; max-inline-size: 26rem; color: var(--m-text-2); font-size: var(--m-text-xs, 0.75rem); line-height: 1.5; }
+.m-cembed-link { color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+.m-cembed-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-2, 8px); margin-block-start: var(--m-space-1, 4px); }
+.m-cembed-msg { margin: 0; color: var(--m-text-2); }
+/* a small box: the description and the notice give way to the buttons */
+@container (max-width: 380px) {
+  .m-cembed-desc { display: none; }
+  .m-cembed-title { font-size: var(--m-text-base, 1rem); }
+}

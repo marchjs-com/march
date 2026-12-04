@@ -632,7 +632,19 @@
     "./components/entry/palette-builder": "./src/components/entry/palette-builder/index.ts",
     "./components/touch/swipe-actions": "./src/components/touch/swipe-actions/index.ts",
     "./components/entry/tag-input": "./src/components/entry/tag-input/index.ts",
-    "./components/entry/calc-input": "./src/components/entry/calc-input/index.ts"
+    "./components/entry/calc-input": "./src/components/entry/calc-input/index.ts",
+    "./text": "./src/components/text/index.ts",
+    "./components/text/code-walkthrough": "./src/components/text/code-walkthrough/index.ts",
+    "./components/text/consent-embed": "./src/components/text/consent-embed/index.ts",
+    "./components/text/footnote": "./src/components/text/footnote/index.ts",
+    "./components/text/glossary-term": "./src/components/text/glossary-term/index.ts",
+    "./components/text/hand-mark": "./src/components/text/hand-mark/index.ts",
+    "./components/text/kinetic-text": "./src/components/text/kinetic-text/index.ts",
+    "./components/text/link-preview": "./src/components/text/link-preview/index.ts",
+    "./components/text/spoiler": "./src/components/text/spoiler/index.ts",
+    "./components/text/terminal-demo": "./src/components/text/terminal-demo/index.ts",
+    "./components/text/text-on-path": "./src/components/text/text-on-path/index.ts",
+    "./components/text/translated-text": "./src/components/text/translated-text/index.ts"
   },
   "imports": {
     "#code-engine/*": {

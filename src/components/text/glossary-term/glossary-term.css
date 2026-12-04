@@ -1,0 +1,15 @@
+/* March — GlossaryTerm (src/components/text/glossary-term). The word keeps the text's font; its look tells it has a
+   meaning to show. The tip is Tooltip's bubble, a little wider and with the term on its own line. */
+.m-gloss { color: inherit; text-decoration: none; cursor: help; border-radius: var(--m-radius-1, 3px);
+  transition: background-color var(--m-dur) var(--m-ease, ease), text-decoration-color var(--m-dur) var(--m-ease, ease); }
+a.m-gloss { cursor: pointer; }
+.m-gloss-dotted { text-decoration: underline dotted; text-decoration-color: var(--m-accent, var(--m-primary)); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.m-gloss-underline { text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 60%, transparent); text-underline-offset: 0.2em; }
+.m-gloss-highlight { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 12%, transparent); padding-inline: 0.15em; }
+.m-gloss:hover, .m-gloss:focus-visible { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); }
+.m-gloss:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-gloss.is-missing { cursor: inherit; text-decoration: none; }
+.m-tooltip.m-gloss-tip { max-width: 20rem; padding: var(--m-space-2, 8px) var(--m-space-3, 12px); font-size: var(--m-text-sm, 0.875rem); font-weight: normal; line-height: 1.45; text-align: start; }
+.m-gloss-card { display: grid; gap: 2px; }
+.m-gloss-title { font-weight: var(--m-weight-bold, 700); }
+.m-gloss-def { opacity: 0.92; }

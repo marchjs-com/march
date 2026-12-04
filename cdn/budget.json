@@ -940,6 +940,14 @@
   "march/components/entry/tag-input": {
    "limit": 35328,
    "why": "Tags on a Combobox (suggestions, async search, list panel) with Chip tags, drag reorder and validation: its weight is its job (measured 32.6 KB, 4 Dec 2026)"
+  },
+  "march/text": {
+   "limit": 81920,
+   "why": "the text category barrel (KineticText, TextOnPath, HandMark, Footnote, GlossaryTerm, Spoiler, TranslatedText, LinkPreview, ConsentEmbed, CodeWalkthrough, TerminalDemo; outside march/ui): every component at once with the motion engine, CodeView and the Terminal palette; pages import march/components/text/<name> (measured 73.6 KB, 5 Dec 2026)"
+  },
+  "march/components/text/terminal-demo": {
+   "limit": 32768,
+   "why": "types on the motion engine's clock (animateValue: pause all and global speed reach it) and wears the Terminal's palette stylesheet and ANSI parser instead of copying them, plus IconButton and CopyButton (measured 30.3 KB, 5 Dec 2026)"
   }
  }
 }
