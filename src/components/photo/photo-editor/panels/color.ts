@@ -9,6 +9,7 @@ import { t } from "../../../../core/i18n.ts";
 import { cx, setStyle, clamp } from "../../../../core/util.ts";
 import { track } from "../../../../behaviors/drag/index.ts";
 import { IconButton } from "../../../actions/icon-button/index.ts";
+import { Button } from "../../../actions/button/index.ts";
 import { Segmented } from "../../../forms/segmented/index.ts";
 import { Slider } from "../../../forms/slider/index.ts";
 import { TextInput } from "../../../forms/text-input/index.ts";
@@ -238,11 +239,11 @@ export default function ColorPanel(ed: Editor): Element {
     const c = cur();
     if (gamutDistance(c) <= 2.5) return null;
     const fix = inGamut(c);
-    return untrack(() => h("button", {
-      type: "button", class: "m-pe-c-gamut", "m:tip": t`Out of print gamut: click for the nearest printable color`,
+    return untrack(() => h(Button, {
+      size: "sm", variant: "ghost", class: "m-pe-c-gamut", icon: CICONS.warn, "m:tip": t`Out of print gamut: click for the nearest printable color`,
       "aria-label": t`Out of print gamut: use the nearest printable color ${hexOf(fix)}`,
       onClick: () => { commit(fix); ed.announce(t`Color moved into the print gamut`); },
-    }, h("span", { class: "m-pe-c-gamut-icon", "aria-hidden": "true" }, CICONS.warn), h(Swatch, { size: "xs", color: cssOf(fix), checker: false })));
+    }, h(Swatch, { size: "xs", color: cssOf(fix), checker: false })));
   };
   let recentEl: HTMLElement | undefined;
   const recent = (): unknown => {
@@ -262,16 +263,16 @@ export default function ColorPanel(ed: Editor): Element {
     h("div", { class: "m-pe-c-head" },
       chips,
       h("div", { class: "m-pe-c-headright" },
-        h(Segmented, {
+        h(Segmented<"sliders" | "wheel">, {
           size: "sm", class: "m-pe-c-view", "aria-label": t`View`,
           options: [{ value: "sliders", icon: CICONS.sliders, title: t`Sliders`, label: "" }, { value: "wheel", icon: CICONS.wheel, title: t`Color wheel`, label: "" }],
-          get value() { return view(); }, setValue: (v: unknown) => view.set((v as "sliders" | "wheel") ?? "sliders"),
+          get value() { return view(); }, setValue: (v: "sliders" | "wheel" | null) => { if (v) view.set(v); },
         }),
         gamut)),
-    h(Segmented, {
+    h(Segmented<ColorMode>, {
       size: "sm", class: "m-pe-c-modes", "aria-label": t`Color model`,
       options: ORDER.map((m) => ({ value: m, label: MODES[m].label, title: t(MODES[m].title) })),
-      get value() { return mode(); }, setValue: (v: unknown) => { if (v) { mode.set(v as ColorMode); ed.announce(t(MODES[v as ColorMode].title)); } },
+      get value() { return mode(); }, setValue: (v: ColorMode | null) => { if (v) { mode.set(v); ed.announce(t(MODES[v].title)); } },
     }),
     () => (view() === "wheel" ? untrack(wheel) : null),
     sliders,

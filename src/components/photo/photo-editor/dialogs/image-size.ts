@@ -8,7 +8,7 @@ import { renderRegionBytes, type RGBA } from "../../../../image/doc/index.ts";
 import type { Editor } from "../editor.ts";
 import type { DialogRequest, DialogContext } from "./index.ts";
 import { dialog, row, num, pick, seg, check, color, lengthRow, section, paint, thumbBytes, fmtBytes, type Unit } from "./kit.ts";
-import { resizeImage, resizeCanvas, rotateCanvas, trimRect, cropCanvas, type Resample } from "./adapters.ts";
+import { resizeImage, resizeCanvas, rotateCanvas, trimDoc, type Resample, type TrimBase } from "./adapters.ts";
 
 const A = (id: string, d: string[]): ReturnType<typeof defineIcon> => defineIcon(`pe-dlg-${id}`, d);
 /** Anchor grid arrows (drawn here on the 24-px grid). */
@@ -19,6 +19,13 @@ const ARROWS: Record<string, ReturnType<typeof defineIcon>> = {
 };
 const DOT = A("anchor", ["o:12,12,3.5"]);
 const LINK = A("link-wh", ["M9 7H7a5 5 0 0 0 0 10h2", "M15 7h2a5 5 0 0 1 0 10h-2", "M8 12h8"]);
+
+/** The accessible name of an anchor cell (column, row: 0–2). */
+const anchorName = (ax: number, ay: number): string => [
+  [t`Anchor top left`, t`Anchor top center`, t`Anchor top right`],
+  [t`Anchor middle left`, t`Anchor center`, t`Anchor middle right`],
+  [t`Anchor bottom left`, t`Anchor bottom center`, t`Anchor bottom right`],
+][ay]![ax]!;
 
 /** A pixel size pair that keeps its proportions while `link()` is on. */
 function linkedPair(w: number, hgt: number, link: () => boolean): [Signal<number>, Signal<number>] {
@@ -55,8 +62,8 @@ export default function imageSize(ed: Editor, req: DialogRequest, _ctx: DialogCo
       onOk: () => {
         const W = Math.round(untrack(w)), H = Math.round(untrack(hh));
         if (W === doc.width && H === doc.height && untrack(dpi) === doc.dpi) return true;
-        if (!untrack(resample)) { doc.change("Image Size", () => { doc.dpi = untrack(dpi); }); return true; }
-        resizeImage(ed, doc, W, H, { dpi: untrack(dpi), method: untrack(method), scaleStyles: untrack(scaleStyles) });
+        if (!untrack(resample)) { resizeImage(doc, doc.width, doc.height, { dpi: untrack(dpi), resample: false }); return true; }
+        resizeImage(doc, W, H, { dpi: untrack(dpi), method: untrack(method), scaleStyles: untrack(scaleStyles) });
         ed.announce(t`Image size ${W} × ${H} px`);
         return true;
       },
@@ -107,7 +114,7 @@ export default function imageSize(ed: Editor, req: DialogRequest, _ctx: DialogCo
       return h(IconButton, {
         class: "m-pe-anchor-cell", size: "sm", variant: "ghost", "data-anchor": `${ax},${ay}`,
         icon: () => { const k = d(); return k === "0,0" ? DOT : Math.abs(ax - anchor()[0] * 2) <= 1 && Math.abs(ay - anchor()[1] * 2) <= 1 ? ARROWS[k] ?? null : null; },
-        label: t`Anchor ${[t`top`, t`middle`, t`bottom`][ay]!} ${[t`left`, t`center`, t`right`][ax]!}`,
+        label: anchorName(ax, ay),
         pressed: () => anchor()[0] === ax / 2 && anchor()[1] === ay / 2, tabindex: () => (anchor()[0] === ax / 2 && anchor()[1] === ay / 2 ? "0" : "-1"),
         onClick: () => anchor.set([ax / 2, ay / 2]),
       });
@@ -117,7 +124,7 @@ export default function imageSize(ed: Editor, req: DialogRequest, _ctx: DialogCo
       onOk: () => {
         const nw = Math.max(1, Math.round(untrack(W))), nh = Math.max(1, Math.round(untrack(H)));
         if (nw === doc.width && nh === doc.height) return true;
-        resizeCanvas(ed, doc, nw, nh, untrack(anchor), fill());
+        resizeCanvas(doc, nw, nh, untrack(anchor), fill());
         ed.announce(t`Canvas ${nw} × ${nh} px`);
         return true;
       },
@@ -149,7 +156,7 @@ export default function imageSize(ed: Editor, req: DialogRequest, _ctx: DialogCo
     const angle = signal(15), dir = signal<"cw" | "ccw">("cw");
     return dialog(ed, {
       title: t`Rotate Canvas`, size: "sm",
-      onOk: () => rotateCanvas(ed, untrack(dir) === "cw" ? untrack(angle) : -untrack(angle)),
+      onOk: () => { rotateCanvas(ed, doc, untrack(dir) === "cw" ? untrack(angle) : -untrack(angle)); return true; },
       body: () => [
         row(t`Angle`, () => num(angle, { min: -359.99, max: 359.99, step: 1, decimals: 2, suffix: "°" })),
         row(t`Direction`, () => seg(dir, [{ value: "cw", label: t`° Clockwise` }, { value: "ccw", label: t`° Counter Clockwise` }], t`Direction`)),
@@ -158,18 +165,16 @@ export default function imageSize(ed: Editor, req: DialogRequest, _ctx: DialogCo
   }
 
   if (req.what === "trim") {
-    const based = signal<"transparent" | "topLeft" | "bottomRight">(renderRegionBytes(doc, { x: 0, y: 0, w: 1, h: 1 })[3]! < 255 ? "transparent" : "topLeft");
+    const based = signal<TrimBase>(renderRegionBytes(doc, { x: 0, y: 0, w: 1, h: 1 })[3]! < 255 ? "transparent" : "top-left");
     const top = signal(true), bottom = signal(true), left = signal(true), right = signal(true);
     return dialog(ed, {
       title: t`Trim`, size: "sm",
       onOk: () => {
-        const r = trimRect(doc, untrack(based), { top: untrack(top), bottom: untrack(bottom), left: untrack(left), right: untrack(right) });
-        if (!r) { ed.announce(t`Nothing to trim`); return true; }
-        if (r.x || r.y || r.w !== doc.width || r.h !== doc.height) cropCanvas(ed, doc, r, null, "Trim");
+        if (!trimDoc(doc, untrack(based), { top: untrack(top), bottom: untrack(bottom), left: untrack(left), right: untrack(right) })) ed.announce(t`Nothing to trim`);
         return true;
       },
       body: () => [
-        section(t`Based On`, seg(based, [{ value: "transparent", label: t`Transparent Pixels` }, { value: "topLeft", label: t`Top Left Pixel Color` }, { value: "bottomRight", label: t`Bottom Right Pixel Color` }], t`Based On`)),
+        section(t`Based On`, seg(based, [{ value: "transparent", label: t`Transparent Pixels` }, { value: "top-left", label: t`Top Left Pixel Color` }, { value: "bottom-right", label: t`Bottom Right Pixel Color` }], t`Based On`)),
         section(t`Trim Away`, h("div", { class: "m-pe-dlg-cols" }, check(top, t`Top`), check(bottom, t`Bottom`), check(left, t`Left`), check(right, t`Right`))),
       ],
     });

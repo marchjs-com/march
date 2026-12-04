@@ -8,7 +8,8 @@ import { ImageDocument, loadDocument, saveDocument } from "../../../../image/doc
 import { placeEmbedded } from "../../../../image/doc/smart/smart.ts";
 import { decodeImage, type Editor, type DocEntry } from "../editor.ts";
 import type { DialogRequest, DialogContext } from "./index.ts";
-import { dialog, choose, download, encodeDoc, pickRow, textRow, check, row } from "./kit.ts";
+import { dialog, choose, download, pickRow, textRow, check, row } from "./kit.ts";
+import { transformRaster, replaceRaster } from "../../../../image/doc/transform/index.ts";
 import { encodeFile, readPsd, EXT, MIME, type ExportFormat } from "./adapters.ts";
 
 const ACCEPT = "image/*,.march-image,.psd";
@@ -31,7 +32,7 @@ export async function openFiles(ed: Editor, files: readonly File[]): Promise<num
   for (const f of files) {
     const bytes = new Uint8Array(await f.arrayBuffer());
     if (/\.psd$/i.test(f.name)) {
-      const doc = await readPsd(ed, bytes, f.name);
+      const doc = await readPsd(bytes, f.name);
       if (doc) { ed.addDoc(doc, f.name); n++; } else ed.announce(t`Could not open ${f.name}`);
       continue;
     }
@@ -41,18 +42,18 @@ export async function openFiles(ed: Editor, files: readonly File[]): Promise<num
   return n;
 }
 
-async function saveEntry(ed: Editor, ctx: DialogContext, e: DocEntry, format: ExportFormat = "march", name?: string): Promise<boolean> {
-  if (format === "march") {
+async function saveEntry(ed: Editor, ctx: DialogContext, e: DocEntry, format: ExportFormat = "march-image", name?: string): Promise<boolean> {
+  if (format === "march-image") {
     const bytes = await ed.save(e.id);
     if (!bytes) return false;
     const file = name ?? `${(e.file ?? e.doc.name).replace(/\.[^.]+$/, "")}.march-image`;
     if (ctx.save) ctx.save(bytes, e.doc);
-    else download(new Blob([bytes as BlobPart], { type: MIME.march }), file);
+    else download(new Blob([bytes as BlobPart], { type: MIME["march-image"] }), file);
     e.file = file;
     ed.announce(t`Saved ${file}`);
     return true;
   }
-  const blob = await encodeFile(ed, e.doc, format);
+  const blob = await encodeFile(e.doc, format);
   if (!blob) { ed.announce(t`${format.toUpperCase()} is not available`); return false; }
   const file = name ?? `${e.doc.name}.${EXT[format]}`;
   if (ctx.export) ctx.export(blob, file); else download(blob, file);
@@ -76,22 +77,22 @@ export default async function files(ed: Editor, req: DialogRequest, ctx: DialogC
     case "save": {
       if (!e) return undefined;
       if (e.file && !/\.march-image$/i.test(e.file) && !e.file.includes(".")) return saveEntry(ed, ctx, e);
-      return saveEntry(ed, ctx, e, "march", e.file && /\.march-image$/i.test(e.file) ? e.file : undefined);
+      return saveEntry(ed, ctx, e, "march-image", e.file && /\.march-image$/i.test(e.file) ? e.file : undefined);
     }
     case "saveAs": {
       if (!e) return undefined;
-      const name = signal(e.doc.name), format = signal<ExportFormat>("march");
+      const name = signal(e.doc.name), format = signal<ExportFormat>("march-image");
       return dialog(ed, {
         title: t`Save As`, size: "sm", ok: t`Save`,
         body: () => [
           textRow(t`File name`, name),
           pickRow(t`Format`, format, [
-            { value: "march", label: t`March image (.march-image)` }, { value: "psd", label: t`Layered (.psd)` },
+            { value: "march-image", label: t`March image (.march-image)` }, { value: "psd", label: t`Layered (.psd)` },
             { value: "png", label: "PNG" }, { value: "jpeg", label: "JPEG" }, { value: "webp", label: "WebP" }, { value: "tiff", label: "TIFF" },
           ]),
-          h("p", { class: "m-pe-dlg-note" }, () => (format() === "march" || format() === "psd" ? t`Keeps layers, masks and history snapshots.` : t`Flattens the image.`)),
+          h("p", { class: "m-pe-dlg-note" }, () => (format() === "march-image" || format() === "psd" ? t`Keeps layers, masks and history snapshots.` : t`Flattens the image.`)),
         ],
-        onOk: async () => { const n = untrack(name).trim() || e.doc.name; const f = untrack(format); if (f === "march") e.doc.name = n; return saveEntry(ed, ctx, e, f, `${n}.${EXT[f]}`); },
+        onOk: async () => { const n = untrack(name).trim() || e.doc.name; const f = untrack(format); if (f === "march-image") e.doc.name = n; return saveEntry(ed, ctx, e, f, `${n}.${EXT[f]}`); },
       });
     }
     case "close": {
@@ -125,8 +126,8 @@ export default async function files(ed: Editor, req: DialogRequest, ctx: DialogC
     }
     case "quickExport": {
       if (!e) return undefined;
-      const blob = await encodeDoc(e.doc, "image/png");
-      if (!blob) { ed.announce(t`PNG export needs a browser`); return undefined; }
+      const blob = await encodeFile(e.doc, "png");
+      if (!blob) { ed.announce(t`PNG is not available`); return undefined; }
       const name = `${e.doc.name}.png`;
       if (ctx.export) ctx.export(blob, name); else download(blob, name);
       ed.announce(t`Exported ${name}`);
@@ -135,7 +136,7 @@ export default async function files(ed: Editor, req: DialogRequest, ctx: DialogC
     case "print": {
       if (!e) return undefined;
       // CSP-safe: the composite as a PNG Blob URL in a new window; the user prints it from there
-      const blob = await encodeDoc(e.doc, "image/png", { matte: [1, 1, 1] });
+      const blob = await encodeFile(e.doc, "png", { matte: [1, 1, 1] });
       if (!blob) return undefined;
       const url = URL.createObjectURL(blob);
       const w = globalThis.open?.(url, "_blank");
@@ -188,9 +189,9 @@ export async function placeFile(ed: Editor, d: ImageDocument, f: File | Blob, sm
   } else d.change("Place Embedded", () => {
     const l = d.add(d.newPixelLayer(name));
     if (k === 1) { l.raster.write(Math.round(x), Math.round(y), img.width, img.height, img.data); return; }
-    const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(hh)), out = new Float32Array(W * H * 4);
-    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const s = (Math.min(img.height - 1, Math.floor(yy / k)) * img.width + Math.min(img.width - 1, Math.floor(xx / k))) * 4; out.set(img.data.subarray(s, s + 4), (yy * W + xx) * 4); }
-    l.raster.write(Math.round(x), Math.round(y), W, H, out);
+    // scaled to fit: the transform engine's resampler
+    l.raster.write(0, 0, img.width, img.height, img.data);
+    replaceRaster(l.raster, transformRaster(l.raster, [k, 0, x, 0, k, y, 0, 0, 1], { method: "bicubic-sharper" }));
   });
   ed.announce(t`Placed ${name}`);
   return true;

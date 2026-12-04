@@ -242,7 +242,7 @@ export function scrubField(ed: Editor, o: ScrubOpts): Element {
   }, o.label);
   const num = h(NumberInput, {
     size: "sm", class: "m-pe-num", "aria-label": o.label, min: o.min * k, max: o.max * k, step: (o.step_ ?? 0.01) * k, suffix: o.suffix,
-    disabled: () => !!o.disabled?.(),
+    get disabled() { return !!o.disabled?.(); },
     get value() { return Math.round(o.get() * k * 10) / 10; },
     setValue: (v: number | null) => { if (v != null) edit.once((d) => o.set(d, clampV(v / k))); },
   });

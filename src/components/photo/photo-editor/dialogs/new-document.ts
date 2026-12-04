@@ -104,9 +104,9 @@ export default function newDocument(ed: Editor, _req: DialogRequest, _ctx: Dialo
         h("div", { class: "m-pe-nd-name" }, text(name, t`Document name`), h(IconButton, { icon: ICONS.newLayer, size: "sm", variant: "ghost", label: t`Save preset`, onClick: savePreset })),
         lengthRow(t`Width`, wpx, unit, () => dpi(), { min: 1 }),
         lengthRow(t`Height`, hpx, unit, () => dpi(), { min: 1 }),
-        row(t`Orientation`, () => h(Segmented, {
+        row(t`Orientation`, () => h(Segmented<"portrait" | "landscape">, {
           size: "sm", "aria-label": t`Orientation`, options: [{ value: "portrait", label: t`Portrait` }, { value: "landscape", label: t`Landscape` }],
-          get value() { return wpx() >= hpx() ? "landscape" : "portrait"; }, setValue: (o: "portrait" | "landscape") => orient(o),
+          get value() { return wpx() >= hpx() ? "landscape" as const : "portrait" as const; }, setValue: (o: "portrait" | "landscape" | null) => { if (o) orient(o); },
         })),
         row(t`Resolution`, () => num(dpi, { min: 1, max: 9999, suffix: t`ppi` })),
         row(t`Artboards`, () => check(artboards, t`Artboards`)),

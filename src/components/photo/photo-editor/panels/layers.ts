@@ -44,7 +44,7 @@ export const FX_LABELS: Record<string, string> = {
   satin: "Satin", colorOverlay: "Color Overlay", gradientOverlay: "Gradient Overlay", patternOverlay: "Pattern Overlay", stroke: "Stroke",
 };
 const FX_KEYS = Object.keys(FX_LABELS) as (keyof LayerStyle)[];
-const TAG_COLORS: Record<ColorTag, string> = { none: "transparent", red: "#e5484d", orange: "#f76b15", yellow: "#ffc53d", green: "#30a46c", blue: "#0090ff", violet: "#8e4ec6", gray: "#8b8d98" };
+const TAG_COLORS: Record<ColorTag, string> = { none: "transparent", red: "var(--m-danger)", orange: "var(--m-brand-orange, var(--m-cat-1))", yellow: "var(--m-brand-gold, var(--m-warn))", green: "var(--m-success)", blue: "var(--m-brand-blue, var(--m-info))", violet: "var(--m-brand-purple, var(--m-cat-4))", gray: "var(--m-text-2)" };
 export const TAG_LABELS: Record<ColorTag, string> = { none: "No Color", red: "Red", orange: "Orange", yellow: "Yellow", green: "Green", blue: "Blue", violet: "Violet", gray: "Gray" };
 
 export type FilterBy = "kind" | "name" | "effect" | "mode" | "attribute" | "color";
@@ -158,7 +158,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
   const KINDS: LayerKind[] = ["pixel", "adjustment", "text", "shape", "smart", "fill", "group", "artboard"];
   const filterValue = (): unknown => {
     const f = filter();
-    const setV = (v: unknown): void => filter.set({ ...untrack(filter), value: String(v ?? ""), on: true });
+    const setV = (v: unknown): void => { filter.set({ ...untrack(filter), value: String(v ?? ""), on: true }); };
     const sel_ = (opts: { value: string; label: string }[]): unknown => h(Select, { size: "sm", class: "m-pe-lfilter-value", "aria-label": t`Filter value`, placeholder: t`Any`, options: opts, get value() { return filter().value || null; }, setValue: setV });
     switch (f.by) {
       case "name": return untrack(() => h(SearchBox, { size: "sm", class: "m-pe-lfilter-value", label: t`Filter by name`, placeholder: t`Name`, get value() { return filter().value; }, setValue: setV }));
@@ -171,9 +171,9 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
   };
   const filterRow = h("div", { class: "m-pe-lfilter", role: "group", "aria-label": t`Filter layers` },
     h(Select, {
-      size: "sm", placeholder: false, "aria-label": t`Filter by`, class: "m-pe-lfilter-by",
+      size: "sm" as const, placeholder: false as const, "aria-label": t`Filter by`, class: "m-pe-lfilter-by",
       options: () => [["kind", t`Kind`], ["name", t`Name`], ["effect", t`Effect`], ["mode", t`Mode`], ["attribute", t`Attribute`], ["color", t`Color`]].map(([value, label]) => ({ value, label })),
-      get value() { return filter().by; }, setValue: (v: unknown) => filter.set({ on: untrack(filter).on, by: (v as FilterBy) ?? "kind", value: "" }),
+      get value() { return filter().by; }, setValue: (v: unknown) => { filter.set({ on: untrack(filter).on, by: (v as FilterBy | null) ?? "kind", value: "" }); },
     }),
     () => { filter().by; return filterValue(); },
     h(IconButton, { icon: ICONS.eye, size: "sm", variant: "ghost", class: "m-pe-lfilter-on", label: t`Filtering on`, pressed: () => filter().on, onClick: () => { const f = untrack(filter); filter.set({ ...f, on: !f.on }); ed.announce(f.on ? t`Filter off` : t`Filter on`); } }),
@@ -192,7 +192,7 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
   const forSel = (d: ImageDocument, fn: (l: Layer) => void): void => { for (const id of d.selected.length ? d.selected : d.activeId ? [d.activeId] : []) { const l = d.find(id); if (l) fn(l); } };
   const noLayer = (): boolean => !active();
   const blend = h(Select, {
-    size: "sm", placeholder: false, class: "m-pe-lblend", "aria-label": t`Blend mode`, options: blendOptions, disabled: noLayer,
+    size: "sm" as const, placeholder: false as const, class: "m-pe-lblend", "aria-label": t`Blend mode`, options: blendOptions, get disabled() { return noLayer(); },
     get value() { return active()?.blend ?? "normal"; },
     setValue: (v: unknown) => { if (typeof v !== "string" || v.startsWith("—")) return; ed.change("Blending Change", (d) => forSel(d, (l) => { l.blend = v as BlendMode; })); ed.announce(t`Blend mode: ${t(BLEND_LABELS[v as BlendMode] ?? "Pass Through")}`); },
   });
@@ -323,8 +323,8 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
       if (!l) return;
       const s: LayerStyle = l.styles ?? { enabled: true };
       const fx = FX_DEFAULTS[key]();
-      if (key === "dropShadow" || key === "innerShadow" || key === "colorOverlay" || key === "stroke") (s as Record<string, unknown>)[key] = [...((s[key] as unknown[] | undefined) ?? []), fx];
-      else (s as Record<string, unknown>)[key] = fx;
+      if (key === "dropShadow" || key === "innerShadow" || key === "colorOverlay" || key === "stroke") (s as unknown as Record<string, unknown>)[key] = [...((s[key] as unknown[] | undefined) ?? []), fx];
+      else (s as unknown as Record<string, unknown>)[key] = fx;
       s.enabled = true;
       l.styles = s;
     });
@@ -341,8 +341,8 @@ function layersOf(ed: Editor, e: DocEntry): unknown {
     const c = canvasEl(tw, th, "m-pe-lthumb-img");
     let sig = "", seen = false;
     const draw = (): void => { const l = doc.find(id); if (l) paintPixels(c, layerThumb(doc, l, tw, th), tw, th); };
-    onVisible(c, () => { seen = true; sig = ""; refresh(); });
     const refresh = (): void => { const l = doc.find(id); if (!l || !seen) return; const s = layerSig(l); if (s !== sig) { sig = s; soon(c, draw); } };
+    onVisible(c, () => { seen = true; sig = ""; refresh(); });
     effect(() => { e.rev(); refresh(); });
     return c;
   };

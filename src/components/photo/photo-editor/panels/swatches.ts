@@ -11,15 +11,15 @@ import { Button } from "../../../actions/button/index.ts";
 import { Menu } from "../../../actions/menu/index.ts";
 import { Segmented } from "../../../forms/segmented/index.ts";
 import { SearchBox } from "../../../forms/search-box/index.ts";
-import { TextInput } from "../../../forms/text-input/index.ts";
 import { Swatch } from "../../../forms/swatch/index.ts";
 import { Disclosure } from "../../../layout/disclosure/index.ts";
 import { ContextMenu } from "../../../overlays/context-menu/index.ts";
 import { Empty } from "../../../feedback/empty/index.ts";
 import { color as C, type RGBA } from "../../../../image/doc/index.ts";
+import { svgIcon } from "../../../../icons/svg.ts";
 import { ICONS } from "../icons.ts";
 import type { Editor } from "../editor.ts";
-import { CICONS, hexOf, cssOf, kept, pop, gridKeys, columnsOf, sameColor, shortId } from "./creative-common.ts";
+import { CICONS, hexOf, cssOf, kept, pop, gridKeys, columnsOf, sameColor, shortId, renameField } from "./creative-common.ts";
 
 export interface SwatchItem { name: string; color: RGBA }
 export interface SwatchGroup { id: string; name: string; items: SwatchItem[]; builtin?: boolean | undefined }
@@ -132,7 +132,7 @@ export default function SwatchesPanel(ed: Editor): Element {
       open: () => !!opened()[g.id] || !!query(),
       onToggle: (open: boolean) => { if (open !== !!untrack(opened)[g.id]) opened.set({ ...untrack(opened), [g.id]: open }); },
       title: h("span", { class: "m-pe-sw-folder-title" },
-        h("span", { class: "m-pe-sw-folder-icon", "aria-hidden": "true" }, ICONS.folder),
+        h("span", { class: "m-pe-sw-folder-icon", "aria-hidden": "true" }, svgIcon(ICONS.folder)),
         h("span", { class: "m-pe-sw-folder-name" }, () => t(g.name)),
         h("span", { class: "m-pe-sw-count" }, () => String(list().length))),
       children: () => (list().length
@@ -171,16 +171,10 @@ export default function SwatchesPanel(ed: Editor): Element {
   const renameBar = (): unknown => {
     const r = renaming();
     if (!r) return null;
-    const done = (ok: boolean): void => { const v = untrack(renaming); renaming.set(null); if (ok && v && v.name.trim()) { st.rename(v.group, v.index, v.name.trim()); ed.announce(t`Renamed to ${v.name.trim()}`); } };
-    return untrack(() => h("div", { class: "m-pe-sw-rename" },
-      h(TextInput, {
-        size: "sm", "aria-label": r.index < 0 ? t`Group name` : t`Swatch name`, "data-autofocus": "",
-        ref: (x: HTMLInputElement) => queueMicrotask(() => { x.focus?.(); x.select?.(); }),
-        get value() { return renaming()?.name ?? ""; },
-        setValue: (v: string) => { const x = untrack(renaming); if (x) renaming.set({ ...x, name: v }); },
-        onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter") done(true); if (e.key === "Escape") { e.stopPropagation(); done(false); } },
-      }),
-      h(IconButton, { icon: CICONS.check, size: "sm", variant: "ghost", label: t`Rename`, onClick: () => done(true) })));
+    return untrack(() => renameField(r.index < 0 ? t`Group name` : t`Swatch name`, r.name, (name) => {
+      renaming.set(null);
+      if (name) { st.rename(r.group, r.index, name); ed.announce(t`Renamed to ${name}`); }
+    }));
   };
 
   const groupMenu = (): unknown => h(Menu, {
@@ -212,8 +206,8 @@ export default function SwatchesPanel(ed: Editor): Element {
   return h("div", { class: "m-pe-creative m-pe-swatches", role: "region", "aria-label": t`Swatches` },
     h("div", { class: "m-pe-c-toolbar" },
       h(SearchBox, { size: "sm", class: "m-pe-c-search", label: t`Search swatches`, placeholder: t`Name or hex`, value: query, setValue: (v: string) => query.set(v) }),
-      h(Segmented, { size: "sm", "aria-label": t`Swatch size`, options: [{ value: "sm", icon: CICONS.small, title: t`Small`, label: "" }, { value: "lg", icon: CICONS.big, title: t`Large`, label: "" }], get value() { return size(); }, setValue: (v: unknown) => size.set((v as "sm" | "lg") ?? "sm") }),
-      h(Segmented, { size: "sm", "aria-label": t`Layout`, options: [{ value: "grid", icon: CICONS.grid, title: t`Grid`, label: "" }, { value: "list", icon: CICONS.list, title: t`List`, label: "" }], get value() { return layout(); }, setValue: (v: unknown) => layout.set((v as "grid" | "list") ?? "grid") })),
+      h(Segmented<"sm" | "lg">, { size: "sm", "aria-label": t`Swatch size`, options: [{ value: "sm", icon: CICONS.small, title: t`Small`, label: "" }, { value: "lg", icon: CICONS.big, title: t`Large`, label: "" }], get value() { return size(); }, setValue: (v: "sm" | "lg" | null) => { if (v) size.set(v); } }),
+      h(Segmented<"grid" | "list">, { size: "sm", "aria-label": t`Layout`, options: [{ value: "grid", icon: CICONS.grid, title: t`Grid`, label: "" }, { value: "list", icon: CICONS.list, title: t`List`, label: "" }], get value() { return layout(); }, setValue: (v: "grid" | "list" | null) => { if (v) layout.set(v); } })),
     renameBar,
     h(ContextMenu, { class: "m-pe-sw-body", label: t`Swatch`, items: ctxItems, when: (el: Element) => !!el.closest?.("[data-index]") },
       () => (st.groups().length ? st.groups().map((g) => untrack(() => folder(g))) : h(Empty, { size: "sm", title: t`No swatches` }))),

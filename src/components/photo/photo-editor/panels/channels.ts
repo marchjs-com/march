@@ -126,7 +126,7 @@ function channelsOf(ed: Editor, e: DocEntry): unknown {
 
   const quickMaskRow = (): unknown => (ed.quickMask()
     ? h("div", { class: "m-pe-lrow m-pe-chrow is-quickmask", role: "option", tabindex: "-1", "aria-selected": "false", "aria-label": t`Quick Mask` },
-      h("span", { class: "m-pe-leye-cell" }), chip("rgba(255, 0, 0, .5)", "m-pe-chspot"), h("span", { class: "m-pe-lname" }, h("i", {}, t`Quick Mask`)))
+      h("span", { class: "m-pe-leye-cell" }), chip("color-mix(in oklab, var(--m-danger) 50%, transparent)", "m-pe-chspot"), h("span", { class: "m-pe-lname" }, h("i", {}, t`Quick Mask`)))
     : null);
 
   // ——— actions ———

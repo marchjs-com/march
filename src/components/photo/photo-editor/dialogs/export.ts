@@ -44,7 +44,7 @@ export default function exportDialog(ed: Editor, req: DialogRequest, ctx: Dialog
   const bytes = signal<number | null>(null), busy = signal(false);
   const scale = (): number => (scaleMode() === "custom" ? percent() / 100 : Number(scaleMode()));
   const lossy = (): boolean => format() === "jpeg" || format() === "webp" || format() === "avif";
-  const opts = (it: ExportItem): Parameters<typeof encodeFile>[3] => ({
+  const opts = (it: ExportItem): Parameters<typeof encodeFile>[2] => ({
     quality: quality() / 100, scale: scale(), rect: it.rect, solo: it.solo, matte: useMatte() || format() === "jpeg" ? [matte()[0], matte()[1], matte()[2]] : undefined, metadata: metadata(), srgb: srgb(),
   });
 
@@ -58,7 +58,7 @@ export default function exportDialog(ed: Editor, req: DialogRequest, ctx: Dialog
       busy.set(true);
       const raw = renderRegionBytes(doc, it.rect, it.solo ? { solo: it.solo } : {});
       if (before) paint(before, raw, it.rect.w, it.rect.h);
-      const blob = await encodeFile(ed, doc, format(), o);
+      const blob = await encodeFile(doc, format(), o);
       bytes.set(blob ? blob.size : null);
       const g = globalThis as { createImageBitmap?: typeof createImageBitmap };
       if (blob && after && g.createImageBitmap && blob.type.startsWith("image/") && blob.type !== "image/svg+xml") {
@@ -91,7 +91,7 @@ export default function exportDialog(ed: Editor, req: DialogRequest, ctx: Dialog
       let n = 0;
       for (const it of untrack(items)) {
         if (!it.on) continue;
-        const blob = await encodeFile(ed, doc, untrack(format), untrack(() => opts(it)));
+        const blob = await encodeFile(doc, untrack(format), untrack(() => opts(it)));
         if (!blob) { ed.announce(t`${untrack(format).toUpperCase()} is not available`); return false; }
         const name = `${it.file}${untrack(scale) !== 1 ? `@${untrack(scale)}x` : ""}.${EXT[untrack(format)]}`;
         if (ctx.export) ctx.export(blob, name); else download(blob, name);
@@ -109,7 +109,7 @@ export default function exportDialog(ed: Editor, req: DialogRequest, ctx: Dialog
             h(TextInput, { size: "sm", "aria-label": t`File name for ${it.name}`, value: it.file, onChange: (v: string) => { items.set(untrack(items).map((x, j) => (j === i ? { ...x, file: v } : x))); } }),
             h("small", {}, `${it.rect.w} × ${it.rect.h}`))) : h("p", { class: "m-pe-dlg-note" }, t`Nothing to export here.`))),
         section(t`File Settings`,
-          row(t`Format`, () => pick(format, [{ value: "png", label: "PNG" }, { value: "jpeg", label: "JPEG" }, { value: "webp", label: "WebP" }, { value: "avif", label: "AVIF" }, { value: "tiff", label: "TIFF" }, { value: "svg", label: "SVG" }, { value: "march", label: ".march-image" }])),
+          row(t`Format`, () => pick(format, [{ value: "png", label: "PNG" }, { value: "jpeg", label: "JPEG" }, { value: "webp", label: "WebP" }, { value: "avif", label: "AVIF" }, { value: "tiff", label: "TIFF" }, { value: "svg", label: "SVG" }, { value: "march-image", label: ".march-image" }, { value: "psd", label: ".psd" }])),
           () => (lossy() ? sliderRow(t`Quality`, quality, { min: 1, max: 100, suffix: "%" }) : null)),
         section(t`Image Size`,
           row(t`Scale`, () => seg(scaleMode, [{ value: "1", label: "@1x" }, { value: "2", label: "@2x" }, { value: "3", label: "@3x" }, { value: "custom", label: t`Custom` }], t`Scale`)),

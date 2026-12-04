@@ -1,6 +1,6 @@
 // Shared parts of the editor's dialogs: the modal frame (Dialog with Enter = OK, Esc = Cancel, the editor's motion
 // preference), the live-preview transaction (doc.begin → cancel / commit: a preview never leaves a history step),
-// labelled rows of March form controls, units, colors, file download and image encoding.
+// labelled rows of March form controls, units, colors, file download and canvas previews.
 import "./dialogs.css";
 import { signal, effect, untrack, type Signal } from "../../../../core/reactive.ts";
 import { h, lazyChildren } from "../../../../dom/h.ts";
@@ -16,7 +16,7 @@ import { Slider } from "../../../forms/slider/index.ts";
 import { TextInput } from "../../../forms/text-input/index.ts";
 import { ColorInput } from "../../../forms/color-input/index.ts";
 import { SectionLabel } from "../../../typography/section-label/index.ts";
-import { BLEND_MODES, BLEND_LABELS, renderRegionBytes, type ImageDocument, type RGBA, type Rect, type BlendMode } from "../../../../image/doc/index.ts";
+import { BLEND_MODES, BLEND_LABELS, renderRegion, resampleRGBA, walk, type ImageDocument, type Layer, type RGBA, type BlendMode } from "../../../../image/doc/index.ts";
 import type { Editor } from "../editor.ts";
 import tr from "./tr-dialogs.ts";
 
@@ -41,6 +41,8 @@ export interface DialogSpec<T> {
   onCancel?: (() => void) | undefined;
   role?: string | undefined;
   okDisabled?: (() => boolean) | undefined;
+  /** A live preview: mounted with the content (its effect lives as long as the dialog), stopped on close without OK. */
+  live?: LivePreview | undefined;
 }
 
 const NO_ENTER = "textarea,button,a,select,[role=combobox],[role=listbox],[role=option],[role=menuitem],[role=tab],[contenteditable=true],[data-no-enter]";
@@ -50,6 +52,7 @@ export function dialog<T = true>(ed: Editor, s: DialogSpec<T>): Promise<T | unde
   let done = false;
   const busy = signal(false);
   return openDialog<{ v: T | undefined } | undefined>((close) => {
+    s.live?.mount();
     const ok = async (): Promise<void> => {
       if (untrack(busy) || s.okDisabled?.()) return;
       busy.set(true);
@@ -70,7 +73,7 @@ export function dialog<T = true>(ed: Editor, s: DialogSpec<T>): Promise<T | unde
       },
     }, s.body(() => void ok(), (v) => { done = true; close({ v }); }));
   }, {
-    title: s.title, size: s.size ?? "md", class: `m-pe-dialog m-pe-ui-${untrack(ed.prefs).uiColor}`, role: s.role,
+    title: s.title, size: s.size ?? "md", class: `m-pe-dialog m-pe-ui-${untrack(ed.prefs).uiColor}${untrack(ed.prefs).highContrast ? " m-pe-hc" : ""}`, ...(s.role ? { role: s.role } : {}),
     motion: untrack(ed.prefs).motion ? "scale" : "none", dismissValue: undefined,
     footer: (close) => [
       ...(s.extra?.((v) => { done = true; close({ v }); }) ?? []),
@@ -86,7 +89,7 @@ export function dialog<T = true>(ed: Editor, s: DialogSpec<T>): Promise<T | unde
       }, s.ok ?? t`OK`),
     ],
   }).then((r) => {
-    if (!done || !r) { s.onCancel?.(); return undefined; }
+    if (!done || !r) { s.live?.onCancel(); s.onCancel?.(); return undefined; }
     return r.v;
   });
 }
@@ -119,16 +122,41 @@ export function preview(doc: ImageDocument, label: string, apply: () => void): P
   };
 }
 
+/** A preview wired to a dialog (pass it as `live`): `onOk` keeps one step, `onCancel` none. */
+export interface LivePreview { mount(): void; onOk(): true; onCancel(): void }
 /**
- * Wire a preview to a dialog: re-run it whenever `deps` change while `on()` is true (inside the dialog's owner).
- * Returns the onOk / onCancel pair for dialog().
+ * Re-run a preview whenever `deps` change while `on()` is true. dialog() mounts it inside the dialog's owner (so the
+ * effect ends with the dialog) and stops it when the dialog closes without OK.
  */
-export function livePreview(p: Preview, on: () => boolean, deps: () => unknown): { onOk: () => true; onCancel: () => void } {
-  effect(() => { deps(); if (on()) untrack(() => p.run()); else untrack(() => p.stop()); });
-  return { onOk: () => { p.commit(); return true; }, onCancel: () => p.stop() };
+export function livePreview(p: Preview, on: () => boolean, deps: () => unknown): LivePreview {
+  return {
+    mount: () => effect(() => { deps(); if (on()) untrack(() => p.run()); else untrack(() => p.stop()); }),
+    onOk: () => { p.commit(); return true; }, onCancel: () => p.stop(),
+  };
 }
 
+/** The "Preview" switch of a dialog's footer (for `extra`). */
+export const previewToggle = (on: Signal<boolean>): unknown[] => [h("div", { class: "m-pe-dlg-extra" }, check(on, t`Preview`))];
+
 // ——— rows of controls ———
+
+/** A signal-shaped view onto other state (a field of an object signal, a preference…). */
+export function lens<T>(get: () => T, set: (v: T) => void): Signal<T> {
+  const f = (() => get()) as unknown as Signal<T>;
+  return Object.assign(f, {
+    peek: () => untrack(get), set: (v: T) => { set(v); return v; },
+    update: (fn: (v: T) => T) => { const v = fn(untrack(get)); set(v); return v; }, signal: true as const,
+  });
+}
+
+/** Percent view (0–100) of a 0–1 signal. */
+export const pct = (s: Signal<number>): Signal<number> => lens(() => Math.round(s() * 1000) / 10, (v) => s.set(v / 100));
+
+/** The document's layers for a select (top first), optionally filtered. */
+export function layerOptions(doc: ImageDocument, keep: (l: Layer) => boolean = () => true): Opt<string>[] {
+  return [...walk(doc.layers)].map(([l]) => l).filter(keep).reverse().map((l) => ({ value: l.id, label: l.name }));
+}
+
 
 /** A labelled row: the label beside one control (the control gets the Field's id). */
 export const row = (label: string, control: () => unknown, extra?: unknown): unknown =>
@@ -147,13 +175,13 @@ export const num = (v: Signal<number>, o: NumOpts = {}): unknown => h(NumberInpu
 export const numRow = (label: string, v: Signal<number>, o: NumOpts = {}, extra?: unknown): unknown => row(label, () => num(v, o), extra);
 
 export interface Opt<T> { value: T; label: string }
-export const pick = <T>(v: Signal<T>, options: readonly Opt<T>[] | (() => readonly Opt<T>[]), label?: string): unknown => h(Select, {
-  size: "sm", placeholder: false, "aria-label": label, options: typeof options === "function" ? options : [...options],
-  get value() { return v(); }, setValue: (x: T) => v.set(x),
+export const pick = <T>(v: Signal<T>, options: readonly Opt<T>[] | (() => readonly Opt<T>[]), label?: string): unknown => h(Select<T>, {
+  class: "m-pe-dlg-select", placeholder: false, "aria-label": label, options: typeof options === "function" ? options : [...options],
+  get value() { return v(); }, setValue: (x: T | null) => { if (x != null) v.set(x); },
 });
 export const pickRow = <T>(label: string, v: Signal<T>, options: readonly Opt<T>[] | (() => readonly Opt<T>[])): unknown => row(label, () => pick(v, options));
-export const seg = <T>(v: Signal<T>, options: readonly (Opt<T> & { icon?: unknown; title?: string })[], label: string): unknown => h(Segmented, {
-  size: "sm", "aria-label": label, options: [...options], get value() { return v(); }, setValue: (x: T) => v.set(x),
+export const seg = <T>(v: Signal<T>, options: readonly (Opt<T> & { icon?: unknown; title?: string })[], label: string): unknown => h(Segmented<T>, {
+  size: "sm", "aria-label": label, options: [...options], get value() { return v(); }, setValue: (x: T | null) => { if (x != null) v.set(x); },
 });
 export const check = (v: Signal<boolean>, label: string, disabled?: () => boolean): unknown => h(Checkbox, {
   label, get disabled() { return disabled?.() ?? false; }, get value() { return v(); }, setValue: (x: boolean | null) => v.set(!!x),
@@ -228,39 +256,11 @@ export function download(blob: Blob, name: string): void {
   const d = globalThis.document, U = globalThis.URL as typeof URL | undefined;
   if (!d || !U?.createObjectURL) return;
   const url = U.createObjectURL(blob);
-  const a = h(Button, { href: url, download: name, class: "m-sr-only", tabindex: "-1" }, name) as HTMLElement;
+  const a = h(Button, { href: url as `${string}:${string}`, download: name, class: "m-sr-only", tabindex: "-1" }, name) as HTMLElement;
   d.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => U.revokeObjectURL(url), 60_000);
-}
-
-export type ImageType = "image/png" | "image/jpeg" | "image/webp" | "image/avif";
-
-/** Encode RGBA bytes (w × h) to a file, scaled to (ow × oh) (browser: OffscreenCanvas; null without one). */
-export async function encodeBytes(bytes: Uint8ClampedArray, w: number, h: number, type: ImageType, quality = 0.9, ow = w, oh = h): Promise<Blob | null> {
-  const g = globalThis as { OffscreenCanvas?: typeof OffscreenCanvas; ImageData?: typeof ImageData; createImageBitmap?: typeof createImageBitmap };
-  if (!g.OffscreenCanvas || !g.ImageData) return null;
-  try {
-    const src = new g.OffscreenCanvas(w, h);
-    src.getContext("2d")!.putImageData(new g.ImageData(new Uint8ClampedArray(bytes), w, h), 0, 0);
-    let c = src;
-    if (ow !== w || oh !== h) {
-      c = new g.OffscreenCanvas(Math.max(1, Math.round(ow)), Math.max(1, Math.round(oh)));
-      const x = c.getContext("2d")!;
-      x.imageSmoothingQuality = "high";
-      x.drawImage(src, 0, 0, c.width, c.height);
-    }
-    return await c.convertToBlob({ type, quality });
-  } catch { return null; }
-}
-
-/** The composite of a document (or a region) as a file. */
-export function encodeDoc(doc: ImageDocument, type: ImageType = "image/png", o: { quality?: number | undefined; scale?: number | undefined; rect?: Rect | undefined; matte?: [number, number, number] | undefined; solo?: string | null | undefined } = {}): Promise<Blob | null> {
-  const r = o.rect ?? doc.bounds, s = o.scale ?? 1;
-  const matte = o.matte ?? (type === "image/jpeg" ? [1, 1, 1] as [number, number, number] : undefined);
-  const bytes = renderRegionBytes(doc, r, { ...(matte ? { matte } : {}), ...(o.solo ? { solo: o.solo } : {}) });
-  return encodeBytes(bytes, r.w, r.h, type, o.quality ?? 0.9, r.w * s, r.h * s);
 }
 
 /** Draw RGBA bytes into a canvas element (previews). */
@@ -272,16 +272,23 @@ export function paint(canvas: HTMLCanvasElement, bytes: Uint8ClampedArray, w: nu
   x.putImageData(new g.ImageData(new Uint8ClampedArray(bytes), w, hgt), 0, 0);
 }
 
-/** A small preview of the whole document fitting `max` px (nearest sampling of the composite). */
+/** A small preview of the whole document fitting `max` px (the composite, box-filtered by the export resampler). */
 export function thumbBytes(doc: ImageDocument, max = 160): { w: number; h: number; bytes: Uint8ClampedArray } {
   const k = Math.min(1, max / Math.max(doc.width, doc.height)), w = Math.max(1, Math.round(doc.width * k)), hh = Math.max(1, Math.round(doc.height * k));
-  const full = renderRegionBytes(doc, doc.bounds);
-  const out = new Uint8ClampedArray(w * hh * 4);
-  for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
-    const sx = Math.min(doc.width - 1, Math.floor(x / k)), sy = Math.min(doc.height - 1, Math.floor(y / k));
-    out.set(full.subarray((sy * doc.width + sx) * 4, (sy * doc.width + sx) * 4 + 4), (y * w + x) * 4);
+  const full = renderRegion(doc, doc.bounds);
+  return { w, h: hh, bytes: toBytes(k === 1 ? full : resampleRGBA(full, doc.width, doc.height, w, hh)) };
+}
+
+/** Premultiplied float RGBA → straight 8-bit RGBA (canvas previews). */
+export function toBytes(px: Float32Array): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(px.length);
+  for (let i = 0; i < px.length; i += 4) {
+    const a = px[i + 3]!;
+    if (a <= 0) continue;
+    const k = 255 / a;
+    out[i] = px[i]! * k + 0.5; out[i + 1] = px[i + 1]! * k + 0.5; out[i + 2] = px[i + 2]! * k + 0.5; out[i + 3] = a * 255 + 0.5;
   }
-  return { w, h: hh, bytes: out };
+  return out;
 }
 
 export const fmtBytes = (n: number): string => (n >= 1 << 20 ? `${(n / (1 << 20)).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`);

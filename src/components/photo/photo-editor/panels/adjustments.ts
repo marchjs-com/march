@@ -126,7 +126,7 @@ export default function AdjustmentsPanel(ed: Editor): Element {
       h("div", { class: "m-pe-adjpresets", role: "group", "aria-label": t`Adjustment presets` },
         ...PRESETS.map((p) => {
           const ok = p.layers.every((x) => adjustmentAvailable(x.id));
-          return h(Button, { size: "sm", variant: "soft", class: "m-pe-adjpreset", disabled: () => !ok || busy(), onClick: () => run(() => addPreset(ed, p)) }, t(p.name));
+          return h(Button, { size: "sm", variant: "secondary", class: "m-pe-adjpreset", disabled: () => !ok || busy(), onClick: () => run(() => addPreset(ed, p)) }, t(p.name));
         }),
       ),
     ];
