@@ -5,6 +5,7 @@
 // The parts live in their own modules (a CDN page loads the ones it uses): children dom/insert.ts, events dom/events.ts,
 // templates and plain props dom/tpl.ts, every prop kind dom/props.ts, components dom/component.ts. This module is h()
 // and the names of all of them.
+import { merr } from "../core/err.ts";
 import { insert, doc, type MarchEl } from "./insert.ts";
 import { setProp } from "./props.ts";
 import { createComponent, type Component } from "./component.ts";
@@ -30,8 +31,8 @@ export function h(type: string, props?: Props | null, ...children: unknown[]): E
 export function h(type: string | Component<never>, props?: Props | null, ...children: unknown[]): unknown {
   const p: Props = props ?? {};
   if (typeof type === "function") return createComponent(type as Component<Props>, p, children);
-  if (typeof type !== "string") throw new TypeError("March: h() needs a tag name or a component.");
-  if (FORBIDDEN_TAGS.has(type)) throw new Error(`March: <${type}> cannot be created (security).`);
+  if (typeof type !== "string") throw merr("M2005", globalThis.__MARCH_DEV__ !== false && "h() needs a tag name or a component. Fix: pass a string tag or a function", TypeError);
+  if (FORBIDDEN_TAGS.has(type)) throw merr("M2001", globalThis.__MARCH_DEV__ !== false && `<${type}> cannot be created (security). Fix: load scripts and frames from your HTML; use a component`);
   const el = (SVG_TAGS.has(type) ? doc().createElementNS(SVG_NS, type) : doc().createElement(type)) as MarchEl;
   for (const key in p) if (key !== "children") setProp(el, type, key, p[key]);
   const kids = children.length ? children : p["children"];

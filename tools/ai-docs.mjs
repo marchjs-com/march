@@ -7,6 +7,7 @@
 //     llms.txt                the index (llmstxt.org): what March is, then links to everything below
 //     llms-full.txt           rules + guide + guides + every component in one file
 //     rules.md                docs/ai-rules.md: 30 rules and 20 mistakes, two pages
+//     errors.md               every error code (errors/catalog.js): what, why, the fix, bad and good code
 //     instructions.md         AI_INSTRUCTIONS.md, the full guide
 //     guides/<name>.md        docs/<name>.md (core, ui, forms, table, motion, net, seo…)
 //     recipes/<name>.md       docs/recipes/<name>/: one task done the March way, its code and the test that checks it
@@ -21,6 +22,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { OUTSIDE_UI } from "./gen-registry.js";
+import { errorsPage } from "../errors/catalog.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CDN = "https://cdn.marchjs.com";
@@ -116,7 +118,8 @@ export function apiPage(sub, docs) {
 }
 
 /**
- * Everything under ai/, path → text. `input`: { version, rules, instructions, guides, recipes?, categories, components, api }
+ * Everything under ai/, path → text. `input`: { version, rules, instructions, errors?, guides, recipes?, categories, components, api }
+ * (errors: the error-code page, errors/catalog.js › errorsPage)
  * (api: [{ subpath, slug, docs: [...] }], optional). `base`: the absolute URL of the folder (links in llms.txt).
  */
 export function aiFiles(input, { base = "" } = {}) {
@@ -131,6 +134,7 @@ export function aiFiles(input, { base = "" } = {}) {
   for (const [n, r] of recipeList) files[`recipes/${n}.md`] = head(`recipe: ${n}`) + r.md;
   for (const c of components) files[`components/${names.get(c.folder)}.md`] = componentPage(c, { version });
   for (const a of input.api ?? []) files[`api/${a.slug}.md`] = apiPage(a, a.docs);
+  if (input.errors) files["errors.md"] = head("error codes") + input.errors;
   const link = (rel, text, note) => `- [${text}](${base}${rel})${note ? `: ${note}` : ""}`;
   const lines = [
     "# March", "", `> ${summary(components.length)}`, "",
@@ -138,7 +142,8 @@ export function aiFiles(input, { base = "" } = {}) {
     "## Start here", "",
     link("rules.md", "30 rules and 20 mistakes", "the two pages to read before writing March code"),
     link("instructions.md", "Full guide for AI assistants", "syntax, data, actions, forms, routing, motion, network, managers, do and don't"),
-    link("llms-full.txt", "Everything in one file", "rules, guide, guides and every component page"), "",
+    link("llms-full.txt", "Everything in one file", "rules, guide, guides and every component page"),
+    ...(input.errors ? [link("errors.md", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`")] : []), "",
     "## Guides", "",
     ...Object.entries(input.guides).map(([n, md]) => link(`guides/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];
@@ -153,7 +158,7 @@ export function aiFiles(input, { base = "" } = {}) {
   files["llms.txt"] = lines.join("\n");
   const page = (rel) => `\n\n<!-- ${rel} -->\n\n${files[rel].replace(/^<!-- March [^\n]*-->\n/, "")}`;
   files["llms-full.txt"] = `# March ${version}: everything for AI agents in one file\n\n> ${summary(components.length)}` +
-    ["rules.md", "instructions.md", ...Object.keys(input.guides).map((n) => `guides/${n}.md`), ...recipeList.map(([n]) => `recipes/${n}.md`),...components.map((c) => `components/${names.get(c.folder)}.md`)].map(page).join("");
+    ["rules.md", "instructions.md", ...(input.errors ? ["errors.md"] : []), ...Object.keys(input.guides).map((n) => `guides/${n}.md`), ...recipeList.map(([n]) => `recipes/${n}.md`),...components.map((c) => `components/${names.get(c.folder)}.md`)].map(page).join("");
   files["index.json"] = `${JSON.stringify({ version, files: Object.keys(files).filter((f) => f !== "index.json").sort() }, null, 2)}\n`;
   return files;
 }
@@ -169,7 +174,7 @@ export function inputFromData(out, root = ROOT) {
   const bySub = new Map();
   for (const d of Object.values(all)) (bySub.get(d.subpath) ?? bySub.set(d.subpath, []).get(d.subpath)).push(d);
   const api = index.subpaths.filter((s) => bySub.has(s.subpath)).map((s) => ({ subpath: s.subpath, slug: s.slug.replace(/\//g, "-"), docs: bySub.get(s.subpath) }));
-  return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), guides: guides(root), recipes: recipes(root), categories, components, api };
+  return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), errors: errorsPage(pkg.version), guides: guides(root), recipes: recipes(root), categories, components, api };
 }
 
 /** Write <out>/ai/ (out: a CDN version folder whose data/ is written). Returns the number of files. */
@@ -199,7 +204,8 @@ export async function repoFiles(root = ROOT) {
     link("docs/ai-rules.md", "30 rules and 20 mistakes", "the two pages to read before writing March code"),
     link("AI_INSTRUCTIONS.md", "Full guide for AI assistants", "syntax, data, actions, forms, routing, motion, network, managers, do and don't"),
     link("README.md", "README", "overview, getting started, the language table"),
-    link("AGENTS.md", "Working on March itself", "tests, types and size before finishing"), "",
+    link("AGENTS.md", "Working on March itself", "tests, types and size before finishing"),
+    link("errors/catalog.js", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`"), "",
     "## Guides", "",
     ...Object.entries(g).map(([n, md]) => link(`docs/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];

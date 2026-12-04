@@ -44,7 +44,10 @@ re-render, no virtual DOM.
 
 ### Commands
 - \`${run("dev")}\`: dev server with live reload and an error overlay (\`march dev\`)
-- \`${run("check")}\`: type-check, March syntax included (\`march check\`); run it before you finish
+- \`${run("check")}\`: type-check, March syntax included (\`march check\`: build, types, lint, a11y, CSP, size;
+  \`--json\` for tools); run it before you finish
+- \`${pm === "npm" ? "npx" : pm} march fix\`: applies the safe fixes \`march check\` marks fixable (\`--dry-run\` shows the diff first)
+- \`${pm === "npm" ? "npx" : pm} march why <code>\`: every March error has a code (\`March M2003: …\`); this prints what it means and the fix
 - \`${pm === "npm" ? "npm test" : `${pm} test`}\`: tests (\`node --import march/register --test\`, \`renderTest\` from \`march/testing\`)
 - \`${run("build")}\`: release build with size budgets (\`march build\`)
 
@@ -57,6 +60,7 @@ re-render, no virtual DOM.
 ### Docs for exactly this version
 - Rules and mistakes (two pages): ${docs}rules.md
 - Full guide: ${docs}instructions.md
+- Error codes (M1xxx–M6xxx: what, why, the fix): ${docs}errors.md
 - One page per component: ${docs}components/<name>.md (e.g. ${docs}components/button.md)
 - One page per module: ${docs}api/<module>.md (\`march/ui\` is api/ui.md, \`march\` is api/core.md)
 - Recipes, tasks done the March way with the test that checks them: ${docs}recipes/<name>.md (listed in llms.txt)

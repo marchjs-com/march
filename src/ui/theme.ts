@@ -16,6 +16,7 @@ import { THEME_NAMES, DEFAULT_THEME } from "../theme/names.ts";
 import { IconButton } from "../components/actions/icon-button/index.ts";
 import { restyleInstantly, restyleAhead } from "./restyle.ts";
 import type { Handler } from "../core/util.ts";
+import { merr, mwarn } from "../core/err.ts";
 
 // The stored values are plain strings ("dark", "neon"): the format apps and boot scripts read, so not load / save (JSON).
 const stored = (key: string): string | null => { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } };
@@ -49,7 +50,7 @@ export interface Theme {
 export const theme: Theme = Object.assign((): ThemeMode => mode(), {
   peek: (): ThemeMode => mode.peek(),
   set: (v: ThemeMode): ThemeMode => {
-    if (!isMode(v)) throw new Error(`March: theme must be one of ${MODES.join(", ")}.`);
+    if (!isMode(v)) throw merr("M3052", globalThis.__MARCH_DEV__ !== false && `"${String(v)}" is not a theme mode. Fix: use one of ${MODES.join(", ")}`);
     if (v !== mode.peek()) restyleAhead();
     mode.set(v);
     store(THEME_KEY, v);
@@ -115,7 +116,7 @@ function applyName(id: string): void {
   if (id === DEFAULT_THEME) { restyleInstantly(() => root.removeAttribute("data-m-theme")); return; }
   // switch only once the stylesheet is in: no flash of half-themed UI (a newer request for the same id answers instead)
   const n = ++applying;
-  void loadTheme(id).then((ok) => { if (themeName.peek() !== id || n !== applying) return; if (ok) restyleInstantly(() => root.setAttribute("data-m-theme", id)); else console.warn(`March: theme "${id}" could not be loaded (${hrefOf(id)})`); });
+  void loadTheme(id).then((ok) => { if (themeName.peek() !== id || n !== applying) return; if (ok) restyleInstantly(() => root.setAttribute("data-m-theme", id)); else console.warn(mwarn("M3053", `theme "${id}" could not be loaded (${hrefOf(id)}). Fix: deploy the theme's stylesheet at that address, or check base()`)); });
 }
 applyName(themeName.peek());
 /** The active color theme id (reactive). */

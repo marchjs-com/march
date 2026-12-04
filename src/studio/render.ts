@@ -29,6 +29,7 @@
 // sourceOf. Everything that needs a canvas, a video element or WebCodecs is feature-checked.
 //
 // Media elements are muted: the audio engine (march/studio audio) plays the sound of audio and video tracks.
+import { merr } from "../core/err.ts";
 import { clamp } from "../core/util.ts";
 import { createRoot, effect, untrack, onCleanup as effectCleanup, type Accessor } from "../core/reactive.ts";
 import { onFrame } from "../motion/engine/clock.ts";
@@ -739,12 +740,12 @@ export async function exportVideo(project: Project, o: ExportOptions = {}): Prom
   const from = Math.max(0, o.from ?? 0), to = Math.max(from, o.to ?? projectDuration(project));
   const frames = Math.max(1, Math.round((to - from) * fps));
   const path = exportPath(o);
-  if (!path) throw new Error("march/studio/render: export needs an `encoder` (WebCodecs VideoFrame) or a `recorder` with canvas.captureStream");
+  if (!path) throw merr("M3124", globalThis.__MARCH_DEV__ !== false && "the video export has neither an encoder (WebCodecs) nor a recorder (canvas.captureStream). Fix: pass { encoder } or { recorder }, or export in a browser that has one of them");
   const check = (): void => { if (o.signal?.aborted) throw abortError(); };
   check();
   const canvas = makeCanvas(W, H, path === "encoder");
   const g = canvas && ctxOf(canvas);
-  if (!canvas || !g) throw new Error("march/studio/render: no 2D canvas to render on");
+  if (!canvas || !g) throw merr("M3125", globalThis.__MARCH_DEV__ !== false && "there is no 2D canvas to render the video on. Fix: export in a browser (or pass an OffscreenCanvas-capable environment)");
   const target: EffectTarget = { canvas, ctx: g, width: W, height: H };
   const pool = mediaPool(8), last = new Map<string, CanvasImageSource>();
   const env: Env = { pool, effects: o.effects, proxy: false, playing: false, rate: 1, last, stale: () => false, background: o.background ?? "#000" };
@@ -797,7 +798,7 @@ export async function exportVideo(project: Project, o: ExportOptions = {}): Prom
         for (const tr of stream.getTracks()) tr.stop();
       }
       check();
-      if (!blob) throw new Error("march/studio/render: the recorder gave no file");
+      if (!blob) throw merr("M3126", globalThis.__MARCH_DEV__ !== false && "the recorder gave no file. Fix: check that the browser can record the chosen type (MediaRecorder.isTypeSupported), or use the encoder");
     }
   } finally {
     pool.dispose();

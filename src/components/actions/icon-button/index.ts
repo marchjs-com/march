@@ -1,6 +1,7 @@
 // IconButton (march/ui): an icon-only button with a required accessible name. Folder: src/components/actions/icon-button/.
 import "./icon-button.css";
 import { h } from "../../../dom/h.ts";
+import { merr } from "../../../core/err.ts";
 import { val, cx, rest, icon, type MaybeFn, type ClassProp } from "../../../ui/util.ts";
 import { buttonSizeClass, buttonLink, pressedAttr, type ButtonHref, type ButtonSize } from "../button/index.ts";
 import { type ColorToken } from "../../../theme/colors.ts";
@@ -43,7 +44,7 @@ export interface IconButtonProps {
  * is never unnamed (a missing name throws). `<IconButton icon={x} label="Close" on:click={close} />`
  */
 export function IconButton(props: IconButtonProps): Element {
-  if (props.label == null && props["aria-label"] == null) throw new Error("March: <IconButton> needs a label (accessible name).");
+  if (props.label == null && props["aria-label"] == null) throw merr("M5001", globalThis.__MARCH_DEV__ !== false && `<IconButton> has no label (accessible name). Fix: give it one: <IconButton icon={x} label="Close" />`);
   const size = (): string | undefined => { const s = val(props.size); return s === "xs" ? "m-btn-xs" : buttonSizeClass(s); };
   const variant = (): string | false => { const v = val(props.variant); return !!v && `m-icon-btn-${v}`; };
   const attrs = {

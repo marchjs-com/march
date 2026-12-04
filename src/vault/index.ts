@@ -18,6 +18,7 @@
 // slowed down (2^n seconds after the third, up to 5 minutes).
 import { signal, onCleanup, getOwner, reactive, type Accessor } from "../core/reactive.ts";
 import { openDb, type Db } from "../db/index.ts";
+import { merr } from "../core/err.ts";
 
 export type VaultState = "loading" | "new" | "locked" | "unlocked";
 export interface VaultOptions {
@@ -86,7 +87,7 @@ interface Keys { dek: CryptoKey; mac: CryptoKey }
 
 const subtle = (): SubtleCrypto => {
   const s = globalThis.crypto?.subtle;
-  if (!s) throw new Error("march/vault: WebCrypto is missing (it needs https or localhost)");
+  if (!s) throw merr("M3060", globalThis.__MARCH_DEV__ !== false && "WebCrypto is missing. Fix: serve the page over https (or localhost)");
   return s;
 };
 const rand = (n: number): Uint8Array => globalThis.crypto.getRandomValues(new Uint8Array(n));

@@ -14,6 +14,7 @@
 // Costs: an emit with sync listeners allocates nothing (listener lists are copied on subscribe, not on emit); wildcard
 // listeners, async delivery, replay buffers and the dev traffic log allocate only when used.
 import { signal, onCleanup, getOwner, useContext, provide, context, reportError, DEV, type Accessor, type Signal, type Owner } from "../core/reactive.ts";
+import { merr, mwarn } from "../core/err.ts";
 
 // ------------------------------------------------------------------ types
 export interface ChannelOptions {
@@ -115,7 +116,7 @@ class Bus {
     if (!h) {
       this.hubs.set(name, (h = new Hub(name, opts, this)));
       if (opts.crossTab && this === GLOBAL) joinTabs(h);
-    } else if (DEV.enabled && h.opts !== opts && !sameOpts(h.opts, opts)) DEV.warn(`channel "${name}" is declared twice with different options; the first wins.`);
+    } else if (DEV.enabled && h.opts !== opts && !sameOpts(h.opts, opts)) DEV.warn(mwarn("M3080", `channel "${name}" is declared twice with different options (the first wins). Fix: declare it once and import it, or pass the same options`));
     return h;
   }
 }
@@ -168,7 +169,7 @@ function deliver(sub: Sub, hub: Hub, a: unknown, b: unknown, async: boolean): vo
 
 let depth = 0;
 function send(hub: Hub, payload: unknown, from: Origin): void {
-  if (depth > 100) { fail(new Error(`March: channel "${hub.name}" emits in a loop (listeners keep emitting).`), null, hub); return; }
+  if (depth > 100) { fail(merr("M3081", globalThis.__MARCH_DEV__ !== false && `channel "${hub.name}" emits in a loop. Fix: stop a listener from emitting on the channel it listens to`), null, hub); return; }
   hub.last = payload; hub.has = true;
   if (hub.buf) { hub.buf[hub.head] = payload; hub.head = (hub.head + 1) % hub.keep; if (hub.size < hub.keep) hub.size++; }
   const list = hub.subs, wild = hub.bus.wild, async = !!hub.opts.async;

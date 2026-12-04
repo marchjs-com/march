@@ -10,6 +10,7 @@
 //   await lib.add(edited, { name: "cover.webp", source: { from: "photo-editor", id: a.id } });
 //
 // Helpers: probe(blob) · thumbnail(blob, { size, type }) · dhash(source) · hamming(a, b) · audioPeaks(blob).
+import { merr } from "../core/err.ts";
 import { signal, computed, batch } from "../core/reactive.ts";
 import { openDb, type Db } from "../db/index.ts";
 import { rank } from "../ui/fold.ts";
@@ -102,7 +103,7 @@ export function createMediaLibrary(opts: MediaLibraryOptions = {}): MediaLibrary
       const info = await probe(file);
       const type = file.type || info.type || "application/octet-stream";
       const kind = meta.kind ?? info.kind ?? kindOfType(type);
-      if (!kind) throw new Error(`march/media-lib: not an image, video or sound (${type || "unknown type"})`);
+      if (!kind) throw merr("M3112", globalThis.__MARCH_DEV__ !== false && `the file is not an image, video or sound (${type || "unknown type"}). Fix: accept only media files (accept="image/*,video/*,audio/*"), or pass meta.kind`);
       const thumb = await thumbnail(file, { size: opts.thumbSize ?? 320 }).catch(() => null);
       // perceptual hash of the picture (a video's: of its thumbnail frame); a sound's: of its bytes
       const hash = meta.hash ?? (kind === "audio" ? await contentHash(file) : await dhash(kind === "image" ? file : thumb ?? file).catch(() => null) ?? undefined);

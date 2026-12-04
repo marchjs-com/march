@@ -271,6 +271,10 @@ type Product = Infer<typeof Product>;    // { title: string; price: number | nul
   `on:click|prevent`, `{x | pipe}` and `<Row {user} />` are March-only syntax: `march check` type-checks them by compiling
   first. In `.tsx` meant for plain `tsc`, write `on:click={(e) => { e.preventDefault(); … }}`, `applyPipe("date", x)`,
   `user={user}`.
+- Every March error has a stable code: `March M2003: string styles are not supported (CSP). Fix: … → marchjs.com/e/M2003`
+  (runtime, `err.code`), `M1020: expected </b> … Fix: …` (compiler), `M4301` (`march check`). `march why M2003` prints
+  what, why, the fix and a bad / good example; `march check --json` lists findings with codes; `march fix [--dry-run]`
+  applies the fixable ones (missing import, misspelt prop, string style → object). Production builds keep only the code.
 - A `$` variable whose type is wider than its first value: `let $open = null as Project | null` (with
   `let $open: Project | null = null` TypeScript narrows `$open` to `null` where it is read in the same function).
 - In `.tsx`, generic arrows need a comma: `<T,>(x: T) => x` (or use `function f<T>()`).

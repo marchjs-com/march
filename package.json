@@ -642,6 +642,7 @@
     "src",
     "compiler",
     "cli",
+    "errors",
     "types",
     "README.md",
     "README.tr.md",

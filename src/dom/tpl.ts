@@ -1,5 +1,6 @@
 // March — template clones (the compiler's output for native elements) and the props a template wires most: a class
 // binding (_cls) and a plain attribute (_attr). The other prop kinds go through _prop (dom/props.ts).
+import { mwarn } from "../core/err.ts";
 import { effect, DEV, isReactive } from "../core/reactive.ts";
 import { doc, insert, clearBetween, type MarchEl } from "./insert.ts";
 
@@ -10,7 +11,7 @@ export function safeUrl(v: unknown, tag?: string): string {
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) return s; // relative
   if (/^(https?|mailto|tel|sms):/i.test(s)) return s;
   if (/^(blob:|data:image\/(png|jpe?g|gif|webp|avif);)/i.test(s) && (tag === "img" || tag === "image" || tag === "a" || tag === "audio" || tag === "video" || tag === "source")) return s;
-  if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(`blocked unsafe URL "${s.slice(0, 40)}"`);
+  if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(mwarn("M2004", `blocked unsafe URL "${s.slice(0, 40)}". Fix: use a relative, https:, mailto: or tel: URL`));
   return "about:blank";
 }
 

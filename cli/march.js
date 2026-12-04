@@ -339,7 +339,9 @@ async function build({ dev = false } = {}) {
       const smallest = files.map((k, i) => ({ file: posix(relative(out, resolve(cwd, k))), bytes: sizes[i] })).sort((a, b) => a.bytes - b.bytes)[0] ?? null;
       const chunkStats = { minSize, files: files.length, bytes: sizes.reduce((a, b) => a + b, 0), smallest, under: small.length, allow };
       console.log(`  files: ${chunkStats.files} JS/CSS, ${(chunkStats.bytes / 1024).toFixed(1)} KB; smallest ${smallest ? `${smallest.file} ${(smallest.bytes / 1024).toFixed(1)} KB` : "-"}; under ${(minSize / 1024).toFixed(0)} KB: ${small.length}`);
-      writeFileSync(join(out, "march-report.json"), `${JSON.stringify({ chunks: chunkStats, files: fileSizes(out), entry: rep.rows[0], boot: rep.rows.find((x) => x.kind === "boot") ?? null, routes: rep.rows.filter((x) => x.kind === "route").map(({ name, key, js, css, limit, over, files }) => ({ name, key, js, css, limit, over, files })), parts: rep.rows.filter((x) => x.kind === "part" || x.kind === "layout").map(({ name, key, kind, js, css, alone, limit, over, files }) => ({ name, key, kind, js, css, ...(alone != null ? { alone } : {}), limit, over, files })), budget: rep.budget }, null, 2)}\n`);
+      // a row over budget names its largest source files (`march check` turns them into "make X lazy()" suggestions)
+      for (const row of rep.rows) if (row.over) row.top = topInputs(r.metafile, cwd, out, row.added ?? row.files, 5);
+      writeFileSync(join(out, "march-report.json"), `${JSON.stringify({ chunks: chunkStats, files: fileSizes(out), entry: rep.rows[0], boot: rep.rows.find((x) => x.kind === "boot") ?? null, routes: rep.rows.filter((x) => x.kind === "route").map(({ name, key, js, css, limit, over, files, top }) => ({ name, key, js, css, limit, over, files, ...(top ? { top } : {}) })), parts: rep.rows.filter((x) => x.kind === "part" || x.kind === "layout").map(({ name, key, kind, js, css, alone, limit, over, files, top }) => ({ name, key, kind, js, css, ...(alone != null ? { alone } : {}), limit, over, files, ...(top ? { top } : {}) })), budget: rep.budget }, null, 2)}\n`);
       if (flag("--analyze") === true) { console.log("  largest modules in the entry (minified, before gzip):"); for (const t of topInputs(r.metafile, cwd, out, chunks.entryFiles, 40)) console.log(`    ${(t.bytes / 1024).toFixed(1).padStart(6)} KB  ${t.file}`); }
       if (small.length) {
         // chunks.allow: { "chunks/x.js": "why it must stay small" } — a reason is required
@@ -586,10 +588,66 @@ async function typecheck() {
     if (!r.ok) process.exitCode = 1;
     return;
   }
-  const { check } = await import("./check.js");
+  const { checkProject, printProject, CATEGORIES } = await import("./check-project.js");
   const cfg = await loadConfig();
-  const n = await check({ components: cfg.components, srcDir: flag("--src", "src") });
-  if (n) process.exitCode = 1;
+  const only = typeof flag("--only") === "string" ? flag("--only").split(",").map((s) => s.trim()) : [];
+  const bad = only.filter((c) => !CATEGORIES.includes(c));
+  if (bad.length) return usage(`unknown --only ${bad.join(",")} (${CATEGORIES.join(", ")})`);
+  const r = await checkProject({ cwd, src: flag("--src", "src"), components: cfg.components, only, size: flag("--fast") === true ? false : undefined, files: positional(1) });
+  if (json) console.log(JSON.stringify(r)); else printProject(r);
+  if (!r.ok) process.exitCode = 1;
+}
+
+// --json: one JSON object on stdout, nothing else (agents and `march mcp` read it); exit 0 ok, 1 problems, 2 usage
+const json = flag("--json") === true;
+/** Arguments that are not flags (or a flag's value), from index `from`. */
+function positional(from) {
+  const VALUED = new Set(["--src", "--only", "--out", "--width", "--height", "--diff", "--threshold", "--theme", "--port", "--from", "--to", "--options", "--wait", "--dir", "--messages", "--category", "--parts"]);
+  return argv.slice(from).filter((a, i, all) => !a.startsWith("--") && !VALUED.has(all[i - 1]));
+}
+function usage(msg) {
+  if (json) console.log(JSON.stringify({ error: msg, code: "M6001" }));
+  else console.error(`\x1b[31m✖\x1b[0m ${msg}`);
+  process.exitCode = 2;
+}
+
+async function why() {
+  const { why: run } = await import("./why.js");
+  process.exitCode = run(argv.slice(1), { json });
+}
+
+async function fixCmd() {
+  const { fix } = await import("./fix.js");
+  const only = typeof flag("--only") === "string" ? flag("--only").split(",").map((s) => s.trim().toUpperCase()) : null;
+  const r = await fix({ cwd, dryRun: flag("--dry-run") === true, only, files: positional(1), src: flag("--src", "src") });
+  if (json) console.log(JSON.stringify(r));
+  else {
+    if (r.diff) console.log(r.diff);
+    console.log(`${r.applied.length ? "\x1b[32m✔\x1b[0m" : "·"} ${r.dryRun ? "would apply" : "applied"} ${r.applied.length} fix(es)${r.applied.length ? `: ${[...new Set(r.applied.map((a) => a.code))].join(", ")}` : ""}; left: ${r.remaining.errors} error(s), ${r.remaining.warnings} warning(s)${r.remaining.fixable ? `, ${r.remaining.fixable} fixable` : ""}`);
+  }
+  if (r.remaining.errors) process.exitCode = 1;
+}
+
+async function session() {
+  const s = await import("./session.js");
+  const sub = argv[1];
+  const ops = {
+    start: () => s.start(cwd, positional(2)[0] ?? ""),
+    status: () => s.status(cwd),
+    checkpoint: () => s.checkpoint(cwd, positional(2)[0] ?? "checkpoint"),
+    undo: () => s.undo(cwd, { all: flag("--all") === true, force: flag("--force") === true }),
+    diff: () => ({ diff: s.diff(cwd) }),
+    end: () => s.end(cwd, { discard: flag("--discard") === true }),
+  };
+  if (!ops[sub]) return usage("usage: march session start [name] | status | checkpoint [label] | undo [--all] [--force] | diff | end [--discard]");
+  let r;
+  try { r = ops[sub](); } catch (e) { if (!e.code) throw e; if (json) console.log(JSON.stringify({ error: e.message, code: e.code })); else console.error(`\x1b[31m✖\x1b[0m ${e.message}`); process.exitCode = 1; return; }
+  if (json) return console.log(JSON.stringify(r));
+  if (sub === "diff") return console.log(r.diff || "(no changes since the session started)");
+  if (sub === "start") return console.log(`\x1b[32m✔\x1b[0m session ${r.id}: ${r.files} file(s) in the snapshot. march session undo goes back one step, undo --all to here.`);
+  if (sub === "status") return console.log(r.active ? `session ${r.id}: ${r.steps.length} step(s)${r.steps.map((x) => `\n  ${x.n}. ${x.label}: ${x.files.join(", ")}`).join("")}${r.unrecorded.length ? `\n  not recorded yet: ${r.unrecorded.join(", ")} (march session checkpoint)` : ""}` : "no active session (march session start)");
+  if (sub === "undo") return console.log(r.undone.length ? `\x1b[32m✔\x1b[0m undid ${r.undone.map((x) => `${x.n}. ${x.label}`).join(", ")}: ${r.files.join(", ")}` : "nothing to undo");
+  console.log(JSON.stringify(r));
 }
 
 /** march/seo (TypeScript; also when March is installed under node_modules). */
@@ -662,10 +720,10 @@ const cmd = argv[0];
 const icons = async () => (await import("./icons.js")).main(argv.slice(1));
 // `march build` and `march build --release`: the release build (chunk planning, 10 KB floor, budgets, prerender).
 // `march build --dev [--watch]`: the fast build (buildDev).
-const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, seo, icons, create, "init-ai": initAi }[cmd];
+const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, fix: fixCmd, why, session, seo, icons, create, "init-ai": initAi }[cmd];
 if (!run) {
-  console.log("March\n  march create <dir>   (a new app with AGENTS.md and editor rule files)\n  march init-ai [--ai agents,cursor…] [--force]   (AGENTS.md and editor rule files for this March version)\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--src src]   (type-check, full March syntax)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)");
-  process.exit(cmd ? 1 : 0);
+  console.log("March\n  march create <dir>   (a new app with AGENTS.md and editor rule files)\n  march init-ai [--ai agents,cursor…] [--force]   (AGENTS.md and editor rule files for this March version)\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--only build,types,lint,a11y,csp,size] [--fast] [--json]   (everything, with stable error codes)\n  march fix [--dry-run] [--only M4301,…] [--json]   (applies the safe fixes march check found)\n  march why <code> [--json]   (what an error code means, why, the fix, examples)\n  march session start | status | checkpoint | undo [--all] | diff | end   (undoable agent sessions)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)\nEvery command that reports takes --json (one object on stdout; exit 0 ok, 1 problems, 2 usage).");
+  process.exit(cmd ? 2 : 0);
 }
 await run();
 // one-shot commands end here: stop esbuild's service and leave, so no handle (the esbuild child, a prerender server, a

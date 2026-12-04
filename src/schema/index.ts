@@ -10,6 +10,7 @@
 //   Product.columns()  Product.defaults()  Product.pick("title", "price")
 //   type ProductValues = Infer<typeof Product>   // { title: string; price: number | null; status: "draft" | "live" | null; tags: string[] }
 import { t } from "../core/i18n.ts";
+import { merr } from "../core/err.ts";
 
 /** Built-in field type names. */
 export type FieldTypeName = "text" | "textarea" | "password" | "email" | "url" | "phone" | "number" | "int" | "money" | "percent" | "bool"
@@ -194,7 +195,7 @@ const titleCase = (k: string): string => k.replace(/([a-z])([A-Z])/g, "$1 $2").r
 function normalize(name: string, spec: FieldSpec | string): Field {
   const f = (typeof spec === "string" ? { type: spec } : { ...spec }) as Field;
   f.type ??= "text";
-  if (!TYPES[f.type]) throw new Error(`March schema: unknown field type "${f.type}" for "${name}". Known: ${Object.keys(TYPES).join(", ")}`);
+  if (!TYPES[f.type]) throw merr("M3010", globalThis.__MARCH_DEV__ !== false && `unknown field type "${f.type}" for "${name}". Fix: use one of ${Object.keys(TYPES).join(", ")}, or add it with fieldType()`);
   f.name = name;
   f.label ??= titleCase(name);
   return f;

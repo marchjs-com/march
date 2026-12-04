@@ -1,5 +1,6 @@
 // March — components: a component is called once with its props (live props are getters), inside an owner; an async
 // component shows the loading content until its promise settles. h() (dom/h.ts) and the compiler's _c create them.
+import { noSig } from "../core/err.ts";
 import { untrack, getOwner, runWithOwner, reportError, isReactive, onCleanup, signal, DEV, useContext, createRoot, type Signal } from "../core/reactive.ts";
 import { _tpl } from "./tpl.ts";
 
@@ -38,7 +39,7 @@ export function createComponent(Comp: Component<Props>, raw: Props, children: un
     if (key.startsWith("bind:")) {
       const name = key.slice(5);
       const s = v as Signal<unknown>;
-      if (globalThis.__MARCH_DEV__ !== false && !s?.signal) throw new TypeError(`March: bind:${name} needs a signal ($variable).`);
+      if (globalThis.__MARCH_DEV__ !== false && !s?.signal) throw noSig(name);
       Object.defineProperty(props, name, { get: s, enumerable: true });
       props[`set${name.charAt(0).toUpperCase()}${name.slice(1)}`] = s.set;
     } else if (isReactive(v) && !(v as Partial<Signal<unknown>>).signal && key !== "children" && !/^on[A-Z:]/.test(key)) {

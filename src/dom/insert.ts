@@ -1,6 +1,7 @@
 // March — children: put any renderable value into the DOM (text, nodes, arrays, live regions) and take nodes out
 // again (leave transitions finish first). Every page that renders loads this module; element props live in dom/props.ts
 // and dom/tpl.ts, components in dom/component.ts (h() in dom/h.ts brings them together).
+import { mwarn } from "../core/err.ts";
 import { effect, onCleanup, DEV } from "../core/reactive.ts";
 
 export const doc = (): Document => globalThis.document;
@@ -25,7 +26,7 @@ function toNode(v: unknown): Node | null {
   if (v == null || v === true || v === false) return null;
   if (typeof v === "object" && (v as { nodeType?: number }).nodeType) return v as Node;
   // text (string, number, bigint); anything else is shown as text too, with a warning in development
-  if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled) && typeof v !== "string" && typeof v !== "number" && typeof v !== "bigint") DEV.warn("cannot render value", v);
+  if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled) && typeof v !== "string" && typeof v !== "number" && typeof v !== "bigint") DEV.warn(mwarn("M2013", "cannot render value. Fix: render text, a number, a node or an array"), v);
   return doc().createTextNode(String(v));
 }
 

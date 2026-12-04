@@ -5,6 +5,7 @@
 // with an offline fallback, old versions are deleted when a new one activates. CSP: needs only worker-src/script-src 'self'.
 import { signal } from "../core/reactive.ts";
 import type { Handler } from "../core/util.ts";
+import { merr } from "../core/err.ts";
 
 export interface ServiceWorkerOptions {
   /** URL of the worker, relative to the page (default "sw.js" next to index.html). */
@@ -55,7 +56,7 @@ function scriptUrl(url: string): unknown {
   policy ??= tt.createPolicy("march-sw", {
     createScriptURL: (u: string) => {
       const abs = new URL(u, globalThis.location.href);
-      if (abs.origin !== globalThis.location.origin || !abs.pathname.endsWith(".js")) throw new TypeError("march-sw: same-origin .js only");
+      if (abs.origin !== globalThis.location.origin || !abs.pathname.endsWith(".js")) throw merr("M3085", globalThis.__MARCH_DEV__ !== false && `"${u}" is not a same-origin .js file. Fix: register a .js service worker from this page's origin`, TypeError);
       return abs.href;
     },
   });

@@ -1,6 +1,7 @@
 // march/studio core: `studio()` (a project with undo / redo, selection, playhead, operation log) and `transport()` (the
 // play clock). The components of the studio category import this module, not march/studio's index (which re-exports
 // them: no import cycle).
+import { merr } from "../core/err.ts";
 import { signal, computed, batch, untrack, onCleanup, getOwner, type Accessor } from "../core/reactive.ts";
 import { undoHistory } from "../managers/undo/history.ts";
 import type { UndoStack } from "../managers/undo/history.ts";
@@ -29,7 +30,7 @@ export function registerOp(name: string, fn: (p: Project, ...args: never[]) => P
 /** Apply a recorded operation to a project without a studio (pure): `applyOp(p, { op: "split", args: [id, 3] })`. */
 export function applyOp(p: Project, op: Pick<StudioOp, "op" | "args">): Project {
   const fn = (OPS as unknown as Record<string, unknown>)[op.op] ?? extraOps[op.op];
-  if (typeof fn !== "function") throw new Error(`march/studio: unknown operation "${op.op}"`);
+  if (typeof fn !== "function") throw merr("M3120", globalThis.__MARCH_DEV__ !== false && `unknown studio operation "${op.op}". Fix: use a built-in operation, or register yours with registerOp() first`);
   return (fn as (p: Project, ...a: unknown[]) => Project)(p, ...op.args);
 }
 type Args<K extends OpName> = (typeof OPS)[K] extends (p: Project, ...a: infer A) => Project ? A : never;
@@ -83,7 +84,7 @@ export interface StudioVersion { id: string; name: string; at: number; project: 
 /** Parse project JSON (from `toJSON` or a file); throws on a wrong shape. */
 export function parseProject(text: string): Project {
   const p = JSON.parse(text) as Project;
-  if (!p || p.version !== 1 || !Array.isArray(p.tracks) || !Array.isArray(p.clips)) throw new Error("march/studio: not a project (version 1)");
+  if (!p || p.version !== 1 || !Array.isArray(p.tracks) || !Array.isArray(p.clips)) throw merr("M3121", globalThis.__MARCH_DEV__ !== false && "the text is not a studio project (version 1). Fix: pass a saved project (JSON.stringify(studio.project()): version 1 with tracks and clips)");
   return { ...p, markers: p.markers ?? [], buses: p.buses ?? [], master: p.master ?? {} };
 }
 
@@ -110,7 +111,7 @@ export function studio(initial: Project = M.emptyProject(), o: StudioOptions = {
   };
   const run = (op: string, args: unknown[], quiet: boolean, by?: string): Project => {
     const fn = ops[op] ?? extraOps[op];
-    if (!fn) throw new Error(`march/studio: unknown operation "${op}"`);
+    if (!fn) throw merr("M3120", globalThis.__MARCH_DEV__ !== false && `unknown studio operation "${op}". Fix: use a built-in operation, or register yours with registerOp() first`);
     const next = (fn as (p: Project, ...a: unknown[]) => Project)(untrack(project), ...args);
     return commit(next, op, { op, args, by: by ?? o.user, rev: 0 }, quiet);
   };

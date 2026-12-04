@@ -12,6 +12,7 @@
 //   const work = await notes.find({ index: "byTag", eq: "work", order: "desc", limit: 20 });
 //   const recent = notes.live({ index: "byDate", order: "desc", limit: 10 });   // recent() in a component; live
 import { signal, batch, onCleanup, getOwner, reactive, type Accessor } from "../core/reactive.ts";
+import { merr } from "../core/err.ts";
 
 /** A key IndexedDB orders: a number, a string, a date, binary or an array of these. */
 export type DbKey = number | string | Date | ArrayBuffer | ArrayBufferView | DbKey[];
@@ -161,17 +162,17 @@ const clone = <V>(v: V): V => (typeof structuredClone === "function" ? structure
 function memoryBackend(opts: DbOptions): Backend {
   const data = new Map<string, { key: DbKey; value: unknown }[]>(), seq = new Map<string, number>();
   for (const s of Object.keys(opts.stores)) data.set(s, []);
-  const rows = (s: string): { key: DbKey; value: unknown }[] => { const r = data.get(s); if (!r) throw new Error(`march/db: no store "${s}"`); return r; };
+  const rows = (s: string): { key: DbKey; value: unknown }[] => { const r = data.get(s); if (!r) throw merr("M3001", globalThis.__MARCH_DEV__ !== false && `no store "${s}". Fix: declare it in openDb(name, { stores })`); return r; };
   const keyOf = (s: string, value: unknown, key?: DbKey): DbKey => {
     const spec = opts.stores[s]!;
     if (spec.key) {
       let k = keyAt(value, spec.key) as DbKey | undefined;
       if (k === undefined && spec.autoIncrement && !Array.isArray(spec.key)) { k = (seq.get(s) ?? 0) + 1; (value as Record<string, unknown>)[spec.key] = k; }
-      if (k === undefined) throw new Error(`march/db: the record has no key "${String(spec.key)}" (store "${s}")`);
+      if (k === undefined) throw merr("M3002", globalThis.__MARCH_DEV__ !== false && `the record has no key "${String(spec.key)}" (store "${s}"). Fix: give the record that field, or set autoIncrement: true on the store`);
       if (typeof k === "number") seq.set(s, Math.max(seq.get(s) ?? 0, k));
       return k;
     }
-    if (key === undefined) { if (!spec.autoIncrement) throw new Error(`march/db: store "${s}" needs a key on put`); key = (seq.get(s) ?? 0) + 1; }
+    if (key === undefined) { if (!spec.autoIncrement) throw merr("M3003", globalThis.__MARCH_DEV__ !== false && `store "${s}" needs a key on put. Fix: pass the key (put(value, key)), or give the store a key path or autoIncrement: true`); key = (seq.get(s) ?? 0) + 1; }
     if (typeof key === "number") seq.set(s, Math.max(seq.get(s) ?? 0, key));
     return key;
   };
@@ -180,7 +181,7 @@ function memoryBackend(opts: DbOptions): Backend {
     let list: { key: DbKey; value: unknown; ik: unknown }[];
     if (q.index) {
       const ix = spec.indexes?.[q.index];
-      if (!ix) throw new Error(`march/db: store "${s}" has no index "${q.index}"`);
+      if (!ix) throw merr("M3004", globalThis.__MARCH_DEV__ !== false && `store "${s}" has no index "${q.index}". Fix: declare it in the store's indexes and raise the version`);
       const { path, multi } = indexSpec(ix);
       list = rows(s).flatMap((r) => { const k = keyAt(r.value, path); return multi && Array.isArray(k) ? k.map((x) => ({ ...r, ik: x })) : k === undefined ? [] : [{ ...r, ik: k }]; });
       list.sort((a, b) => compareKeys(a.ik, b.ik) || compareKeys(a.key, b.key));
@@ -192,7 +193,7 @@ function memoryBackend(opts: DbOptions): Backend {
   };
   const place = (s: string, key: DbKey, value: unknown, adding: boolean): void => {
     const r = rows(s), i = r.findIndex((x) => compareKeys(x.key, key) >= 0);
-    if (i >= 0 && compareKeys(r[i]!.key, key) === 0) { if (adding) throw new Error(`march/db: key exists in "${s}"`); r[i] = { key, value }; }
+    if (i >= 0 && compareKeys(r[i]!.key, key) === 0) { if (adding) throw merr("M3005", globalThis.__MARCH_DEV__ !== false && `key exists in "${s}". Fix: use put() to replace a record; add() only takes new keys`); r[i] = { key, value }; }
     else r.splice(i < 0 ? r.length : i, 0, { key, value });
   };
   return {
@@ -227,7 +228,7 @@ function memoryBackend(opts: DbOptions): Backend {
 }
 
 const req = <T>(r: IDBRequest<T>): Promise<T> => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const done = (t: IDBTransaction): Promise<void> => new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error ?? new Error("march/db: transaction aborted")); });
+const done = (t: IDBTransaction): Promise<void> => new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error ?? merr("M3006", globalThis.__MARCH_DEV__ !== false && "transaction aborted. Fix: check what the transaction writes (a unique index, the storage quota) and retry")); });
 
 /** The records in IndexedDB. */
 function idbBackend(name: string, opts: DbOptions, factory: IDBFactory): Promise<Backend> {
@@ -245,7 +246,7 @@ function idbBackend(name: string, opts: DbOptions, factory: IDBFactory): Promise
       opts.upgrade?.({ db, tx: t, from: (e as IDBVersionChangeEvent).oldVersion, to: opts.version });
     };
     open.onerror = () => reject(open.error);
-    open.onblocked = () => reject(new Error(`march/db: "${name}" is open in another tab at an older version; close it`));
+    open.onblocked = () => reject(merr("M3007", globalThis.__MARCH_DEV__ !== false && `"${name}" is open in another tab at an older version. Fix: close the other tabs (an open db closes itself on versionchange)`));
     open.onsuccess = () => {
       const db = open.result;
       // another tab upgrades: this one lets go (it reopens on its next page load)
@@ -325,7 +326,7 @@ export function openDb(name: string, opts: DbOptions): Db {
   };
 
   const storeOf = <T>(s: string): Store<T> => {
-    if (!opts.stores[s]) throw new Error(`march/db: no store "${s}" in "${name}" (declare it in stores)`);
+    if (!opts.stores[s]) throw merr("M3001", globalThis.__MARCH_DEV__ !== false && `no store "${s}" in "${name}". Fix: declare it in openDb(name, { stores })`);
     const on = (fn: (c: DbChange) => void): (() => void) => {
       let set = listeners.get(s);
       if (!set) listeners.set(s, (set = new Set()));
@@ -403,7 +404,7 @@ export function openDb(name: string, opts: DbOptions): Db {
             k = Math.max(0, Math.floor(last ?? 0)) + 1; op = "add";
             if (spec.key) (v as Record<string, unknown>)[spec.key] = k;
           }
-          if (k === undefined) throw new Error(`march/db: the record has no key (store "${s}")`);
+          if (k === undefined) throw merr("M3002", globalThis.__MARCH_DEV__ !== false && `the record has no key (store "${s}"). Fix: give the record its key field, or set autoIncrement: true on the store`);
           ops.push({ store: s, op, value: v, ...(spec.key ? {} : { key: k }) });
           return k;
         },

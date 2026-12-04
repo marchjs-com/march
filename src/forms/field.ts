@@ -9,6 +9,7 @@ import { FieldContext, scoped, cx, uid, type FieldCtx, type ClassProp } from "./
 import { type ColorToken } from "../theme/colors.ts";
 import type { FormController, FieldName } from "./form.ts";
 import type { Values } from "../schema/index.ts";
+import { merr } from "../core/err.ts";
 
 /** Context key of the enclosing form: <Form>, <Wizard> and the edit form provide their controller under it, <Field> reads it (apps use useFormContext()). */
 export const FormContext: { id: symbol; defaultValue: FormController | null } = { id: Symbol("m.form"), defaultValue: null };
@@ -64,7 +65,7 @@ export function Field(props: FieldProps): unknown {
     const form = props.form ?? useContext(FormContext);
     const name = props.name;
     const f = form && name ? form.schema.field(name) : null;
-    if (form && name && !f) throw new Error(`March forms: field "${name}" is not in the schema.`);
+    if (form && name && !f) throw merr("M3011", globalThis.__MARCH_DEV__ !== false && `field "${name}" is not in the schema. Fix: add "${name}" to the form's schema, or fix the name prop`);
     const id = props.id ?? (form && name ? form.idOf(name) : uid("m-f"));
     const labelId = `${id}-label`, helpId = `${id}-help`, errId = `${id}-error`;
     const error = () => props.error ?? (form && name ? form.errors[name] : null) ?? null;

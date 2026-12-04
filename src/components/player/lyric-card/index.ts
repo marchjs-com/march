@@ -4,6 +4,7 @@
 // page is a DOM preview; `toImage({ type, scale })` draws the same card on a canvas (text wrapped and fitted by us, the
 // page's own font) and gives a Blob: Download and Share buttons use it. Lines come as text, or from a CueTrack
 // (march/captions) between two times.
+import { merr } from "../../../core/err.ts";
 import "./lyric-card.css";
 import { signal, computed, effect, untrack } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
@@ -276,13 +277,13 @@ export async function lyricCardImage(spec: Omit<LyricCardSpec, "cover"> & { cove
   const canvas = globalThis.document.createElement("canvas");
   canvas.width = w; canvas.height = hh;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("March: LyricCard needs a 2D canvas.");
+  if (!ctx) throw merr("M5009", globalThis.__MARCH_DEV__ !== false && "LyricCard has no 2D canvas to draw the image on. Fix: export the card in a browser (canvas 2D)");
   await (globalThis.document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready;
   const cover = typeof spec.cover === "string" ? await loadImage(spec.cover) : spec.cover ?? null;
   const out = (s: LyricCardSpec): Promise<Blob> => {
     ctx.clearRect(0, 0, w, hh);
     drawLyricCard(ctx, s, w, hh);
-    return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("March: the canvas gave no image."))), o.type ?? "image/png", o.quality));
+    return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(merr("M5010", globalThis.__MARCH_DEV__ !== false && "the canvas gave no image. Fix: use a type the browser can encode (image/png), and covers from this origin or with CORS"))), o.type ?? "image/png", o.quality));
   };
   try { return await out({ ...spec, cover }); } catch (e) {
     if (!cover) throw e;

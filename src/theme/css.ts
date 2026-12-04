@@ -2,6 +2,7 @@
 // a theme (ThemeEditor) use it without the built-in theme definitions (presets.ts).
 import { clamp } from "../core/util.ts";
 import { rgb, lum, contrast } from "./contrast.ts";
+import { merr } from "../core/err.ts";
 
 export { contrast };
 // March themes. A theme is a small set of colors (light + dark), fonts and a base radius; everything else (hover,
@@ -91,10 +92,10 @@ export interface ThemeDef {
 
 /** Validate a theme definition (kebab-case id, 8 categorical and 4 glow colors per mode) and return it frozen; the entry point for your own theme. `themeCss(def)` turns it into CSS. */
 export function defineTheme(def: ThemeDef): ThemeDef {
-  if (!/^[a-z][a-z0-9-]*$/.test(def.id)) throw new Error(`March: theme id "${def.id}" must be kebab-case.`);
+  if (!/^[a-z][a-z0-9-]*$/.test(def.id)) throw merr("M3050", globalThis.__MARCH_DEV__ !== false && `theme id "${def.id}" must be kebab-case. Fix: name it in lower case with dashes, like "my-theme"`);
   for (const m of ["light", "dark"] as const) {
     const c = def[m];
-    if (!c || c.cat?.length !== 8 || c.glow?.length !== 4) throw new Error(`March: theme "${def.id}" ${m} needs 8 cat colors and 4 glow colors.`);
+    if (!c || c.cat?.length !== 8 || c.glow?.length !== 4) throw merr("M3051", globalThis.__MARCH_DEV__ !== false && `theme "${def.id}" ${m} needs 8 cat colors and 4 glow colors. Fix: give ${m}.cat 8 colors and ${m}.glow 4`);
   }
   const shown = def.alwaysDark ? def.dark : def.light;   // the colors the theme is seen in
   return Object.freeze({ ...def, swatches: def.swatches ?? [shown.solid, shown.primary, ...shown.cat.slice(0, 3)] });

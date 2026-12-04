@@ -6,6 +6,7 @@ import { effect, computed, untrack, getOwner, runWithOwner, onCleanup, signal, r
 import { registerNamespace, _prop } from "../dom/props.ts";
 import { sx as sxClasses, type Sx } from "../core/sx.ts";
 import { _builtin } from "../dom/extend.ts";
+import { merr } from "../core/err.ts";
 import "../css/props.css";
 
 /** Applies one common prop to one element; called again whenever a live value changes. */
@@ -73,7 +74,7 @@ export function mProps<T>(target: T, props: Record<string, unknown>): T {
     const el = target as unknown as Element;
     for (const name in props) {
       const apply = REG.get(name);
-      if (!apply) throw new Error(`March: unknown common prop m:${name} (registerMProp adds one).`);
+      if (!apply) throw merr("M2036", globalThis.__MARCH_DEV__ !== false && `unknown common prop m:${name}. Fix: fix the name, or add it with registerMProp()`);
       const v = props[name];
       if (typeof v === "function") effect(() => apply(el, (v as () => unknown)()));
       else apply(el, v);

@@ -16,7 +16,7 @@ test("IconButton: named, sized, toned; a label is required", () => {
   assert.equal(b.getAttribute("aria-pressed"), "false");
   for (const c of ["m-icon-btn", "m-btn-sm", "m-icon-btn-danger"]) assert.ok(b.className.includes(c), c);
   m.dispose();
-  assert.throws(() => mount(() => h(IconButton, { icon: "x" })), /needs a label/);
+  assert.throws(() => mount(() => h(IconButton, { icon: "x" })), /M5001: <IconButton> has no label/);
 });
 
 test("IconButton: colour token; the tooltip can be replaced or turned off", () => {

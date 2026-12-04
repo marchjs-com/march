@@ -16,6 +16,7 @@
 // text changes elsewhere (the text view, another tab, a collaborator, git). Everything a plugin registers goes away
 // when it is removed. Declarative form editors (`*.editor.json`, march.editor/1) are in march/editors/form; the
 // built-in file types in march/editors/types.
+import { merr } from "../core/err.ts";
 import "./editors.css";
 import { signal, computed, effect, untrack, onCleanup, type Signal } from "../core/reactive.ts";
 import { h } from "../dom/h.ts";
@@ -99,8 +100,8 @@ export interface FileTypeSpec<M = unknown> {
 
 /** Checks and returns a file type (`defineFileType({ id, title, match, load, mount })`). */
 export function defineFileType<M = unknown>(spec: FileTypeSpec<M>): FileTypeSpec<M> {
-  if (!/^[a-z0-9][\w.-]*$/i.test(spec.id)) throw new Error(`march/editors: file type id "${spec.id}" must be letters, digits, dots, dashes.`);
-  if (typeof spec.mount !== "function") throw new Error(`march/editors: file type "${spec.id}" needs mount(file, mod, ctx).`);
+  if (!/^[a-z0-9][\w.-]*$/i.test(spec.id)) throw merr("M3100", globalThis.__MARCH_DEV__ !== false && `file type id "${spec.id}" is not letters, digits, dots and dashes. Fix: name it like "csv" or "acme.board"`);
+  if (typeof spec.mount !== "function") throw merr("M3101", globalThis.__MARCH_DEV__ !== false && `file type "${spec.id}" has no mount(file, mod, ctx). Fix: add mount() that draws the file's editor and returns its cleanup`);
   return Object.freeze({ ...spec });
 }
 

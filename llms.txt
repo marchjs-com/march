@@ -10,6 +10,7 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [Full guide for AI assistants](AI_INSTRUCTIONS.md): syntax, data, actions, forms, routing, motion, network, managers, do and don't
 - [README](README.md): overview, getting started, the language table
 - [Working on March itself](AGENTS.md): tests, types and size before finishing
+- [Error codes](errors/catalog.js): every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`
 
 ## Guides
 

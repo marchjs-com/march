@@ -22,6 +22,7 @@ import { lazy } from "../dom/lazy.ts";
 import { preloadChunks, loaderKey, saveData, whenIdle, runLoad, prefetchCommon } from "../dom/preload.ts";
 import { onVisible } from "../core/util.ts";
 import { appBase } from "../base/index.ts";
+import { merr } from "../core/err.ts";
 import type { MemoryHistory } from "./memory.ts";
 
 // ------------------------------------------------------------------ types
@@ -115,7 +116,7 @@ const ids = new WeakMap<object, string>();
 let nextId = 0;
 const idOf = (o: object): string => { let v = ids.get(o); if (!v) ids.set(o, (v = String(++nextId))); return v; };
 const pageKey = (route: CompiledRoute, prm: Record<string, string>): string => (route.keep ? `page:${route.pattern}` : `page:${route.pattern}:${JSON.stringify(prm)}`);
-const NO_ROUTER = "March: call createRouter() first";
+const noRouter = (): Error => merr("M2037", globalThis.__MARCH_DEV__ !== false && "no router. Fix: call createRouter() first");
 const leaveGuards = new Set<() => boolean | Promise<boolean>>();
 
 let navWrapper: ((apply: () => void, o: { pop: boolean }) => void | Promise<void>) | null = null;
@@ -492,9 +493,9 @@ function restoreScroll(pop: boolean): void {
 /** Go to a path (same origin only). Leave guards may cancel. */
 export async function navigate(to: Href, { replace = false, state = null, force = false, modal = false }: { replace?: boolean; state?: Record<string, unknown> | null; force?: boolean; modal?: boolean } = {}): Promise<void> {
   const r = S.router;
-  if (!r) throw new Error(NO_ROUTER);
+  if (!r) throw noRouter();
   const s = String(to);
-  if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith("//")) throw new Error("March: navigate(): same-origin paths only");
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.startsWith("//")) throw merr("M2038", globalThis.__MARCH_DEV__ !== false && "navigate(): same-origin paths only. Fix: use a path (/about); for another site use <a href> or location.assign()");
   const samePage = s.split(/[?#]/)[0] === untrack(() => S.path());
   if (!force && !samePage && leaveGuards.size && !(await allowLeave())) return;
   saveScroll();
@@ -592,7 +593,7 @@ export function Router(props: {
   wrap?: (page: () => unknown, to: RouteTarget) => unknown;
 }): unknown {
   const r = S.router;
-  if (!r) throw new Error(NO_ROUTER);
+  if (!r) throw noRouter();
   r.loading = props.loading;
   r.skeleton = props.skeleton;
   // the thin progress bar of a navigation slower than 150 ms (router.css)
@@ -614,10 +615,10 @@ export function Outlet(props: {
   children?: unknown;
 }): unknown {
   const r = S.router;
-  if (!r) throw new Error(NO_ROUTER);
+  if (!r) throw noRouter();
   if (!props.name) {
     const ctx = useContext(OutletContext);
-    if (!ctx) throw new Error("March: <Outlet/> outside a layout");
+    if (!ctx) throw merr("M2039", globalThis.__MARCH_DEV__ !== false && "<Outlet/> outside a layout. Fix: put <Outlet/> in a route's layout, or give it a name");
     return ctx.take ? ctx.take() : level(r, ctx);
   }
   // named outlets and the modal outlet: their own (small, lazy) module, loaded where one is used

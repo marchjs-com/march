@@ -7,6 +7,7 @@
 // defineDriver() adds new kinds of targets (Three.js objects, SVG paths, audio params…).
 import { DEV } from "../../core/reactive.ts";
 import type { Track, Value } from "./tracks.ts";
+import { mwarn } from "../../core/err.ts";
 
 export interface Driver<T = unknown> {
   readonly name: string;
@@ -120,7 +121,7 @@ export const domDriver: Driver<HTMLElement> = {
       if (k.startsWith("--")) { const g = guessSyntax(f[k]); if (!g || !registerVar(k, g[0], g[1])) return null; }
       else if (DEV.enabled && !COMPOSITOR.has(kebab(k)) && !warned.has(k)) {
         warned.add(k);
-        DEV.warn(`motion: "${k}" is not compositor-only; prefer transform / opacity / filter`);
+        DEV.warn(mwarn("M3071", `motion: "${k}" is not compositor-only (it animates on the main thread). Fix: animate transform, opacity or filter instead`));
       }
     }
     const a = el.animate(frames, timing);

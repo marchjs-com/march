@@ -9,6 +9,7 @@
 //   importmap.json   { imports: { "march": ".../march.js", "march/ui": ".../ui.js", … } } with absolute URLs
 //   sizes.json       per entry: gzip bytes a page downloads, on top of the core, and its closure (tools/cdn-size.mjs)
 //   names.json       per entry its exported names; per barrel the smallest entry for each name (compiler/cdn.js)
+//   errors.json      every error code (errors/catalog.js) with its docs link: `march why` offline, marchjs.com/e/<code>
 //   sw-worker.js     the service worker's code; a site's sw.js (march build, sw + cdn) imports it (sw.js is the
 //                    march/sw module: registerServiceWorker, swState…)
 //   components/<category>/<name>.js   one entry per component: a page loads what it uses (a barrel loads all)
@@ -23,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import { writeData } from "./cdn-data.mjs";
 import { writeAi } from "./ai-docs.mjs";
+import { errorsJson } from "../errors/catalog.js";
 import { measure, check, readBudget } from "./cdn-size.mjs";
 import { exportMap } from "../compiler/deep-imports.js";
 import { march } from "../compiler/esbuild.js";
@@ -195,6 +197,8 @@ for (const [key, target] of Object.entries(pkg.exports)) {
 cpSync(join(root, "src/fonts"), join(out, "fonts"), { recursive: true });
 // the version's data (API reference, MarchIDE types, components) for sites that render March without its sources
 await writeData(out);
+// the error catalog (marchjs.com/e/<code> pages are built from it; ai/errors.md is the same as Markdown)
+writeFileSync(join(out, "errors.json"), `${JSON.stringify(errorsJson(version))}\n`);
 // the version's pages for AI agents (llms.txt, rules, guide, every component and module as Markdown), from that data
 writeAi(out, { base: `${BASE}/${version}/ai/` });
 

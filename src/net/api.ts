@@ -16,6 +16,7 @@ import { invalidate as invalidateQueries, query as dataQuery, mutation as dataMu
 import { signal, onCleanup, getOwner, type Accessor } from "../core/reactive.ts";
 import { AppError } from "../errors/app-error.ts";
 import { onInvalidate, type Net, type RequestOptions } from "./core.ts";
+import { merr } from "../core/err.ts";
 
 /** A validator: march/schema (`validate` → { ok, errors }), anything with `parse` (zod-like) or a function. */
 export type Validator<R> = ((x: unknown) => R) | { parse(x: unknown): unknown } | { validate(x: unknown): unknown };
@@ -95,7 +96,7 @@ export class Api {
 
   private netOf(): Net {
     const n = this.net ?? defaultNet?.();
-    if (!n) throw new Error("March: no Net instance (import march/net)");
+    if (!n) throw merr("M3020", globalThis.__MARCH_DEV__ !== false && "no Net instance. Fix: import march/net (it sets the default Net), or pass api(Cls, { net })");
     hook(n);
     return n;
   }

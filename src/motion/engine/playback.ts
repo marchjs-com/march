@@ -5,6 +5,7 @@
 //            keeps going while the main thread is busy. The playback only sets its time, rate and play state.
 //   JS     — sampled on the shared clock (objects, canvas, WebGL, vectors, custom JS easings, no WAAPI).
 // Native and JS effects in one timeline share one time, so a DOM card, a canvas and a WebGL uniform stay in step.
+import { merr } from "../../core/err.ts";
 import { signal } from "../../core/reactive.ts";
 import { onFrame, nextFrame } from "./clock.ts";
 import { defaultTiming, rateScale, pausedNow, onConfig } from "./config.ts";
@@ -265,7 +266,7 @@ export class Playback {
       return this;
     }
     let fr: Frames, base: Timing = {}, def: KeyframesDef | null = null;
-    if (typeof frames === "string") { def = getKeyframes(frames); if (!def) throw new Error(`motion: unknown keyframes "${frames}"`); }
+    if (typeof frames === "string") { def = getKeyframes(frames); if (!def) throw merr("M3070", globalThis.__MARCH_DEV__ !== false && `unknown keyframes "${frames}". Fix: register them with keyframes(name, frames) first, or pass the frames`); }
     else if (frames && "frames" in frames && "name" in frames && "defaults" in frames) def = frames as KeyframesDef;
     if (def) { fr = def.frames; base = def.defaults; } else fr = (frames ?? {}) as Frames;
     // a direction-aware def (slideInStart…): RTL elements play its mirror

@@ -14,6 +14,7 @@ import { Switch, Match } from "./switch.ts";
 import { Await } from "./await.ts";
 import { Dynamic } from "./dynamic.ts";
 import { Portal } from "./portal.ts";
+import { merr, mwarn } from "../core/err.ts";
 
 type Props = Record<string, unknown>;
 type AnyComp = Component<never>;
@@ -31,7 +32,7 @@ export type ExtensionTarget = AnyComp | readonly AnyComp[] | "*" | { test: Exten
 type Target = AnyComp | readonly AnyComp[] | "*" | PathTarget;
 const isPath = (t: unknown): t is PathTarget => !!t && typeof t === "object" && !Array.isArray(t) && Array.isArray((t as PathTarget).steps);
 const pathOf = (steps: PathStep[], direct: boolean): PathTarget => {
-  if (steps.length < 2) throw new TypeError("March: inside() / partOf() take at least two steps: inside(Button, Spinner).");
+  if (steps.length < 2) throw merr("M2026", globalThis.__MARCH_DEV__ !== false && "inside() / partOf() take at least two steps. Fix: inside(Button, Spinner)", TypeError);
   return { steps, direct };
 };
 /**
@@ -123,7 +124,7 @@ interface Entry { ext: Extension; target: Target; seq: number; scope: boolean; k
 
 /** Make an extension (not registered: pass it to extend() or `<Extensions use>`). Its props' types are kept. */
 export function defineExtension<P extends Props = Props>(def: ExtensionDef<P>): Extension<P> {
-  if (!def || typeof def.name !== "string" || !def.name) throw new TypeError("March: an extension needs a name.");
+  if (!def || typeof def.name !== "string" || !def.name) throw merr("M2027", globalThis.__MARCH_DEV__ !== false && `an extension needs a name. Fix: defineExtension({ name: "my-ext", … })`, TypeError);
   return Object.assign({}, def, { __ext: true as const });
 }
 
@@ -154,7 +155,7 @@ function add(target: Target, ext: Extension, builtin?: Builtin): () => void {
   if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled) && keys && !builtin) {
     for (const e of entries) {
       if (e.builtin || !e.keys || !overlaps(e.target, target)) continue;
-      for (const k of keys) if (e.keys.has(k)) DEV.warn(`extensions "${e.ext.name}" and "${ext.name}" both add the prop "${k}"`);
+      for (const k of keys) if (e.keys.has(k)) DEV.warn(mwarn("M2028", `extensions "${e.ext.name}" and "${ext.name}" both add the prop "${k}". Fix: rename one prop, or narrow a target`));
     }
   }
   const entry: Entry = { ext, target, seq: seq++, scope: false, keys };
@@ -180,18 +181,19 @@ const isTest = (t: unknown): boolean => typeof t === "function" && (t as unknown
 function checkTarget(t: ExtensionTarget, ext: ExtensionDef, star: boolean): Target {
   const target = asTarget(t);
   if (isPath(target)) {
-    for (const s of target.steps) if (s !== "*" && !(Array.isArray(s) ? s.every((c) => typeof c === "function") : typeof s === "function")) throw new TypeError(`March: extension "${ext.name}": a path step is a component, a list or "*".`);
+    for (const s of target.steps) if (s !== "*" && !(Array.isArray(s) ? s.every((c) => typeof c === "function") : typeof s === "function")) throw badTarget(ext, "a path step");
     if (target.steps[target.steps.length - 1] === "*") checkTarget("*", ext, star);
     return target;
   }
   if (target === "*") {
-    if (!star || ext.render || ext.on || typeof ext.props === "function") throw new TypeError(`March: extension "${ext.name}": "*" (every component) only adds props and setup; intercept() takes named components.`);
+    if (!star || ext.render || ext.on || typeof ext.props === "function") throw merr("M2030", globalThis.__MARCH_DEV__ !== false && `extension "${ext.name}": "*" (every component) only adds props and setup. Fix: target named components for render, on or props(fn)`, TypeError);
     return target;
   }
-  if (Array.isArray(target)) { if (!target.every((c) => typeof c === "function")) throw new TypeError(`March: extension "${ext.name}": a target list holds components.`); return target; }
-  if (typeof target !== "function") throw new TypeError(`March: extension "${ext.name}": the target is a component, a list, "*" or a test.`);
+  if (Array.isArray(target)) { if (!target.every((c) => typeof c === "function")) throw badTarget(ext, "an item of the target list"); return target; }
+  if (typeof target !== "function") throw badTarget(ext, "the target");
   return target;
 }
+const badTarget = (ext: ExtensionDef, what: string): Error => merr("M2029", globalThis.__MARCH_DEV__ !== false && `extension "${ext.name}": ${what} is not a component. Fix: target a component, a list of them, "*", a test or inside()`, TypeError);
 
 /**
  * Give components new props (and what they do): `extend([Button, Link], track)`, `extend("*", testIds)`.
@@ -342,7 +344,7 @@ class Ctx implements ExtensionContext {
 }
 const RAW = /^(children$|ref$|on[A-Z:]|bind:|use:)/;
 function fail(e: Entry, c: AnyComp, err: unknown): void {
-  console.error(`[march] extension "${e.ext.name}" failed on <${infoOf(c).name}>${(globalThis.__MARCH_DEV__ !== false && DEV.enabled) ? " (skipped)" : ""}:`, err);
+  console.error(`[march] ${mwarn("M2031", `extension "${e.ext.name}" failed on <${infoOf(c).name}>${(globalThis.__MARCH_DEV__ !== false && DEV.enabled) ? " (skipped). Fix: fix the error below in the extension" : ""}`)}`, err);
 }
 /** A live view over props: compiler thunks read as their value (tracked), the rest as they are. */
 function view(src: () => Props): Props {

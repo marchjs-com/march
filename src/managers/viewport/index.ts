@@ -11,6 +11,7 @@ import { signal, computed, effect, onCleanup, getOwner, type Accessor, type Sign
 import { registerNamespace } from "../../dom/props.ts";
 import { openLayer } from "../../dom/portal.ts";
 import { defineManager, emit } from "../manager.ts";
+import { merr } from "../../core/err.ts";
 
 /** Breakpoint name → minimum width in px (ascending). */
 export type Breakpoints = Record<string, number>;
@@ -129,7 +130,7 @@ function create(cfg: ViewportConfig): Viewport {
   const bps = sorted(cfg.breakpoints);
   const min = (bp: string): number => {
     const v = cfg.breakpoints[bp];
-    if (v === undefined) throw new Error(`March viewport: unknown breakpoint "${bp}" (${bps.map((b) => b[0]).join(", ")}).`);
+    if (v === undefined) throw merr("M3035", globalThis.__MARCH_DEV__ !== false && `unknown breakpoint "${bp}". Fix: use one of ${bps.map((b) => b[0]).join(", ")}, or add it to the viewport's breakpoints`);
     return v;
   };
   const up = (bp: string): boolean => { const v = min(bp); return v <= 0 || media(`(min-width: ${v}px)`); };
@@ -199,14 +200,14 @@ function create(cfg: ViewportConfig): Viewport {
       }
       const name = computed(() => pick(list, w()));
       effect(() => el.setAttribute("data-m-bp", name()));
-      const at = (bp: string): number => { const v = list.find((x) => x[0] === bp)?.[1]; if (v === undefined) throw new Error(`March viewport: unknown container breakpoint "${bp}".`); return v; };
+      const at = (bp: string): number => { const v = list.find((x) => x[0] === bp)?.[1]; if (v === undefined) throw merr("M3036", globalThis.__MARCH_DEV__ !== false && `unknown container breakpoint "${bp}". Fix: use one of ${list.map((b) => b[0]).join(", ")}, or pass it to container(el, breakpoints)`); return v; };
       return { width: w, name, up: (bp) => w() >= at(bp) };
     },
     flag(name) {
       const f = FLAGS[name];
       if (f) return () => f(vp);
       if (name in cfg.breakpoints) return () => up(name);
-      throw new Error(`March: when:${name} is not a viewport flag (${Object.keys(FLAGS).join(", ")} or a breakpoint).`);
+      throw merr("M3037", globalThis.__MARCH_DEV__ !== false && `when:${name} is not a viewport flag. Fix: use ${Object.keys(FLAGS).join(", ")} or a breakpoint name`);
     },
     dispose() {
       for (const off of offs.splice(0)) off();

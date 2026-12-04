@@ -3,6 +3,8 @@
 // Ownership tree: every computation created while another one runs is owned by it and disposed when the owner re-runs or
 // is disposed, together with its `onCleanup` callbacks. That is how listeners, timers and requests clean up automatically.
 
+import { merr, mwarn } from "./err.ts";
+
 const CLEAN = 0, CHECK = 1, DIRTY = 2;
 type State = typeof CLEAN | typeof CHECK | typeof DIRTY;
 
@@ -233,7 +235,7 @@ function flush(): void {
       // an effect marked by a write runs here (no update() call); one marked CHECK by a computed is pulled first
       if (e.state === DIRTY) { if (!e.disposed) { e.state = CLEAN; run(e); } }
       else if (e.state !== CLEAN && !e.disposed) update(e);
-      if (i > 100_000) throw new Error(globalThis.__MARCH_DEV__ !== false ? "March: effect loop did not settle (an effect writes a signal it reads)." : "March: effect loop");
+      if (i > 100_000) throw merr("M2016", globalThis.__MARCH_DEV__ !== false && "effect loop did not settle (an effect writes a signal it reads). Fix: do not write a signal the same effect reads; use computed()");
     }
   } finally {
     queue.length = 0; // the same array next time: no new array per flush
@@ -264,7 +266,7 @@ export function signal<T>(value: T, opts?: { equals?: Equals<T>; name?: string }
   const read = _cell(value, opts?.equals as Equals<unknown> | undefined) as unknown as Signal<T>, node = (read as unknown as Cell<T>).n;
   const w = read as unknown as Record<string | symbol, unknown>;
   w["set"] = (v: T): T => {
-    if (Listener && !Listener.effect && (globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(`writing signal${opts?.name ? ` "${opts.name}"` : ""} in computed(); use an effect.`);
+    if (Listener && !Listener.effect && (globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(mwarn("M2017", `writing signal${opts?.name ? ` "${opts.name}"` : ""} in computed(). Fix: write it in an effect or event handler`));
     write(node, v);
     return v;
   };
@@ -390,7 +392,7 @@ export function untrack<T>(fn: () => T): T {
  */
 export function onCleanup(fn: Cleanup): Cleanup {
   if (Owner) (Owner.cleanups ??= []).push(fn);
-  else if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn("onCleanup() outside a component or effect never runs.");
+  else if ((globalThis.__MARCH_DEV__ !== false && DEV.enabled)) DEV.warn(mwarn("M2018", "onCleanup() outside a component or effect never runs. Fix: call it inside a component, effect or createRoot()"));
   return fn;
 }
 
@@ -480,7 +482,7 @@ export function context<T>(defaultValue?: T): Context<T> {
 }
 /** Provide a context value for everything created after this call in the current owner. */
 export function provide<T>(ctx: { id: symbol }, value: T): void {
-  if (globalThis.__MARCH_DEV__ !== false && !Owner) throw new Error("March: provide() needs a component or root.");
+  if (globalThis.__MARCH_DEV__ !== false && !Owner) throw merr("M2019", "provide() outside a component. Fix: call it inside a component or createRoot()");
   ((Owner as OwnerNode).context ??= new Map()).set(ctx.id, value);
 }
 /** Read the nearest provided value (or the default). */

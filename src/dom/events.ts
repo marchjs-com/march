@@ -1,5 +1,6 @@
 // March — event handlers. A plain handler (onClick, no modifiers) goes through _on: delegated to the document of a
 // render() tree when it is one of the delegated events, else a direct listener. dom/props.ts adds the modifiers (on:x|y).
+import { merr } from "../core/err.ts";
 import { batch, onCleanup, useContext } from "../core/reactive.ts";
 import { detaching } from "./insert.ts";
 
@@ -36,7 +37,7 @@ function dispatch(e: Event): void {
  */
 export function _on(el: Element, name: string, handler: unknown): void {
   if (handler == null || handler === false) return;
-  if (globalThis.__MARCH_DEV__ !== false && typeof handler !== "function") throw new TypeError(`March: on${name} handler must be a function.`);
+  if (globalThis.__MARCH_DEV__ !== false && typeof handler !== "function") throw merr("M2009", `on${name} handler must be a function. Fix: pass a function: on${name}={() => …}`, TypeError);
   // onClick-style handlers inside a render() tree: one listener per event type on the document
   const key = DELEGATED.get(name);
   if (key) {

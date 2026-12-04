@@ -9,6 +9,7 @@
 //   task.progress()  task.speed()  task.eta()  task.state()   task.pause()  task.resume()  task.cancel()
 //   const stored = await task.done;                        // { key, size, url }
 //   onManager("upload:*", (m) => …)                        // upload:queue|start|progress|pause|resume|done|error|cancel
+import { merr } from "../../core/err.ts";
 import { signal, batch, untrack, type Accessor } from "../../core/reactive.ts";
 import { defineManager } from "../manager.ts";
 import { publisher } from "../publish.ts";
@@ -131,7 +132,7 @@ function create(cfg: UploadConfig): Uploads {
 
   function upload(file: Blob | File, o: UploadOptions = {}): UploadTask {
     const to = o.to ?? cfg.adapter;
-    if (!to) throw new Error("march/managers/upload: no storage adapter (configureUploads({ adapter }) or upload(file, { to }))");
+    if (!to) throw merr("M3039", globalThis.__MARCH_DEV__ !== false && "no storage adapter for the upload. Fix: set one with configureUploads({ adapter }), or pass upload(file, { to })");
     const name = o.name ?? (file as File).name ?? "file";
     const id = `up-${(++seq).toString(36)}`;
     const key = o.key ?? cfg.keyOf?.(file, name) ?? `uploads/${Date.now().toString(36)}-${safeName(name)}`;
