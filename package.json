@@ -130,6 +130,7 @@
     "./behaviors/dropzone": "./src/behaviors/dropzone/index.ts",
     "./behaviors/mask": "./src/behaviors/mask/index.ts",
     "./mask": "./src/mask/index.ts",
+    "./qr": "./src/qr/index.ts",
     "./mask/presets": "./src/mask/presets.ts",
     "./mask/validators": "./src/mask/validators.ts",
     "./behaviors/swipe": "./src/behaviors/swipe/index.ts",
@@ -573,7 +574,15 @@
     "./components/library/share-outputs": "./src/components/library/share-outputs/index.ts",
     "./components/library/size-target": "./src/components/library/size-target/index.ts",
     "./components/feedback/transfer-row": "./src/components/feedback/transfer-row/index.ts",
-    "./components/library/upload-queue": "./src/components/library/upload-queue/index.ts"
+    "./components/library/upload-queue": "./src/components/library/upload-queue/index.ts",
+    "./components/social/comment": "./src/components/social/comment/index.ts",
+    "./components/social/comment-thread": "./src/components/social/comment-thread/index.ts",
+    "./components/composite/inbox": "./src/components/composite/inbox/index.ts",
+    "./components/social/live-cursors": "./src/components/social/live-cursors/index.ts",
+    "./components/social/notification-center": "./src/components/social/notification-center/index.ts",
+    "./components/social/poll-card": "./src/components/social/poll-card/index.ts",
+    "./components/social/presence-stack": "./src/components/social/presence-stack/index.ts",
+    "./components/data/qr-code": "./src/components/data/qr-code/index.ts"
   },
   "imports": {
     "#code-engine/*": {

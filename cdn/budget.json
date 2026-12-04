@@ -478,8 +478,8 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/ui": {
-   "limit": 528384,
-   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>"
+   "limit": 535552,
+   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026)"
   },
   "march/components/forms/knob": {
    "limit": 26624,
@@ -785,9 +785,37 @@
    "limit": 43008,
    "why": "the codec matrix: StatusDot, Badge, ChoicePicker (video / audio filter), CopyButton, IconButton and march/media-tools/codecs (WebCodecs, MediaRecorder, canPlayType and MediaCapabilities probes) (measured 39.2 KB, 4 Dec 2026)"
   },
+  "march/components/library/safe-embed": {
+   "limit": 26624,
+   "why": "privacy-first video embed: a poster and play button first, the provider's player only after consent (march/media-lib/embed: URL parsing, privacy hosts, sanitized frame attributes); it reached the 25 KB default when the shared ui/format helpers grew (peerColor), measured 25.0 KB, 4 Dec 2026"
+  },
   "march/components/library/flash-report": {
    "limit": 31744,
    "why": "photosensitivity check: Alert (warning gate), Badge, Button, Progress and march/media-tools/flash (WCAG 2.3.1 / 2.3.2 flash, red flash and pattern analysis, frame sampling) (measured 29.0 KB, 4 Dec 2026)"
+  },
+  "march/social": {
+   "limit": 102400,
+   "why": "the barrel of the social components (avatars, likes, stories, presence, live cursors, comments, polls, the notification center): every one at once, no tree-shaking in a browser; pages import march/components/social/<name> (measured 98.4 KB, 4 Dec 2026)"
+  },
+  "march/components/social/comment": {
+   "limit": 32768,
+   "why": "one comment: Avatar, VerifiedMark, Chip, Button, IconButton, Badge and CountRoll (rolling reaction counts: the digit engine is most of it); the reaction picker and the ⋯ menu load on the first press (extras.ts), measured 31.1 KB (4 Dec 2026)"
+  },
+  "march/components/social/comment-thread": {
+   "limit": 53248,
+   "why": "a whole comment section: Comment, the composer (Textarea, Button, mention Chips), the sort Segmented, Empty and CountRoll; measured 50.6 KB (4 Dec 2026): its weight is its job"
+  },
+  "march/components/social/notification-center": {
+   "limit": 67584,
+   "why": "a full notification center: bell (IconButton, Badge, CountRoll), Popover and the bottom Drawer on phones, Tabs, Avatar / AvatarGroup, Skeleton, Empty, swipe; the preferences pane (Toggle, TimeInput) loads on the first press (prefs.ts); measured 64.6 KB (4 Dec 2026)"
+  },
+  "march/components/social/poll-card": {
+   "limit": 45056,
+   "why": "a poll: Card, Progress bars, CountRoll (rolling percents and total: the digit engine), Avatar / AvatarGroup, Button, Badge; measured 42.5 KB (4 Dec 2026)"
+  },
+  "march/components/composite/inbox": {
+   "limit": 81920,
+   "why": "a full messaging inbox: VirtualList of ListRows, SearchBox, Checkbox, Chip, Menu, the thread pane (ChatThread + ChatComposer, themselves 40 / 55 KB), swipe and drag behaviours; measured 78.0 KB (4 Dec 2026): its weight is its job"
   }
  }
 }

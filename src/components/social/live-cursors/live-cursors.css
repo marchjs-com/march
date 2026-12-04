@@ -1,0 +1,30 @@
+/* March — LiveCursors. A decorative layer over its positioned parent: never takes input. Each cursor is moved with
+   `transform` only (compositor); its colour is the peer colour (data-m-color sets --m-accent). No @keyframes: glide,
+   enter / leave, ripples, idle fade and caret blink run on the motion engine. */
+.m-cursors { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; contain: layout paint; }
+.m-cursors-sel, .m-cursors-fx, .m-cursors-layer { position: absolute; inset: 0; }
+.m-cursor, .m-cursor-ripple { position: absolute; inset: 0 auto auto 0; /* physical: positions are x from the left edge, as the peers send them */ will-change: transform; }
+.m-cursor-body { position: relative; display: block; transform-origin: 0 0; }
+.m-cursor-glyph { display: block; }
+.m-cursor-arrow { display: block; overflow: visible; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--m-scrim) 30%, transparent)); }
+.m-cursor-arrow path { fill: var(--m-accent, var(--m-primary)); stroke: var(--m-surface); stroke-width: 1.5; stroke-linejoin: round; }
+/* the label: the name tag and the chat bubble, after the arrow (flipped before it near the right edge) */
+.m-cursor-label { position: absolute; inset: 18px auto auto 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.m-cursor.is-flip .m-cursor-label { inset: 18px 4px auto auto; align-items: flex-end; }
+.m-cursor-tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px 999px 999px 4px; background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent); font-size: .6875rem; font-weight: 700; line-height: 1.35; white-space: nowrap; box-shadow: 0 2px 6px color-mix(in srgb, var(--m-scrim) 22%, transparent); }
+.m-cursor.is-flip .m-cursor-tag { border-radius: 999px 999px 4px 999px; }
+.m-cursor-name { max-inline-size: 10rem; overflow: hidden; text-overflow: ellipsis; }
+.m-cursor-chat { display: none; max-inline-size: 14rem; padding: 6px 10px; border-radius: 4px 14px 14px 14px; background: var(--m-surface); color: var(--m-text); border: 2px solid var(--m-accent, var(--m-primary)); font-size: var(--m-text-sm); line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 6px 18px color-mix(in srgb, var(--m-scrim) 18%, transparent); transform-origin: 0 0; }
+.m-cursor-chat.is-on { display: block; }
+.m-cursor.is-flip .m-cursor-chat { border-radius: 14px 4px 14px 14px; transform-origin: 100% 0; }
+/* caret: a thin bar of the line height, the name as a flag on top */
+.m-cursor.is-caret .m-cursor-caret { display: block; inline-size: 2px; block-size: var(--m-cursor-h, 20px); border-radius: 1px; background: var(--m-accent, var(--m-primary)); }
+.m-cursor.is-caret .m-cursor-label { inset: auto auto 100% 0; flex-direction: column-reverse; }
+.m-cursor.is-caret .m-cursor-tag { border-radius: 4px 4px 4px 0; padding: 1px 5px; font-size: .625rem; }
+.m-cursor.is-caret.is-flip .m-cursor-label { inset: auto -2px 100% auto; }
+.m-cursor.is-caret.is-flip .m-cursor-tag { border-radius: 4px 4px 0 4px; }
+.m-cursor.is-caret .m-cursor-chat { margin-block-end: 3px; }
+/* selections: a 1px box scaled to the rectangle (transform only) */
+.m-cursor-rect { position: absolute; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; transform-origin: 0 0; background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 24%, transparent); }
+/* click ripple */
+.m-cursor-ripple-ring { position: absolute; inset: -14px auto auto -14px; inline-size: 28px; block-size: 28px; border-radius: 50%; border: 2px solid var(--m-accent, var(--m-primary)); opacity: 0; }

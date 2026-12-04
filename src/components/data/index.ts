@@ -17,6 +17,7 @@ export * from "./key-value/index.ts";
 export * from "./level-meter/index.ts";
 export * from "./list-row/index.ts";
 export * from "./odometer/index.ts";
+export * from "./qr-code/index.ts";
 export * from "./split-flap/index.ts";
 export * from "./stat-tile/index.ts";
 export * from "./stopwatch/index.ts";
