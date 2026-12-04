@@ -785,6 +785,10 @@
    "limit": 43008,
    "why": "the codec matrix: StatusDot, Badge, ChoicePicker (video / audio filter), CopyButton, IconButton and march/media-tools/codecs (WebCodecs, MediaRecorder, canPlayType and MediaCapabilities probes) (measured 39.2 KB, 4 Dec 2026)"
   },
+  "march/components/library/safe-embed": {
+   "limit": 26624,
+   "why": "privacy-first video embed: a poster and play button first, the provider's player only after consent (march/media-lib/embed: URL parsing, privacy hosts, sanitized frame attributes); it reached the 25 KB default when the shared ui/format helpers grew (peerColor), measured 25.0 KB, 4 Dec 2026"
+  },
   "march/components/library/flash-report": {
    "limit": 31744,
    "why": "photosensitivity check: Alert (warning gate), Badge, Button, Progress and march/media-tools/flash (WCAG 2.3.1 / 2.3.2 flash, red flash and pattern analysis, frame sampling) (measured 29.0 KB, 4 Dec 2026)"
