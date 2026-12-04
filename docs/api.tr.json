@@ -2881,7 +2881,10 @@
   "voiceScore": "\"voice\" notası: inen bir perde çizgisi ve duraklarla üç hece öbeği (saniyede ~4,5 hece)."
  },
  "march/media-out": {
+  "aacConfig": "AAC ses için AudioSpecificConfig baytlarını yazar (örnekleme hızı ve kanal sayısından).",
+  "av1ConfigRecord": "AV1 görüntü izinin av1C kaydını kodek dizesinden (ve kodlayıcının açıklamasından) kurar.",
   "bestCover": "Kare dizinlerini kapak olarak en iyiden başlayarak sıralar.",
+  "concatBytes": "Bayt parçalarını tek bir Uint8Array içinde birleştirir.",
   "coverMetrics": "RGBA piksellerin kapak ölçüleri (netlik, pozlama, renklilik, kontrast, konu).",
   "coverScore": "RGBA piksellerin kapak görseli olarak ne kadar iyi olduğu, 0–1.",
   "decodeWav": "Bir WAV dosyasını düzlemsel float PCM'e çözer (okuyamadığı dosyada hata atar).",
@@ -2892,6 +2895,8 @@
   "loopPoints": "En iyi döngü noktaları, en dikişsizi önce (en az `minLength` aralıklı kare çiftleri).",
   "lzw": "Palet dizinlerinin GIF LZW sıkıştırması (veri alt blokları halinde).",
   "medianCut": "RGBA piksellerden medyan kesimle en çok `colors` renkli bir palet çıkarır.",
+  "Mp4FragmentWriter": "Parçalı MP4 yazıcısı: her parça (moof + mdat) kapanınca hemen yazar; canlı yayın ve büyük dosyalar için.",
+  "muxMp4": "Kodlanmış parçalardan MP4 dosyası kurar (H.264, AV1, VP9, AAC, Opus); `faststart` ile moov başta, `fragmented` ile parçalı.",
   "opusHead": "WebM'in CodecPrivate olarak tuttuğu Opus kimlik başlığı.",
   "pcmOf": "Bir AudioBuffer'ın ya da PcmData'nın düzlemsel PCM'i (kopyasız).",
   "pixelsOf": "Bir bit eşleminin (ya da görselin) bir genişliğe ölçeklenmiş RGBA pikselleri.",
@@ -3154,6 +3159,28 @@
  },
  "march/components/video/video-360": {
   "Video360": "WebGL üzerinde 360° eşdikdörtgen video ya da görsel: sürükleyerek bak, tekerlek / iki parmakla yakınlaştır, oklar, ilk dokunuşa dek kendiliğinden döner, pusula."
+ },
+ "march/components/video/media-bins": {
+  "CLIP_MIME": "Bir klasör ögesi zaman çizelgesine sürüklenirken taşıdığı veri türü (`application/x-march-clip`).",
+  "ITEMS_MIME": "Klasör ögeleri başka bir klasöre sürüklenirken taşıdıkları veri türü.",
+  "MediaBins": "Profesyonel düzenleyicinin proje paneli: klasör ağacı, akıllı koleksiyonlar, yazım hatasını affeden arama, kartlar ya da satırlar, renk etiketleri, sürükle-bırak."
+ },
+ "march/components/video/pro-video-editor": {
+  "cutAt": "Bir izde verilen zamana en yakın kesmeyi bulur: orada birbirine değen çıkan ve giren klip.",
+  "proProject": "ProVideoEditor'ün başlangıç sekansı: iki görüntü (V2, V1) ve iki ses (A1, A2) izi, 1080p.",
+  "ProVideoEditor": "Profesyonel video düzenleyici: VideoEditor'e klasörler, kaynak monitörü ve üç noktalı düzenleme, hız eğrileri, renk düzeltme ve kırpma monitörü ekler."
+ },
+ "march/components/video/time-remap-editor": {
+  "remapPresets": "TimeRemapEditor'ün varsayılan hazır ayarları (yavaş, hızlı, rampalar, mermi zamanı, dondurma, ters), geçerli dilde adlarıyla.",
+  "TimeRemapEditor": "Bir klibin hız ve zaman eşleme paneli: hız grafiği, rampalar, ters oynatma, kare dondurma, kare harmanlama."
+ },
+ "march/components/video/trim-monitor": {
+  "signedFrames": "Bir kare farkını işaretiyle yazar (+3, −2).",
+  "TrimMonitor": "Kırpma monitörü: kesmenin iki yanındaki kareler yan yana, zaman kodu ve fark, ripple ve roll düğmeleri."
+ },
+ "march/components/video/video-monitor": {
+  "rateText": "Bir oynatma hızını kısa metne çevirir (2×, −1×, ½×).",
+  "VideoMonitor": "Profesyonel düzenleyicinin kaynak / program monitörü: zaman kodu, giriş-çıkış işaretleri, J-K-L, ekle / üzerine yaz."
  },
  "march/capture": {
   "BroadcastStudio": "Tarayıcıda canlı yayın masası: sahneler, Önizleme ve Program, geçişler, alt bant, kayan yazı, okuma ekranı, kayıt, tekrar tamponu ve kendi kancanla Yayına geç: `<BroadcastStudio demo onGoLive={(stream, to) => publish(stream, to)} />`.",

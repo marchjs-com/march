@@ -1,0 +1,65 @@
+/* March — TimeRemapEditor. Imported by its component module; tokens.css provides the variables. A glassy graph on the
+   dark video surface (--m-scrim / --m-on-scrim): speed (or source time) as a glowing line over a soft fill, draggable
+   segment pills and key handles in the accent, tabular timecodes. */
+.m-tr { --m-tr-accent: var(--m-accent, var(--m-primary));
+  display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-tr.is-readonly .m-tr-seg, .m-tr.is-readonly .m-tr-key { cursor: default; }
+.m-tr-mode { align-self: flex-start; }
+
+/* the graph */
+.m-tr-graph { position: relative; block-size: 11rem; overflow: hidden; touch-action: none; user-select: none;
+  border: var(--m-border-w, 1px) solid color-mix(in srgb, var(--m-on-scrim) 14%, transparent); border-radius: var(--m-radius-3);
+  background: var(--m-scrim); color: var(--m-on-scrim); }
+.m-tr-svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.m-tr-stop-a { stop-color: var(--m-tr-accent); stop-opacity: .38; }
+.m-tr-stop-b { stop-color: var(--m-tr-accent); stop-opacity: 0; }
+.m-tr-base { stroke: color-mix(in srgb, var(--m-on-scrim) 30%, transparent); stroke-width: 1; stroke-dasharray: 4 4; }
+.m-tr-line { fill: none; stroke: var(--m-tr-accent); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--m-tr-accent) 60%, transparent)); }
+.m-tr.is-value .m-tr-base { display: none; }
+.m-tr-axis { position: absolute; inset-block: var(--m-space-1); inset-inline-end: var(--m-space-2); pointer-events: none;
+  font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; font-size: var(--m-text-2xs); color: color-mix(in srgb, var(--m-on-scrim) 60%, transparent); }
+.m-tr-axis-hi { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.m-tr-axis-lo { position: absolute; inset-block-end: 0; inset-inline-end: 0; }
+.m-tr-axis-mid { position: absolute; inset-inline-end: 0; inset-block-start: calc(var(--m-tr-y) * 1%); transform: translateY(-50%); }
+.m-tr-cursor { position: absolute; inset-block: 0; inset-inline-start: calc(var(--m-tr-x) * 1%); inline-size: 1px; pointer-events: none;
+  background: var(--m-on-scrim); box-shadow: 0 0 8px var(--m-on-scrim); }
+/* the graph runs left to right in every writing direction, like a timeline */
+.m-tr-graph, .m-tr-segs, .m-tr-keys { direction: ltr; }
+
+/* segment pills (speed of a span) and key handles */
+.m-tr-segs, .m-tr-keys { position: absolute; inset: 0; pointer-events: none; }
+.m-tr-seg { position: absolute; inset-inline-start: calc(var(--m-tr-x) * 1%); inset-block-start: calc(var(--m-tr-y) * 1%); transform: translate(-50%, -50%);
+  max-inline-size: calc(var(--m-tr-w) * 1%); min-inline-size: 2.5rem; padding: .125rem .5rem; pointer-events: auto; cursor: ns-resize; outline: none;
+  border: var(--m-border-w, 1px) solid color-mix(in srgb, var(--m-tr-accent) 45%, transparent); border-radius: var(--m-radius-full);
+  background: color-mix(in srgb, var(--m-scrim) 70%, transparent); backdrop-filter: blur(10px) saturate(150%); color: var(--m-on-scrim);
+  font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; font-size: var(--m-text-2xs); font-weight: var(--m-weight-semibold); text-align: center;
+  transition: border-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-tr-seg:hover, .m-tr-seg.is-selected { border-color: var(--m-tr-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--m-tr-accent) 45%, transparent); }
+.m-tr-seg:focus-visible { box-shadow: 0 0 0 2px var(--m-scrim), 0 0 0 4px var(--m-focus); }
+.m-tr-seg.is-freeze { cursor: default; border-style: dashed; }
+.m-tr-seg-label { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.m-tr.is-value .m-tr-seg { display: none; }
+.m-tr-key { position: absolute; inset-block: 0; inset-inline-start: calc(var(--m-tr-x) * 1%); inline-size: 1.25rem; transform: translateX(-50%); pointer-events: auto; cursor: ew-resize; outline: none; }
+.m-tr-key::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; inline-size: 1px; background: color-mix(in srgb, var(--m-tr-accent) 40%, transparent); }
+.m-tr-key::after { content: ""; position: absolute; inset-block-end: var(--m-space-1); inset-inline-start: 50%; inline-size: .625rem; block-size: .625rem; transform: translateX(-50%) rotate(45deg);
+  border-radius: .125rem; background: var(--m-tr-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--m-tr-accent) 70%, transparent); }
+.m-tr-key.is-fixed { cursor: default; }
+.m-tr-key.is-fixed::after { opacity: .5; }
+.m-tr-key:focus-visible::after { box-shadow: 0 0 0 2px var(--m-scrim), 0 0 0 4px var(--m-focus); }
+
+/* duration readout and controls */
+.m-tr-duration { display: flex; align-items: baseline; gap: var(--m-space-2); margin: 0; font-size: var(--m-text-sm); }
+.m-tr-duration-label { color: var(--m-muted); }
+.m-tr-tc { font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; }
+.m-tr-old { color: var(--m-muted); }
+.m-tr-new { color: var(--m-tr-accent); }
+.m-tr-arrow { color: var(--m-muted); }
+.m-tr-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--m-space-3); }
+.m-tr-field { min-inline-size: 7rem; }
+.m-tr-speed { max-inline-size: 9rem; }
+.m-tr-freeze { display: flex; align-items: flex-end; gap: var(--m-space-2); }
+.m-tr-hold { max-inline-size: 7rem; }
+.m-tr-pitch { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-tr-hint { color: var(--m-muted); font-size: var(--m-text-xs); }
+.m-tr-presets { display: flex; flex-wrap: wrap; gap: var(--m-space-1); }
+@media (prefers-reduced-motion: reduce) { .m-tr-seg { transition: none; } }

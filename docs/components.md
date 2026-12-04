@@ -269,6 +269,8 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | CoursePlayer | experimental | The lesson player of an online course: VideoPlayer with a side column of Lessons (EpisodeList in lessons mode with completed ticks), Notes pinned to the moment you started typing (a press seeks there, kept locally, also marks on the Seekbar) and the Transcript (TranscriptView following the video); a lesson completes at 90 %, a course bar fills, the next lesson starts at the end. | [VideoPlayer](#videoplayer), [EpisodeList](#episodelist), [Segmented](#segmented), [TranscriptView](#transcriptview), [TextInput](#textinput), [Button](#button), [IconButton](#iconbutton), [ListRow](#listrow), [Progress](#progress), [SectionLabel](#sectionlabel) |
 | EpisodeList | experimental | Seasons and episodes of a series (or the lessons of a course): a season picker, rows with a 16:9 thumbnail, number, title, run time, synopsis, a watched line and a completed tick; the playing item has an equalizer. Rows stagger in and a season switch slides on the motion engine. | [ChoicePicker](#choicepicker), [ListRow](#listrow), [Picture](#picture), [Progress](#progress), [CheckMark](#checkmark) |
 | LivePlayer | experimental | The player of a live stream: VideoPlayer with a LIVE badge pulsing at the live edge, a Go live button once you fell behind, the viewer count rolling (CountRoll) and the live chat beside it (ChatThread + ChatComposer, under it on a narrow box) that a bar button shows and hides; behind / live again is announced. | [VideoPlayer](#videoplayer), [Badge](#badge), [CountRoll](#countroll), [Button](#button), [IconButton](#iconbutton), [ChatThread](#chatthread), [ChatComposer](#chatcomposer), [LiveStatus](#livestatus) |
+| MediaBins | experimental | Project / bins panel of a video editor: bins tree with smart collections, typo-tolerant search, grid cards with hover scrub or list rows, color labels, inline rename and metadata, drag to move or to a timeline, OS file drop. | [TreeView](#treeview), Toolbar, [SearchBox](#searchbox), [Segmented](#segmented), [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [Swatch](#swatch), [Badge](#badge), [OverflowText](#overflowtext), [VirtualList](#virtuallist), [TextInput](#textinput), [ChoicePicker](#choicepicker), [Empty](#empty), [Dialog](#dialog) |
+| ProVideoEditor | experimental | The professional video editor: VideoEditor's program monitor, multi-track timeline, media, text, inspector, effects and export, plus bins with smart collections, a source monitor with three-point insert / overwrite, speed ramps and freeze frames, a primary color grade and a trim monitor for ripple and roll; every edit one undoable studio operation. | [VideoEditor](#videoeditor), [MediaBins](#mediabins), [VideoMonitor](#videomonitor), [TimeRemapEditor](#timeremapeditor), [TrimMonitor](#trimmonitor), [AdjustSlider](#adjustslider), [Badge](#badge), [Button](#button), [Empty](#empty) |
 | ProfilePicker | experimental | The "Who's watching?" screen: rounded-square avatars in each profile's colour pop in with a stagger, a kids profile wears a multi-colour HADİ ring and a tag, a locked profile asks for its PIN (a wrong code shakes and is announced), manage mode edits; arrows move, Enter picks. | [Avatar](#avatar), [Button](#button), [Badge](#badge), [Dialog](#dialog), [CodeInput](#codeinput), [LiveStatus](#livestatus) |
 | QualityMenu | experimental | The quality picker of a video player: a gear button opens a menu of the sources (HD / 4K tags) and "Auto (720p)" that follows the network (pickQuality: fits ~80 % of the downlink, lowest on Save-Data / 2g); with a player a choice keeps the time and play state. | [Menu](#menu), [IconButton](#iconbutton), [Badge](#badge) |
 | ReelsFeed | experimental | Vertical short-video feed: one reel per screen on scroll-snap, only the one in view plays, tap to pause with a glyph flash, double tap to like with a heart burst, one unmute for the whole feed, side actions, author row, clamped caption and a thin progress line. | [LikeButton](#likebutton), [IconButton](#iconbutton), [Button](#button), [Avatar](#avatar), [VerifiedMark](#verifiedmark), [FollowButton](#followbutton), [ClampText](#clamptext), [Progress](#progress) |
@@ -277,13 +279,16 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | StillWatching | experimental | The "Are you still watching …?" prompt that covers the player: pauses it, a blurred still behind, focus on Continue, Continue / Exit; fades in on the motion engine. | [Picture](#picture), [Button](#button) |
 | StreamPlayer | experimental | The streaming-service player of a series or a film: VideoPlayer with a cinematic top bar (back, series, episode, age rating), Skip intro / recap, Up next in the credits while the picture shrinks aside, "Are you still watching?" after a run of autoplayed episodes, Resume from, a liquid buffering veil, episodes and audio / subtitles panels, quality and cast; the sound fades in at each start; every part, text and motion yours. | [VideoPlayer](#videoplayer), [SkipButton](#skipbutton), [UpNext](#upnext), [StillWatching](#stillwatching), [ResumePrompt](#resumeprompt), [BufferingVeil](#bufferingveil), [EpisodeList](#episodelist), [TrackPanel](#trackpanel), [QualityMenu](#qualitymenu), [CastButton](#castbutton), [AgeBadge](#agebadge), [IconButton](#iconbutton), [LiveStatus](#livestatus) |
 | TheaterPlayer | experimental | The watch page of a video site: VideoPlayer beside a side column with the chapters (the one playing marked, a press seeks) and the queue with an Autoplay switch, timestamped comments under it whose avatars also sit on the Seekbar, a theater mode (button or T) that widens the player to the whole row, and UpNext counting down to the next video at the end. | [VideoPlayer](#videoplayer), [TimedComments](#timedcomments), [UpNext](#upnext), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [Toggle](#toggle), [SectionLabel](#sectionlabel) |
+| TimeRemapEditor | experimental | Speed and time-remap panel of a clip: a speed graph (drag a segment for its speed, a key sideways, double-click to add) or the source-time graph, constant speed, reverse, freeze frame, ramp presets, frame blending and linear or smooth curves; the math is march/video/pro/remap. | [Segmented](#segmented), [NumberInput](#numberinput), [Toggle](#toggle), [Chip](#chip), [Button](#button) |
 | TitleCard | experimental | A streaming title card: cover (16:9 or a 2:3 poster), watched bar, top-10 numeral; on hover intent or keyboard focus it grows inward on the motion engine, plays the silent preview and reveals Play / Add / Like / More info with rating, run time, quality, match and genres. | [Picture](#picture), [Overlay](#overlay), [Progress](#progress), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge) |
 | TitleDetail | experimental | The detail dialog of a streaming title that grows out of its card and shrinks back into it (container transform): a cover or muted trailer header with Play / My List / Like, match, year, AgeBadge, length, synopsis, a cast / genres / moods column, then episodes, more like this, cast and about. | [Dialog](#dialog), [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge), [EpisodeList](#episodelist), [TitleCard](#titlecard), [Avatar](#avatar), [Chip](#chip) |
 | TitleRow | experimental | A titled browse row of TitleCards: cards per view from the width, a peek of the next, previous / next paging by a full view (scroll-snap), page dashes at the top end, Explore all, skeletons while loading, staggered entrance, roving arrows. | [TitleCard](#titlecard), [IconButton](#iconbutton), [PageDots](#pagedots), [Button](#button), [Skeleton](#skeleton) |
 | TitleSearch | experimental | Search for a streaming catalogue: a SearchBox, "Top searches" chips while empty, genre chips, a live grid of TitleCards that animate in, out and into place (FLIP), fuzzy ranking with Turkish folding or a debounced remote search that aborts the older request, an Empty state and a polite result count. | [SearchBox](#searchbox), [Chip](#chip), [TitleCard](#titlecard), [Empty](#empty), [LiveStatus](#livestatus), [Skeleton](#skeleton) |
 | TrackPanel | experimental | The audio and subtitles panel of a streaming player: audio languages (AD, original, commentary tags) and subtitles (Off, SDH, forced) in two columns, a caption style section (size, text colour, background) with a live sample; remembered and written as CSS variables for the caption overlay. | [OptionList](#optionlist), [Segmented](#segmented), [Swatch](#swatch), [SectionLabel](#sectionlabel), [Badge](#badge) |
+| TrimMonitor | experimental | Trim-mode view of a pro editor: the outgoing and incoming frames side by side, timecode and signed offset under each, ripple / roll trim buttons and keys, the active edge highlighted. | [IconButton](#iconbutton), Toolbar, [Chip](#chip) |
 | UpNext | experimental | The next-episode card during the credits: glass card with a thumbnail and play glyph, title, Play now / Cancel and a countdown bar on the motion engine that plays the next item at 0; hover or focus holds it, Esc cancels. | [Card](#card), [Picture](#picture), [Progress](#progress), [Button](#button), [LiveStatus](#livestatus) |
 | Video360 | experimental | 360° equirectangular video or still on WebGL (the motion engine's webgl target): drag to look, wheel / pinch zoom, arrows and + / −, auto-rotation until the first touch, a compass, device motion only after a tap; the poster and a note without WebGL. | [IconButton](#iconbutton), [Spinner](#spinner), [Picture](#picture) |
+| VideoMonitor | experimental | Source / program monitor of a pro editor: letterboxed picture (video or your renderer), SMPTE timecode with go-to, mark bar with in / out and markers, J-K-L transport, shuttle, safe-area guides. | [TimeRuler](#timeruler), Toolbar, [IconButton](#iconbutton), [Slider](#slider), [TextInput](#textinput), [Chip](#chip), [Badge](#badge) |
 
 ### Capture — `march/capture`
 
@@ -298,7 +303,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | ModeDial | experimental | The camera mode picker: uppercase labels in a row that slides the active one to the middle, a gliding accent dot, tap / swipe / arrow keys (radio group, RTL mirrored). | — |
 | PhotoBooth | experimental | Event photo booth: one press takes 1–6 photos with a countdown, ring, flash and pose prompts; each flies into a strip / grid / polaroid print with a frame theme, caption and filter that develops like an instant photo, then Retake, Download, Share. | [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [Button](#button), [ChoicePicker](#choicepicker) |
 | ScreenRecorder | experimental | Record the screen with your camera in a bubble and your voice: pick screen, screen + camera or camera, the microphone (with a level), the bubble's corner and shape; Start asks for the screen only then, counts 3-2-1 and records the mixed picture; a glass bar with time, pause, mute, move the bubble and Stop; then play back with Download, Save, Edit and Record again. Use demo when sharing is blocked. | [Segmented](#segmented), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [CountdownOverlay](#countdownoverlay), [Media](#media), [LevelMeter](#levelmeter) |
-| StoryCamera | experimental | Full-screen 9:16 story camera: tap for a photo, hold for a video in clips (undo, ticks on the ring), slide up or pinch to zoom, swipe for filters that wipe in under the finger, music sheet, flip, flash, hands-free timer, review with Retake / Save / Edit. | [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture) |
+| StoryCamera | experimental | Full-screen 9:16 story camera: tap for a photo, hold for a video in clips (undo, ticks on the ring), slide up or pinch to zoom, swipe for filters that wipe in under the finger, music sheet, flip, flash, hands-free timer, review with Retake / Save / Edit. | [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [FocusReticle](#focusreticle), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture) |
 | Teleprompter | experimental | A script that scrolls by itself at reading speed past a reading line: big type on dark glass, the paragraph at the line lit, scene notes as cue pills, speed, text size, mirror for beam-splitter glass, drag or wheel to place it; Space, arrows, + / − and Home. | [IconButton](#iconbutton), [Slider](#slider) |
 | ViewfinderGrid | experimental | Composition guides over a viewfinder: thirds, golden ratio, centred square, crosshair or diagonals; 1 px SVG lines at any size that fade between kinds. | — |
 | ZoomControl | experimental | Camera zoom pills (.5 · 1× · 2 · 3) that pop on a tap; press and drag opens a log-scale fine dial (also a keyboard slider); pinchZoom() for two-finger pinch on a viewfinder. | — |
@@ -2694,6 +2699,23 @@ Composed of: [Dialog](#dialog)
 
 Full page: src/components/media/media/docs.md
 
+## MediaBins
+
+The project panel of a professional editor. On the left a bins tree (folders, with smart collections under their own heading); on the right the open bin's path, a toolbar (search that forgives one typo, grid / list, new bin, new smart collection, label) and its items as thumbnail cards or virtual list rows. Below them an info strip shows the selected item's metadata, edited in place. Items drag onto a bin to move there, and carry `application/x-march-clip` so a timeline can take them; files dropped from the OS go to `onImport`. The state is plain JSON (`BinState` of `march/video/pro/bins`), kept by the app (for an editor: `project.ext.bins`).
+
+Composed of: [TreeView](#treeview), Toolbar, [SearchBox](#searchbox), [Segmented](#segmented), [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [Swatch](#swatch), [Badge](#badge), [OverflowText](#overflowtext), [VirtualList](#virtuallist), [TextInput](#textinput), [ChoicePicker](#choicepicker), [Empty](#empty), [Dialog](#dialog)
+
+```tsx
+import { MediaBins } from "march/components/video/media-bins";
+import { binsOf, withBins } from "march/video/pro/bins";
+
+<MediaBins value={binsOf(project)} onChange={(s) => setProject(withBins(project, s))}
+  media={project.media} bind:bin={$open} bind:view={$view} onOpen={(item, media) => loadSource(item, media)}
+  onImport={(files, bin) => importInto(bin, files)} />
+```
+
+Full page: src/components/video/media-bins/docs.md
+
 ## MediaGrid
 
 The photos of a post in one frame: one photo keeps its own shape (between 4:5 and 1.91:1), two sit side by side, three are one large and two stacked, four are a 2×2 grid, and more show "+N" on the last tile. Each tile is a button that opens the photo; a Skeleton shimmers until the image arrives and it then fades in. With `onDoubleTap` a single tap waits 230 ms, so a double tap (like) never also opens the photo.
@@ -3341,6 +3363,23 @@ let $period = "monthly"
 ```
 
 Full page: src/components/landing/pricing/docs.md
+
+## ProVideoEditor
+
+The professional video editor. It is VideoEditor (march/studio: a program monitor over a multi-track MediaTimeline, media, text, inspector, effects through march/vfx, versions, the project file and export) with five more panels on the same studio:
+
+Composed of: [VideoEditor](#videoeditor), [MediaBins](#mediabins), [VideoMonitor](#videomonitor), [TimeRemapEditor](#timeremapeditor), [TrimMonitor](#trimmonitor), [AdjustSlider](#adjustslider), [Badge](#badge), [Button](#button), [Empty](#empty)
+
+```tsx
+import { ProVideoEditor } from "march/components/video/pro-video-editor";
+import { vfxEffects, vfxEffectList } from "march/studio/vfx";
+import "march/vfx/filters/vhs";
+
+<ProVideoEditor project={project} effects={{ list: vfxEffectList, render: vfxEffects() }} encoder={encoder}
+  onReady={(api) => api.loadSource("interview")} />
+```
+
+Full page: src/components/video/pro-video-editor/docs.md
 
 ## ProfileHeader
 
@@ -4253,7 +4292,7 @@ Full page: src/components/data/stopwatch/docs.md
 
 A full-screen vertical (9:16) story camera: a phone-shaped frame on a wide screen, full bleed on a phone. Tap the shutter for a photo, hold it for a video; release and hold again to add clips (each leaves a tick on the ring, the undo button drops the last one, Next ends the story; it stops by itself at `maxDuration`). While holding, sliding the finger up zooms in (pinching works any time; hardware zoom where the camera has it). Swiping the picture sideways changes the look: the new filter wipes in from the edge under the finger, its name pops in and a dot row shows where you are. A music sheet adds a song (preview, a sticker on the picture, it plays while recording). Flip (also a double tap), flash (torch on the back camera, a white screen flash or ring light on the front), a hands-free timer. After a take a review screen loops the photo or clip with Retake, Save and Edit (`onEdit` hands the file to an editor). Nothing asks for the camera until a click; a page that does not allow it, a refusal or a browser without a camera shows the message and "Use demo".
 
-Composed of: [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture)
+Composed of: [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [FocusReticle](#focusreticle), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture)
 
 ```tsx
 <StoryCamera source="camera" tracks={songs} onSave={(file, meta) => upload(file, meta)} onEdit={(file, meta) => openEditor(file, meta)} onClose={close} />
@@ -4563,6 +4602,22 @@ Composed of: [IconButton](#iconbutton), [Popover](#popover)
 
 Full page: src/components/forms/time-input/docs.md
 
+## TimeRemapEditor
+
+The speed panel of a clip. A graph shows the clip's speed over its length (or, switched, the source time over the timeline time); each span between two keys is a pill you drag up or down to change its speed, each key a handle you drag sideways; double-click adds a key. Under the graph: the duration before → after, a speed field, reverse, linear or smooth ramps, frame blending (nearest, blend, or the renderer's optical-flow hook), a freeze frame at the playhead and ramp presets as chips. The clip's curve lives in `clip.ext.remap` with `clip.timeMap = "remap"`, so march/studio plays it through `registerTimeMap` (`installRemap()` of `march/video/pro/remap`). All math is `march/video/pro/remap`.
+
+Composed of: [Segmented](#segmented), [NumberInput](#numberinput), [Toggle](#toggle), [Chip](#chip), [Button](#button)
+
+```tsx
+import { TimeRemapEditor } from "march/components/video/time-remap-editor";
+import { installRemap } from "march/video/pro/remap";
+installRemap();
+
+<TimeRemapEditor clip={clip} onChange={(c) => s.do("updateClip", c.id, c)} fps={project.fps} time={s.playhead} />
+```
+
+Full page: src/components/video/time-remap-editor/docs.md
+
 ## TimeRuler
 
 The ruler above a timeline: ticks, time labels and a playhead. Read-only it shows where a run or an animation is. With `onSeek` the ruler is draggable (a press anywhere jumps there) and the playhead becomes a slider. Rows under the ruler use the same scale with `timePercent(ms, duration)`.
@@ -4794,6 +4849,20 @@ Composed of: [Breadcrumbs](#breadcrumbs)
 
 Full page: src/components/data/treemap/docs.md
 
+## TrimMonitor
+
+The trim-mode view of a professional editor. Two pictures side by side: the outgoing clip's last frame (A) and the incoming clip's first frame (B), each drawn by your `renderSide(side, time, canvas)`. Under each: its timecode, the signed trim offset and −5 / −1 / +1 / +5 buttons; a roll row between them trims both. Pick the edge by clicking a picture or with `[` (A), `]` (B), `\` (both = roll); the edge in use is outlined in the accent and the outline glides between the pictures. The monitor only reports trims (`onTrim({ side, frames })`); the editor applies them with `rippleTrim` / `roll` from `march/video/pro/trim` and passes the new `aTime`, `bTime` and `offset`.
+
+Composed of: [IconButton](#iconbutton), Toolbar, [Chip](#chip)
+
+```tsx
+<TrimMonitor renderSide={(side, t, canvas) => renderer.drawClip(side === "a" ? outgoing : incoming, t, canvas)}
+  aTime={outgoing.out} bTime={incoming.in} fps={25} offset={$trimmed} bind:side={$side}
+  onTrim={({ side, frames }) => apply(side, frames)} />
+```
+
+Full page: src/components/video/trim-monitor/docs.md
+
 ## Tuner
 
 A chromatic and instrument tuner. It listens to the microphone or any `march/audio` source (its waveform readings), finds the pitch with `detectPitch` (YIN, `march/av/pitch`) and shows the note, its octave and the cents off on a Gauge needle with a green zone (±5 cents) and a strobe band that drifts sharp or flat and stands still in tune. Instrument presets pick the nearest string; the reference A4 goes from 430 to 450 Hz; note names in English or solfège.
@@ -4930,6 +4999,19 @@ Composed of: [BeforeAfter](#beforeafter), [Alert](#alert), [IconButton](#iconbut
 ```
 
 Full page: src/components/studio/video-fx/docs.md
+
+## VideoMonitor
+
+The source / program monitor of a professional editor. Source mode shows a clip with a `<video>`; program mode hands your renderer a canvas and a time (`render(time, canvas)`), letterboxed to the `width` × `height` aspect. Above the picture: the mode chip and the SMPTE timecode (drop frame at 29.97 / 59.94); click it (or press `=`) to type a go-to time (`+10`, `-1:00`, `1234`, `1.5s`, `01:00:00:00`). Under it: the mark bar with the in / out range, your markers and the playhead, and a glass transport with mark, go-to, step, play, loop, the shuttle and the edit buttons (insert / overwrite in source mode, lift / extract in program mode). Playback runs on the motion clock wherever a `<video>` cannot play by itself (program mode, reverse and fast rates), so the global speed and "pause all" apply.
+
+Composed of: [TimeRuler](#timeruler), Toolbar, [IconButton](#iconbutton), [Slider](#slider), [TextInput](#textinput), [Chip](#chip), [Badge](#badge)
+
+```tsx
+<VideoMonitor src="/media/interview.mp4" bind:time={$t} bind:markIn={$in} bind:markOut={$out} onInsert={(e) => insertClip(e)} />
+<VideoMonitor mode="program" render={(t, canvas) => renderer.draw(t, canvas)} duration={seq.duration} fps={29.97} guides={["safe", "thirds"]} />
+```
+
+Full page: src/components/video/video-monitor/docs.md
 
 ## VideoPlayer
 

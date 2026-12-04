@@ -34,6 +34,7 @@ background, its progress in the top bar.
 | `files` | `(File \| Blob)[]` | | opened on mount (`openInEditor`): into the bin and onto the timeline |
 | `library` | `{ pick(opts) }` | | media-library's `mediaLibrary()`: a "From library" button |
 | `effects` | `{ list(), render? }` / `false` | | the Effects panel's list and the runner (`vfxEffects()` of march/studio/vfx); absent: no panel |
+| `effectsPanel` | boolean | `true` | `false`: the effects still draw, without the Effects panel |
 | `encoder`, `recorder`, `audio` | | | handed to `exportVideo` |
 | `reframe` | `(project, aspect) => Project` | | AI reframing on an aspect change; absent: only the canvas size changes |
 | `textPresets` | `TextPreset[]` | Title, Lower third, Subtitle | `{ id, label, text, duration?, style \| (project) => style }` |
