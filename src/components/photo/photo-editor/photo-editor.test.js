@@ -133,3 +133,15 @@ test("PhotoEditor renders: the start screen without a document, the menu bar, pa
     assert.ok(!el.querySelector(".m-sbar"), "statusBar={false} leaves the status bar out");
   } finally { dispose(); el.remove(); }
 });
+
+test("a page's uiColor applies to its editor only: the next editor starts from the user's own preferences", async () => {
+  const { createRoot } = await import("../../../core/reactive.ts");
+  const { h } = await import("../../../dom/h.ts");
+  const { PhotoEditor } = await import("./index.ts");
+  let dispose = () => {};
+  const el = createRoot((d) => { dispose = d; return h(PhotoEditor, { sample: false, uiColor: "light" }); });
+  try {
+    assert.ok(el.classList.contains("m-pe-ui-light"));
+    assert.equal(new Editor().prefs().uiColor, "dark");
+  } finally { dispose(); }
+});

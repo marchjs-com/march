@@ -332,10 +332,13 @@ export class Editor {
   resetColors(): void { batch(() => { this.fg.set([0, 0, 0, 1]); this.bg.set([1, 1, 1, 1]); }); }
 
   // ——— prefs ———
-  setPrefs(patch: Partial<Prefs>): void {
+  /** Change preferences; `persist` (default) remembers the change for the next visit. A page's own settings (the
+   *  PhotoEditor props uiColor, motion, prefs) pass false: they apply to this editor only and never overwrite what the
+   *  user chose. Only the changed keys are saved. */
+  setPrefs(patch: Partial<Prefs>, persist = true): void {
     const next = { ...untrack(this.prefs), ...patch };
     this.prefs.set(next);
-    save(PREFS_KEY, next);
+    if (persist) save(PREFS_KEY, { ...load<Partial<Prefs>>(PREFS_KEY, {}), ...patch });
     for (const e of untrack(this.docs)) { e.doc.history.limit = next.historyStates; e.doc.history.memoryCap = next.historyMB * 1024 * 1024; e.doc.history.trim(); }
     this.emit("prefs", next);
   }

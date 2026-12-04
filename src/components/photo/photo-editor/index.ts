@@ -95,9 +95,10 @@ export interface PhotoEditorProps {
 /** A complete photo editor: `<PhotoEditor documents={[file]} />`. */
 export function PhotoEditor(props: PhotoEditorProps): Element {
   const ed = new Editor();
-  if (props.prefs) ed.setPrefs(props.prefs);
-  if (props.uiColor) ed.setPrefs({ uiColor: props.uiColor });
-  if (props.motion === false) ed.setPrefs({ motion: false });
+  // the page's settings apply to this editor only (not saved over the user's own preferences)
+  if (props.prefs) ed.setPrefs(props.prefs, false);
+  if (props.uiColor) ed.setPrefs({ uiColor: props.uiColor }, false);
+  if (props.motion === false) ed.setPrefs({ motion: false }, false);
   if (props.workspace) ed.workspace.set(props.workspace);
   if (props.ai) ed.shared.ai = props.ai;
   const L = (): PhotoEditorLabels => props.labels ?? {};
