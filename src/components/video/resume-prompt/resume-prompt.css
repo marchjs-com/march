@@ -1,0 +1,18 @@
+/* ResumePrompt. Theme tokens only, logical properties, no @keyframes (motion core). */
+.m-resume { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.m-resume-veil { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto; overflow: hidden; isolation: isolate;
+  color: var(--m-on-scrim); background: color-mix(in srgb, var(--m-scrim) 55%, transparent); }
+.m-resume-img { position: absolute; inset: 0; z-index: -1; inline-size: 100%; block-size: 100%; object-fit: cover; opacity: .7; }
+/* the glass panel: frosted, a light rim, an accent glow */
+.m-resume-panel { display: flex; flex-direction: column; gap: var(--m-space-4); inline-size: min(30rem, calc(100% - 2rem)); padding: var(--m-space-6);
+  border-radius: var(--m-radius-4); background: color-mix(in srgb, var(--m-scrim) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 20%, transparent); backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 1.5rem 3.5rem -1.25rem color-mix(in srgb, var(--m-accent, var(--m-primary)) 50%, transparent), var(--m-shadow-3); }
+.m-resume-title { margin: 0; font-size: var(--m-text-xl); font-weight: var(--m-weight-bold); line-height: var(--m-leading-tight, 1.2); }
+.m-resume-progress { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-resume-bar { --m-progress-h: 4px; --m-progress-c: var(--m-accent, var(--m-primary)); }
+.m-resume-time { font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--m-on-scrim) 72%, transparent); }
+.m-resume-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+.m-resume-go.m-btn { flex: 1 1 auto; }
+.m-resume-restart.m-btn { color: var(--m-on-scrim); }
+.m-resume-restart.m-btn:hover { background: color-mix(in srgb, var(--m-on-scrim) 14%, transparent); color: var(--m-on-scrim); }

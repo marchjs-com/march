@@ -255,6 +255,34 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | VideoPlayer | experimental | A video with the March controls: a chrome that fades away while it plays, Seekbar with chapters, ranges, marks and sprite thumbnails, captions (CaptionOverlay, language menu, caption style), quality and loop settings, picture-in-picture and full screen on the root; double tap ±10 s with a ripple, swipe to scrub, hold for 2×, the player keys; every region a slot and the handle in context (usePlayer). | [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#timedisplay), [VolumeControl](#volumecontrol), [SpeedControl](#speedcontrol), [CaptionOverlay](#captionoverlay), [CaptionSettings](#captionsettings), [IconButton](#iconbutton), [Menu](#menu), [Spinner](#spinner), [Button](#button) |
 | VolumeControl | experimental | Mute toggle with a speaker that shows 0–3 waves and a volume slider (horizontal, vertical or in a hover popover); wheel, boost above 100 %, mono and balance; drives a MediaPlayer. | [IconButton](#iconbutton), [Slider](#slider), [Popover](#popover), [Toggle](#toggle), [Knob](#knob) |
 
+### Video — `march/video`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| AgeBadge | experimental | Age rating badge (7+, 13+, 18+, G, PG-13…) coloured by the rating through theme tones, with content descriptors after a divider and a parental-lock sign; outline, solid or glass. | [Badge](#badge) |
+| Billboard | experimental | The browse hero: cover with a Ken Burns zoom, title logo or display name, three-line synopsis, Play and glass More info; the muted trailer starts once visible, the synopsis fades while it plays, the cover cross-fades back at the end with a replay button; age rating on a soft bar. | [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconButton](#iconbutton), [AgeBadge](#agebadge), [ClampText](#clamptext) |
+| BufferingVeil | experimental | Full-cover buffering indicator: shows only after the player has waited longer than a delay, dims the picture and draws liquid HADİ-colour blobs that orbit and merge (or a ring / pulse), every loop on the motion engine; still under reduced motion. | [Spinner](#spinner) |
+| CastButton | experimental | Cast / AirPlay button drawn only where the browser can send the video to another screen (Remote Playback API or Safari AirPlay); pressed while connected, dimmed while connecting. | [IconButton](#iconbutton) |
+| CompareVideo | experimental | Two videos in step to compare a before and an after: a BeforeAfter divider over them, side by side or A/B; the second follows the first (play, pause, rate, seek, drift corrected) and one bar plays and scrubs both. | [BeforeAfter](#beforeafter), [Slider](#slider), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [Badge](#badge) |
+| CoursePlayer | experimental | The lesson player of an online course: VideoPlayer with a side column of Lessons (EpisodeList in lessons mode with completed ticks), Notes pinned to the moment you started typing (a press seeks there, kept locally, also marks on the Seekbar) and the Transcript (TranscriptView following the video); a lesson completes at 90 %, a course bar fills, the next lesson starts at the end. | [VideoPlayer](#videoplayer), [EpisodeList](#episodelist), [Segmented](#segmented), [TranscriptView](#transcriptview), [TextInput](#textinput), [Button](#button), [IconButton](#iconbutton), [ListRow](#listrow), [Progress](#progress), [SectionLabel](#sectionlabel) |
+| EpisodeList | experimental | Seasons and episodes of a series (or the lessons of a course): a season picker, rows with a 16:9 thumbnail, number, title, run time, synopsis, a watched line and a completed tick; the playing item has an equalizer. Rows stagger in and a season switch slides on the motion engine. | [ChoicePicker](#choicepicker), [ListRow](#listrow), [Picture](#picture), [Progress](#progress), [CheckMark](#checkmark) |
+| LivePlayer | experimental | The player of a live stream: VideoPlayer with a LIVE badge pulsing at the live edge, a Go live button once you fell behind, the viewer count rolling (CountRoll) and the live chat beside it (ChatThread + ChatComposer, under it on a narrow box) that a bar button shows and hides; behind / live again is announced. | [VideoPlayer](#videoplayer), [Badge](#badge), [CountRoll](#countroll), [Button](#button), [IconButton](#iconbutton), [ChatThread](#chatthread), [ChatComposer](#chatcomposer), [LiveStatus](#livestatus) |
+| ProfilePicker | experimental | The "Who's watching?" screen: rounded-square avatars in each profile's colour pop in with a stagger, a kids profile wears a multi-colour HADİ ring and a tag, a locked profile asks for its PIN (a wrong code shakes and is announced), manage mode edits; arrows move, Enter picks. | [Avatar](#avatar), [Button](#button), [Badge](#badge), [Dialog](#dialog), [CodeInput](#codeinput), [LiveStatus](#livestatus) |
+| QualityMenu | experimental | The quality picker of a video player: a gear button opens a menu of the sources (HD / 4K tags) and "Auto (720p)" that follows the network (pickQuality: fits ~80 % of the downlink, lowest on Save-Data / 2g); with a player a choice keeps the time and play state. | [Menu](#menu), [IconButton](#iconbutton), [Badge](#badge) |
+| ReelsFeed | experimental | Vertical short-video feed: one reel per screen on scroll-snap, only the one in view plays, tap to pause with a glyph flash, double tap to like with a heart burst, one unmute for the whole feed, side actions, author row, clamped caption and a thin progress line. | [LikeButton](#likebutton), [IconButton](#iconbutton), [Button](#button), [Avatar](#avatar), [VerifiedMark](#verifiedmark), [FollowButton](#followbutton), [ClampText](#clamptext), [Progress](#progress) |
+| ResumePrompt | experimental | The "Resume from 12:34" / "Start over" choice before playback: a glass panel over the poster with the title, a watched bar and the two choices; focus on Resume; rises in on the motion engine. | [Picture](#picture), [Progress](#progress), [Button](#button) |
+| SkipButton | experimental | The "Skip intro / recap / credits" pill of a streaming player: shown while the time is inside a range from the data, a fill for the time left, a press seeks to the range's end; slides in on the motion engine. | [Button](#button) |
+| StillWatching | experimental | The "Are you still watching …?" prompt that covers the player: pauses it, a blurred still behind, focus on Continue, Continue / Exit; fades in on the motion engine. | [Picture](#picture), [Button](#button) |
+| StreamPlayer | experimental | The streaming-service player of a series or a film: VideoPlayer with a cinematic top bar (back, series, episode, age rating), Skip intro / recap, Up next in the credits while the picture shrinks aside, "Are you still watching?" after a run of autoplayed episodes, Resume from, a liquid buffering veil, episodes and audio / subtitles panels, quality and cast; the sound fades in at each start; every part, text and motion yours. | [VideoPlayer](#videoplayer), [SkipButton](#skipbutton), [UpNext](#upnext), [StillWatching](#stillwatching), [ResumePrompt](#resumeprompt), [BufferingVeil](#bufferingveil), [EpisodeList](#episodelist), [TrackPanel](#trackpanel), [QualityMenu](#qualitymenu), [CastButton](#castbutton), [AgeBadge](#agebadge), [IconButton](#iconbutton), [LiveStatus](#livestatus) |
+| TheaterPlayer | experimental | The watch page of a video site: VideoPlayer beside a side column with the chapters (the one playing marked, a press seeks) and the queue with an Autoplay switch, timestamped comments under it whose avatars also sit on the Seekbar, a theater mode (button or T) that widens the player to the whole row, and UpNext counting down to the next video at the end. | [VideoPlayer](#videoplayer), [TimedComments](#timedcomments), [UpNext](#upnext), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [Toggle](#toggle), [SectionLabel](#sectionlabel) |
+| TitleCard | experimental | A streaming title card: cover (16:9 or a 2:3 poster), watched bar, top-10 numeral; on hover intent or keyboard focus it grows inward on the motion engine, plays the silent preview and reveals Play / Add / Like / More info with rating, run time, quality, match and genres. | [Picture](#picture), [Overlay](#overlay), [Progress](#progress), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge) |
+| TitleDetail | experimental | The detail dialog of a streaming title that grows out of its card and shrinks back into it (container transform): a cover or muted trailer header with Play / My List / Like, match, year, AgeBadge, length, synopsis, a cast / genres / moods column, then episodes, more like this, cast and about. | [Dialog](#dialog), [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge), [EpisodeList](#episodelist), [TitleCard](#titlecard), [Avatar](#avatar), [Chip](#chip) |
+| TitleRow | experimental | A titled browse row of TitleCards: cards per view from the width, a peek of the next, previous / next paging by a full view (scroll-snap), page dashes at the top end, Explore all, skeletons while loading, staggered entrance, roving arrows. | [TitleCard](#titlecard), [IconButton](#iconbutton), [PageDots](#pagedots), [Button](#button), [Skeleton](#skeleton) |
+| TitleSearch | experimental | Search for a streaming catalogue: a SearchBox, "Top searches" chips while empty, genre chips, a live grid of TitleCards that animate in, out and into place (FLIP), fuzzy ranking with Turkish folding or a debounced remote search that aborts the older request, an Empty state and a polite result count. | [SearchBox](#searchbox), [Chip](#chip), [TitleCard](#titlecard), [Empty](#empty), [LiveStatus](#livestatus), [Skeleton](#skeleton) |
+| TrackPanel | experimental | The audio and subtitles panel of a streaming player: audio languages (AD, original, commentary tags) and subtitles (Off, SDH, forced) in two columns, a caption style section (size, text colour, background) with a live sample; remembered and written as CSS variables for the caption overlay. | [OptionList](#optionlist), [Segmented](#segmented), [Swatch](#swatch), [SectionLabel](#sectionlabel), [Badge](#badge) |
+| UpNext | experimental | The next-episode card during the credits: glass card with a thumbnail and play glyph, title, Play now / Cancel and a countdown bar on the motion engine that plays the next item at 0; hover or focus holds it, Esc cancels. | [Card](#card), [Picture](#picture), [Progress](#progress), [Button](#button), [LiveStatus](#livestatus) |
+| Video360 | experimental | 360° equirectangular video or still on WebGL (the motion engine's webgl target): drag to look, wheel / pinch zoom, arrows and + / −, auto-rotation until the first touch, a compass, device motion only after a tap; the poster and a note without WebGL. | [IconButton](#iconbutton), [Spinner](#spinner), [Picture](#picture) |
+
 ### Studio — `march/studio`
 
 | Component | Status | What | Composed of |
@@ -334,7 +362,7 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | RichTextEditor | experimental | Contenteditable rich text with Markdown in / out: toolbar, links, lists, headings, quotes, @mentions, :emoji, clean paste, own undo history. | [EditorFrame](#editorframe), [FormatToolbar](#formattoolbar), [IconButton](#iconbutton), [Avatar](#avatar), [Popover](#popover), [OptionList](#optionlist), Field, [TextInput](#textinput) |
 | SourceControl | experimental | The git panel of an IDE on march/git: changes with hunk staging, commit / amend, conflict resolver, history graph, branches, tags, stashes, sync and GitHub (repo creation, pull requests). | [Button](#button), [IconButton](#iconbutton), [Menu](#menu), [Textarea](#textarea), [TextInput](#textinput), [PasswordInput](#passwordinput), [Checkbox](#checkbox), [Badge](#badge), [Empty](#empty), [Spinner](#spinner), [Tabs](#tabs) |
 | SourceEditor | experimental | The full code editor engine as a component: syntax trees, folding, completion, value editors, find and replace, minimap, multi-cursor, Vim / Emacs keys and a language server client; themed by March, loaded as its own chunk when it comes into view. | [EditorFrame](#editorframe), [Skeleton](#skeleton), [StatusDot](#statusdot), [Button](#button), [Chip](#chip), Dropdown, [Kbd](#kbd), [CopyButton](#copybutton) |
-| StoryViewer | experimental | Full-screen stories: StoryProgress bars, tap back / forward (RTL mirrored), hold to pause, swipe for the next person, drag down to close, reply field and LikeButton. | [Dialog](#dialog), [Avatar](#avatar), [StoryProgress](#storyprogress), [LikeButton](#likebutton), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [TextInput](#textinput) |
+| StoryViewer | experimental | Full-screen stories: StoryProgress bars, tap back / forward (RTL mirrored), hold to pause, swipe for the next person, drag down to close, reply field and LikeButton; video stories run for their own length and pause with the viewer. | [Dialog](#dialog), [Avatar](#avatar), [StoryProgress](#storyprogress), [LikeButton](#likebutton), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [TextInput](#textinput) |
 | Terminal | experimental | Extensible command line: typed commands, sub-commands and async handlers (Ctrl+C), ANSI colors, tables, JSON, progress; history, completion, themable colors. | [JsonView](#jsonview), [Window](#window), [Progress](#progress), [Spinner](#spinner) |
 | ThemeEditor | experimental | Theme builder: color tokens for light and dark with a WCAG audit, type, shape and motion, a live scoped preview, code / CSS / JSON out. | [ColorPicker](#colorpicker), [EasingCurveEditor](#easingcurveeditor), [Tabs](#tabs), [Segmented](#segmented), [Slider](#slider), [Select](#select), [FontPicker](#fontpicker), [TextInput](#textinput), [Textarea](#textarea), [Toggle](#toggle), Field, [Button](#button), [UndoRedo](#undoredo), [CopyButton](#copybutton), [Badge](#badge), [PanelHeader](#panelheader), [SectionLabel](#sectionlabel), [ListRow](#listrow), [Swatch](#swatch), [Stack](#stack), ThemeSwatch, [CodeView](#codeview), [Alert](#alert), [Card](#card), [Checkbox](#checkbox), [Chip](#chip), [Progress](#progress), [Avatar](#avatar) |
 | ThemeMenu | stable | One top-bar menu for the whole look: light / dark / system, the color theme with live swatches and the accent color. | Dropdown, ThemeSwatch, [OverflowText](#overflowtext), [SectionLabel](#sectionlabel) |
@@ -421,6 +449,20 @@ Composed of: [Slider](#slider), [IconButton](#iconbutton)
 ```
 
 Full page: src/components/photo/adjust-slider/docs.md
+
+## AgeBadge
+
+An age rating badge for titles: "13+", "18+", "7+", or letter ratings such as "G", "PG-13", "TV-MA". The colour comes from the rating through the theme's tones: all ages **success**, young ages (7+, PG) **info**, teens (13+, PG-13) **warn**, adults (16+, 18+, R) **danger**. Content descriptors follow a thin divider, and `locked` adds a lock glyph and "Locked" (a parental lock). It is a `Badge` underneath; outline, glass and the three sizes are its own looks.
+
+Composed of: [Badge](#badge)
+
+```tsx
+<AgeBadge rating="16+" descriptors={["violence", "language"]} />
+<AgeBadge rating="PG-13" system="mpa" variant="glass" size="lg" />
+<AgeBadge rating="18+" locked />
+```
+
+Full page: src/components/video/age-badge/docs.md
 
 ## Alert
 
@@ -650,6 +692,19 @@ Composed of: [Badge](#badge)
 
 Full page: src/components/landing/before-after/docs.md
 
+## Billboard
+
+The hero at the top of a browse screen. The cover fills it with a slow Ken Burns zoom; gradients at the bottom and the start keep the text readable: the title logo (or the name in a display font), a three-line synopsis, Play and a glass More info. Once the billboard is on screen the muted trailer starts after a moment (1.2 s); while it plays the synopsis fades out and the title settles smaller. When it ends (or fails) the cover cross-fades back, the synopsis returns and a replay button takes the mute button's place. The trailer pauses off-screen and never runs with reduced motion or save-data. The age rating sits on a soft bar at the end side.
+
+Composed of: [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconButton](#iconbutton), [AgeBadge](#agebadge), [ClampText](#clamptext)
+
+```tsx
+<Billboard title={{ ...featured, trailer: "/trailers/paper-moons.mp4" }} onPlay={watch}
+  onInfo={(item, el) => openDetail(item, el)} />
+```
+
+Full page: src/components/video/billboard/docs.md
+
 ## BottomNav
 
 The mobile tab bar: a colored bubble slides to the active tab, tabs carry count or dot badges, and an optional raised Create button in the middle wears a slowly turning ring of the four HADİ colors (Heyecan, Aktivite, Dostluk, İletişim).
@@ -724,6 +779,19 @@ Composed of: [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowTex
 ```
 
 Full page: src/components/navigation/breadcrumbs/docs.md
+
+## BufferingVeil
+
+The buffering indicator of a video player. It covers the player only when the player has been waiting for data longer than `delay` (350 ms by default, so a short stall never flashes), softly dims the picture, and draws a fluid indicator in the theme's colours:
+
+Composed of: [Spinner](#spinner)
+
+```tsx
+<BufferingVeil player={player} />
+<BufferingVeil active={$loading} variant="ring" dim={false} delay={0} />
+```
+
+Full page: src/components/video/buffering-veil/docs.md
 
 ## BulletChart
 
@@ -862,6 +930,19 @@ Composed of: [IconButton](#iconbutton), [PageDots](#pagedots)
 ```
 
 Full page: src/components/media/carousel/docs.md
+
+## CastButton
+
+The cast / AirPlay button of a player. It is drawn only where the browser can send the video to another screen:
+
+Composed of: [IconButton](#iconbutton)
+
+```tsx
+<CastButton player={player} />
+<CastButton video={() => $video} hideWhenUnavailable={false} onState={(s) => console.log(s)} />
+```
+
+Full page: src/components/video/cast-button/docs.md
 
 ## ChatBubble
 
@@ -1096,6 +1177,19 @@ registerCommands([{ id: "doc.new", title: "New document", group: "Document", sho
 
 Full page: src/components/composite/command-palette/docs.md
 
+## CompareVideo
+
+Two videos played in step, to compare a before and an after (a colour grade, a denoise, an edit, a model's output). Three looks: `split` puts a BeforeAfter divider over the two videos stacked, `side` shows them side by side (stacked on a narrow screen), `toggle` shows one at a time and an A/B button swaps them with a cross-fade. With `sync` (default) the second video follows the first: play, pause, playback rate and seeks, and a drift over 0.15 s is put right. One bar plays / pauses both and scrubs them (Slider); `modeSwitch` adds a Segmented to change the look.
+
+Composed of: [BeforeAfter](#beforeafter), [Slider](#slider), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [Badge](#badge)
+
+```tsx
+<CompareVideo before={{ src: "raw.mp4", label: "Raw" }} after={{ src: "graded.mp4", label: "Graded" }} bind:position={$p} />
+<CompareVideo before={a} after={b} bind:mode={$mode} modeSwitch ratio="4 / 3" orientation="vertical" />
+```
+
+Full page: src/components/video/compare-video/docs.md
+
 ## Compass
 
 A heading on a compass rose: a ship's or an aircraft's compass, a map's orientation, a drone's heading, a wind direction. Two ways to read it: the rose turns under a fixed lubber line (`mode="rose"`, default), or a two-tone needle turns on a fixed rose (`mode="needle"`, a hiking compass, a wind dial). Cardinal letters come in the page's language, a bearing marker shows a course to steer, and the readout rolls ("045° NE"). The card moves on a damped spring, always the short way round (350° → 10° turns 20° forward).
@@ -1191,6 +1285,24 @@ Composed of: [CountRoll](#countroll)
 ```
 
 Full page: src/components/landing/counter/docs.md
+
+## CoursePlayer
+
+The lesson player of an online course. A `VideoPlayer` (march/player) with a side column of three views on a Segmented switch:
+
+Composed of: [VideoPlayer](#videoplayer), [EpisodeList](#episodelist), [Segmented](#segmented), [TranscriptView](#transcriptview), [TextInput](#textinput), [Button](#button), [IconButton](#iconbutton), [ListRow](#listrow), [Progress](#progress), [SectionLabel](#sectionlabel)
+
+```tsx
+<CoursePlayer sections={[
+    { id: "temel", title: "Temeller", items: [
+      { id: "l1", title: "Sinyaller", src: "/l1.webm", duration: 412, transcript: "/l1.tr.vtt" },
+      { id: "l2", title: "Etkiler", src: "/l2.webm", duration: 538 },
+    ] },
+  ]}
+  completed={done} onComplete={(l) => save(l.id)} onNotesChange={(notes) => sync(notes)} />
+```
+
+Full page: src/components/video/course-player/docs.md
 
 ## CropBox
 
@@ -1476,6 +1588,20 @@ Composed of: [IconTile](#icontile)
 ```
 
 Full page: src/components/feedback/empty/docs.md
+
+## EpisodeList
+
+The episode list of a series, or the lesson list of a course. Seasons get a picker on top (ChoicePicker: a segmented row for up to six seasons, a combobox for more); every item is a row of a listbox with a 16:9 thumbnail, its number, the title, the run time and a short synopsis, a thin line for the watched part and a tick once it is finished. The playing item says "Now playing" with a small equalizer. Rows come in with a short stagger and a season switch slides from the side the season lies on (motion engine; `motion={false}` or reduced motion: no movement).
+
+Composed of: [ChoicePicker](#choicepicker), [ListRow](#listrow), [Picture](#picture), [Progress](#progress), [CheckMark](#checkmark)
+
+```tsx
+<EpisodeList seasons={show.seasons} bind:season={$season} current={$playing}
+  progress={(e) => watched[e.id]} completed={(e) => done.has(e.id)} onPick={(e) => player.load(e.src)} />
+<EpisodeList items={course.lessons} mode="lessons" current={$lesson} completed={(l) => done.has(l.id)} onPick={open} />
+```
+
+Full page: src/components/video/episode-list/docs.md
 
 ## ErrorBox
 
@@ -2326,6 +2452,19 @@ Composed of: [Avatar](#avatar), [Button](#button), [ListRow](#listrow), [StatusD
 
 Full page: src/components/landing/live-feed/docs.md
 
+## LivePlayer
+
+The player of a live stream. A `VideoPlayer` (march/player) with:
+
+Composed of: [VideoPlayer](#videoplayer), [Badge](#badge), [CountRoll](#countroll), [Button](#button), [IconButton](#iconbutton), [ChatThread](#chatthread), [ChatComposer](#chatcomposer), [LiveStatus](#livestatus)
+
+```tsx
+<LivePlayer src="/live/konser.m3u8" title="Gece konseri" viewers={$watching}
+  messages={$chat} onSend={(text) => send(text)} bind:chat={$chatOpen} />
+```
+
+Full page: src/components/video/live-player/docs.md
+
 ## LiveStatus
 
 The line that says what just changed: "3 selected", "21–40 of 120", "Build: 9 – 13 Nov". It is a polite live region, so screen readers hear the change without focus moving. Shown as text where the number is useful to everyone (a table footer), or only read (`visible={false}`) where sighted users already see the change (a dragged event). With `help` a hint line comes before it; give it `helpId` and point the widget at it with `aria-describedby`.
@@ -3055,6 +3194,23 @@ Composed of: [Card](#card), [StoryRing](#storyring), [FollowButton](#followbutto
 
 Full page: src/components/composite/profile-header/docs.md
 
+## ProfilePicker
+
+The "Who's watching?" screen of a streaming app. Each profile is a big rounded-square avatar in its own theme colour; they pop in one after another. A kids profile wears a playful ring in the HADİ colours and a "Kids" tag; a locked profile shows a lock and asks for its PIN in a small dialog (a `CodeInput`): a wrong code shakes the boxes and is announced, the right one lets the profile in. Manage mode puts a pencil on every avatar and a press calls `onEdit`. On a pick the chosen avatar grows and the others fade, then `onPick` runs.
+
+Composed of: [Avatar](#avatar), [Button](#button), [Badge](#badge), [Dialog](#dialog), [CodeInput](#codeinput), [LiveStatus](#livestatus)
+
+```tsx
+<ProfilePicker
+  profiles={[{ id: "1", name: "Deniz", color: "brand-blue" }, { id: "2", name: "Minik", kids: true },
+             { id: "3", name: "Ece", locked: true, maxRating: "16+" }]}
+  verifyPin={(p, code) => api.checkPin(p.id, code)}
+  onPick={(p) => router.go(`/browse?profile=${p.id}`)}
+  onAdd={() => $adding = true} onEdit={(p) => $editing = p} />
+```
+
+Full page: src/components/video/profile-picker/docs.md
+
 ## Progress
 
 A progress bar with a label and the percentage, or an indeterminate one while the amount is unknown. Tones for meaning, three sizes, and several colours laid out as a gradient, equal segments or a flowing cycle (HADİ: the four brand colours by default).
@@ -3134,6 +3290,22 @@ Composed of: [Button](#button)
 
 Full page: src/components/feedback/pull-to-refresh/docs.md
 
+## QualityMenu
+
+The quality picker of a video player. A gear button (light, for over video; a small HD / 4K tag on it says what plays) opens a menu of the sources, highest first, tagged HD (720p and up) or 4K (2160p and up), and "Auto (720p)" on top, which names what auto would play on this network right now.
+
+Composed of: [Menu](#menu), [IconButton](#iconbutton), [Badge](#badge)
+
+```tsx
+<QualityMenu player={player} sources={[
+  { src: "/v/2160.mp4", height: 2160, bitrate: 16e6 },
+  { src: "/v/1080.mp4", height: 1080, bitrate: 5e6 },
+  { src: "/v/480.mp4", height: 480 },
+]} />
+```
+
+Full page: src/components/video/quality-menu/docs.md
+
 ## RadarChart
 
 Compare several things over the same set of qualities. Every row is a spoke (`x` names it), every series in `y` is a filled polygon with a dot on each value. The grid is a web of polygons or circles; all spokes share one scale (the largest value, or `max`) or each has its own (`scale="axis"`, `axisMax`). Shapes grow out of the center, morph to new values and shrink back into it when a series leaves.
@@ -3192,6 +3364,19 @@ Composed of: [IconButton](#iconbutton)
 
 Full page: src/components/social/reaction-picker/docs.md
 
+## ReelsFeed
+
+A vertical feed of short videos, one per screen. It scrolls on CSS scroll-snap (a swipe or a wheel moves one reel); only the reel in view plays, the others pause and go back to the start, and the next one preloads its metadata. A tap pauses or plays with a big glyph flash; a double tap likes with a heart burst where the finger is. Sound is one choice for the whole feed: one tap on "Tap for sound" (or the mute button) unmutes every reel, and the choice is remembered. Each reel has the side actions (LikeButton with its count, comment, share, more, mute), the author row (Avatar, name, VerifiedMark, an optional FollowButton), a ClampText caption, the music line and a thin progress line at the bottom. Under reduced motion nothing autoplays: the poster shows with a play button.
+
+Composed of: [LikeButton](#likebutton), [IconButton](#iconbutton), [Button](#button), [Avatar](#avatar), [VerifiedMark](#verifiedmark), [FollowButton](#followbutton), [ClampText](#clamptext), [Progress](#progress)
+
+```tsx
+<ReelsFeed items={reels} bind:index={$i} onLike={(r, on) => like(r.id, on)} onComment={(r) => openComments(r.id)}
+  onShare={(r) => share(r)} onFollow={(r, state) => follow(r.author, state)} height="100dvh" />
+```
+
+Full page: src/components/video/reels-feed/docs.md
+
 ## ReplyQuote
 
 The small box that shows which message is being answered: who said it and a cut of what was said, behind a coloured bar. ChatBubble draws it over an answer; ChatComposer draws it above the field as the "replying to" preview.
@@ -3223,6 +3408,19 @@ The ready element of the resize-handle behavior: a thin strip on an edge (or a c
 ```
 
 Full page: src/components/layout/resize-handle/docs.md
+
+## ResumePrompt
+
+The choice a streaming player offers before playback when the viewer stopped part-way: **Resume from 12:34** or **Start over**. A glass panel over the poster shows the title and how far they got (a thin accent bar and "12:34 of 43:00"); focus goes to Resume. It rises in on the motion engine.
+
+Composed of: [Picture](#picture), [Progress](#progress), [Button](#button)
+
+```tsx
+<ResumePrompt open={$ask} position={754} duration={2580} title="The Lighthouse" image="/poster.jpg"
+  onResume={(s) => { player.seek(s); player.play(); $ask.set(false); }} onRestart={() => { player.seek(0); player.play(); $ask.set(false); }} />
+```
+
+Full page: src/components/video/resume-prompt/docs.md
 
 ## Reveal
 
@@ -3545,6 +3743,18 @@ Grey (or brand-tinted) shapes standing in for content that is loading: a few tex
 
 Full page: src/components/feedback/skeleton/docs.md
 
+## SkipButton
+
+The "Skip intro" pill of a streaming player. Give it the player (march/av `MediaPlayer`) and the ranges from your data; it appears while the time is inside a range, a thin accent fill shows how much of that range is left, and a press seeks to the range's end. It slides in on the motion engine once per range (not on every time tick).
+
+Composed of: [Button](#button)
+
+```tsx
+<SkipButton player={player} ranges={[{ start: 5, end: 62, kind: "intro" }, { start: 1290, end: 1340, kind: "credits" }]} />
+```
+
+Full page: src/components/video/skip-button/docs.md
+
 ## Slider
 
 A range slider with the value shown next to it (an `<output>`). `format` turns the number into text (a unit, a percentage, a label).
@@ -3840,6 +4050,19 @@ const song = audioSource(audioEl)
 
 Full page: src/components/media/stereo-vu/docs.md
 
+## StillWatching
+
+The "Are you still watching …?" prompt of a streaming player, shown after a long run of autoplay. It covers the player with a blurred still of the title, pauses the player when it opens, moves focus to **Continue watching**, and offers **Exit**. It fades in on the motion engine.
+
+Composed of: [Picture](#picture), [Button](#button)
+
+```tsx
+<StillWatching player={player} open={$ask} title="The Lighthouse" image="/still.jpg"
+  onContinue={() => { $ask.set(false); player.play(); }} onExit={() => navigate("/browse")} />
+```
+
+Full page: src/components/video/still-watching/docs.md
+
 ## Stopwatch
 
 A chronograph: a sweeping seconds hand on a 60-second dial, a 30-minute sub-dial, a digital readout, Start / Stop, Lap and Reset buttons and a lap list with the best and the worst lap marked. For workouts, cooking, speed runs, presentations, lab timing. It measures real time (`performance.now`), so the global motion speed or a paused engine never changes the time it shows; on Reset the hands fly back to zero on a spring, the short way round.
@@ -3901,6 +4124,23 @@ Categories over time as flowing layers around a moving centre line: topics in th
 ```
 
 Full page: src/components/data/stream-graph/docs.md
+
+## StreamPlayer
+
+The streaming-service player of a series or a film. It is a `VideoPlayer` (march/player) with a cinematic chrome and the streaming parts of this family placed on it:
+
+Composed of: [VideoPlayer](#videoplayer), [SkipButton](#skipbutton), [UpNext](#upnext), [StillWatching](#stillwatching), [ResumePrompt](#resumeprompt), [BufferingVeil](#bufferingveil), [EpisodeList](#episodelist), [TrackPanel](#trackpanel), [QualityMenu](#qualitymenu), [CastButton](#castbutton), [AgeBadge](#agebadge), [IconButton](#iconbutton), [LiveStatus](#livestatus)
+
+```tsx
+<StreamPlayer title="Kuzey" seasons={[{ id: 1, title: "Sezon 1", items: [
+    { id: "e1", title: "Fener", subtitle: "S1 · B1", src: "/e1.webm", image: "/e1.jpg", duration: 2580, rating: "13+",
+      skip: [{ start: 12, end: 74, kind: "intro" }], credits: 2520, tracks: [{ lang: "tr", label: "Türkçe", src: "/e1.tr.vtt" }] },
+    { id: "e2", title: "Mektup", subtitle: "S1 · B2", src: "/e2.webm", image: "/e2.jpg", duration: 2490 },
+  ] }]}
+  resume={(it) => saved[it.id]} onProgress={(it, s) => (saved[it.id] = s)} onBack={() => history.back()} />
+```
+
+Full page: src/components/video/stream-player/docs.md
 
 ## SunburstChart
 
@@ -4024,6 +4264,24 @@ Multi-line text that grows with what is typed (`autosize={false}` keeps the heig
 ```
 
 Full page: src/components/forms/textarea/docs.md
+
+## TheaterPlayer
+
+The watch page of a video site. A `VideoPlayer` (march/player) beside a side column with the **chapters** of the video (the one playing marked, a press seeks there) and the **queue** of what plays next with an **Autoplay** switch. Under the player the **timestamped comments** (TimedComments: avatars along the track, the comment at the current time pops up, a field adds one at the moment you started typing); their avatars also sit on the Seekbar as marks. The **theater** button (or the T key) widens the player to the whole row on a dark stage and moves the side column under it. When a video ends, UpNext counts down to the next one (Autoplay on).
+
+Composed of: [VideoPlayer](#videoplayer), [TimedComments](#timedcomments), [UpNext](#upnext), [IconButton](#iconbutton), [ListRow](#listrow), [Picture](#picture), [Toggle](#toggle), [SectionLabel](#sectionlabel)
+
+```tsx
+<TheaterPlayer items={[
+    { id: "a", title: "Ekmek yapımı", src: "/bread.webm", poster: "/bread.jpg", channel: "Mutfak", duration: 512,
+      chapters: [{ start: 0, end: 60, title: "Un" }, { start: 60, end: 240, title: "Yoğurma" }],
+      comments: [{ time: 70, text: "Harika yoğurma", name: "Ada", avatar: "/ada.jpg" }] },
+    { id: "b", title: "Ekşi maya", src: "/starter.webm", poster: "/starter.jpg", channel: "Mutfak", duration: 420 },
+  ]}
+  bind:theater={$wide} me={{ name: "Sen" }} onComment={(text, s, video) => post(video.id, text, s)} />
+```
+
+Full page: src/components/video/theater-player/docs.md
 
 ## ThemeEditor
 
@@ -4149,6 +4407,63 @@ Composed of: [StatusDot](#statusdot)
 
 Full page: src/components/data/timeline/docs.md
 
+## TitleCard
+
+One title of a streaming browse row. At rest it is a cover (16:9, or the 2:3 poster for `poster` and `top10`) with the title logo or name, an optional watched bar and, in the top 10, a big outlined rank numeral beside the poster. Hovered for a moment (an intent delay, 400 ms) or focused from the keyboard it grows on the motion engine (transform only, above its neighbours; a card at the edge of its row grows inward, so it is never cut off), plays the title's silent preview (an Overlay video: muted, looping, never with reduced motion or save-data) and reveals a panel with round Play / Add to list / Like / More info buttons, the match, the age rating (AgeBadge), the run time or seasons, the quality and the genres joined by dots.
+
+Composed of: [Picture](#picture), [Overlay](#overlay), [Progress](#progress), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge)
+
+```tsx
+<TitleCard title={item} variant="continue" inList={$mine.has(item.id)} onPlay={watch}
+  onAdd={(on) => toggleMine(item.id, on)} onInfo={(item, el) => openDetail(item, el)} />
+```
+
+Full page: src/components/video/title-card/docs.md
+
+## TitleDetail
+
+The detail dialog of a streaming title. Give it the card that opened it as `from` and it grows out of that card (a container transform on the motion engine: the panel is clipped to the card's box and opens to its own; `morphBack` shrinks it into the card again on close, and only then does the Dialog go). Without `from` it enters like any Dialog.
+
+Composed of: [Dialog](#dialog), [Picture](#picture), [Overlay](#overlay), [Button](#button), [IconButton](#iconbutton), [LikeButton](#likebutton), [AgeBadge](#agebadge), [EpisodeList](#episodelist), [TitleCard](#titlecard), [Avatar](#avatar), [Chip](#chip)
+
+```tsx
+let $item = null, $card = null
+<TitleRow items={titles} onInfo={(x, el) => { $item = x; $card = el }} />
+<TitleDetail open={!!$item} onClose={() => $item = null} title={$item} from={$card}
+  seasons={seasons} similar={more} onPlay={(x, ep) => watch(x, ep)}
+  onPickSimilar={(x, el) => { $item = x; $card = el }} />
+```
+
+Full page: src/components/video/title-detail/docs.md
+
+## TitleRow
+
+A titled horizontal row of TitleCards, the building block of a browse screen. As many cards as fit the width (or a fixed `perView`), a peek of the next card, previous / next buttons on hover that page by a full view (smooth, scroll-snap), the page dashes at the top end, "Explore all", skeleton cards while loading and a staggered entrance when the row first comes into view. Expanded cards are never clipped: the track keeps vertical room for them and lets input through that room to the row below.
+
+Composed of: [TitleCard](#titlecard), [IconButton](#iconbutton), [PageDots](#pagedots), [Button](#button), [Skeleton](#skeleton)
+
+```tsx
+<TitleRow heading="Continue watching" variant="continue" titles={$continue} onPlay={watch}
+  inList={(id) => $mine.has(id)} onInfo={(item, el) => openDetail(item, el)} onSeeAll={() => navigate("/continue")} />
+```
+
+Full page: src/components/video/title-row/docs.md
+
+## TitleSearch
+
+The search screen of a streaming app. While the box is empty the "Top searches" chips wait under it; typing fills a grid of TitleCards that pop in, fade out and glide into their new places (FLIP on the motion engine, loaded when the grid mounts). Local `titles` are ranked by March's shared fuzzy ranking (Turkish İ/ı folding, prefixes, typos); for a server give `search(q, signal)` instead: it runs after the debounce and the older request is aborted. Genre chips narrow the results by a title's `tags`. No results: an Empty with the query and the suggestions. The count is said politely.
+
+Composed of: [SearchBox](#searchbox), [Chip](#chip), [TitleCard](#titlecard), [Empty](#empty), [LiveStatus](#livestatus), [Skeleton](#skeleton)
+
+```tsx
+<TitleSearch titles={catalog} bind:value={$q} suggestions={["Space", "Heist", "Anime"]}
+  genres={["Drama", "Comedy", "Sci-fi"]} onInfo={(title, card) => open(title, card)} onPlay={watch} />
+
+<TitleSearch search={(q, signal) => fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal }).then((r) => r.json())} minChars={2} />
+```
+
+Full page: src/components/video/title-search/docs.md
+
 ## Toast
 
 Short messages that do not block: `toast(message, { kind, action, timeout })` shows one at the inline end of the bottom edge and returns its id. An action (Undo) is a button inside it; a failing action shows its own error toast. At most five stay on screen. A `<ToastHost />` is mounted on first use when the app has none.
@@ -4198,6 +4513,21 @@ A short hint for the element it wraps. It appears on hover after a short delay a
 ```
 
 Full page: src/components/overlays/tooltip/docs.md
+
+## TrackPanel
+
+The audio and subtitles panel of a streaming player. Audio languages sit in one column (an entry can be the original, an audio description, tagged "AD", or a commentary), subtitles in the other ("Off", then the languages; "SDH" for subtitles for the deaf and hard of hearing, "Forced"). Under them, "Caption style": the size (S, M, L, XL), the text colour (a row of swatches) and what sits behind the text (none, shadow, box, glass), with a sample caption line drawn in the chosen style that pops on a change (motion engine).
+
+Composed of: [OptionList](#optionlist), [Segmented](#segmented), [Swatch](#swatch), [SectionLabel](#sectionlabel), [Badge](#badge)
+
+```tsx
+<VideoPlayer src={src} tracks={tracks} panel={(p) => (
+  <TrackPanel audio={item.audio} subtitles={item.subtitles} inverse
+    onAudio={(id) => p.setAudioTrack(id)} onSubtitle={(id) => p.setTextTrack(id)} />
+)} />
+```
+
+Full page: src/components/video/track-panel/docs.md
 
 ## TranscriptView
 
@@ -4326,6 +4656,19 @@ Composed of: [IconButton](#iconbutton)
 
 Full page: src/components/actions/undo-redo/docs.md
 
+## UpNext
+
+The next-episode card of a streaming player, shown during the credits. A glass card with the next item's thumbnail (a play glyph over it), title, subtitle, length and a short description, a **Play now** and a **Cancel** button, and a thin accent countdown bar along its bottom edge. The countdown runs on the motion engine (global speed and "pause all" act on it); at 0 it calls `onPlay` (`autoplay`, default on). Hovering the card or moving focus into it holds the countdown; Esc cancels.
+
+Composed of: [Card](#card), [Picture](#picture), [Progress](#progress), [Button](#button), [LiveStatus](#livestatus)
+
+```tsx
+<UpNext open={() => player.time() > 1290} item={{ title: "The Lighthouse", subtitle: "S1 · E4", image: "/e4.jpg", duration: 2580 }}
+  seconds={10} onPlay={(it) => queue.next()} onCancel={() => $dismissed.set(true)} />
+```
+
+Full page: src/components/video/up-next/docs.md
+
 ## VerifiedMark
 
 The verified-account badge shown beside a name: a post author, a profile title, a user row. It is an image with an accessible name; the icon, the text, the colour and the size can be changed.
@@ -4337,6 +4680,20 @@ The verified-account badge shown beside a name: a post author, a profile title, 
 ```
 
 Full page: src/components/social/verified-mark/docs.md
+
+## Video360
+
+A 360° equirectangular video (or still picture) to look around in. Drag to look, wheel or pinch to zoom (field of view 30–100°), arrows and + / − on the keyboard. An optional slow auto-rotation runs until the first touch (never under reduced motion). The bar has play / pause and sound for a video, a reset view button and a small compass that shows where you look (a press faces forward); `gyro` adds a button that looks with the device's motion, asked for only when that button is tapped, never by itself. Without WebGL it shows the poster and a note.
+
+Composed of: [IconButton](#iconbutton), [Spinner](#spinner), [Picture](#picture)
+
+```tsx
+const Video360 = lazy(() => import("march/components/video/video-360"), { pick: "Video360", when: "visible", height: "24rem" });
+<Video360 src="/tour.mp4" poster="/tour.jpg" bind:yaw={$yaw} autoRotate={4} gyro />
+<Video360 image="/plaza.jpg" fov={90} controls={false} />
+```
+
+Full page: src/components/video/video-360/docs.md
 
 ## VideoBackground
 

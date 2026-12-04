@@ -43,6 +43,8 @@ export const MD_PENDING = new Set([
   "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
   // the studio engine (project model, edit ops, mixing graph, frame compositor, timeline maths, music tools): pages next
   "march/studio/core", "march/studio/audio", "march/studio/render", "march/studio/view", "march/studio/clock", "march/studio/synth", "march/studio/sounds", "march/studio/ui-sounds", "march/studio/vfx",
+  // the video family (streaming players and browse screens): its pages come next
+  "march/video", "march/components/video/video-360",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

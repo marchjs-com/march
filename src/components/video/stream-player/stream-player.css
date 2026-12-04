@@ -1,0 +1,27 @@
+/* StreamPlayer. Theme tokens only, logical properties, no @keyframes (the fades and the volume run on the motion core;
+   the credits shrink is a short CSS transition on transform). */
+.m-sp { position: relative; display: block; min-inline-size: 0; color: var(--m-on-scrim); }
+.m-sp .m-vp { --m-vp-radius: var(--m-radius-lg, .75rem); }
+
+/* top bar: back, the series over the episode, the rating; a soft scrim from the top so it reads on any picture */
+.m-sp-top { display: flex; align-items: center; gap: var(--m-space-3); inline-size: 100%; min-inline-size: 0; }
+.m-vp-top:has(.m-sp-top) { background: linear-gradient(to bottom, color-mix(in srgb, var(--m-scrim) 62%, transparent), transparent);
+  padding-block-end: var(--m-space-6, 1.5rem); }
+.m-sp-heading { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.2; text-shadow: 0 1px 8px color-mix(in srgb, var(--m-scrim) 70%, transparent); }
+.m-sp-series { font-size: var(--m-text-lg, 1.125rem); font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-sp-episode { font-size: var(--m-text-sm); color: color-mix(in srgb, var(--m-on-scrim) 78%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-sp-episode b { font-weight: 600; color: var(--m-on-scrim); }
+.m-sp-rating { margin-inline-start: auto; flex: none; }
+
+/* the credits: the picture shrinks to the start corner while Up next holds the stage */
+.m-sp .m-vp-video { transform-origin: 6% 12%; transition: transform calc(var(--m-dur-slow) * 2.5) var(--m-ease-out, var(--m-ease)), border-radius calc(var(--m-dur-slow) * 2.5) var(--m-ease-out, var(--m-ease)); }
+.m-sp.is-credits .m-vp-video { transform: scale(.46); border-radius: var(--m-radius-3, .75rem); box-shadow: var(--m-shadow-3); }
+.m-sp.is-credits .m-vp-video:dir(rtl) { transform-origin: 94% 12%; }
+.m-sp.is-credits .m-sp-upnext { z-index: 6; }
+
+/* the panels (episodes, audio and subtitles) fill the VideoPlayer panel slot */
+.m-sp-panel { display: flex; flex-direction: column; min-block-size: 100%; padding: var(--m-space-3); --m-text: var(--m-on-scrim); color: var(--m-on-scrim); }
+.m-vp-panel:has(.m-sp-panel) { background: color-mix(in srgb, var(--m-scrim) 72%, transparent); border-color: color-mix(in srgb, var(--m-on-scrim) 14%, transparent); }
+
+.m-sp.is-still .m-vp-video { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-sp .m-vp-video { transition: none; } }

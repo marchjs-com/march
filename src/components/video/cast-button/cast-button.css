@@ -1,0 +1,8 @@
+/* CastButton. On IconButton; theme tokens only, no @keyframes. */
+.m-cast .m-cast-icon { inline-size: 1.25em; block-size: 1.25em; }
+/* connected: the glyph takes the accent and a soft glow */
+.m-cast.m-cast-connected { color: var(--m-accent, var(--m-primary)); }
+.m-cast.m-cast-connected .m-cast-icon { filter: drop-shadow(0 0 .35rem color-mix(in srgb, var(--m-accent, var(--m-primary)) 60%, transparent)); }
+/* connecting: dimmed while the other screen answers */
+.m-cast.m-cast-connecting .m-cast-icon { opacity: .55; transition: opacity var(--m-dur-slow, calc(var(--m-dur) * 2.67)) var(--m-ease); }
+@media (prefers-reduced-motion: reduce) { .m-cast .m-cast-icon { transition: none; } }

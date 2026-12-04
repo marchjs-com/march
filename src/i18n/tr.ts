@@ -466,6 +466,8 @@ const tr: Record<string, string> = {
   "Reply to {0}…": "{0} kişisine yanıt ver…",
   "Reply to {0}": "{0} kişisine yanıt ver",
   "Like story": "Hikâyeyi beğen",
+  "Mute": "Sessiz",
+  "Unmute": "Sesi aç",
   "Sent": "Gönderildi",
   "Send": "Gönder",
   "Follow": "Takip et",

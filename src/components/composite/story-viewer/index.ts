@@ -2,6 +2,13 @@
 // start third goes back and anywhere else forward (mirrored in RTL); pressing and holding pauses; a horizontal swipe
 // changes person with a slide; dragging down shrinks the story and closes it past a threshold. A reply field and a
 // LikeButton sit at the bottom (typing pauses). Keyboard: ← → move, Space pauses, Esc closes (Dialog).
+// Video stories (`item.video`, or `kind: "video"` with `src`): the bar fills over the video's own length (from its
+// metadata; `item.duration` until then), waits while it buffers, every pause (hold, button, Space, typing) pauses the
+// video too and its end moves on. A mute button joins the header when any story is a video.
+//   READ prop groups[].items[].video|kind, muted, muteButton
+//   DERIVE vid = item.video ?? (kind video ? src)  ·  duration = video length ?? item.duration ?? duration
+//   REACT paused → video.pause() | video.play()   ON ended → next   ON waiting|playing → hold the bar
+//   COMPOSE IconButton (mute)   ARIA pressed   TRANSLATE text
 import { signal, effect, computed, untrack } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { t } from "../../../core/i18n.ts";
@@ -25,7 +32,15 @@ import "./story-viewer.css";
 import { isRtl, type Handler } from "../../../core/util.ts";
 import { swipeable } from "../../../behaviors/swipe/index.ts";
 
-export interface StoryItem { id: string; src: string; alt?: string | undefined; time?: Date | string | number | undefined; caption?: string | undefined; /** ms. */ duration?: number | undefined }
+export interface StoryItem {
+  id: string; src: string; alt?: string | undefined; time?: Date | string | number | undefined; caption?: string | undefined;
+  /** ms (a video's own length wins once it is known). */ duration?: number | undefined;
+  /** A video story: its URL (`src` stays the still / fallback). */ video?: string | undefined;
+  /** `"video"`: `src` is a video. */ kind?: "image" | "video" | undefined;
+  /** Picture shown before a video plays (default: `src` when `video` is given). */ poster?: string | undefined;
+}
+/** The video URL of a story, or undefined for a picture. */
+const videoOf = (it: StoryItem | undefined): string | undefined => (it ? it.video ?? (it.kind === "video" ? it.src : undefined) : undefined);
 export interface StoryGroup { id: string; name: string; avatar?: string | undefined; items: readonly StoryItem[] }
 
 export interface StoryViewerProps {
@@ -61,9 +76,15 @@ export interface StoryViewerProps {
   arrows?: boolean | undefined;
   /** The "Sent" note after a reply: default true. @tr Yanıttan sonraki "Sent" notu: varsayılan true. */
   sentNote?: boolean | undefined;
+  /** Video stories start muted (default true: browsers only autoplay muted video). @tr Video hikâyeler sessiz başlar (varsayılan true: tarayıcılar yalnız sessiz videoyu kendiliğinden oynatır). */
+  muted?: boolean | undefined;
+  /** Called when the mute button changes the sound. @tr Sessize alma düğmesi sesi değiştirince çağrılır. */
+  onMuteChange?: Handler<[muted: boolean]> | undefined;
+  /** The mute / unmute button in the header, shown when any story is a video: default true. @tr Başlıktaki sessize al / sesi aç düğmesi, bir hikâye videoysa görünür: varsayılan true. */
+  muteButton?: boolean | undefined;
   /** Own texts (defaults are the translated ones). `status` is what screen readers hear on every story (index is 0-based). @tr Kendi metinlerin (varsayılanlar çevrilmiş olanlar). `status` ekran okuyucuların her hikâyede duyduğu metindir (index 0'dan başlar). */
   labels?: {
-    dialog?: string; play?: string; pause?: string; close?: string; previous?: string; next?: string; like?: string; send?: string; sent?: string;
+    dialog?: string; play?: string; pause?: string; close?: string; previous?: string; next?: string; like?: string; send?: string; sent?: string; mute?: string; unmute?: string;
     reply?: (group: StoryGroup) => string;
     replyPlaceholder?: (group: StoryGroup) => string;
     status?: (group: StoryGroup, index: number, total: number) => string;
@@ -73,10 +94,14 @@ export interface StoryViewerProps {
 }
 
 const CLOSE_AT = 120, HOLD = 180;
+// a speaker with waves (sound on) or a cross (muted)
+const soundIcon = (muted: () => boolean): Element => h("svg", { viewBox: "0 0 24 24", class: "m-svg m-story-sound", "aria-hidden": "true", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" },
+  h("path", { d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z", fill: "currentColor" }),
+  () => (muted() ? h("path", { d: "M16 9.5l5 5M21 9.5l-5 5" }) : h("path", { d: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" }))) as Element;
 
 /**
- * Full-screen stories in a Dialog: timed progress bars, tap / hold / swipe gestures, and optional reply field and like button. You close it in
- * `onClose`. `<StoryViewer open={$open} onClose={() => $open = false} groups={stories} start={tappedId} onSeen={markSeen} />`
+ * Full-screen stories in a Dialog: timed progress bars, tap / hold / swipe gestures, picture or video stories, and optional reply field and like
+ * button. You close it in `onClose`. `<StoryViewer open={$open} onClose={() => $open = false} groups={stories} start={tappedId} onSeen={markSeen} />`
  */
 export function StoryViewer(props: StoryViewerProps): () => unknown {
   return h(Dialog, { open: props.open, onClose: props.onClose, size: "full", label: props.labels?.dialog ?? t`Stories`, class: cx("m-story-dlg", val(props.class)), children: () => body(props) }) as () => unknown;
@@ -90,6 +115,11 @@ function body(props: StoryViewerProps): Element {
   const group = computed(() => groups()[gi()] as StoryGroup);
   const item = computed(() => group()?.items[ii()] as StoryItem);
   const paused = (): boolean => hold() || manual() || typing();
+  // video stories: the length from the metadata (ms), the bar waits while the video buffers, the element of the story shown
+  const muted = signal(props.muted !== false), vidMs = signal<number | null>(null), buffering = signal(false);
+  const vid = signal<{ key: string; el: HTMLVideoElement } | null>(null);
+  const runKey = (): string => `${gi()}:${item()?.id}`;
+  const anyVideo = computed(() => groups().some((g) => g.items.some((it) => !!videoOf(it))));
   const draft = signal("");
   let root!: HTMLElement, stage!: HTMLElement, input!: HTMLInputElement;
   const L = (): NonNullable<StoryViewerProps["labels"]> => props.labels ?? {};
@@ -100,6 +130,9 @@ function body(props: StoryViewerProps): Element {
     const s = (rtl() ? -dir : dir) * 28;
     animate(stage, [{ transform: `translateX(${s}%) scale(.94)`, opacity: 0.3 }, { transform: "translateX(0) scale(1)", opacity: 1 }], { duration: 320, easing: "easeOutCubic" });
   };
+  // the bar's end and the video's end both move on, once per story
+  let doneFor = "";
+  const done = (): void => { const k = runKey(); if (doneFor === k) return; doneFor = k; next(); };
   const next = (): void => {
     const g = group();
     if (!g) return;
@@ -134,8 +167,10 @@ function body(props: StoryViewerProps): Element {
     untrack(() => {
       props.onSeen?.(g, it);
       liked.set(!!props.liked?.(g, it));
+      vidMs.set(null); buffering.set(!!videoOf(it)); doneFor = "";
       const after = g.items[ii() + 1] ?? groups()[gi() + 1]?.items[0];
-      if (after && typeof Image === "function") { const im = new Image(); im.decoding = "async"; im.src = after.src; }
+      const pic = after && (videoOf(after) ? after.poster ?? (after.video ? after.src : undefined) : after.src);
+      if (pic && typeof Image === "function") { const im = new Image(); im.decoding = "async"; im.src = pic; }
     });
   });
 
@@ -178,6 +213,28 @@ function body(props: StoryViewerProps): Element {
     else if (e.key === " " && !(e.target as Element).closest("button")) { e.preventDefault(); manual.set(!manual()); }
   };
 
+  // a video story follows every pause (hold, button, Space, typing); a refused unmuted autoplay retries muted
+  const start = (el: HTMLVideoElement): void => {
+    const p = typeof el.play === "function" ? el.play() : undefined;
+    p?.catch?.(() => { if (!el.muted) { el.muted = true; muted.set(true); void el.play().catch(() => buffering.set(false)); } else buffering.set(false); });
+  };
+  effect(() => {
+    const v = vid(), hold = paused(), k = runKey();
+    if (!v || v.key !== k) return;
+    untrack(() => { if (hold) { if (typeof v.el.pause === "function") v.el.pause(); } else start(v.el); });
+  });
+  const video = (it: StoryItem, src: string): Element => {
+    const key = runKey();
+    return h("video", {
+      class: "m-story-media m-story-video", src, poster: it.poster ?? (it.video ? it.src : null), muted, playsinline: true, preload: "auto",
+      "aria-label": it.alt || null, ref: (el: HTMLVideoElement) => vid.set({ key, el }),
+      onLoadedMetadata: (e: Event) => { const d = (e.target as HTMLVideoElement).duration; if (Number.isFinite(d) && d > 0) vidMs.set(Math.round(d * 1000)); },
+      onWaiting: () => buffering.set(true), onPlaying: () => buffering.set(false), onError: () => buffering.set(false),
+      onEnded: () => { if (untrack(runKey) === key) done(); },
+    }) as Element;
+  };
+  const toggleMute = (): void => { const m = !muted(); muted.set(m); props.onMuteChange?.(m); };
+
   const reply = (e: Event): void => {
     e.preventDefault();
     const text = draft().trim();
@@ -192,10 +249,11 @@ function body(props: StoryViewerProps): Element {
 
   return h("div", { class: () => cx("m-story", paused() && "is-paused"), ref: (x: HTMLElement) => { root = x; }, onKeyDown: key },
     h("div", { class: "m-story-stage", ref: (x: HTMLElement) => { stage = x; gesture(x); }, onContextMenu: (e: Event) => e.preventDefault() },
-      () => { const it = item(); return it ? h(Picture, { class: "m-story-media", src: it.src, alt: it.alt ?? "", fit: "cover", loading: "eager", draggable: "false" }) : null; },
+      () => { const it = item(); if (!it) return null; const v = videoOf(it); return v ? untrack(() => video(it, v)) : h(Picture, { class: "m-story-media", src: it.src, alt: it.alt ?? "", fit: "cover", loading: "eager", draggable: "false" }); },
       h("div", { class: "m-story-scrim", "aria-hidden": "true" }),
       h("div", { class: "m-story-top" },
-        props.progress === false ? null : h(StoryProgress, { count: () => group()?.items.length ?? 1, index: ii, run: () => `${gi()}:${item()?.id}`, paused, duration: () => item()?.duration ?? val(props.duration) ?? 6000, onDone: next }),
+        props.progress === false ? null : h(StoryProgress, { count: () => group()?.items.length ?? 1, index: ii, run: runKey, paused: () => paused() || buffering(),
+          duration: () => (videoOf(item()) ? vidMs() : null) ?? item()?.duration ?? val(props.duration) ?? 6000, onDone: done }),
         // who: a ListRow (avatar · name and time · the pause and close buttons)
         h(ListRow, {
           class: "m-story-head", overflow: "ellipsis",
@@ -203,7 +261,9 @@ function body(props: StoryViewerProps): Element {
           title: h("span", { class: "m-story-who" },
             h("b", null, () => group()?.name ?? ""),
             props.time === false ? null : h("span", { class: "m-story-time" }, () => (item()?.time ? applyPipe("relative", item()!.time) : ""))),
-          actions: props.pauseButton === false && props.closeButton === false ? null : [
+          actions: props.pauseButton === false && props.closeButton === false && props.muteButton === false ? null : [
+            props.muteButton === false ? null : () => (anyVideo() ? h(IconButton, { class: "m-story-btn m-story-mute", inverse: true, shape: "round", title: false, pressed: muted,
+              label: () => (muted() ? L().unmute ?? t`Unmute` : L().mute ?? t`Mute`), onClick: toggleMute, icon: soundIcon(muted) }) : null),
             props.pauseButton === false ? null : h(IconButton, { class: "m-story-btn m-story-pause", inverse: true, shape: "round", title: false, pressed: manual, label: () => (manual() ? L().play ?? t`Play` : L().pause ?? t`Pause`), onClick: () => manual.set(!manual()),
               icon: h("span", { class: () => cx("m-story-pp", manual() && "is-play"), "aria-hidden": "true" }, h("i"), h("i")) }),
             props.closeButton === false ? null : h(IconButton, { class: "m-story-btn m-story-close", inverse: true, shape: "round", title: false, icon: xIcon, label: () => L().close ?? t`Close`, onClick: () => { void close(); } }),

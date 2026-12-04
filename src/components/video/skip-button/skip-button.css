@@ -1,0 +1,21 @@
+/* SkipButton. Theme tokens only, logical properties, no @keyframes (motion core). */
+.m-skip { position: absolute; z-index: 3; pointer-events: none; }
+.m-skip > * { pointer-events: auto; }
+.m-skip-bottom-end { inset-block-end: clamp(4.5rem, 14%, 7rem); inset-inline-end: clamp(1rem, 4%, 3rem); }
+.m-skip-bottom-start { inset-block-end: clamp(4.5rem, 14%, 7rem); inset-inline-start: clamp(1rem, 4%, 3rem); }
+.m-skip-top-end { inset-block-start: clamp(1rem, 6%, 3rem); inset-inline-end: clamp(1rem, 4%, 3rem); }
+.m-skip-top-start { inset-block-start: clamp(1rem, 6%, 3rem); inset-inline-start: clamp(1rem, 4%, 3rem); }
+.m-skip-inline { position: static; display: inline-block; }
+.m-skip-btn { position: relative; overflow: hidden; isolation: isolate; font-weight: var(--m-weight-semibold); letter-spacing: .01em; }
+.m-skip-btn .m-skip-text { position: relative; z-index: 1; }
+.m-skip-btn .m-skip-icon { position: relative; z-index: 1; width: 1.1em; height: 1.1em; }
+/* glass over video: frosted dark with a light rim; the fill is the accent */
+.m-skip-glass { background: color-mix(in srgb, var(--m-scrim) 46%, transparent); color: var(--m-on-scrim);
+  border: 1px solid color-mix(in srgb, var(--m-on-scrim) 38%, transparent); backdrop-filter: blur(10px) saturate(1.3); }
+.m-skip-glass:hover { background: color-mix(in srgb, var(--m-scrim) 30%, transparent); border-color: var(--m-on-scrim); }
+.m-skip-fill { position: absolute; inset: 0; z-index: 0; transform-origin: left center; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m-accent, var(--m-primary)) 42%, transparent), color-mix(in srgb, var(--m-accent, var(--m-primary)) 18%, transparent));
+  transition: transform calc(var(--m-dur) * 1.67) linear; }
+[dir="rtl"] .m-skip-fill, .m-skip-fill:dir(rtl) { transform-origin: right center; }
+.m-skip-solid .m-skip-fill { background: color-mix(in srgb, var(--m-on-primary-fill) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) { .m-skip-fill { transition: none; } }
