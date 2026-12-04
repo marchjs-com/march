@@ -81,6 +81,13 @@
     "./studio/sounds": "./src/studio/sounds.ts",
     "./studio/ui-sounds": "./src/studio/ui-sounds.ts",
     "./studio/vfx": "./src/studio/vfx.ts",
+    "./video/pro/*": "./src/video/pro/*.ts",
+    "./video/pro/color/*": "./src/video/pro/color/*.ts",
+    "./video/pro/deliver/*": "./src/video/pro/deliver/*.ts",
+    "./video/pro/interchange/*": "./src/video/pro/interchange/*.ts",
+    "./video/pro/motion/*": "./src/video/pro/motion/*.ts",
+    "./video/pro/perf/*": "./src/video/pro/perf/*.ts",
+    "./video/pro/review/*": "./src/video/pro/review/*.ts",
     "./image/looks": "./src/image/looks.ts",
     "./crud": "./src/crud/index.ts",
     "./forms": "./src/forms/index.ts",
@@ -509,7 +516,12 @@
     "./components/video/course-player": "./src/components/video/course-player/index.ts",
     "./components/video/live-player": "./src/components/video/live-player/index.ts",
     "./components/video/stream-player": "./src/components/video/stream-player/index.ts",
-    "./components/video/theater-player": "./src/components/video/theater-player/index.ts"
+    "./components/video/theater-player": "./src/components/video/theater-player/index.ts",
+    "./components/video/media-bins": "./src/components/video/media-bins/index.ts",
+    "./components/video/pro-video-editor": "./src/components/video/pro-video-editor/index.ts",
+    "./components/video/time-remap-editor": "./src/components/video/time-remap-editor/index.ts",
+    "./components/video/trim-monitor": "./src/components/video/trim-monitor/index.ts",
+    "./components/video/video-monitor": "./src/components/video/video-monitor/index.ts"
   },
   "imports": {
     "#code-engine/*": {

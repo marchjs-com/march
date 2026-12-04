@@ -1,0 +1,26 @@
+// Turkish texts of VideoMonitor. English source → Turkish.
+const tr: Record<string, string> = {
+  "Source": "Kaynak",
+  "Program": "Program",
+  "Go to timecode": "Zaman koduna git",
+  "+10, -1:00, 1234, 1.5s": "+10, -1:00, 1234, 1.5s",
+  "In to out": "Girişten çıkışa",
+  "Marks": "İşaretler",
+  "Playhead": "Oynatma kafası",
+  "Transport": "Oynatma denetimleri",
+  "Mark in": "Giriş işaretle",
+  "Mark out": "Çıkış işaretle",
+  "Go to in": "Girişe git",
+  "Go to out": "Çıkışa git",
+  "Previous frame": "Önceki kare",
+  "Next frame": "Sonraki kare",
+  "Play": "Oynat",
+  "Pause": "Duraklat",
+  "Loop": "Döngü",
+  "Insert": "Araya ekle",
+  "Overwrite": "Üzerine yaz",
+  "Lift": "Kaldır",
+  "Extract": "Çıkar",
+  "Shuttle": "Mekik",
+};
+export default tr;

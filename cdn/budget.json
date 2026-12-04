@@ -677,6 +677,22 @@
    "limit": 35840,
    "why": "a WebGL panorama on the motion engine's webgl target with IconButton controls, Spinner and Picture: its weight is its job (measured 32.7 KB, 4 Dec 2026)"
   },
+  "march/components/video/media-bins": {
+   "limit": 86016,
+   "why": "The pro editor's bins panel: TreeView (bins and smart collections), VirtualList rows or a grid of cards, SearchBox, Segmented, Menu (labels, Move to), Swatch, Badge, OverflowText, a Dialog with TextInput and ChoicePicker for smart-collection rules, drag (draggable, dragGhost), dropzone and march/video/pro/bins: its weight is its job (measured 78.0 KB, 4 Dec 2026)"
+  },
+  "march/components/video/pro-video-editor": {
+   "limit": 212992,
+   "why": "The professional video editor: the whole VideoEditor (117 KB: monitor, timeline, panels, export) plus MediaBins, the source VideoMonitor, TimeRemapEditor, TrimMonitor, AdjustSlider grade controls, march/vfx's default effects runner, the grade on the renderer and the pro edit ops: its weight is its job (measured 197.5 KB, 4 Dec 2026)"
+  },
+  "march/components/video/time-remap-editor": {
+   "limit": 46080,
+   "why": "A speed graph with draggable segment pills and key handles (drag track), Segmented (graph, frames, curve), NumberInput fields, Toggle, Chip presets, Button and march/video/pro/remap's curve maths: its weight is its job (measured 41.6 KB, 4 Dec 2026)"
+  },
+  "march/components/video/video-monitor": {
+   "limit": 34816,
+   "why": "A source / program monitor: a video or canvas picture on the motion clock (J-K-L, reverse, shuttle), TimeRuler mark bar, Slider shuttle, TextInput go-to, IconButton transport, Chip, Badge and SMPTE timecode: its weight is its job (measured 31.0 KB, 4 Dec 2026)"
+  },
   "march/components/video/course-player": {
    "limit": 143360,
    "why": "VideoPlayer (116.8 KB) with EpisodeList, TranscriptView, Segmented, TextInput and the notes list: its weight is its job (measured 138.5 KB, 4 Dec 2026)"

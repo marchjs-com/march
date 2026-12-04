@@ -1,0 +1,42 @@
+/* March — TrimMonitor. Imported by its component module; tokens.css provides the variables. Dark video surface
+   (--m-scrim / --m-on-scrim), the edge in use outlined in the accent, tabular timecode. */
+.m-tm { --m-tm-accent: var(--m-accent, var(--m-primary)); --m-tm-line: color-mix(in srgb, var(--m-on-scrim) 14%, transparent);
+  display: flex; flex-direction: column; gap: var(--m-space-2); min-inline-size: 0; padding: var(--m-space-2); outline: none;
+  border: var(--m-border-w, 1px) solid var(--m-tm-line); border-radius: var(--m-radius-3); background: var(--m-scrim); color: var(--m-on-scrim); }
+.m-tm:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-focus); }
+.m-tm.is-disabled { opacity: .6; pointer-events: none; }
+.m-tm-head { display: flex; justify-content: center; }
+
+/* the two pictures (A left, B right in every writing direction) and the gliding highlight */
+.m-tm-pics { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--m-space-2); }
+.m-tm-pic { position: relative; display: block; inline-size: 100%; aspect-ratio: var(--m-tm-ar, 16 / 9); padding: 0; overflow: hidden; cursor: pointer;
+  border: var(--m-border-w, 1px) solid var(--m-tm-line); border-radius: var(--m-radius-2); background: var(--m-scrim); color: inherit;
+  transition: border-color var(--m-dur-fast) var(--m-ease), opacity var(--m-dur) var(--m-ease); }
+.m-tm-pic:not(.is-active) { opacity: .72; }
+.m-tm-pic.is-active { border-color: color-mix(in srgb, var(--m-tm-accent) 60%, transparent); }
+.m-tm-pic:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 2px; }
+.m-tm-canvas { display: block; inline-size: 100%; block-size: 100%; }
+.m-tm-caption { position: absolute; inset-block-start: var(--m-space-1); inset-inline-start: var(--m-space-1); padding: .0625rem .375rem; border-radius: var(--m-radius-1);
+  background: color-mix(in srgb, var(--m-scrim) 60%, transparent); font-size: var(--m-text-2xs); font-weight: var(--m-weight-semibold); letter-spacing: .04em; text-transform: uppercase; }
+.m-tm-pic.is-active .m-tm-caption { color: var(--m-tm-accent); }
+.m-tm-hl { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--m-tm-hl-w, 0); opacity: 0; pointer-events: none; transform-origin: 0 50%;
+  border: 2px solid var(--m-tm-accent); border-radius: var(--m-radius-2); box-shadow: 0 0 18px color-mix(in srgb, var(--m-tm-accent) 45%, transparent), inset 0 0 12px color-mix(in srgb, var(--m-tm-accent) 25%, transparent); }
+
+/* timecode, offset and trim buttons under each picture; the roll row in the middle */
+.m-tm-infos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--m-space-2); }
+.m-tm-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--m-space-1) var(--m-space-3); }
+.m-tm-tc { font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; font-size: var(--m-text-md); font-weight: var(--m-weight-semibold); letter-spacing: .02em; }
+.m-tm-off { display: inline-flex; align-items: baseline; gap: .375rem; font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; font-size: var(--m-text-sm);
+  color: color-mix(in srgb, var(--m-on-scrim) 55%, transparent); transition: color var(--m-dur-fast) var(--m-ease); }
+.m-tm-off.is-active { color: var(--m-tm-accent); }
+.m-tm-off-k { font-family: inherit; font-size: var(--m-text-2xs); text-transform: uppercase; letter-spacing: .08em; }
+.m-tm-steps.m-toolbar { flex-basis: 100%; justify-content: center; gap: var(--m-space-1); background: none; padding: 0; border: 0; }
+.m-tm-steps .m-toolbar-start { display: flex; justify-content: center; gap: var(--m-space-1); flex: 1 1 auto; }
+.m-tm-step.m-icon-btn { inline-size: auto; min-inline-size: 2.25rem; padding-inline: .5rem; border: var(--m-border-w, 1px) solid var(--m-tm-line); border-radius: var(--m-radius-full); }
+.m-tm-step-n { font-family: var(--m-font-mono); font-variant-numeric: tabular-nums; font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold); }
+.m-tm-roll { display: flex; justify-content: center; }
+.m-tm-roll .m-tm-steps { flex-basis: auto; padding: .25rem .375rem; border: var(--m-border-w, 1px) solid var(--m-tm-line); border-radius: var(--m-radius-full);
+  background: color-mix(in srgb, var(--m-on-scrim) 6%, transparent); backdrop-filter: blur(12px) saturate(140%); }
+.m-tm.is-roll .m-tm-roll .m-tm-steps { border-color: color-mix(in srgb, var(--m-tm-accent) 55%, transparent); }
+@media (max-width: 30rem) { .m-tm-infos { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .m-tm-pic, .m-tm-off { transition: none; } }
