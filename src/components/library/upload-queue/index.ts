@@ -133,7 +133,12 @@ export function UploadQueue(props: UploadQueueProps): Element {
   const clear = (): void => { if (props.onClear) props.onClear(finished()); else if (managed) uploads().clear(); };
   const removeOne = (x: TransferLike): (() => void) | undefined =>
     props.onRemove ? () => props.onRemove!(x) : managed ? () => uploads().clear([(x as unknown as { id: string }).id]) : undefined;
-  const each = (fn: "pause" | "resume" | "cancel"): void => { for (const x of list()) (x[fn] as (() => void) | undefined)?.call(x); };
+  // a bulk action touches only the tasks it applies to: "pause all" leaves finished ones finished (a done upload paused
+  // would no longer count as finished, so "clear finished" would find nothing), "resume all" only paused ones
+  const applies: Record<"pause" | "resume" | "cancel", (s: TransferState) => boolean> = {
+    pause: (s) => s === "queued" || s === "uploading" || s === "downloading", resume: (s) => s === "paused", cancel: (s) => !FINISHED.has(s),
+  };
+  const each = (fn: "pause" | "resume" | "cancel"): void => { for (const x of list()) if (applies[fn](stateOf(x))) (x[fn] as (() => void) | undefined)?.call(x); };
   const can = (a: UploadQueueAction): boolean => {
     if (!hasPart(props.actions, a)) return false;
     const states = list().map(stateOf);
