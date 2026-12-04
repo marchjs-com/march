@@ -1,0 +1,27 @@
+/* March — RecurrenceEditor (RRULE editor). Imported by its component module; tokens.css provides the variables. */
+.m-rrule { --m-rrule-accent: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-rrule[hidden], .m-rrule [hidden] { display: none !important; }
+.m-rrule-presets, .m-rrule-section { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-rrule-custom { padding: var(--m-space-3); border-radius: var(--m-radius-lg, var(--m-radius)); background: var(--m-surface-2); border: 1px solid var(--m-border); }
+.m-rrule-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-rrule-label { font-size: var(--m-text-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--m-muted); }
+.m-rrule-row > .m-rrule-label { min-inline-size: 4.5rem; }
+.m-rrule-interval { inline-size: 5rem; }
+.m-rrule-count, .m-rrule-until { flex-direction: row; align-items: center; }
+.m-rrule-count-input { inline-size: 5.5rem; }
+.m-rrule-unit { color: var(--m-muted); font-size: var(--m-text-sm); }
+
+/* the sentence: the rule in words */
+.m-rrule-sentence { margin: 0; padding-block: var(--m-space-2); padding-inline: var(--m-space-3); border-inline-start: 3px solid var(--m-rrule-accent); border-radius: var(--m-radius); background: var(--m-accent-soft, var(--m-primary-soft)); font-size: var(--m-text-lg, 1.125rem); font-weight: 600; line-height: 1.35; color: var(--m-text); }
+.m-rrule-sentence.is-invalid { border-color: var(--m-danger); background: var(--m-danger-soft, var(--m-surface-2)); color: var(--m-danger-text, var(--m-danger)); }
+
+/* the next dates: small date tiles */
+.m-rrule-preview { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-rrule-list { position: relative; display: flex; flex-wrap: wrap; gap: var(--m-space-2); margin: 0; padding: 0; list-style: none; }
+.m-rrule-date { display: grid; justify-items: center; align-content: center; min-inline-size: 4.25rem; padding-block: var(--m-space-2); padding-inline: var(--m-space-2); border-radius: var(--m-radius-lg, var(--m-radius)); background: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-sm, none); line-height: 1.15; }
+.m-rrule-date:first-child { border-color: var(--m-rrule-accent); box-shadow: 0 0 0 1px var(--m-rrule-accent); }
+.m-rrule-wd, .m-rrule-mon { font-size: var(--m-text-xs); color: var(--m-muted); text-transform: capitalize; }
+.m-rrule-day { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--m-rrule-accent); }
+.m-rrule-time { margin-block-start: 2px; font-size: var(--m-text-xs); font-variant-numeric: tabular-nums; color: var(--m-text); }
+.m-rrule-none { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); }
+.m-rrule.is-locked .m-rrule-custom { opacity: .7; }

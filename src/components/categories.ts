@@ -32,6 +32,8 @@ export const CATEGORIES = [
   { id: "social", title: "Social", desc: "Avatars, reactions, comments, feeds, presence." },
   { id: "composite", title: "Composite", desc: "Components built from other components (composedOf)." },
   { id: "landing", title: "Landing", desc: "Hero, feature, pricing and other landing page sections." },
+  { id: "location", title: "Location", desc: "Maps, place and seat pickers, Turkish regions and address search." },
+  { id: "time", title: "Time", desc: "Booking, availability, time zones, recurrence, countdowns and timers." },
 ] as const satisfies readonly Category[];
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

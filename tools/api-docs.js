@@ -60,6 +60,8 @@ export const MD_PENDING = new Set([
   "march/capture", "march/capture/core", "march/capture/record", "march/capture/compose", "march/capture/peer", "march/capture/demo", "march/capture/filters",
   // the QR encoder (QrCode draws it; tickets and two-factor codes use it): its pages come next
   "march/qr",
+  // the location and time family (maps, seat and region pickers, address search; booking, time zones, recurrence, timers): its pages come next
+  "march/location", "march/time",
   // the media library family (library, storage, uploads, offline, embeds, share outputs, media tools): its pages come next
   "march/library", "march/media-lib", "march/media-lib/storage", "march/media-lib/embed", "march/media-lib/share",
   "march/media-tools/codecs", "march/media-tools/compress", "march/media-tools/quality", "march/media-tools/flash", "march/media-tools/stats",

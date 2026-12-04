@@ -1,0 +1,19 @@
+/* March — AddressAutocomplete: a Combobox with a leading pin, a busy ring at the end and two-line suggestion rows. */
+.m-addr { position: relative; inline-size: 100%; }
+.m-addr > .m-addr-icon {
+  position: absolute; inset-inline-start: .7em; inset-block-start: 50%; translate: 0 -50%; z-index: 1; pointer-events: none;
+  color: var(--m-accent, var(--m-primary)); inline-size: 1.1em; block-size: 1.1em; transform-origin: 50% 100%;
+}
+.m-addr .m-combo-input { padding-inline-end: 2.3em; }
+.m-addr:not(.m-addr-noicon) .m-combo-input { padding-inline-start: 2.3em; }
+.m-addr > .m-addr-spin { position: absolute; inset-inline-end: .75em; inset-block-start: 50%; translate: 0 -50%; pointer-events: none; }
+.m-addr-row { display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; inline-size: 100%; }
+.m-addr-row-icon { flex: none; display: inline-grid; place-items: center; inline-size: 1.9em; block-size: 1.9em; border-radius: 999px;
+  color: var(--m-accent, var(--m-primary)); background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 12%, transparent); }
+.m-addr-row.is-recent .m-addr-row-icon { color: var(--m-muted); background: color-mix(in srgb, currentColor 10%, transparent); }
+.m-addr-row-icon svg { inline-size: 1em; block-size: 1em; }
+.m-addr-text { display: grid; min-inline-size: 0; flex: 1; }
+.m-addr-title, .m-addr-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-addr-sub { font-size: .85em; color: var(--m-muted); }
+.m-addr-hit { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--m-accent, var(--m-primary)) 55%, transparent); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.m-addr-tag { flex: none; font-size: .72em; text-transform: uppercase; letter-spacing: .06em; color: var(--m-muted); }

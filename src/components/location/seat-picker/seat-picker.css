@@ -1,0 +1,89 @@
+/* March — SeatPicker (seats and tables on one SVG). Imported by its component module; tokens.css provides the variables.
+   A seat's colour comes from its category (--m-seat-c, a theme token set by the component); picked seats take the accent. */
+.m-seatpicker { --m-seat-pick: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-2); min-width: 0; }
+.m-seatpicker-stage { position: relative; width: 100%; max-height: 80vh; min-height: 12rem; border-radius: var(--m-radius-3, var(--m-radius)); overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--m-seat-pick) 7%, var(--m-surface)), var(--m-surface)); border: 1px solid var(--m-border); }
+.m-seatpicker-plan { display: block; width: 100%; height: 100%; touch-action: none; cursor: default; user-select: none; -webkit-user-select: none; }
+.m-seatpicker-plan.is-zoomed { cursor: grab; }
+.m-seatpicker-plan.is-panning { cursor: grabbing; }
+
+/* stage, screen, exits, bar, areas */
+.m-seat-shapebg { fill: color-mix(in oklab, var(--m-text) 10%, transparent); stroke: color-mix(in oklab, var(--m-text) 25%, transparent); stroke-width: 1; }
+.m-seat-shape-stage .m-seat-shapebg { fill: color-mix(in oklab, var(--m-seat-pick) 22%, var(--m-surface)); stroke: var(--m-seat-pick); stroke-width: 1.5; }
+.m-seat-shape-screen .m-seat-shapebg { fill: none; stroke: var(--m-seat-pick); stroke-width: 5; stroke-linecap: round; }
+.m-seat-shape-exit .m-seat-shapebg { fill: color-mix(in oklab, var(--m-success) 20%, transparent); stroke: var(--m-success); }
+.m-seat-shape-bar .m-seat-shapebg { fill: color-mix(in oklab, var(--m-warn) 18%, transparent); stroke: var(--m-warn); }
+.m-seat-shape-area .m-seat-shapebg { fill: none; stroke-dasharray: 6 4; }
+.m-seat-shapename { fill: var(--m-text); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+.m-seat-shape-exit .m-seat-shapename { fill: var(--m-success-text, var(--m-success)); font-size: 10px; }
+
+/* sections (zones): a soft tint behind the seats; a press zooms to it */
+.m-seat-zone { cursor: zoom-in; }
+.m-seatpicker-plan.is-zoomed .m-seat-zone { cursor: inherit; }
+.m-seat-zonebg { fill: color-mix(in oklab, var(--m-seat-c) 7%, transparent); stroke: color-mix(in oklab, var(--m-seat-c) 30%, transparent); stroke-width: 1; transition: fill var(--m-dur) var(--m-ease); }
+.m-seat-zone:hover .m-seat-zonebg { fill: color-mix(in oklab, var(--m-seat-c) 12%, transparent); }
+.m-seat-zonename { fill: var(--m-muted); font-size: 12px; font-weight: 600; pointer-events: none; }
+.m-seat-rowname { fill: var(--m-muted); font-size: 10px; font-weight: 600; pointer-events: none; }
+.m-seat-tabletop { fill: var(--m-surface-2, var(--m-surface)); stroke: var(--m-border); stroke-width: 1.5; cursor: pointer; transition: stroke var(--m-dur) var(--m-ease); }
+.m-seat-table:hover .m-seat-tabletop { stroke: var(--m-seat-pick); }
+.m-seat-tablename { fill: var(--m-text); font-size: 12px; font-weight: 700; pointer-events: none; }
+.m-seat-row, .m-seat-table { transform-box: fill-box; }
+
+/* a seat */
+.m-seat { cursor: pointer; outline: none; }
+.m-seat-body, .m-seat-flash { transform-box: fill-box; transform-origin: center; }
+.m-seat-bg { fill: var(--m-seat-c); stroke: transparent; stroke-width: 2; transition: fill var(--m-dur) var(--m-ease), stroke var(--m-dur) var(--m-ease); }
+.m-seat.is-available:hover .m-seat-bg { stroke: var(--m-text); }
+.m-seat-num { fill: var(--m-surface); font-size: 9px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.is-near .m-seat-num { opacity: .9; }
+.m-seat-glyph { fill: none; stroke: var(--m-surface); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.m-seat.is-companion .m-seat-glyph { stroke-dasharray: 2 2; }
+.m-seat-mark { fill: none; stroke: var(--m-on-accent, var(--m-on-primary-fill)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; pointer-events: none; }
+.m-seat.is-selected .m-seat-bg { fill: var(--m-seat-pick); stroke: color-mix(in oklab, var(--m-seat-pick) 40%, var(--m-surface)); stroke-width: 3; }
+.m-seat.is-selected .m-seat-mark { opacity: 1; }
+.m-seat.is-selected .m-seat-num, .m-seat.is-selected .m-seat-glyph { opacity: 0; }
+.m-seat.is-taken { cursor: not-allowed; }
+.m-seat.is-taken .m-seat-bg { fill: color-mix(in oklab, var(--m-text) 22%, var(--m-surface)); }
+.m-seat.is-taken .m-seat-glyph, .m-seat.is-taken .m-seat-num { opacity: .35; }
+.m-seat.is-held { cursor: not-allowed; }
+.m-seat.is-held .m-seat-bg { fill: color-mix(in oklab, var(--m-warn) 18%, var(--m-surface)); stroke: var(--m-warn); stroke-dasharray: 3 2.5; }
+.m-seat.is-blocked { cursor: not-allowed; opacity: .3; }
+.m-seat.is-blocked .m-seat-bg { fill: var(--m-border); }
+.m-seat:focus-visible .m-seat-bg { stroke: var(--m-focus, var(--m-seat-pick)); stroke-width: 3.5; }
+.m-seat:focus-visible .m-seat-body { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--m-seat-pick) 70%, transparent)); }
+.m-seat-flash { fill: none; stroke: var(--m-danger); stroke-width: 2.5; pointer-events: none; }
+
+/* zoom buttons and the overview */
+.m-seatpicker-controls { position: absolute; inset-block-start: var(--m-space-2); inset-inline-end: var(--m-space-2); padding: 0; background: none; border: 0; }
+.m-seatpicker-controls .m-toolbar-start { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-seatpicker-minimap { position: absolute; inset-block-end: var(--m-space-2); inset-inline-start: var(--m-space-2); width: 9rem; max-width: 35%; aspect-ratio: 4 / 3; padding: 4px;
+  background: color-mix(in oklab, var(--m-surface) 88%, transparent); border: 1px solid var(--m-border); border-radius: var(--m-radius); box-shadow: var(--m-shadow-2);
+  opacity: 0; transform: scale(.92); transform-origin: bottom left; transition: opacity var(--m-dur) var(--m-ease), transform var(--m-dur) var(--m-ease); pointer-events: none; cursor: pointer; }
+.m-seatpicker-minimap.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.m-seat-minizone { fill: color-mix(in oklab, var(--m-seat-c) 45%, transparent); }
+.m-seat-miniview { fill: color-mix(in oklab, var(--m-seat-pick) 12%, transparent); stroke: var(--m-seat-pick); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* tooltip */
+.m-seat-tipbody { display: flex; flex-direction: column; gap: 1px; }
+.m-seat-tipline { opacity: .85; font-variant-numeric: tabular-nums; }
+.m-seat-tipstate { opacity: .75; font-style: italic; }
+
+.m-seatpicker-note { margin: 0; min-height: 1.25em; font-size: var(--m-text-sm); color: var(--m-warn-text, var(--m-warn)); }
+.m-seatpicker-note:empty { min-height: 0; }
+
+/* legend */
+.m-seatpicker-legend { display: flex; flex-wrap: wrap; gap: var(--m-space-1) var(--m-space-3); margin: 0; padding: 0; list-style: none; font-size: var(--m-text-sm); }
+.m-seatpicker-legenditem { display: inline-flex; align-items: center; gap: var(--m-space-1); }
+.m-seat-swatch { width: 1.1rem; height: 1.1rem; flex: none; overflow: visible; }
+.m-seat-swatch .m-seat { cursor: inherit; }
+.m-seatpicker-price { color: var(--m-muted); font-variant-numeric: tabular-nums; }
+
+/* summary */
+.m-seatpicker-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); padding: var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius);
+  background: color-mix(in oklab, var(--m-seat-pick) 8%, var(--m-surface)); border: 1px solid color-mix(in oklab, var(--m-seat-pick) 25%, var(--m-border)); }
+.m-seatpicker-count { font-weight: 600; }
+.m-seatpicker-chips { display: flex; flex-wrap: wrap; gap: var(--m-space-1); flex: 1 1 auto; min-width: 0; }
+.m-seatpicker-total { margin-inline-start: auto; white-space: nowrap; }
+.m-seatpicker-totallabel { color: var(--m-muted); }
+.m-seatpicker-totalvalue { display: inline-block; font-size: var(--m-text-lg); font-variant-numeric: tabular-nums; }
+.m-seatpicker.is-locked .m-seat { cursor: default; }
