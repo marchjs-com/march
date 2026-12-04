@@ -1,0 +1,29 @@
+/* CaptureButton. Theme tokens, logical properties, durations from --m-dur tokens, no @keyframes; the morph and the
+   press move only transform / opacity (compositor). */
+.m-capture-btn { --m-cap-size: 4.5rem; --m-cap-rec: var(--m-accent, var(--m-danger)); position: relative; display: inline-grid; place-items: center;
+  box-sizing: border-box; inline-size: var(--m-cap-size); block-size: var(--m-cap-size); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--m-on-scrim); cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.m-capture-btn:not([data-m-color]) { --m-cap-rec: var(--m-danger); }
+.m-capture-sm { --m-cap-size: 3.5rem; }
+.m-capture-lg { --m-cap-size: 5.5rem; }
+.m-capture-btn:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 3px; }
+.m-capture-btn:disabled { cursor: not-allowed; opacity: .5; }
+/* the ring: a white track and the progress arc over it */
+.m-capture-ring { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; filter: drop-shadow(0 1px 4px color-mix(in srgb, var(--m-scrim) 45%, transparent)); }
+.m-capture-track { fill: none; stroke: currentColor; stroke-width: 6; opacity: .92; }
+.m-capture-arc { fill: none; stroke: var(--m-cap-rec); stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.m-capture-arc[data-on] { opacity: 1; }
+/* the face: the part that squashes; a disc and a rounded square cross-fade (the morph) */
+.m-capture-face { position: absolute; inset: 13%; display: grid; place-items: center; transition: transform var(--m-dur-fast) var(--m-ease); }
+.m-capture-btn:active:not(:disabled) .m-capture-face { transform: scale(.92); }
+.m-capture-disc, .m-capture-square { grid-area: 1 / 1; inline-size: 100%; block-size: 100%;
+  transition: transform var(--m-dur) var(--m-ease-spring, var(--m-ease)), opacity var(--m-dur) var(--m-ease); }
+.m-capture-disc { border-radius: 50%; background: currentColor; box-shadow: inset 0 -2px 6px color-mix(in srgb, var(--m-scrim) 18%, transparent); }
+.m-capture-square { border-radius: 22%; background: var(--m-cap-rec); opacity: 0; transform: scale(.4); }
+/* video and hold: the disc is the record colour */
+.m-capture-video .m-capture-disc { background: var(--m-cap-rec); }
+/* recording: the disc shrinks away, the square comes in */
+.m-capture-btn.is-rec .m-capture-disc { opacity: 0; transform: scale(.45); }
+.m-capture-btn.is-rec .m-capture-square { opacity: 1; transform: scale(.48); }
+.m-capture-btn.is-still .m-capture-face, .m-capture-btn.is-still .m-capture-disc, .m-capture-btn.is-still .m-capture-square, .m-capture-btn.is-still .m-capture-arc { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-capture-face, .m-capture-disc, .m-capture-square, .m-capture-arc { transition: none; } }

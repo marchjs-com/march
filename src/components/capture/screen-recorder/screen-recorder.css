@@ -1,0 +1,47 @@
+/* March — ScreenRecorder. The take on a dark 16:9 stage (media chrome tokens), the setup under it on the page's
+   surface; a floating glass bar while recording. Logical properties, theme tokens, --m-dur durations, no @keyframes. */
+.m-sr { --m-sr-ring: var(--m-on-scrim); --m-sr-glass: color-mix(in srgb, var(--m-scrim) 55%, transparent);
+  display: flex; flex-direction: column; gap: var(--m-space-3, .75rem); inline-size: 100%; outline: none; color: var(--m-text); }
+.m-sr-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; border-radius: var(--m-radius-lg, 1rem);
+  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--m-accent, var(--m-primary)) 16%, var(--m-scrim)), var(--m-scrim));
+  color: var(--m-on-scrim); box-shadow: var(--m-shadow-2); }
+.m-sr-stage[hidden] { display: none; }
+.m-sr-canvas { position: absolute; inset: 0; }
+.m-sr-mix { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.m-sr-count { position: absolute; inset: 0; z-index: 3; }
+.m-sr-hint { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; margin: 0; padding: 1.5rem; text-align: center; font-weight: 600; opacity: .8; }
+.m-sr.is-rec .m-sr-stage { box-shadow: 0 0 0 2px var(--m-danger), var(--m-shadow-2); transition: box-shadow var(--m-dur) var(--m-ease); }
+.m-sr.is-rec.is-paused .m-sr-stage { box-shadow: 0 0 0 2px var(--m-warning), var(--m-shadow-2); }
+
+/* the floating bar while recording */
+.m-sr-bar { position: absolute; inset-block-end: .875rem; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100% - 1.5rem); z-index: 4;
+  display: flex; align-items: center; gap: .375rem; padding: .375rem .375rem .375rem .875rem; border-radius: var(--m-radius-full);
+  background: var(--m-sr-glass); -webkit-backdrop-filter: blur(1rem) saturate(1.4); backdrop-filter: blur(1rem) saturate(1.4);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-on-scrim) 18%, transparent), 0 1rem 2.5rem -1rem color-mix(in srgb, var(--m-scrim) 80%, transparent); }
+.m-sr-bar .m-icon-btn { color: var(--m-on-scrim); }
+.m-sr-bar .m-icon-btn[aria-pressed="true"] { background: var(--m-on-scrim); color: var(--m-scrim); }
+.m-sr-time { display: inline-flex; align-items: center; gap: .5rem; margin-inline-end: .375rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.m-sr-dot { inline-size: .625rem; block-size: .625rem; border-radius: 50%; background: var(--m-danger); box-shadow: 0 0 0 .1875rem color-mix(in srgb, var(--m-danger) 30%, transparent); }
+.m-sr-bar.is-paused .m-sr-dot { background: var(--m-warning); box-shadow: none; }
+
+/* a source that cannot start */
+.m-sr-problem { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 1.5rem; text-align: center;
+  background: color-mix(in srgb, var(--m-scrim) 84%, transparent); }
+.m-sr-problem-msg { margin: 0; max-inline-size: 34ch; font-weight: 600; }
+
+/* setup: the options and Start */
+.m-sr-setup { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-3, .75rem); }
+.m-sr-options { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3, .75rem) var(--m-space-4, 1rem); min-inline-size: 0; }
+.m-sr-opt { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.m-sr-opt-label { font-size: var(--m-text-sm); font-weight: 600; color: var(--m-text-muted, var(--m-text)); }
+.m-sr-meter { inline-size: 6rem; }
+.m-sr-start.m-btn { margin-inline-start: auto; }
+
+/* review */
+.m-sr-review { display: flex; flex-direction: column; gap: var(--m-space-3, .75rem); }
+.m-sr-player { aspect-ratio: 16 / 9; inline-size: 100%; border-radius: var(--m-radius-lg, 1rem); overflow: hidden; background: var(--m-scrim); }
+.m-sr-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2, .5rem); }
+.m-sr-again.m-btn { margin-inline-start: auto; }
+
+@media (max-width: 36rem) { .m-sr-start.m-btn { inline-size: 100%; } .m-sr-time { margin-inline-end: 0; } }
+@media (prefers-reduced-motion: reduce) { .m-sr.is-rec .m-sr-stage { transition: none; } }

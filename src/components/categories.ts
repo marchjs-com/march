@@ -25,6 +25,7 @@ export const CATEGORIES = [
   { id: "photo", title: "Photo", desc: "Image editing: adjustment sliders, curves, histograms, crop, filters and editors (on march/image)." },
   { id: "player", title: "Player", desc: "Audio and video players, media controls, captions, lyrics, playlists and listening together (on march/av and march/captions)." },
   { id: "video", title: "Video", desc: "Streaming-style video players and browse screens: skip, up next, episodes, tracks, title rows and cards (on march/av)." },
+  { id: "capture", title: "Capture", desc: "Camera, photo booth, story camera, screen recorder and live broadcast studio, with their viewfinder parts (on march/capture)." },
   { id: "studio", title: "Studio", desc: "Video and audio editing and music tools: timelines, mixers, effect chains, synths, sequencers, tuners (on march/vfx and march/afx)." },
   { id: "motion", title: "Motion", desc: "Animated components on the motion engine." },
   { id: "social", title: "Social", desc: "Avatars, reactions, comments, feeds, presence." },

@@ -3,6 +3,8 @@
 // live path, MediaRecorder on canvas.captureStream() (real time; works where WebCodecs does not). supports(): what this
 // browser can do, so a UI offers only what works.
 import { webmMuxer, type WebmVideoTrack } from "./webm.ts";
+import { recorder, recordType } from "./record.ts";
+export { recordType };
 
 /** A picture a frame can be drawn from. @tr Bir karenin çizilebileceği resim. */
 export type FrameImage = CanvasImageSource | VideoFrame;
@@ -205,41 +207,22 @@ export interface CanvasRecording {
   resume(): void;
 }
 
-const RECORD_TYPES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm;codecs=av1,opus", "video/webm", "video/mp4;codecs=avc1,mp4a", "video/mp4"];
-/** The first recording type this browser supports (video only drops the audio codec). @tr Tarayıcının kaydedebildiği ilk tür. */
-export function recordType(withAudio = true): string | null {
-  if (typeof MediaRecorder === "undefined") return null;
-  for (const t of RECORD_TYPES) {
-    const tt = withAudio ? t : t.replace(/,(opus|mp4a)/, "");
-    if (MediaRecorder.isTypeSupported(tt)) return tt;
-  }
-  return null;
-}
-
-/** Record a canvas live with MediaRecorder (real time). @tr Bir tuvali MediaRecorder ile canlı kaydet. */
+/** Record a canvas live (real time): canvas.captureStream() + the one recorder (./record.ts). @tr Bir tuvali canlı kaydet (gerçek zamanlı): canvas.captureStream() + tek kaydedici (./record.ts). */
 export function recordCanvas(canvas: HTMLCanvasElement, o: RecordCanvasOptions = {}): CanvasRecording {
   if (typeof MediaRecorder === "undefined" || typeof canvas.captureStream !== "function") throw new Error("recordCanvas: this browser cannot record a canvas");
   const stream = canvas.captureStream(o.fps ?? 30);
   for (const t of o.audio?.getAudioTracks() ?? []) stream.addTrack(t);
-  const mimeType = o.mimeType ?? recordType(!!o.audio?.getAudioTracks().length) ?? "";
-  const rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), ...(o.bitrate ? { videoBitsPerSecond: o.bitrate } : {}) });
-  const parts: Blob[] = [];
-  rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-  rec.start(1000);
+  const rec = recorder(stream, { mimeType: o.mimeType, videoBitsPerSecond: o.bitrate });
+  rec.start();
   let stopped: Promise<Blob> | null = null;
   return {
-    mimeType: rec.mimeType || mimeType, recorder: rec,
-    stop: () => stopped ??= new Promise<Blob>((resolve, reject) => {
-      const end = (): void => {
-        for (const t of stream.getVideoTracks()) t.stop(); // the canvas track only: the audio stream belongs to the caller
-        resolve(new Blob(parts, { type: rec.mimeType || mimeType || "video/webm" }));
-      };
-      rec.onstop = end;
-      rec.onerror = (e) => reject((e as unknown as { error?: unknown }).error ?? new Error("recordCanvas: recorder error"));
-      if (rec.state === "inactive") end(); else rec.stop();
+    mimeType: rec.mimeType, recorder: rec.media!,
+    stop: () => stopped ??= rec.stop().then((b) => {
+      for (const t of stream.getVideoTracks()) t.stop(); // the canvas track only: the audio stream belongs to the caller
+      return b ?? new Blob([], { type: rec.mimeType.split(";")[0] || "video/webm" });
     }),
-    pause: () => { if (rec.state === "recording") rec.pause(); },
-    resume: () => { if (rec.state === "paused") rec.resume(); },
+    pause: () => rec.pause(),
+    resume: () => rec.resume(),
   };
 }
 

@@ -1,0 +1,20 @@
+/* LevelIndicator. Theme tokens, logical properties, no @keyframes; the line turns with a short transform transition
+   (compositor), the glow plays on the motion engine. */
+.m-level { --m-level-w: 9rem; position: relative; display: inline-grid; justify-items: center; gap: .5rem; color: var(--m-on-scrim); }
+.m-level-dial { position: relative; inline-size: var(--m-level-w); block-size: 5rem; display: grid; place-items: center; }
+.m-level-line, .m-level-stub { position: absolute; block-size: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 0 3px color-mix(in srgb, var(--m-scrim) 55%, transparent); }
+.m-level-line { inline-size: 56%; transition: transform var(--m-dur-fast) linear, background-color var(--m-dur) var(--m-ease); }
+.m-level-stub { inline-size: 14%; opacity: .75; }
+.m-level-stub.is-start { inset-inline-start: 0; }
+.m-level-stub.is-end { inset-inline-end: 0; }
+.m-level-glow { position: absolute; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, var(--m-accent, var(--m-primary)), transparent); }
+.m-level-dot { position: absolute; inline-size: .625rem; block-size: .625rem; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; transition: transform var(--m-dur-fast) linear; }
+.m-level-dot[hidden] { display: none; }
+.m-level.is-level .m-level-line, .m-level.is-level .m-level-stub { background: var(--m-accent, var(--m-primary)); opacity: 1; }
+.m-level.is-level .m-level-dot { border-color: var(--m-accent, var(--m-primary)); }
+.m-level.is-level .m-level-line { box-shadow: 0 0 8px var(--m-accent, var(--m-primary)); }
+.m-level-status { display: grid; justify-items: center; gap: .375rem; max-inline-size: 18rem; text-align: center; }
+.m-level-status[hidden] { display: none; }
+.m-level-msg { margin: 0; font-size: var(--m-text-sm); text-shadow: 0 1px 4px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-level.is-still .m-level-line, .m-level.is-still .m-level-dot { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-level-line, .m-level-dot { transition: none; } }

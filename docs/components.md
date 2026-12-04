@@ -285,6 +285,24 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 | UpNext | experimental | The next-episode card during the credits: glass card with a thumbnail and play glyph, title, Play now / Cancel and a countdown bar on the motion engine that plays the next item at 0; hover or focus holds it, Esc cancels. | [Card](#card), [Picture](#picture), [Progress](#progress), [Button](#button), [LiveStatus](#livestatus) |
 | Video360 | experimental | 360° equirectangular video or still on WebGL (the motion engine's webgl target): drag to look, wheel / pinch zoom, arrows and + / −, auto-rotation until the first touch, a compass, device motion only after a tap; the poster and a note without WebGL. | [IconButton](#iconbutton), [Spinner](#spinner), [Picture](#picture) |
 
+### Capture — `march/capture`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BroadcastStudio | experimental | A live production desk: cameras, a shared screen and WebRTC guests arranged by scenes (solo, picture-in-picture, grid, a keyed virtual set), Preview and Program monitors with live scene thumbnails, Take with a cut, a fade or any march/vfx transition, a lower third that slides in, logo and ticker, per-source meters and mutes, a teleprompter, recording, a replay buffer and Go live to several destinations through your own streaming hook. Use demo draws every source. | [Tabs](#tabs), [Button](#button), [IconButton](#iconbutton), [Segmented](#segmented), [Toggle](#toggle), [TextInput](#textinput), [LevelMeter](#levelmeter), [Badge](#badge), [StatusDot](#statusdot), [Teleprompter](#teleprompter) |
+| Camera | experimental | A phone-style camera: photo, video, portrait, burst, timer, QR and document modes on a ModeDial; glass controls for flash, timer, grid, level and mirror; looks, zoom (pinch or pills), tap to focus and expose, a gallery thumbnail the shot flies into, a fanned burst stack and a 3D flip. Starts only on a press; Use demo when the camera is blocked; portrait, code and document AI as hooks. | [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ViewfinderGrid](#viewfindergrid), [LevelIndicator](#levelindicator), [FocusReticle](#focusreticle), [ZoomControl](#zoomcontrol), [ModeDial](#modedial) |
+| CaptureButton | experimental | The camera's shutter: photo, video toggle, tap-or-hold and burst modes, a progress ring, a disc that morphs to a square while recording, Space / Enter and hold from the keyboard. | — |
+| CountdownOverlay | experimental | Big animated countdown numbers over a viewfinder (self-timer, photo booth, starting soon): pop / fade / flip or your own text animation, a draining tick ring, a flash at 0; countdown() helper. | — |
+| FocusReticle | experimental | Tap-to-focus square that lands, settles and fades (or stays locked with an AE/AF LOCK tag), with an optional exposure slider and sun; tapPoint() helper. | — |
+| LevelIndicator | experimental | A horizon line over a viewfinder that turns with the roll, snaps and glows in the accent within a tolerance, an optional pitch dot; source="device" reads the motion sensors itself. | [Button](#button) |
+| ModeDial | experimental | The camera mode picker: uppercase labels in a row that slides the active one to the middle, a gliding accent dot, tap / swipe / arrow keys (radio group, RTL mirrored). | — |
+| PhotoBooth | experimental | Event photo booth: one press takes 1–6 photos with a countdown, ring, flash and pose prompts; each flies into a strip / grid / polaroid print with a frame theme, caption and filter that develops like an instant photo, then Retake, Download, Share. | [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [Button](#button), [ChoicePicker](#choicepicker) |
+| ScreenRecorder | experimental | Record the screen with your camera in a bubble and your voice: pick screen, screen + camera or camera, the microphone (with a level), the bubble's corner and shape; Start asks for the screen only then, counts 3-2-1 and records the mixed picture; a glass bar with time, pause, mute, move the bubble and Stop; then play back with Download, Save, Edit and Record again. Use demo when sharing is blocked. | [Segmented](#segmented), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [CountdownOverlay](#countdownoverlay), [Media](#media), [LevelMeter](#levelmeter) |
+| StoryCamera | experimental | Full-screen 9:16 story camera: tap for a photo, hold for a video in clips (undo, ticks on the ring), slide up or pinch to zoom, swipe for filters that wipe in under the finger, music sheet, flip, flash, hands-free timer, review with Retake / Save / Edit. | [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture) |
+| Teleprompter | experimental | A script that scrolls by itself at reading speed past a reading line: big type on dark glass, the paragraph at the line lit, scene notes as cue pills, speed, text size, mirror for beam-splitter glass, drag or wheel to place it; Space, arrows, + / − and Home. | [IconButton](#iconbutton), [Slider](#slider) |
+| ViewfinderGrid | experimental | Composition guides over a viewfinder: thirds, golden ratio, centred square, crosshair or diagonals; 1 px SVG lines at any size that fade between kinds. | — |
+| ZoomControl | experimental | Camera zoom pills (.5 · 1× · 2 · 3) that pop on a tap; press and drag opens a log-scale fine dial (also a keyboard slider); pinchZoom() for two-finger pinch on a viewfinder. | — |
+
 ### Studio — `march/studio`
 
 | Component | Status | What | Composed of |
@@ -782,6 +800,23 @@ Composed of: [Button](#button), [Chevron](#chevron), [Menu](#menu), [OverflowTex
 
 Full page: src/components/navigation/breadcrumbs/docs.md
 
+## BroadcastStudio
+
+A live production desk in the browser. Sources (cameras, a shared screen, guests who join over WebRTC, your own media) are arranged by scenes: solo, picture-in-picture, side by side, a grid of everyone, a virtual set where the keyed presenter stands in front of your background. A Preview monitor shows the next scene and a Program monitor what goes out; the scene strip has live thumbnails, number keys pick a scene and Take moves it to Program with a cut, a fade or any march/vfx transition. Overlays sit above every scene: a lower third that slides in, a logo, a ticker. Record the program, keep a replay buffer ("Save replay" keeps the last seconds) and Go live: the program stream goes to your own streaming hook with the destinations you switched on (an RTMP or WebRTC server is yours; March has no server). A teleprompter tab, per-source microphone meters and mutes, guests with remove. Nothing asks for a device until Start, and "Use demo" draws every source, so the studio always works.
+
+Composed of: [Tabs](#tabs), [Button](#button), [IconButton](#iconbutton), [Segmented](#segmented), [Toggle](#toggle), [TextInput](#textinput), [LevelMeter](#levelmeter), [Badge](#badge), [StatusDot](#statusdot), [Teleprompter](#teleprompter)
+
+```tsx
+import { videoFx } from "march/vfx";
+import { chromaKey } from "march/vfx/filters/chroma-key";
+import { slide } from "march/vfx/transitions/slide";
+<BroadcastStudio videoFx={videoFx} keyer={chromaKey({ bg: "input", background: "set" })} set={backdrop}
+  transitions={[{ id: "slide", label: "Slide", transition: slide() }]} script={script}
+  destinations={[{ id: "yt", name: "Video site", url: "rtmp://…" }]} onGoLive={(stream, to) => myServer.publish(stream, to)} />
+```
+
+Full page: src/components/capture/broadcast-studio/docs.md
+
 ## BufferingVeil
 
 The buffering indicator of a video player. It covers the player only when the player has been waiting for data longer than `delay` (350 ms by default, so a short stall never flashes), softly dims the picture, and draws a fluid indicator in the theme's colours:
@@ -853,6 +888,18 @@ Composed of: [PeriodNav](#periodnav)
 
 Full page: src/components/forms/calendar/docs.md
 
+## Camera
+
+A phone-style camera over a full-bleed viewfinder. Seven modes on a ModeDial (photo, video, portrait, burst, timer, QR, document); dark glass controls on top (flash, timer, grid, level, mirror) and below (looks, zoom, gallery · shutter · flip). Tap to focus and expose (FocusReticle; hardware where the camera has it, else the picture brightens), pinch or the ZoomControl to zoom, a self-timer with CountdownOverlay, composition grids (ViewfinderGrid) and a level (LevelIndicator). Every shot blinks, flies into the gallery thumbnail, a burst fans out a stack; flipping turns the picture in 3D. The camera starts only from a press ("Open camera"); a page that blocks it, a refusal or a missing camera shows the message and "Use demo" (a drawn scene), and `source` may also be a MediaStream, a `<video>` or a `<canvas>`. AI work is yours, through hooks: `segment` (a person mask for portrait blur), `detectCode` (QR where the browser has no BarcodeDetector), `scanner` (document corners).
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ViewfinderGrid](#viewfindergrid), [LevelIndicator](#levelindicator), [FocusReticle](#focusreticle), [ZoomControl](#zoomcontrol), [ModeDial](#modedial)
+
+```tsx
+<Camera onPhoto={(blob, meta) => upload(blob, meta)} onVideo={(blob) => save(blob)} onEdit={(blob) => openEditor(blob)} />
+```
+
+Full page: src/components/capture/camera/docs.md
+
 ## CandlestickChart
 
 Prices over time: each row is one period with its open, high, low and close. Rising candles take the theme's good color, falling ones the bad color. Add `volume` for a volume pane, `ma` for moving averages, `marks` for price lines and bands, `window` to follow the latest candles of live data, and `navigator` for an overview strip to pick a range. Display only: no order entry.
@@ -906,6 +953,18 @@ Composed of: [ChoicePicker](#choicepicker), [Segmented](#segmented), [Slider](#s
 ```
 
 Full page: src/components/player/caption-settings/docs.md
+
+## CaptureButton
+
+The camera's shutter: a round button with a white ring. In "photo" mode a tap takes a photo; "video" starts and stops recording; "hold" takes a photo on a tap and records while it is held; "burst" fires photo after photo while held. While recording the inner disc turns into a rounded square, and the ring fills with `progress` (a story's length, a timer). Every shot squashes the button.
+
+```tsx
+<CaptureButton onCapture={shoot} />
+<CaptureButton mode="video" recording={$rec} onRecordStart={start} onRecordEnd={stop} />
+<CaptureButton mode="hold" progress={$elapsed / 15} onCapture={shoot} onRecordStart={start} onRecordEnd={stop} size="lg" />
+```
+
+Full page: src/components/capture/capture-button/docs.md
 
 ## Card
 
@@ -1271,6 +1330,19 @@ An odometer number for likes, comments and followers. When the value changes onl
 ```
 
 Full page: src/components/social/count-roll/docs.md
+
+## CountdownOverlay
+
+Big animated numbers over a viewfinder: the self-timer before a shot, a photo booth's "3, 2, 1", a stream's "starting soon". Each new `count` pops in (or fades, flips, or plays your own animation, such as a text animation from `march/motion/text`); a ring of ticks drains through each step and a white flash goes off at 0. `null` hides it. The parent must be positioned. `countdown(from, { onTick })` runs the numbers for you.
+
+```tsx
+let $n = null
+const shoot = async () => { if (await countdown(3, { onTick: (n) => $n = n })) take(); $n = null }
+<div class="viewfinder"><video … /><CountdownOverlay count={$n} label="Smile!" ring flash /></div>
+<CountdownOverlay count={$n} animation={(el, o) => scramble(el, o)} veil={false} />
+```
+
+Full page: src/components/capture/countdown-overlay/docs.md
 
 ## Counter
 
@@ -1766,6 +1838,20 @@ const flow = createFlow({ types })
 ```
 
 Full page: src/components/composite/flow-palette/docs.md
+
+## FocusReticle
+
+The tap-to-focus square of a camera. It lands where `at` points (0–1 of the frame), shrinks in and settles, and fades after `hideAfter` ms unless it is `locked` (then an "AE/AF LOCK" tag shows). Beside it an optional exposure slider with a sun (drag it or use the arrow keys). `tapPoint(e, el, mirror)` turns a tap into the 0–1 point. The parent must be positioned.
+
+```tsx
+let $focus = null, $ev = 0
+<div class="viewfinder" on:pointerup={(e) => { $focus = tapPoint(e, e.currentTarget); void cam.focusAt($focus.x, $focus.y) }}>
+  <video … />
+  <FocusReticle at={$focus} exposure={$ev} onExposure={(v) => { $ev = v; void cam.exposure(v) }} />
+</div>
+```
+
+Full page: src/components/capture/focus-reticle/docs.md
 
 ## FollowButton
 
@@ -2321,6 +2407,20 @@ setLed(f, 4, 4, 128, 0xff8800 + 1);      // half brightness, orange
 
 Full page: src/components/media/led-matrix/docs.md
 
+## LevelIndicator
+
+A horizon line over a viewfinder that turns with the camera's roll. Within `tolerance` it snaps straight, takes the accent colour and glows once; an optional dot shows the pitch. `source="device"` reads the device's motion sensors itself (`deviceTilt()` from `march/capture`): a button starts them, and a page or browser that does not allow them shows a readable message instead.
+
+Composed of: [Button](#button)
+
+```tsx
+<LevelIndicator roll={$tilt.roll} />
+<LevelIndicator source="device" pitch />
+<LevelIndicator roll={$roll} tolerance={3} m:color="success" label={(r, ok) => (ok ? "Düz" : `${Math.round(r)}°`)} />
+```
+
+Full page: src/components/capture/level-indicator/docs.md
+
 ## LevelMeter
 
 A studio LED meter: a column (or row) of segments that light green, amber and red as the level rises, a peak light that holds for a moment and then falls, and a clip light that stays on after the signal hit the top until you press it. Feed it a number (`value`, 0–1 or `min`…`max`, one per channel for stereo) or a live sound (`source`: the microphone, an `<audio>`, a call's stream, the "demo" loop or any number accessor; see `march/audio`). The segments are built once: a reading writes one CSS variable and moves one class, so a meter at 60 frames a second creates no nodes, and it reads only while it is on screen.
@@ -2690,6 +2790,18 @@ Composed of: [LevelMeter](#levelmeter), [Slider](#slider), [Knob](#knob), [IconB
 
 Full page: src/components/studio/mixer-strip/docs.md
 
+## ModeDial
+
+The camera's mode picker: a row of uppercase labels (PHOTO · VIDEO · PORTRAIT …) that slides so the active one sits in the middle, accent coloured with a dot gliding under it. Tap a label, swipe the row (it follows the finger and settles on the nearest label) or use the arrow keys.
+
+```tsx
+let $mode = "photo"
+<ModeDial value={$mode} onChange={(v) => $mode = v}
+  options={[{ value: "photo", label: "Photo" }, { value: "video", label: "Video" }, { value: "portrait", label: "Portrait", icon: user }]} />
+```
+
+Full page: src/components/capture/mode-dial/docs.md
+
 ## MomentShare
 
 Share "this moment" of a track or a video. A button opens a small panel: the moment in big digits, "Start at 1:23" (on by default), a time field to pick another moment, the link with `#t=1:23` (`momentUrl` from march/av) and a Copy button, the system share sheet where the browser has one, and a slot for your QR code. With a `player` the moment is the player's time when the panel opens. `seekToMoment(player)` is the other half: it opens a shared link at its moment.
@@ -3024,6 +3136,18 @@ normalizePhone("0 (532) 111-22-33", "+90") // "+905321112233"
 ```
 
 Full page: src/components/forms/phone-input/docs.md
+
+## PhotoBooth
+
+An event photo booth. One press (or Space) starts a session: `shots` photos (1–6, default 4), each after a CountdownOverlay with a tick ring, a white flash and a rotating "pose!" prompt; each photo flies from the viewfinder into its slot of the strip beside it. The print is drawn on a canvas — a vertical strip, a 2-column grid or a polaroid, a frame theme (classic, night, confetti, hadi with the theme's four brand colours, or your own), a caption with the title and the date in the page's locale, and the chosen filter — and develops like an instant photo when the session ends. Retake, Download, Share (the file, where the browser can) and Edit follow. The camera starts on the first press; a blocked, refused or missing camera shows the reason and "Use demo". `kiosk` makes targets bigger, lets Space start from anywhere on the page and resets after `resetAfter` idle seconds.
+
+Composed of: [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [Button](#button), [ChoicePicker](#choicepicker)
+
+```tsx
+<PhotoBooth source="demo" shots={4} layout="strip" frame="hadi" title="HADİ Fest" onDone={(image, shots) => upload(image)} />
+```
+
+Full page: src/components/capture/photo-booth/docs.md
 
 ## PhotoEditor
 
@@ -3570,6 +3694,18 @@ import { Scheduler } from "march/components/data/scheduler";
 
 Full page: src/components/data/scheduler/docs.md
 
+## ScreenRecorder
+
+Record the screen, a window or a tab with your camera in a bubble and your voice, the way a quick explainer video is made. Pick what to record (screen, screen + camera, camera), the microphone (a level shows it works), the bubble's corner and shape. Start asks for the screen, the camera and the microphone only then, counts down 3-2-1 and records the mixed picture (march/capture/compose) with March's one recorder (march/capture/record). While recording a glass bar shows the time, pause / resume, mute, a button that moves the bubble to the next corner and Stop. After Stop the take plays back with Download, Save (`onSave`), Edit (`onEdit` hands it to an editor) and Record again. A page that blocks screen sharing, a refusal or a browser without it shows the message and "Use demo" (a drawn app window and a drawn presenter), so the component always works.
+
+Composed of: [Segmented](#segmented), [Toggle](#toggle), [Button](#button), [IconButton](#iconbutton), [CountdownOverlay](#countdownoverlay), [Media](#media), [LevelMeter](#levelmeter)
+
+```tsx
+<ScreenRecorder onSave={(file, meta) => upload(file, meta)} onEdit={(file) => openEditor(file)} maxDuration={300} />
+```
+
+Full page: src/components/capture/screen-recorder/docs.md
+
 ## ScrollProgress
 
 A thin bar that fills as the page (or one article) is read. Fixed to the top or inline; brand gradient or the accent. The fill is a transform written in the scroll scene's write phase; in RTL it fills from the right.
@@ -4113,6 +4249,18 @@ Composed of: [Gauge](#gauge), [Button](#button)
 
 Full page: src/components/data/stopwatch/docs.md
 
+## StoryCamera
+
+A full-screen vertical (9:16) story camera: a phone-shaped frame on a wide screen, full bleed on a phone. Tap the shutter for a photo, hold it for a video; release and hold again to add clips (each leaves a tick on the ring, the undo button drops the last one, Next ends the story; it stops by itself at `maxDuration`). While holding, sliding the finger up zooms in (pinching works any time; hardware zoom where the camera has it). Swiping the picture sideways changes the look: the new filter wipes in from the edge under the finger, its name pops in and a dot row shows where you are. A music sheet adds a song (preview, a sticker on the picture, it plays while recording). Flip (also a double tap), flash (torch on the back camera, a white screen flash or ring light on the front), a hands-free timer. After a take a review screen loops the photo or clip with Retake, Save and Edit (`onEdit` hands the file to an editor). Nothing asks for the camera until a click; a page that does not allow it, a refusal or a browser without a camera shows the message and "Use demo".
+
+Composed of: [OverlayScope](#overlayscope), [CaptureButton](#capturebutton), [CountdownOverlay](#countdownoverlay), [ZoomControl](#zoomcontrol), [ModeDial](#modedial), [IconButton](#iconbutton), [Button](#button), [Chip](#chip), [Drawer](#drawer), [ListRow](#listrow), [Picture](#picture)
+
+```tsx
+<StoryCamera source="camera" tracks={songs} onSave={(file, meta) => upload(file, meta)} onEdit={(file, meta) => openEditor(file, meta)} onClose={close} />
+```
+
+Full page: src/components/capture/story-camera/docs.md
+
 ## StoryProgress
 
 The segmented bars on top of a story. Segments before the current one are full, later ones empty, and the current one fills over its duration on the motion engine. The fill is an essential animation: it keeps time with reduced motion (the story would otherwise skip at once), while "pause all" and the global speed still apply. `paused` holds the fill where it is; `onDone` fires when it is full. In RTL the bars fill from the right.
@@ -4234,6 +4382,18 @@ Composed of: [Badge](#badge), [StatusDot](#statusdot)
 ```
 
 Full page: src/components/navigation/tabs/docs.md
+
+## Teleprompter
+
+A script that scrolls by itself at reading speed past a reading line, for a presenter in front of a camera. Big type on a dark glass, the paragraph at the line lit and the read ones dimmed; a line in `[brackets]` is a scene note, shown as a small cue pill ("[Switch to the screen]") and never read out. Play / pause, speed (lines per second), text size, mirror (for beam-splitter glass) and restart are on its own bar; Space, ↑ / ↓, + / − and Home do the same, a drag or the wheel sets the place by hand. The scroll is essential work on the motion engine's clock: it keeps running while decorative motion is paused; only the lit paragraph's glide follows the motion setting.
+
+Composed of: [IconButton](#iconbutton), [Slider](#slider)
+
+```tsx
+<Teleprompter text={script} speed={1.2} onEnd={() => $live = false} />
+```
+
+Full page: src/components/capture/teleprompter/docs.md
 
 ## Terminal
 
@@ -4801,6 +4961,17 @@ const s = studio(project), tp = transport({ duration: () => s.duration() })
 
 Full page: src/components/studio/video-viewer/docs.md
 
+## ViewfinderGrid
+
+Composition guides over a viewfinder: the rule of thirds, the golden ratio, a centred square crop, a crosshair or the two diagonals. Thin SVG lines that stay 1 px at any size; a new kind fades in. The parent must be positioned. `gridLines(kind, aspect)` gives the segments if you draw them yourself (into a photo, for example).
+
+```tsx
+<div class="viewfinder"><video … /><ViewfinderGrid kind={$grid} /></div>
+<ViewfinderGrid kind="golden" opacity={0.35} m:color="brand-gold" />
+```
+
+Full page: src/components/capture/viewfinder-grid/docs.md
+
 ## VirtualList
 
 A long list that keeps only the rows near the viewport in the DOM, so 100,000 rows scroll like 20. Rows can have any height: each is measured when it renders and an estimate stands in until then; when a row above the viewport changes height the content stays still (scroll anchoring). Rows keep their DOM while they stay in range and receive an accessor to their item, so an updated item (a like, an edit) updates its row instead of rebuilding it.
@@ -4878,6 +5049,19 @@ Composed of: [Steps](#steps), [Progress](#progress), [Button](#button), [Alert](
 ```
 
 Full page: src/components/composite/wizard/docs.md
+
+## ZoomControl
+
+A camera's zoom pills (.5 · 1× · 2 · 3). A tap jumps to a level with a small pop; press and drag across the pills opens a fine dial, a log-scale ruler that slides under a needle, and the dial is a keyboard slider as well. The active pill shows the exact value ("2.4×"). `pinchZoom(el, …)` adds the two-finger pinch to a viewfinder.
+
+```tsx
+let $zoom = 1
+<ZoomControl value={$zoom} onChange={(v) => { $zoom = v; void cam.zoom(v) }} />
+<ZoomControl value={$zoom} onChange={…} levels={[1, 2, 5]} max={cam.caps().zoom?.max ?? 5} />
+pinchZoom(viewfinderEl, { get: () => $zoom, set: (v) => $zoom = v, min: 1, max: 5 })
+```
+
+Full page: src/components/capture/zoom-control/docs.md
 
 ## ZoomPan
 

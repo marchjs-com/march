@@ -1,0 +1,7 @@
+/* ViewfinderGrid. Theme tokens, no @keyframes (the fade plays on the motion engine). */
+.m-vf-grid { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; color: var(--m-on-scrim); overflow: visible; }
+.m-vf-grid[data-m-color] { color: var(--m-accent); }
+.m-vf-grid line { stroke: currentColor; stroke-width: 1; shape-rendering: crispEdges; }
+.m-vf-grid[data-kind="diagonal"] line { shape-rendering: geometricPrecision; }
+.m-vf-grid[data-kind="crosshair"] line { stroke-width: 1.5; }
+.m-vf-grid-lines { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--m-scrim) 50%, transparent)); }
