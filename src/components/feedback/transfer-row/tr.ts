@@ -1,0 +1,20 @@
+// Turkish texts of TransferRow.
+export default {
+  "Waiting": "Sırada",
+  "Uploading": "Yükleniyor",
+  "Downloading": "İndiriliyor",
+  "Paused": "Duraklatıldı",
+  "Done": "Bitti",
+  "Failed": "Başarısız",
+  "Canceled": "İptal edildi",
+  "Pause {0}": "{0} duraklat",
+  "Resume {0}": "{0} sürdür",
+  "Cancel {0}": "{0} iptal et",
+  "Retry {0}": "{0} yeniden dene",
+  "Remove {0}": "{0} kaldır",
+  "{0} of {1}": "{0} / {1}",
+  "{0}/s": "{0}/sn",
+  "{0} left": "{0} kaldı",
+  "Uploading {0}": "{0} yükleniyor",
+  "Downloading {0}": "{0} indiriliyor",
+};

@@ -1,0 +1,33 @@
+/* March — TransferRow (one upload / download: thumbnail, name, bar, numbers, buttons). Imported by its component module; tokens.css provides the variables. */
+.m-transfer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--m-space-2) var(--m-space-3); padding: var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius-2); background: var(--m-surface); color: var(--m-text); }
+.m-transfer-thumb { position: relative; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--m-radius-1); background: var(--m-bg-subtle); color: var(--m-muted); overflow: visible; }
+.m-transfer-img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: inherit; }
+.m-transfer-kind { display: grid; place-items: center; inline-size: 100%; block-size: 100%; border-radius: inherit; }
+.m-transfer-kind.is-image { color: var(--m-cat-2, var(--m-info)); background: color-mix(in oklab, var(--m-cat-2, var(--m-info)) 14%, transparent); }
+.m-transfer-kind.is-video { color: var(--m-cat-4, var(--m-primary)); background: color-mix(in oklab, var(--m-cat-4, var(--m-primary)) 14%, transparent); }
+.m-transfer-kind.is-audio { color: var(--m-cat-5, var(--m-success)); background: color-mix(in oklab, var(--m-cat-5, var(--m-success)) 14%, transparent); }
+.m-transfer-kind svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.m-transfer-mark { position: absolute; inset-block-end: -.35rem; inset-inline-end: -.35rem; display: flex; pointer-events: none; }
+.m-transfer-mark:empty { display: none; }
+.m-transfer-mark .m-checkmark { box-shadow: 0 0 0 2px var(--m-surface); border-radius: 50%; }
+.m-transfer-main { display: flex; flex-direction: column; gap: var(--m-space-1); min-inline-size: 0; }
+.m-transfer-top { display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; }
+.m-transfer-name { flex: 1 1 auto; min-inline-size: 0; font-weight: 500; font-size: var(--m-text-md); }
+.m-transfer-badge { flex: none; }
+.m-transfer-meta { display: flex; align-items: center; gap: var(--m-space-1); font-size: var(--m-text-xs); color: var(--m-muted); font-variant-numeric: tabular-nums; min-inline-size: 0; }
+.m-transfer-nums { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-transfer-dir { display: inline-flex; color: var(--m-accent, var(--m-primary)); }
+.m-transfer-dir svg { inline-size: .85rem; block-size: .85rem; }
+.is-paused .m-transfer-dir, .is-queued .m-transfer-dir { color: var(--m-muted); }
+.m-transfer-error { color: var(--m-danger-text, var(--m-danger)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-transfer-actions { display: flex; align-items: center; gap: 2px; }
+.m-transfer-actions [hidden] { display: none; }
+.m-transfer.is-done .m-transfer-name, .m-transfer.is-canceled .m-transfer-name { color: var(--m-muted); }
+.m-transfer.is-canceled .m-transfer-thumb { opacity: .55; }
+/* compact: a smaller thumbnail, the numbers beside the name, a thin bar */
+.m-transfer-compact { gap: var(--m-space-1) var(--m-space-2); padding: var(--m-space-1) var(--m-space-2); }
+.m-transfer-compact .m-transfer-thumb { inline-size: 2rem; block-size: 2rem; }
+.m-transfer-compact .m-transfer-kind svg { inline-size: 1rem; block-size: 1rem; }
+.m-transfer-compact .m-transfer-name { font-size: var(--m-text-sm); }
+.m-transfer-compact .m-transfer-meta { display: none; }
+@media (prefers-reduced-motion: no-preference) { .m-transfer-thumb, .m-transfer-name { transition: opacity var(--m-dur) var(--m-ease), color var(--m-dur) var(--m-ease); } }

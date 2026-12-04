@@ -1,0 +1,39 @@
+/* March — SizeTarget. File chooser, then a stage: the size gauge beside the target controls, then the result card. */
+.m-sizet { display: flex; flex-direction: column; gap: var(--m-space-4); max-inline-size: 100%; min-inline-size: 0; }
+.m-sizet-stage { display: grid; grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr); gap: var(--m-space-5); align-items: center; }
+@media (max-width: 40rem) { .m-sizet-stage { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+
+/* the gauge: a half ring; the soft zone is "fits", the bar the file, the tick the target */
+.m-sizet-gauge { position: relative; inline-size: 100%; max-inline-size: 18rem; --m-sizet-c: var(--m-faint); }
+.m-sizet-gauge.is-fit { --m-sizet-c: var(--m-success); }
+.m-sizet-gauge.is-over { --m-sizet-c: var(--m-danger); }
+.m-sizet-svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.m-sizet-svg:dir(rtl) { scale: -1 1; }
+.m-sizet-track { stroke: var(--m-surface-3); }
+.m-sizet-zone { stroke: var(--m-success-soft); }
+.m-sizet-fill { stroke: var(--m-sizet-c); filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--m-sizet-c) 35%, transparent)); transition: stroke var(--m-dur-slow) var(--m-ease); }
+.m-sizet-tick { stroke: var(--m-text); }
+.m-sizet-read { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.m-sizet-now { font-size: var(--m-text-3xl); font-weight: var(--m-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.m-sizet-of { color: var(--m-text-2); font-size: var(--m-text-sm); }
+.m-sizet-state { margin-block-start: var(--m-space-1); }
+
+.m-sizet-side { display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-sizet-label { color: var(--m-text-2); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold); text-transform: uppercase; letter-spacing: .06em; }
+.m-sizet-custom { display: inline-flex; align-items: center; gap: var(--m-space-2); max-inline-size: 12rem; }
+.m-sizet-unit { color: var(--m-text-2); font-weight: var(--m-weight-semibold); }
+.m-sizet-run { display: flex; align-items: center; gap: var(--m-space-3); min-block-size: 3.25rem; }
+.m-sizet-error { margin: 0; }
+
+.m-sizet-result > .m-card-body { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-sizet-compare { max-block-size: 24rem; }
+.m-sizet-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m-space-2); font-variant-numeric: tabular-nums; }
+.m-sizet-from { color: var(--m-text-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--m-text-2) 50%, transparent); }
+.m-sizet-arrow { color: var(--m-faint); }
+.m-sizet-arrow:dir(rtl) { display: inline-block; scale: -1 1; }
+.m-sizet-to { font-size: var(--m-text-2xl); }
+.m-sizet-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--m-space-1) var(--m-space-3); margin: 0; font-size: var(--m-text-sm); }
+.m-sizet-facts dt { color: var(--m-text-2); }
+.m-sizet-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.m-sizet-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+@media (prefers-reduced-motion: reduce) { .m-sizet-fill { transition: none; } }

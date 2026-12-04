@@ -181,6 +181,35 @@ test("Debugger layout: watch | scope and breakpoints | stack side by side, outpu
   dispose2();
 });
 
+test("Debugger panels: your own sections by id in sections, layout and open; a count badge; a built-in id stays built in", async () => {
+  const s = createDebugSession({ evaluate });
+  const n = signal(2);
+  let drawn = 0;
+  const panels = [
+    { id: "media", title: () => "Media", body: () => { drawn++; return h("p", { class: "own-body" }, "stats"); }, count: () => n() },
+    { id: "net", title: "Network", body: () => h("p", {}, "requests") },
+    { id: "output", title: "Not mine", body: () => h("p", { class: "not-drawn" }, "x") },
+  ];
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const dispose = render(() => h(Debugger, { session: s, panels, sections: ["media", "net", "output"], layout: [["media", "net"], "output"], open: ["media", "output"] }), el);
+  const media = el.querySelector(".m-dbg-sec.is-media");
+  assert.ok(media && media.classList.contains("is-panel"));
+  assert.equal(media.querySelector(".m-dbg-title").textContent, "Media");
+  assert.equal(media.querySelector(".m-badge, [class*=badge]").textContent, "2", "the count badge");
+  assert.equal(drawn, 1);
+  assert.ok(media.querySelector(".own-body"));
+  assert.ok(el.querySelector(".m-dbg-pair .is-media") && el.querySelector(".m-dbg-pair .is-net"), "a pair of own sections");
+  assert.equal(el.querySelector(".not-drawn"), null, "a built-in id is the built-in section");
+  assert.ok(el.querySelector(".m-dbg-sec.is-output .m-dbg-copy"));
+  dispose();
+  // no `sections`: the built-in ones, then the panels
+  const el2 = document.createElement("div"); document.body.appendChild(el2);
+  const dispose2 = render(() => h(Debugger, { session: s, panels: panels.slice(0, 2) }), el2);
+  assert.deepEqual([...el2.querySelectorAll(".m-dbg-sec")].map((x) => x.className.split(" ").find((c) => c.startsWith("is-"))),
+    ["is-watch", "is-scope", "is-breakpoints", "is-stack", "is-output", "is-media", "is-net"]);
+  dispose2();
+});
+
 test("session: running past the last stop, the output is all of it (the code's console.log after the breakpoint)", async () => {
   const s = createDebugSession({ evaluate });
   s.setBreakpoint("cart.js", 4);

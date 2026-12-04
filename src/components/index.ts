@@ -166,6 +166,7 @@ export * from "./data/timeline/index.ts";
 export * from "./overlays/toast/index.ts";
 export * from "./forms/toggle/index.ts";
 export * from "./overlays/tooltip/index.ts";
+export * from "./feedback/transfer-row/index.ts";
 export * from "./data/tree/index.ts";
 export * from "./composite/tree-editor/index.ts";
 export * from "./social/typing-indicator/index.ts";

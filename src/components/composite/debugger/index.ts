@@ -2,7 +2,8 @@
 // Step over / into / out, Step back, Stop) with where it stopped and why, a timeline of the recording (time travel),
 // and the sections Watch (expressions evaluated at every stop), Scope (local / closure / module names with their values
 // then), Call stack (a frame shows its own place and scope), Breakpoints (on / off, condition, logpoint message) and
-// Output (the code's console and the logpoints up to the step shown). The breakpoints themselves are set in a code
+// Output (the code's console and the logpoints up to the step shown), and sections of your own (`panels`: a media
+// inspector, a network log…). The breakpoints themselves are set in a code
 // editor's gutter (SourceEditor lineMarks + onGutter; march-app-ui's debuggerPlugin wires both). Every text, icon and
 // section can be changed or turned off.
 import "./debugger.css";
@@ -51,6 +52,19 @@ messages("tr", {
 
 /** The panel's sections. */
 export type DebuggerSection = "watch" | "scope" | "stack" | "breakpoints" | "output";
+/** A section's id: a built-in section or the id of one of your `panels`. */
+export type DebuggerSectionId = DebuggerSection | (string & {});
+/** A section of your own (`panels`): its id goes in `sections`, `layout` and `open` like a built-in one. */
+export interface DebuggerPanel {
+  /** The id used in `sections`, `layout` and `open` (not a built-in section's). */
+  id: string;
+  /** The section's title. */
+  title: string | (() => string);
+  /** Draws the section's body (called when the section is drawn; what it starts ends with it). */
+  body: () => unknown;
+  /** A count shown as a badge next to the title (hidden at 0). */
+  count?: () => number;
+}
 /** The panel's buttons (their icons can be your own). */
 export type DebuggerIcon = "start" | "restart" | "resume" | "over" | "into" | "out" | "back" | "stop";
 /** The panel's texts (each defaults to an English text, translated). */
@@ -91,18 +105,20 @@ export interface DebuggerProps {
   onStop?: Handler<[]> | undefined;
   /** A frame, a breakpoint or an output line was pressed: show that file at that line. @tr Bir çerçeveye, kesme noktasına ya da çıktı satırına basıldı: o dosyayı o satırda göster. */
   onReveal?: Handler<[file: string, line: number]> | undefined;
-  /** The sections, in this order (default: watch, scope, stack, breakpoints, output). @tr Bölümler, bu sırayla (varsayılan: watch, scope, stack, breakpoints, output). */
-  sections?: MaybeFn<readonly DebuggerSection[] | undefined>;
+  /** The sections, in this order (default: watch, scope, stack, breakpoints, output, then the ids of `panels`). @tr Bölümler, bu sırayla (varsayılan: watch, scope, stack, breakpoints, output, sonra `panels` kimlikleri). */
+  sections?: MaybeFn<readonly DebuggerSectionId[] | undefined>;
+  /** Sections of your own: `{ id, title, body, count? }` (`mediaPanel(video)` of MediaInspector is one); their ids work in `sections`, `layout` and `open`. @tr Kendi bölümlerin: `{ id, title, body, count? }` (MediaInspector'ın `mediaPanel(video)`'su bunlardan biri); kimlikleri `sections`, `layout` ve `open` içinde çalışır. */
+  panels?: readonly DebuggerPanel[] | undefined;
   /**
    * How the sections stand: one per row, or two side by side in a row whose divider is dragged (default: watch | scope,
    * breakpoints | stack, then output). A section of `sections` the layout does not name gets a row of its own.
    * @tr Bölümlerin dizilişi: satır başına bir tane ya da ayracı sürüklenen bir satırda yan yana iki tane (varsayılan: watch | scope, breakpoints | stack, sonra output). Düzende adı geçmeyen bölüm kendi satırını alır.
    */
-  layout?: readonly (DebuggerSection | readonly [DebuggerSection, DebuggerSection])[] | undefined;
+  layout?: readonly (DebuggerSectionId | readonly [DebuggerSectionId, DebuggerSectionId])[] | undefined;
   /** Lines of the output shown at once (default 4; it scrolls, the newest line in view). @tr Çıktının bir anda görünen satır sayısı (varsayılan 4; kayar, en yeni satır görünür kalır). */
   outputLines?: number | undefined;
   /** The sections open at first (default: all). @tr Başta açık olan bölümler (varsayılan: hepsi). */
-  open?: readonly DebuggerSection[] | undefined;
+  open?: readonly DebuggerSectionId[] | undefined;
   /** The timeline of the recording, to go back and forth in time (default true). @tr Zamanda ileri geri gitmek için kaydın zaman çizelgesi (varsayılan true). */
   timeline?: MaybeFn<boolean | undefined>;
   /** The switches: pause on exceptions, stop on entry, breakpoints on (default true). @tr Anahtarlar: istisnada dur, girişte dur, kesme noktaları açık (varsayılan true). */
@@ -241,23 +257,32 @@ export function Debugger(props: DebuggerProps): Element {
   };
   const BODY: Record<DebuggerSection, () => unknown> = { watch, scope, stack, breakpoints, output };
   const COUNT: Partial<Record<DebuggerSection, () => number>> = { watch: () => s.watches().length, breakpoints: () => s.breakpoints().length, output: () => s.output().length };
-  const opened = signal(new Set<DebuggerSection>(props.open ?? ["watch", "scope", "stack", "breakpoints", "output"]));
-  const section = (k: DebuggerSection): unknown => h(Disclosure, {
-    class: `m-dbg-sec is-${k}`, open: () => opened().has(k),
+  // your own sections (panels): a built-in section's id stays the built-in one
+  const builtIn = (k: DebuggerSectionId): k is DebuggerSection => Object.prototype.hasOwnProperty.call(BODY, k);
+  const own = new Map((props.panels ?? []).filter((p) => !builtIn(p.id)).map((p) => [p.id, p]));
+  const ALL: DebuggerSectionId[] = ["watch", "scope", "stack", "breakpoints", "output", ...own.keys()];
+  const opened = signal(new Set<DebuggerSectionId>(props.open ?? ALL));
+  const sectionOf = (k: DebuggerSectionId, title: () => string, count: (() => number) | undefined, body: () => unknown): unknown => h(Disclosure, {
+    class: `m-dbg-sec is-${k}${builtIn(k) ? "" : " is-panel"}`, open: () => opened().has(k),
     onToggle: (o: boolean) => { const next = new Set(opened.peek()); if (o) next.add(k); else next.delete(k); opened.set(next); },
-    title: [h("span", { class: "m-dbg-title" }, () => L(k)), COUNT[k] ? () => (COUNT[k]!() ? h(Badge, { size: "xs", tone: "neutral" }, String(COUNT[k]!())) : null) : null],
-    children: BODY[k](),
+    title: [h("span", { class: "m-dbg-title" }, title), count ? () => (count() ? h(Badge, { size: "xs", tone: "neutral" }, String(count())) : null) : null],
+    children: body(),
   });
+  const section = (k: DebuggerSectionId): unknown => {
+    if (builtIn(k)) return sectionOf(k, () => L(k), COUNT[k], BODY[k]);
+    const p = own.get(k);
+    return p ? sectionOf(k, () => val(p.title), p.count, p.body) : null;
+  };
   // a pair's divider is kept while the panel lives (its share by the pair)
   const shares = new Map<string, number>();
-  const pair = (a: DebuggerSection, b: DebuggerSection): unknown => h(Splitter, {
+  const pair = (a: DebuggerSectionId, b: DebuggerSectionId): unknown => h(Splitter, {
     class: "m-dbg-pair", start: section(a), end: section(b), min: 0.2, initial: shares.get(`${a}|${b}`) ?? 0.5, onChange: (v: number) => shares.set(`${a}|${b}`, v),
   });
   const sections = (): unknown => {
-    const list = val(props.sections) ?? ["watch", "scope", "stack", "breakpoints", "output"];
+    const list: readonly DebuggerSectionId[] = (val(props.sections) ?? ALL).filter((k) => builtIn(k) || own.has(k));
     const rows = props.layout ?? [["watch", "scope"], ["breakpoints", "stack"], "output"];
     return untrack(() => {
-      const used = new Set<DebuggerSection>(), out: unknown[] = [];
+      const used = new Set<DebuggerSectionId>(), out: unknown[] = [];
       for (const r of rows) {
         const keys = (typeof r === "string" ? [r] : [...r]).filter((k) => list.includes(k) && !used.has(k));
         keys.forEach((k) => used.add(k));
