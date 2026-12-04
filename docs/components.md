@@ -259,9 +259,23 @@ Grouped by category (src/components/categories.ts). Each category is a subpath: 
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
+| AmbientMixer | experimental | A calm soundscape mixer: rain, forest, café, waves, fire, night, white / pink / brown noise and binaural beats, all synthesized; animated tiles, presets, master volume and a fading sleep timer. | [Button](#button), [IconButton](#iconbutton), [Slider](#slider), [ChoicePicker](#choicepicker), [ProgressRing](#progressring) |
 | EffectChain | experimental | An ordered rack of audio effects (march/afx) or video filters (march/vfx): drag or arrow rows to reorder, bypass, dry / wet, an EffectPanel under the open row, an add menu grouped by family, presets (built-in, saved on the device, copied as JSON), A / B compare and gain-reduction meters. The value is the chain itself: plain JSON for effectChain() or videoFx(). | [EffectPanel](#effectpanel), [RowTools](#rowtools), [Toggle](#toggle), [Slider](#slider), [Segmented](#segmented), [Menu](#menu), [Button](#button), [CopyButton](#copybutton) |
 | EffectPanel | experimental | The controls of one audio effect or video filter, built from its definition: a slider per number with its unit, a ChoicePicker per choice, a Toggle per switch, a ColorInput per colour, two sliders per point. Double click resets a control with a glide; any param can get your own control or be hidden. | [Slider](#slider), [ChoicePicker](#choicepicker), [Toggle](#toggle), [ColorInput](#colorinput), [TextInput](#textinput), [Button](#button) |
+| GranularPad | experimental | Granular synthesis on an XY pad over the sound's waveform (position × density), freeze, grain size / pitch / spread / scatter knobs and a particle view of the grains; a synthesized pad tone by default. | [Waveform](#waveform), [Knob](#knob), [Toggle](#toggle), [IconButton](#iconbutton) |
+| MediaTimeline | experimental | Multi-track editing timeline on march/studio: track headers, clips per kind (waveforms, filmstrips, text), select / blade / roll / slip / slide / hand tools, magnetic snapping with a guide, markers and chapters, a playhead that follows the transport, virtualized lanes, keyboard editing with a live region. | [TimeRuler](#timeruler), Toolbar, [Segmented](#segmented), [IconButton](#iconbutton), [Waveform](#waveform), [Picture](#picture), [Popover](#popover), [TextInput](#textinput) |
+| Metronome | experimental | A metronome: tempo knob, nudge and tap tempo, 2/4 … 9/8 with groupings (aksak 2+2+2+3), accents, subdivisions, sound on / off, speed trainer, count-in; a swinging pendulum and beat dots synced to the audio clock (dots only under reduced motion). `countIn()` for recorders. | [Knob](#knob), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented) |
+| Mixer | experimental | The mixing console of a studio: a strip per sound track (order and colours), bus strips and a sticky master with a limiter; changes go through studio operations, one undo step per drag; live meters with an audio engine. | [MixerStrip](#mixerstrip) |
+| MixerStrip | experimental | One channel of a mixing console: LED meter, dB fader with unity mark, pan knob, mute / solo / record-arm, sends, insert slots, peak-hold readout. Controlled, or bound to a studio track / bus / master. | [LevelMeter](#levelmeter), [Slider](#slider), [Knob](#knob), [IconButton](#iconbutton), [Button](#button) |
+| PianoKeys | experimental | A playable piano keyboard: real key geometry, velocity from the press position, glissando, multi-touch, computer keys with octave shift and sustain, highlighted and controlled notes; never mirrored. | — |
+| Sampler | experimental | 4×4 pad sampler over march/studio: a built-in kit rendered at runtime (no files), drop or load your own sounds, trim on a Waveform, gain, pitch, one-shot / gate / loop, choke groups, computer keys and a chromatic keys mode. | [Waveform](#waveform), [Knob](#knob), [Segmented](#segmented), [ChoicePicker](#choicepicker), [Button](#button), [PianoKeys](#pianokeys) |
+| SoundPad | experimental | A sound-design board for procedural one-shots (whoosh, pop, click, success, error…): pads to audition, knobs to shape, a waveform preview, WAV download and the global UI sounds switch. | [Button](#button), [Knob](#knob), [ChoicePicker](#choicepicker), [Toggle](#toggle), [Waveform](#waveform) |
+| StepSequencer | experimental | A drum machine: instrument rows (mute, solo, volume), 8–32 steps with velocity, chance and ratchets, patterns A–D with chaining, swing and tap tempo, presets (Four on the Floor, Halay, Çiftetelli, Aksak 9/8…); sample-accurate on march/studio/clock through your voice callback; bind:pattern JSON. | [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [NumberInput](#numberinput), [Slider](#slider), [Segmented](#segmented), [Knob](#knob) |
+| Synth | experimental | Instrument panel over the march/studio synth: presets, oscillators, filter, envelope curves with draggable handles, LFO, master and a playable keyboard; bind:patch JSON, injectable engine, opt-in MIDI. | [Knob](#knob), [Segmented](#segmented), [ChoicePicker](#choicepicker), [Button](#button), [IconButton](#iconbutton), [PianoKeys](#pianokeys) |
+| Tuner | experimental | A chromatic and instrument tuner: pitch from the microphone or any march/audio source (YIN, march/av/pitch), note, octave and cents on a Gauge needle with a ±5 cent green zone and a strobe band; guitar, bass, ukulele, violin, bağlama presets, reference A4 430–450 Hz, Do Re Mi names. | [Gauge](#gauge), [Segmented](#segmented), [NumberInput](#numberinput), [Button](#button) |
+| VideoEditor | experimental | A friendly, quick video editor: a program monitor over a multi-track timeline in a resizable split, a media bin (drop, import, library, drag onto a lane), text presets, a clip inspector and effects, aspect switch, versions, the project file and export with progress; a bottom sheet on phones. | [VideoViewer](#videoviewer), [MediaTimeline](#mediatimeline), [Splitter](#splitter), [Tabs](#tabs), [Drawer](#drawer), [Dialog](#dialog), Toolbar, [TextInput](#textinput), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [Menu](#menu), [Slider](#slider), [NumberInput](#numberinput), [Toggle](#toggle), [Textarea](#textarea), [ColorInput](#colorinput), [Progress](#progress), [Picture](#picture), [Empty](#empty) |
 | VideoFx | experimental | A video, camera or any frame source with a live GPU filter chain (march/vfx): before / after split, a photosensitivity guard that warns and softens flashing filters (WCAG 2.3.1), quality that follows the device, off-screen stop, frame rate badge. Composes with VideoPlayer through its video element. | [BeforeAfter](#beforeafter), [Alert](#alert), [IconButton](#iconbutton) |
+| VideoViewer | experimental | The program monitor of an editor: a studio project drawn at the playhead on a letterboxed cinematic stage, with guides, timecode, glass transport controls (frame step, J/K/L shuttle, loop), proxy / full quality, zoom and fullscreen; an overlay slot for tracking boxes and hotspots. | [IconButton](#iconbutton) |
 
 ### Motion — `march/motion`
 
@@ -433,6 +447,19 @@ Composed of: [Gauge](#gauge), [CountRoll](#countroll)
 ```
 
 Full page: src/components/data/altimeter/docs.md
+
+## AmbientMixer
+
+A calm soundscape mixer: rain, forest, café, waves, fire, night, white / pink / brown noise and binaural focus beats, each on a tile with its own animated drawing, an on / off switch and a volume slider. Presets ("Focus", "Sleep", "Rainy café", "Nature"), a master volume and a sleep timer that fades everything out. Every sound is synthesized in the browser (march/studio/sounds): no files, no recordings. Nothing sounds before the first click.
+
+Composed of: [Button](#button), [IconButton](#iconbutton), [Slider](#slider), [ChoicePicker](#choicepicker), [ProgressRing](#progressring)
+
+```tsx
+<AmbientMixer bind:mix={$mix} onTimerEnd={() => toast(t`Good night`)} />
+<AmbientMixer kinds={["rain", "cafe", "brown"]} presets={false} timer={[20, 45]} fade={120} motion={false} />
+```
+
+Full page: src/components/studio/ambient-mixer/docs.md
 
 ## AnalogClock
 
@@ -1726,6 +1753,19 @@ Composed of: [ColorPicker](#colorpicker), [Card](#card), [Stack](#stack), [Segme
 
 Full page: src/components/composite/gradient-editor/docs.md
 
+## GranularPad
+
+Play a sound as a cloud of tiny grains. An XY pad over the sound's waveform picks where the grains are read (across) and how many there are (up, 1–80 per second); freeze holds the read head; knobs set grain size, pitch, stereo spread and scatter. A particle view draws every grain as it sounds. Without a `buffer` it plays a warm pad tone synthesized on the spot, so it works with no file at all.
+
+Composed of: [Waveform](#waveform), [Knob](#knob), [Toggle](#toggle), [IconButton](#iconbutton)
+
+```tsx
+<GranularPad bind:params={$grains} />
+<GranularPad buffer={voiceBuffer} particles={false} labels={{ title: t`Texture` }} />
+```
+
+Full page: src/components/studio/granular-pad/docs.md
+
 ## Grid
 
 A responsive grid that never overflows horizontally. Fixed columns (`cols`, 1–6) step down on tablets and phones, or `min` gives automatic columns of at least that width. The last row can share the remaining space (`fill="stretch"`) or give it to the last item (`fill="last"`), and `balance` picks the column count that spreads items evenly over the rows (5 in 4 columns → 3 + 2, not 4 + 1). `equal` makes every row as tall as the tallest. Pure CSS (grid, flex-wrap and `:has()`); no measuring script.
@@ -2425,6 +2465,19 @@ Composed of: [Skeleton](#skeleton), [CornerMark](#cornermark), [Picture](#pictur
 
 Full page: src/components/social/media-grid/docs.md
 
+## MediaTimeline
+
+The multi-track editing timeline of the video editor, the audio editor and the recording studio. It draws a `march/studio` project (tracks, clips, markers) and edits it only through `studio.do(...)`: every edit is one undo step and one co-editing operation. Clips are drawn per kind (a Waveform for audio with peaks, a filmstrip of Pictures or a gradient for video, the text of text clips, a neutral lane for any other kind), dragged with the select, roll, slip and slide tools, cut with the blade, and snap magnetically to clip edges, the playhead, markers, beats and the grid. The playhead follows a `transport`; only the clips inside the visible time range are in the page.
+
+Composed of: [TimeRuler](#timeruler), Toolbar, [Segmented](#segmented), [IconButton](#iconbutton), [Waveform](#waveform), [Picture](#picture), [Popover](#popover), [TextInput](#textinput)
+
+```tsx
+const s = studio(project), tp = transport({ duration: () => s.duration() })
+<MediaTimeline studio={s} transport={tp} bind:zoom={$zoom} bind:tool={$tool} onEdit={(op) => channel.send(op)} />
+```
+
+Full page: src/components/studio/media-timeline/docs.md
+
 ## Menu
 
 A trigger button with a floating menu. Items are plain entries (`label`, `icon`, `onSelect`, `href`, `shortcut`, `danger`, `disabled`, `hidden`, `can`, `checked`, `radio`), `action()` objects (their guard, confirmation and toasts come along) or separators (`"-"`). `args` are passed to every action and `onSelect`.
@@ -2437,6 +2490,45 @@ Composed of: [Button](#button), [IconButton](#iconbutton), [Popover](#popover), 
 ```
 
 Full page: src/components/actions/menu/docs.md
+
+## Metronome
+
+
+
+Composed of: [Knob](#knob), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented)
+
+```tsx
+
+```
+
+Full page: src/components/studio/metronome/docs.md
+
+## Mixer
+
+The mixing console of a studio: one MixerStrip per sound track (in track order, with the track colours), the bus strips and a wider master strip with a limiter toggle that stays in view while the strips scroll sideways. Every change goes through the studio (`updateTrack`, `patch` of buses / master) and a fader or knob drag is one undo step. With an `audioEngine` (march/studio/audio) the meters are live and drags are heard while they move.
+
+Composed of: [MixerStrip](#mixerstrip)
+
+```tsx
+const s = studio(project), engine = audioEngine(s, { effects: afxEffects })   // march/studio/audio
+<Mixer studio={s} engine={engine} width="narrow" onInsertClick={(target, i, ref) => openPicker(target, i, ref)} />
+```
+
+Full page: src/components/studio/mixer/docs.md
+
+## MixerStrip
+
+One channel of a mixing console: name and colour, an LED meter, a dB fader with a unity mark, a pan knob, mute / solo / record-arm toggles, send knobs, insert slots and a peak-hold readout. Give it values and callbacks (it works without a studio), or bind it to a studio track, bus or the master: changes then go through studio operations, a drag is heard live on the engine and lands as one undo step when released.
+
+Composed of: [LevelMeter](#levelmeter), [Slider](#slider), [Knob](#knob), [IconButton](#iconbutton), [Button](#button)
+
+```tsx
+<MixerStrip name="Vox" color="cat-2" volume={$vol} onVolumeChange={(v) => $vol = v} level={$level} />
+<MixerStrip studio={s} track="vox" engine={engine} onInsertClick={(i, ref) => openPicker(i, ref)} />
+<MixerStrip studio={s} master engine={engine} />
+```
+
+Full page: src/components/studio/mixer-strip/docs.md
 
 ## MomentShare
 
@@ -2772,6 +2864,18 @@ normalizePhone("0 (532) 111-22-33", "+90") // "+905321112233"
 ```
 
 Full page: src/components/forms/phone-input/docs.md
+
+## PianoKeys
+
+A playable piano keyboard. White and black keys with real proportions, note names and computer-key hints, velocity from where a key is pressed (nearer the front edge is louder), glissando (drag across the keys), several fingers at once, the computer keyboard (two rows from A, Z / X shift the octave, Space holds the sustain), highlighted notes for scales, chords or a tuner, and controlled `active` notes. It plays nothing itself: send its notes to a synth, a sampler or MIDI out.
+
+```tsx
+const s = synth(audioContext()!, PRESETS["Glass Keys"]);
+<PianoKeys from="C3" to="C5" computerKeys onNoteOn={(n, v) => s.noteOn(n, v)} onNoteOff={(n) => s.noteOff(n)} />
+<PianoKeys from={60} to={71} highlight={{ C4: "brand-green", E4: true, G4: true }} active={$playing} noteLabels nameStyle="solfege" />
+```
+
+Full page: src/components/studio/piano-keys/docs.md
 
 ## Picture
 
@@ -3176,6 +3280,19 @@ Composed of: [IconButton](#iconbutton)
 
 Full page: src/components/forms/row-tools/docs.md
 
+## Sampler
+
+A 4×4 pad instrument over the `march/studio` sampler. Every pad holds a sound: the built-in kit (kick, snare, clap, hats, toms, rim, cowbell, shaker, crash, a chord stab, a bass, zap, blip), rendered at runtime with an OfflineAudioContext (no files, no network), or a file dropped on the pad or loaded with the Load button. Pads play on press (velocity from how near the centre they are hit), from the computer keyboard and with the arrow keys + Enter. The selected pad is edited below: trim start and end on its Waveform, gain, pitch, one-shot / gate / loop and a choke group. In keys mode the selected pad plays chromatically on a PianoKeys.
+
+Composed of: [Waveform](#waveform), [Knob](#knob), [Segmented](#segmented), [ChoicePicker](#choicepicker), [Button](#button), [PianoKeys](#pianokeys)
+
+```tsx
+<Sampler bind:pads={$pads} onHit={(i, v) => console.log(i, v)} />
+<Sampler engine={sampler(ctx, { destination: mixer.input })} mode="keys" parts={["keys", "editor"]} />
+```
+
+Full page: src/components/studio/sampler/docs.md
+
 ## SankeyChart
 
 Flows between nodes: each link `{ source, target, value }` is a ribbon as wide as its value, nodes stand in columns (by their longest path from a source) and a few relaxation passes order them to cross as little as possible. Hover a node to light its whole flow upstream and downstream, or a ribbon to light that one link.
@@ -3436,6 +3553,19 @@ A range slider with the value shown next to it (an `<output>`). `format` turns t
 
 Full page: src/components/forms/slider/docs.md
 
+## SoundPad
+
+A small sound-design board for the procedural one-shots of march/studio/sounds: whoosh, swipe, pop, click, tick, toggle, success, notify and error. Press a pad to hear it, shape it with knobs (length, pitch, brightness, volume, direction), see its waveform, download it as a WAV file, and switch March's UI sound kit on or off for the whole app. Every sound is synthesized: nothing is downloaded, nothing is licensed.
+
+Composed of: [Button](#button), [Knob](#knob), [ChoicePicker](#choicepicker), [Toggle](#toggle), [Waveform](#waveform)
+
+```tsx
+<SoundPad bind:value={$sound} bind:params={$params} />
+<SoundPad sounds={["success", "error", "notify"]} uiToggle={false} onExport={(wav, name) => upload(wav, name)} />
+```
+
+Full page: src/components/studio/sound-pad/docs.md
+
 ## SourceControl
 
 The git panel of an IDE, on `march/git`: everything a developer does with git day to day, in one calm side panel — MarchIDE's `layout: project` shows it as its Source Control activity.
@@ -3654,6 +3784,19 @@ A small dot that shows a state: live, busy, changed, online. It takes a tone or 
 
 Full page: src/components/feedback/status-dot/docs.md
 
+## StepSequencer
+
+A drum machine: one row per instrument (name, colour, mute, solo, volume) and 8–32 steps per pattern, four patterns A–D that can chain, a velocity per step and optionally a chance and ratchets. It plays on `march/studio/clock`, so every hit is scheduled ahead on the audio clock with its exact time, and makes no sound itself: your `voice(row, time, velocity)` plays the kit. The whole machine is plain JSON (`bind:pattern`).
+
+Composed of: [IconButton](#iconbutton), [Button](#button), [Menu](#menu), [NumberInput](#numberinput), [Slider](#slider), [Segmented](#segmented), [Knob](#knob)
+
+```tsx
+<StepSequencer bind:pattern={$beat} voice={(row, time, v) => kit.play(row.id, time, v)} />
+<StepSequencer preset="Aksak 9/8" lanes={["velocity", "chance", "ratchet"]} context={ctx} onStep={(i) => console.log(i)} />
+```
+
+Full page: src/components/studio/step-sequencer/docs.md
+
 ## Stepper
 
 Progress through stages, with motion that shows where you are going. Stepper draws Steps and adds a liquid highlight that stretches from the old step to the new one and settles there, and step panels that morph into each other: the old panel blurs and slides toward the past, the new one arrives from the future (mirrored in RTL) while the frame's height follows. Back / Next buttons and a step counter come with it.
@@ -3784,6 +3927,20 @@ A sample of a colour or a gradient: the squares of a palette, the presets of a g
 ```
 
 Full page: src/components/forms/swatch/docs.md
+
+## Synth
+
+The instrument panel over the `march/studio/synth` engine: a preset picker, up to three oscillators (wave, level, octave, detune, unison, spread), the filter (type, cutoff, resonance, envelope amount, key tracking), the amp and filter envelopes drawn as curves with draggable handles, the LFO (wave, target, rate or tempo sync, depth), the master (gain, glide, poly / mono, voices) and a PianoKeys to play it. The patch is plain JSON; the engine is made on the first note (no AudioContext before a gesture, none at all without Web Audio) or handed in with `engine`.
+
+Composed of: [Knob](#knob), [Segmented](#segmented), [ChoicePicker](#choicepicker), [Button](#button), [IconButton](#iconbutton), [PianoKeys](#pianokeys)
+
+```tsx
+const $patch = PRESETS["Warm Pad"];
+<Synth bind:patch={$patch} />
+<Synth engine={synth(ctx, PRESETS["Pluck"], { destination: mixer.input })} parts={["presets", "filter", "keys"]} midi />
+```
+
+Full page: src/components/studio/synth/docs.md
 
 ## Tabs
 
@@ -4109,6 +4266,18 @@ Composed of: [Breadcrumbs](#breadcrumbs)
 
 Full page: src/components/data/treemap/docs.md
 
+## Tuner
+
+
+
+Composed of: [Gauge](#gauge), [Segmented](#segmented), [NumberInput](#numberinput), [Button](#button)
+
+```tsx
+
+```
+
+Full page: src/components/studio/tuner/docs.md
+
 ## TypingIndicator
 
 Three dots that lift in turn on the motion engine (a staggered loop; still with reduced motion) and an optional sentence: "HADİ is typing…", "HADİ and Beta are typing…", "3 people are typing…". It is a polite status, so screen readers hear the sentence once even when it is not shown. With no names it hides.
@@ -4180,6 +4349,20 @@ Composed of: [Overlay](#overlay), [IconButton](#iconbutton)
 
 Full page: src/components/landing/video-background/docs.md
 
+## VideoEditor
+
+A friendly, quick video editor for creators, on a phone or a desktop: the program monitor (VideoViewer) over the multi-track timeline (MediaTimeline) in a resizable split, and a side panel with the media bin, text presets, the clip inspector and the clip's effects. The top bar holds the project name, undo / redo, the 16:9 / 9:16 / 1:1 switch, versions, the project file and Export. Every edit goes through `studio.do(...)`: one undo step and one co-editing operation each. Below 720 px of width the panels open as a bottom sheet and the timeline drops its track headers (the same timeline, switched live: no rebuild, the selection and scroll stay). Media dragged from the bin lands at the time and track under the pointer (the timeline api's `timeAt` / `trackAt`).
+
+Composed of: [VideoViewer](#videoviewer), [MediaTimeline](#mediatimeline), [Splitter](#splitter), [Tabs](#tabs), [Drawer](#drawer), [Dialog](#dialog), Toolbar, [TextInput](#textinput), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented), [Menu](#menu), [Slider](#slider), [NumberInput](#numberinput), [Toggle](#toggle), [Textarea](#textarea), [ColorInput](#colorinput), [Progress](#progress), [Picture](#picture), [Empty](#empty)
+
+```tsx
+<VideoEditor files={picked} encoder={webCodecsEncoder} audio={renderOffline}
+  effects={{ list: vfxEffectList, render: vfxEffects() }} library={mediaLibrary()}
+  onExport={(file) => upload(file)} />
+```
+
+Full page: src/components/studio/video-editor/docs.md
+
 ## VideoFx
 
 A video, a camera or any frame source with a live filter chain drawn on the GPU (march/vfx, WebGL 2). The chain is plain JSON (`[{ type, params, on?, mix? }]`), so an EffectChain edits it live. `compare` adds a before / after split with a draggable handle; the photosensitivity guard watches the output for flashes, warns and softens flashing filters; the render scale follows the device (`quality`), and off screen nothing is drawn. The video stays a real element: give VideoFx a VideoPlayer's video as `source`, or a `src` and it plays its own (muted, looping) with a play button.
@@ -4207,6 +4390,20 @@ Composed of: [PlayButton](#playbutton), [Seekbar](#seekbar), [TimeDisplay](#time
 ```
 
 Full page: src/components/player/video-player/docs.md
+
+## VideoViewer
+
+The program monitor of an editor: a march/studio project drawn at the playhead on a cinematic, letterboxed stage (16:9, 9:16, 1:1… from the project or `aspect`), with safe-area and thirds guides, a timecode overlay and glass transport controls: play / pause, frame step, J/K/L shuttle, loop, start / end, proxy / full quality, zoom fit / 100 % and fullscreen. Frames come from `march/studio/render`; effects run only through the `effects` you pass.
+
+Composed of: [IconButton](#iconbutton)
+
+```tsx
+const s = studio(project), tp = transport({ duration: () => s.duration() })
+<VideoViewer studio={s} transport={tp} effects={vfxEffects()} aspect="9:16" overlay={(api) => <TrackingBoxes api={api} />} />
+<MediaTimeline studio={s} transport={tp} />
+```
+
+Full page: src/components/studio/video-viewer/docs.md
 
 ## VirtualList
 

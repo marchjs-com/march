@@ -5,6 +5,7 @@
 //   let p = emptyProject({ fps: 30 })
 //   p = addTrack(p, { kind: "video" }); p = addClip(p, { track: p.tracks[0].id, start: 0, in: 0, out: 8, src: "a.mp4" })
 //   p = split(p, p.clips[0].id, 3); p = trim(p, id, "end", 6, { ripple: true }); p = slip(p, id, 1.5)
+import { clamp } from "../core/util.ts";
 
 /** Kind of a track: what its clips are and how they play. @tr İzin türü: kliplerinin ne olduğu ve nasıl oynadığı. */
 export type TrackKind = "video" | "audio" | "text" | "effect" | "adjustment" | (string & {});
@@ -190,7 +191,7 @@ export function moveTrack(p: Project, id: string, index: number): Project {
   const tracks = p.tracks.filter((t) => t.id !== id);
   const t = p.tracks.find((x) => x.id === id);
   if (!t) return p;
-  tracks.splice(Math.max(0, Math.min(index, tracks.length)), 0, t);
+  tracks.splice(clamp(index, 0, tracks.length), 0, t);
   return { ...p, tracks };
 }
 /** Add a clip (`mode` "overwrite": clips under it are cut away; "insert": later clips move right; "free": overlap allowed). */

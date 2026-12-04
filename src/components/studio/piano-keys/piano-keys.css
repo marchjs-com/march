@@ -1,0 +1,63 @@
+/* March — PianoKeys. The keyboard is laid out with dir="ltr" (never mirrored), so the logical properties below are the
+   physical ones on every page. Keys are absolutely placed from --m-pk-at / --m-pk-w (set per key); the press depth is
+   a CSS transition on transform, the glow ripple is played on the motion engine. */
+.m-piano-keys {
+  --m-pk-len: 10rem;
+  --m-pk-white: color-mix(in srgb, white 94%, var(--m-surface));
+  --m-pk-white-edge: color-mix(in srgb, white 78%, var(--m-text));
+  --m-pk-black: color-mix(in srgb, black 84%, var(--m-surface));
+  --m-pk-glow: var(--m-accent, var(--m-primary));
+  position: relative; padding: var(--m-space-2); padding-block-start: var(--m-space-3); border-radius: var(--m-radius-lg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-surface) 70%, var(--m-text) 8%), color-mix(in srgb, var(--m-surface) 88%, transparent));
+  border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 30%, transparent) inset, 0 10px 28px -14px color-mix(in srgb, var(--m-text) 40%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.m-piano-keys-bed { position: relative; inline-size: 100%; block-size: var(--m-pk-len); isolation: isolate; }
+.m-piano-key {
+  position: absolute; inset-block-start: 0; inset-inline-start: var(--m-pk-at); inline-size: var(--m-pk-w);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 0 var(--m-space-2);
+  margin: 0; border: 0; font: inherit; cursor: pointer; overflow: hidden; outline: none; -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 0; transition: transform var(--m-dur-fast) var(--m-ease-spring), background-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease);
+}
+.m-piano-key.is-white {
+  block-size: 100%; z-index: 0; color: color-mix(in srgb, black 55%, var(--m-pk-white));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-pk-white) 92%, var(--m-text)) 0, var(--m-pk-white) 12%, var(--m-pk-white) 86%, color-mix(in srgb, var(--m-pk-white) 90%, var(--m-text)) 100%);
+  border-end-start-radius: var(--m-radius-sm); border-end-end-radius: var(--m-radius-sm);
+  box-shadow: -1px 0 0 var(--m-pk-white-edge) inset, 0 -5px 0 color-mix(in srgb, var(--m-pk-white-edge) 60%, transparent) inset;
+}
+.m-piano-key.is-black {
+  block-size: 62%; z-index: 1; color: color-mix(in srgb, white 70%, transparent);
+  background: linear-gradient(180deg, var(--m-pk-black) 0, color-mix(in srgb, var(--m-pk-black) 82%, white) 88%, var(--m-pk-black) 100%);
+  border-end-start-radius: 4px; border-end-end-radius: 4px;
+  box-shadow: 0 3px 6px -1px color-mix(in srgb, black 55%, transparent), 0 -4px 0 color-mix(in srgb, black 40%, transparent) inset;
+}
+.m-piano-key.is-white.is-down { transform: scaleY(0.985) translateY(1px); background: linear-gradient(180deg, color-mix(in srgb, var(--m-pk-glow) 28%, var(--m-pk-white)), color-mix(in srgb, var(--m-pk-glow) 14%, var(--m-pk-white)));
+  box-shadow: -1px 0 0 var(--m-pk-white-edge) inset, 0 -2px 0 color-mix(in srgb, var(--m-pk-glow) 60%, transparent) inset, 0 0 18px -2px color-mix(in srgb, var(--m-pk-glow) 70%, transparent); }
+.m-piano-key.is-black.is-down { transform: scaleY(0.97) translateY(1px); background: linear-gradient(180deg, var(--m-pk-black), color-mix(in srgb, var(--m-pk-glow) 55%, var(--m-pk-black)));
+  box-shadow: 0 1px 3px color-mix(in srgb, black 50%, transparent), 0 0 16px color-mix(in srgb, var(--m-pk-glow) 75%, transparent); }
+.m-piano-key.is-held:not(.is-down) { box-shadow: -1px 0 0 var(--m-pk-white-edge) inset, 0 -3px 0 color-mix(in srgb, var(--m-pk-glow) 45%, transparent) inset; }
+.m-piano-key-glow { position: absolute; inset-inline: -40%; inset-block-end: -20%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--m-pk-glow) 80%, white) 0, color-mix(in srgb, var(--m-pk-glow) 40%, transparent) 40%, transparent 70%); }
+.m-piano-key-name { font-size: var(--m-text-xs); font-weight: var(--m-weight-medium); line-height: 1; pointer-events: none; }
+.m-piano-key-hint { font-size: 10px; line-height: 1; opacity: .55; font-family: var(--m-font-mono, monospace); pointer-events: none; }
+.m-piano-key-hint:empty, .m-piano-key-name:empty { display: none; }
+.m-piano-key.is-marked::after { content: ""; position: absolute; inset-block-start: 10%; inline-size: 7px; block-size: 7px; border-radius: 50%;
+  background: var(--m-pk-glow); box-shadow: 0 0 8px var(--m-pk-glow); }
+.m-piano-key.is-black.is-marked::after { inset-block-start: auto; inset-block-end: 14%; }
+.m-piano-key:focus-visible { box-shadow: 0 0 0 2px var(--m-accent, var(--m-focus)) inset; z-index: 2; }
+.m-piano-key.is-white:hover:not(.is-down) { background: linear-gradient(180deg, var(--m-pk-white), color-mix(in srgb, var(--m-pk-glow) 6%, var(--m-pk-white))); }
+
+/* vertical: low notes at the bottom, black keys from the start side */
+.m-piano-keys.is-vertical .m-piano-keys-bed { inline-size: var(--m-pk-len); block-size: auto; min-block-size: calc(var(--m-pk-whites) * 1.6rem); block-size: 100%; }
+.m-piano-keys.is-vertical .m-piano-key { inset-block-start: auto; inset-block-end: var(--m-pk-at); block-size: var(--m-pk-w); inset-inline-start: 0; flex-direction: row; justify-content: flex-end; padding: 0 var(--m-space-2) 0 0; transform-origin: 0 50%; }
+.m-piano-keys.is-vertical .m-piano-key.is-white { inline-size: 100%; border-radius: 0 var(--m-radius-sm) var(--m-radius-sm) 0; box-shadow: 0 1px 0 var(--m-pk-white-edge) inset, -5px 0 0 color-mix(in srgb, var(--m-pk-white-edge) 60%, transparent) inset; }
+.m-piano-keys.is-vertical .m-piano-key.is-black { inline-size: 62%; border-radius: 0 4px 4px 0; }
+.m-piano-keys.is-vertical .m-piano-key.is-white.is-down { transform: scaleX(0.985) translateX(1px); }
+.m-piano-keys.is-vertical .m-piano-key.is-black.is-down { transform: scaleX(0.97) translateX(1px); }
+
+.m-piano-keys.is-disabled { opacity: .55; }
+.m-piano-keys.is-disabled .m-piano-key { cursor: not-allowed; }
+.m-piano-keys.is-still .m-piano-key { transition: none; }
+@media (prefers-reduced-motion: reduce) { .m-piano-key { transition: none; } }

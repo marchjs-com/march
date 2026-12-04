@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { detectPitch, hzToMidi, midiToHz, midiToName, nameToMidi, centsOff, parseNoteTrack, scorer, demoSinger } = await import("./pitch.ts");
+const { detectPitch, hzToMidi, midiToHz, midiToName, nameToMidi, isBlackKey, centsOff, parseNoteTrack, scorer, demoSinger } = await import("./pitch.ts");
 
 const SR = 48000;
 const sine = (hz, n = 2048, sr = SR, amp = 0.5) => { const b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = amp * Math.sin((2 * Math.PI * hz * i) / sr); return b; };
@@ -156,4 +156,19 @@ test("demoSinger: sings the melody with small repeatable errors; the detector he
   missing.start();
   const q = detectPitch(missing.waveform(buf), 48000);
   assert.ok(Math.abs(centsOff(q.hz, 72)) > 250, "a missed note is a third off");
+});
+
+test("note names: solfège, no octave, own reference A4, black keys", () => {
+  assert.equal(midiToName(61, { names: "solfege" }), "Do#4");
+  assert.equal(midiToName(71, { names: "solfege", octave: false }), "Si");
+  assert.equal(midiToName(21), "A0");
+  assert.equal(nameToMidi("do4"), 60);
+  assert.equal(nameToMidi("Sol3"), 55);
+  assert.equal(nameToMidi("C-1"), 0);
+  assert.ok(Number.isNaN(nameToMidi("A")), "no octave: NaN");
+  assert.equal(nameToMidi("A", 4), 69, "default octave");
+  assert.ok(Number.isNaN(nameToMidi("H2")));
+  assert.equal(midiToHz(69, 432), 432);
+  assert.equal(hzToMidi(432, 432), 69);
+  assert.ok(isBlackKey(61) && !isBlackKey(60) && isBlackKey(70) && !isBlackKey(71));
 });

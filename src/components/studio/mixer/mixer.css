@@ -1,0 +1,19 @@
+/* March — Mixer: a glassy console; strips scroll sideways, the master stays in view at the inline end. */
+.m-mixer {
+  position: relative; display: flex; min-inline-size: 0; padding: var(--m-space-3); box-sizing: border-box;
+  border-radius: var(--m-radius-4); border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--m-brand-purple, var(--m-cat-4)) 14%, transparent), transparent 60%),
+    radial-gradient(100% 70% at 100% 100%, color-mix(in srgb, var(--m-brand-orange, var(--m-cat-1)) 12%, transparent), transparent 60%),
+    color-mix(in srgb, var(--m-surface) 82%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--m-surface) 40%, transparent), var(--m-shadow-2);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.m-mixer-scroll { display: flex; flex: 1; align-items: stretch; gap: var(--m-space-3); min-inline-size: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-block-end: var(--m-space-1); }
+.m-mixer-tracks, .m-mixer-buses { display: flex; gap: var(--m-space-2); }
+.m-mixer-tracks > .m-mixer-strip, .m-mixer-buses > .m-mixer-strip { scroll-snap-align: start; flex: none; }
+.m-mixer-buses { padding-inline-start: var(--m-space-3); border-inline-start: 1px dashed color-mix(in srgb, var(--m-text) 16%, transparent); }
+.m-mixer-master { position: sticky; inset-inline-end: 0; z-index: 1; display: flex; margin-inline-start: auto; padding-inline-start: var(--m-space-3);
+  background: linear-gradient(to var(--m-mixer-fade, right), transparent, color-mix(in srgb, var(--m-surface) 92%, transparent) var(--m-space-3)); }
+:dir(rtl) .m-mixer-master { --m-mixer-fade: left; }
+.m-mixer-master > .m-mixer-strip { flex: none; }

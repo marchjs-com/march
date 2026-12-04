@@ -669,6 +669,29 @@ Flashing filters (`flashes: true`) give a `soften(params, strength)`: never remo
 the viewer's choice. A new filter or effect: `defineVideoFilter({ type, label, group, defaults, params, glsl })` /
 `defineAudioEffect({ type, label, group, defaults, params, create })`, never a second renderer or audio graph.
 
+## 17c. Editing timelines, mixer and music tools (march/studio)
+
+A project is plain JSON (tracks, clips, markers, buses, master); every edit is a pure function of it (`split`, `trim`,
+`roll`, `slip`, `slide`, `move`, `cutRange`…). `studio(project)` holds one with undo / redo, selection, playhead,
+versions and an operation log (`s.do(op, …args)`; `s.onOp` / `s.apply` for co-editing); `transport()` is the play
+clock. Engine entries: march/studio/audio (`audioEngine(s, { effects: afxEffects })`: the mixing graph, playback,
+`renderOffline`), /render (frame at t, `exportVideo`), /view (timeline maths), /clock (`musicClock`: sample-accurate
+scheduling), /synth (synth, sampler, drum kit, `midiInput`), /sounds (synthesized one-shots, ambiences, granular),
+/ui-sounds (the optional UI sound kit), /vfx (`vfxEffects()`: march/vfx filters on clips, tracks and adjustment
+layers). Reuse, never a copy: note maths and pitch detection are march/av/pitch, WAV files
+march/media-out/wav, silences and tempo march/afx (`silenceSpans`, `detectBpm`), inserts march/afx effects, video
+effects march/vfx filters.
+```tsx
+import { studio, transport, emptyProject, MediaTimeline, Mixer } from "march/studio";
+import { audioEngine, afxEffects } from "march/studio/audio";
+const s = studio(emptyProject()), engine = audioEngine(s, { effects: afxEffects });
+const tp = transport({ duration: s.duration, clock: engine.clock });
+<MediaTimeline studio={s} transport={tp} />   <Mixer studio={s} engine={engine} />
+```
+Components change the project only through studio operations (one undo step per gesture). Music tools (Synth,
+Sampler, StepSequencer, PianoKeys, Metronome, Tuner, SoundPad, AmbientMixer, GranularPad) take an injected engine or
+voice and work without Web Audio (silent, no crash).
+
 ## 18. Speed (rules for changing March itself)
 
 March must stay faster and smaller than the other libraries in the site's comparison (marchjs.com › Hız). When you change
@@ -956,9 +979,23 @@ March must stay faster and smaller than the other libraries in the site's compar
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
+| AmbientMixer | experimental | A calm soundscape mixer: rain, forest, café, waves, fire, night, white / pink / brown noise and binaural beats, all synthesized; animated tiles, presets, master volume and a fading sleep timer. | Button, IconButton, Slider, ChoicePicker, ProgressRing |
 | EffectChain | experimental | An ordered rack of audio effects (march/afx) or video filters (march/vfx): drag or arrow rows to reorder, bypass, dry / wet, an EffectPanel under the open row, an add menu grouped by family, presets (built-in, saved on the device, copied as JSON), A / B compare and gain-reduction meters. The value is the chain itself: plain JSON for effectChain() or videoFx(). | EffectPanel, RowTools, Toggle, Slider, Segmented, Menu, Button, CopyButton |
 | EffectPanel | experimental | The controls of one audio effect or video filter, built from its definition: a slider per number with its unit, a ChoicePicker per choice, a Toggle per switch, a ColorInput per colour, two sliders per point. Double click resets a control with a glide; any param can get your own control or be hidden. | Slider, ChoicePicker, Toggle, ColorInput, TextInput, Button |
+| GranularPad | experimental | Granular synthesis on an XY pad over the sound's waveform (position × density), freeze, grain size / pitch / spread / scatter knobs and a particle view of the grains; a synthesized pad tone by default. | Waveform, Knob, Toggle, IconButton |
+| MediaTimeline | experimental | Multi-track editing timeline on march/studio: track headers, clips per kind (waveforms, filmstrips, text), select / blade / roll / slip / slide / hand tools, magnetic snapping with a guide, markers and chapters, a playhead that follows the transport, virtualized lanes, keyboard editing with a live region. | TimeRuler, Toolbar, Segmented, IconButton, Waveform, Picture, Popover, TextInput |
+| Metronome | experimental | A metronome: tempo knob, nudge and tap tempo, 2/4 … 9/8 with groupings (aksak 2+2+2+3), accents, subdivisions, sound on / off, speed trainer, count-in; a swinging pendulum and beat dots synced to the audio clock (dots only under reduced motion). `countIn()` for recorders. | Knob, IconButton, Button, Segmented |
+| Mixer | experimental | The mixing console of a studio: a strip per sound track (order and colours), bus strips and a sticky master with a limiter; changes go through studio operations, one undo step per drag; live meters with an audio engine. | MixerStrip |
+| MixerStrip | experimental | One channel of a mixing console: LED meter, dB fader with unity mark, pan knob, mute / solo / record-arm, sends, insert slots, peak-hold readout. Controlled, or bound to a studio track / bus / master. | LevelMeter, Slider, Knob, IconButton, Button |
+| PianoKeys | experimental | A playable piano keyboard: real key geometry, velocity from the press position, glissando, multi-touch, computer keys with octave shift and sustain, highlighted and controlled notes; never mirrored. | — |
+| Sampler | experimental | 4×4 pad sampler over march/studio: a built-in kit rendered at runtime (no files), drop or load your own sounds, trim on a Waveform, gain, pitch, one-shot / gate / loop, choke groups, computer keys and a chromatic keys mode. | Waveform, Knob, Segmented, ChoicePicker, Button, PianoKeys |
+| SoundPad | experimental | A sound-design board for procedural one-shots (whoosh, pop, click, success, error…): pads to audition, knobs to shape, a waveform preview, WAV download and the global UI sounds switch. | Button, Knob, ChoicePicker, Toggle, Waveform |
+| StepSequencer | experimental | A drum machine: instrument rows (mute, solo, volume), 8–32 steps with velocity, chance and ratchets, patterns A–D with chaining, swing and tap tempo, presets (Four on the Floor, Halay, Çiftetelli, Aksak 9/8…); sample-accurate on march/studio/clock through your voice callback; bind:pattern JSON. | IconButton, Button, Menu, NumberInput, Slider, Segmented, Knob |
+| Synth | experimental | Instrument panel over the march/studio synth: presets, oscillators, filter, envelope curves with draggable handles, LFO, master and a playable keyboard; bind:patch JSON, injectable engine, opt-in MIDI. | Knob, Segmented, ChoicePicker, Button, IconButton, PianoKeys |
+| Tuner | experimental | A chromatic and instrument tuner: pitch from the microphone or any march/audio source (YIN, march/av/pitch), note, octave and cents on a Gauge needle with a ±5 cent green zone and a strobe band; guitar, bass, ukulele, violin, bağlama presets, reference A4 430–450 Hz, Do Re Mi names. | Gauge, Segmented, NumberInput, Button |
+| VideoEditor | experimental | A friendly, quick video editor: a program monitor over a multi-track timeline in a resizable split, a media bin (drop, import, library, drag onto a lane), text presets, a clip inspector and effects, aspect switch, versions, the project file and export with progress; a bottom sheet on phones. | VideoViewer, MediaTimeline, Splitter, Tabs, Drawer, Dialog, Toolbar, TextInput, IconButton, Button, Segmented, Menu, Slider, NumberInput, Toggle, Textarea, ColorInput, Progress, Picture, Empty |
 | VideoFx | experimental | A video, camera or any frame source with a live GPU filter chain (march/vfx): before / after split, a photosensitivity guard that warns and softens flashing filters (WCAG 2.3.1), quality that follows the device, off-screen stop, frame rate badge. Composes with VideoPlayer through its video element. | BeforeAfter, Alert, IconButton |
+| VideoViewer | experimental | The program monitor of an editor: a studio project drawn at the playhead on a letterboxed cinematic stage, with guides, timecode, glass transport controls (frame step, J/K/L shuttle, loop), proxy / full quality, zoom and fullscreen; an overlay slot for tracking boxes and hotspots. | IconButton |
 
 ### Motion — `march/motion`
 

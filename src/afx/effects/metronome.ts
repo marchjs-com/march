@@ -4,8 +4,10 @@
 // tick (no jump). Offline contexts get every tick up front. The first beat of each bar is accented (higher, louder).
 import { defineAudioEffect, glide, dbToGain } from "../effect.ts";
 import { release } from "../lfo.ts";
+import { clickSamples, type ClickSound } from "../click.ts";
 
-export type ClickSound = "beep" | "wood" | "click";
+export { clickSamples, type ClickSound };
+
 export type MetronomeParams = { bpm: number; meter: number; volume: number; accent: boolean; sound: ClickSound };
 /** A scheduled tick: time (s, audio clock), beat in the bar (0 = downbeat), accented. @tr Planlanmış bir vuruş. */
 export interface Tick { time: number; beat: number; accent: boolean }
@@ -24,24 +26,6 @@ export function metronomeTicks(t0: number, bpm: number, meter: number, from: num
     out.push({ time, beat, accent: accent && m > 1 && beat === 0 });
   }
   return out;
-}
-
-/** The samples of one click (accented: higher and louder). Pure. @tr Bir tıklamanın örnekleri. */
-export function clickSamples(sound: ClickSound, accent: boolean, sampleRate: number): Float32Array<ArrayBuffer> {
-  const sr = sampleRate, n = Math.round(sr * 0.05), x = new Float32Array(n), a = accent ? 1 : 0.6;
-  let s = 12345;
-  for (let i = 0; i < n; i++) {
-    const t = i / sr, att = Math.min(1, t / 0.0008);
-    if (sound === "beep") x[i] = a * att * Math.exp(-t / 0.012) * Math.sin(2 * Math.PI * (accent ? 1760 : 1320) * t);
-    else if (sound === "wood") {
-      const f = accent ? 1250 : 950;
-      x[i] = a * att * Math.exp(-t / 0.007) * (0.7 * Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.6 * t));
-    } else {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      x[i] = a * att * Math.exp(-t / 0.0025) * ((s / 2 ** 32) * 2 - 1 + (accent ? 0.5 * Math.sin(2 * Math.PI * 3000 * t) : 0));
-    }
-  }
-  return x;
 }
 
 const PERIOD = 0.025, AHEAD = 0.2;

@@ -29,7 +29,7 @@ export async function categories(root = ROOT) {
 const OUTSIDE_UI = new Set(["landing", "photo", "player", "studio"]);
 
 /** Subpaths that existed before the categories: their module index re-exports the category barrel instead. */
-const OWN_MODULE = { forms: "src/forms/index.ts", data: "src/data/index.ts", motion: "src/motion/index.ts" };
+const OWN_MODULE = { forms: "src/forms/index.ts", data: "src/data/index.ts", motion: "src/motion/index.ts", studio: "src/studio/index.ts" };
 
 /** Component folders with their meta, sorted by name. `stray` lists folders outside a known category. */
 export async function components(root = ROOT) {

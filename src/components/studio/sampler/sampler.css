@@ -1,0 +1,57 @@
+/* March — Sampler. Glassy pads lit in the HADİ colours (one per row); a hit scales the pad and sends a glow ripple
+   (both played on the motion engine); the selected pad carries a ring. The pad grid is laid out left to right on
+   every page, like the keys that play it. */
+.m-sampler {
+  --m-sampler-glow: var(--m-accent, var(--m-primary));
+  display: flex; flex-direction: column; gap: var(--m-space-3); padding: var(--m-space-4); border-radius: var(--m-radius-xl, var(--m-radius-lg));
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--m-brand-pink, var(--m-cat-5)) 12%, transparent), transparent 60%),
+    radial-gradient(100% 70% at 0% 100%, color-mix(in srgb, var(--m-sampler-glow) 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--m-surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m-text) 10%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent) inset, 0 24px 48px -28px color-mix(in srgb, var(--m-text) 45%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  color: var(--m-text);
+}
+.m-sampler-head { display: flex; justify-content: flex-end; }
+.m-sampler-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--m-space-2); }
+.m-sampler-pad {
+  --m-sampler-pad: var(--m-accent, var(--m-primary));
+  position: relative; aspect-ratio: 1; min-block-size: 3.5rem; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: var(--m-space-2); border-radius: var(--m-radius-lg); border: 1px solid color-mix(in srgb, var(--m-sampler-pad) 35%, transparent);
+  font: inherit; color: var(--m-text); cursor: pointer; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--m-sampler-pad) 22%, var(--m-surface)), color-mix(in srgb, var(--m-sampler-pad) 8%, var(--m-surface)));
+  box-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent) inset, 0 6px 14px -10px color-mix(in srgb, var(--m-sampler-pad) 80%, transparent);
+  transition: box-shadow var(--m-dur-fast) var(--m-ease), background-color var(--m-dur-fast) var(--m-ease);
+}
+.m-sampler-pad:hover { box-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent) inset, 0 8px 20px -10px color-mix(in srgb, var(--m-sampler-pad) 90%, transparent); }
+.m-sampler-pad.is-playing { background: linear-gradient(160deg, color-mix(in srgb, var(--m-sampler-pad) 55%, var(--m-surface)), color-mix(in srgb, var(--m-sampler-pad) 30%, var(--m-surface)));
+  box-shadow: 0 0 0 1px var(--m-sampler-pad), 0 0 24px -2px color-mix(in srgb, var(--m-sampler-pad) 80%, transparent); }
+.m-sampler-pad.is-selected { border-color: var(--m-sampler-pad); box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-sampler-pad) 55%, transparent), 0 1px 0 color-mix(in srgb, white 35%, transparent) inset; }
+.m-sampler-pad.is-empty { background: color-mix(in srgb, var(--m-text) 4%, transparent); border-style: dashed; }
+.m-sampler-pad.is-over { border-style: dashed; border-color: var(--m-sampler-pad); background: color-mix(in srgb, var(--m-sampler-pad) 30%, var(--m-surface)); }
+.m-sampler-pad:focus-visible { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-focus)); }
+.m-sampler-glow { position: absolute; inset: -20%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--m-sampler-pad) 75%, white) 0, color-mix(in srgb, var(--m-sampler-pad) 35%, transparent) 40%, transparent 70%); }
+.m-sampler-pad-name { position: relative; font-size: var(--m-text-xs); font-weight: var(--m-weight-medium); line-height: 1.2; text-align: start; overflow: hidden; text-overflow: ellipsis; max-inline-size: 100%; white-space: nowrap; }
+.m-sampler-pad-key { position: absolute; inset-block-start: var(--m-space-1); inset-inline-end: var(--m-space-2); font-size: 10px; opacity: .55; font-family: var(--m-font-mono, monospace); }
+.m-sampler-pad-key:empty { display: none; }
+
+.m-sampler-editor { display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-3); border-radius: var(--m-radius-lg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-surface) 70%, white 8%), color-mix(in srgb, var(--m-surface) 60%, transparent));
+  border: 1px solid color-mix(in srgb, var(--m-text) 8%, transparent); }
+.m-sampler-editor-head { display: flex; align-items: center; gap: var(--m-space-2); }
+.m-sampler-editor-name { margin-inline-end: auto; font-weight: var(--m-weight-medium); color: var(--m-accent-text, var(--m-text)); }
+.m-sampler-trim { position: relative; padding-block: var(--m-space-1); touch-action: none; cursor: ew-resize; }
+.m-sampler-trim-shade { position: absolute; inset-block: 0; pointer-events: none; background: color-mix(in srgb, var(--m-surface) 65%, transparent); }
+.m-sampler-trim-shade.is-start { inset-inline-start: 0; inline-size: var(--m-sampler-at); }
+.m-sampler-trim-shade.is-end { inset-inline-start: var(--m-sampler-at); inset-inline-end: 0; }
+.m-sampler-trim-handle { position: absolute; inset-block: 0; inset-inline-start: var(--m-sampler-at); inline-size: 3px; translate: -50% 0; border-radius: 2px; outline: none;
+  background: var(--m-sampler-glow); box-shadow: 0 0 8px color-mix(in srgb, var(--m-sampler-glow) 70%, transparent); transition: scale var(--m-dur-fast) var(--m-ease-spring); }
+.m-sampler-trim-handle::after { content: ""; position: absolute; inset-block-start: -2px; inset-inline-start: 50%; translate: -50% 0; inline-size: 11px; block-size: 11px; border-radius: 50%; background: var(--m-sampler-glow); }
+.m-sampler-trim-handle:focus-visible, .m-sampler-trim-handle:hover { scale: 1.3 1; }
+.m-sampler-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--m-space-3); }
+.m-sampler-choices { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-sampler.is-disabled { opacity: .6; }
+.m-sampler.is-disabled .m-sampler-pad { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .m-sampler-pad, .m-sampler-trim-handle { transition: none; } }
