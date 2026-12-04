@@ -80,6 +80,20 @@ test("UploadQueue: own tasks, floating tray folds into a ring and opens again", 
   dispose();
 });
 
+test("UploadQueue: pause all leaves finished tasks finished, so clear finished still finds them", () => {
+  const mk = (name, st) => { const state = signal(st); return { id: name, name, kind: "image", state, loaded: 1, total: 2, pause: () => state.set("paused"), resume: () => state.set("uploading") }; };
+  const tasks = [mk("a.png", "uploading"), mk("b.png", "done")];
+  const cleared = [];
+  const [el, dispose] = mount(() => h(UploadQueue, { tasks, onClear: (x) => cleared.push(...x), motion: false }));
+  el.querySelector(".m-uq-pauseAll").click();
+  assert.deepEqual(tasks.map((t) => t.state()), ["paused", "done"]);
+  el.querySelector(".m-uq-resumeAll").click();
+  assert.deepEqual(tasks.map((t) => t.state()), ["uploading", "done"]);
+  el.querySelector(".m-uq-clearDone").click();
+  assert.deepEqual(cleared.map((t) => t.name), ["b.png"]);
+  dispose();
+});
+
 test("UploadQueue: parts off, own row, compact", () => {
   const tasks = signal([{ id: "x", name: "x.png", state: "queued" }]);
   const [el, dispose] = mount(() => h(UploadQueue, { tasks, variant: "compact", summary: false, actions: false, title: false, row: (t) => h("b", { class: "own-row" }, t.name), empty: "—" }));
