@@ -31,7 +31,14 @@ const frame = () => host()?.closest(".m-dialog") ?? host()?.parentElement?.paren
 const all = (sel) => [...(frame() ?? document).querySelectorAll(sel)];
 /** Open a dialog and wait for its module and first render: { p } holds the dialog's promise. */
 async function open(ed, what, data, ctx) {
+  const DLG = ".m-pe-dlg, .m-dialog, [data-ok], [data-cancel]";
+  const before = new Set(document.querySelectorAll(DLG));
   const p = openDialog(ed, what, data, ctx);
+  let settled = false;
+  Promise.resolve(p).then(() => { settled = true; }, () => { settled = true; });
+  await tick();
+  // the dialog's module loads on demand: on a loaded CI runner that can take longer than the ticks above (at most 3 s)
+  for (let i = 0; i < 150 && !settled && [...document.querySelectorAll(DLG)].every((d) => before.has(d)); i++) await tick(10);
   await tick();
   return { p };
 }
