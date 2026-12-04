@@ -72,6 +72,7 @@
     "./afx/demo": "./src/afx/demo.ts",
     "./media-out": "./src/media-out/index.ts",
     "./media-out/*": "./src/media-out/*.ts",
+    "./studio/core": "./src/studio/core.ts",
     "./studio/audio": "./src/studio/audio.ts",
     "./studio/render": "./src/studio/render.ts",
     "./studio/view": "./src/studio/view.ts",

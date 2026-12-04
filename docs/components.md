@@ -4268,12 +4268,13 @@ Full page: src/components/data/treemap/docs.md
 
 ## Tuner
 
-
+A chromatic and instrument tuner. It listens to the microphone or any `march/audio` source (its waveform readings), finds the pitch with `detectPitch` (YIN, `march/av/pitch`) and shows the note, its octave and the cents off on a Gauge needle with a green zone (±5 cents) and a strobe band that drifts sharp or flat and stands still in tune. Instrument presets pick the nearest string; the reference A4 goes from 430 to 450 Hz; note names in English or solfège.
 
 Composed of: [Gauge](#gauge), [Segmented](#segmented), [NumberInput](#numberinput), [Button](#button)
 
 ```tsx
-
+<Tuner instrument="guitar" />
+<Tuner source={audioSource(stream)} instrument="baglama" names="solfege" a4={442} onInTune={(n) => toast(n.name)} />
 ```
 
 Full page: src/components/studio/tuner/docs.md

@@ -674,7 +674,8 @@ the viewer's choice. A new filter or effect: `defineVideoFilter({ type, label, g
 A project is plain JSON (tracks, clips, markers, buses, master); every edit is a pure function of it (`split`, `trim`,
 `roll`, `slip`, `slide`, `move`, `cutRange`…). `studio(project)` holds one with undo / redo, selection, playhead,
 versions and an operation log (`s.do(op, …args)`; `s.onOp` / `s.apply` for co-editing); `transport()` is the play
-clock. Engine entries: march/studio/audio (`audioEngine(s, { effects: afxEffects })`: the mixing graph, playback,
+clock (`march/studio/core` holds them without the components: import it where no component is needed). Engine
+entries: march/studio/audio (`audioEngine(s, { effects: afxEffects })`: the mixing graph, playback,
 `renderOffline`), /render (frame at t, `exportVideo`), /view (timeline maths), /clock (`musicClock`: sample-accurate
 scheduling), /synth (synth, sampler, drum kit, `midiInput`), /sounds (synthesized one-shots, ambiences, granular),
 /ui-sounds (the optional UI sound kit), /vfx (`vfxEffects()`: march/vfx filters on clips, tracks and adjustment

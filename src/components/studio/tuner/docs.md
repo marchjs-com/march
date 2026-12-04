@@ -22,7 +22,7 @@ Instrument presets pick the nearest string; the reference A4 goes from 430 to 45
 | `tolerance` | `number` | `5` | in tune within ± cents |
 | `display` | `"both" \| "needle" \| "strobe"` | `"both"` | |
 | `autoStart` | `boolean` | `false` | listen at once |
-| `detect` | `{ threshold, minFreq, maxFreq, minLevel }` | | pitch detection |
+| `detect` | `{ threshold, minHz, maxHz, minLevel }` | | pitch detection |
 | `onNote` | `(note \| null) => void` | | a new note |
 | `onInTune` | `(note) => void` | | the note became in tune |
 | `parts` | `{ gauge, strobe, note, frequency, cents, strings, instruments, reference, start, status }` | all on | |
