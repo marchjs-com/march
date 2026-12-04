@@ -1,7 +1,9 @@
-// ContextMenu (march/ui): the menu that opens where you right-click (or press Shift+F10 / the Menu key on the
-// focused element). It is the same menu as <Menu> — items, actions, separators, shortcuts, roving keyboard — only
+// ContextMenu (march/ui): the menu that opens where you right-click, where you hold a finger (long press: the held
+// item lifts out of a dimmed page, with a haptic; hold.ts, loaded when the menu mounts), or with Shift+F10 / the Menu
+// key on the focused element. It is the same menu as <Menu> — items, actions, separators, shortcuts, roving keyboard — only
 // anchored to a point instead of a button. `items` may depend on what was clicked: it receives the event target.
-import { signal, untrack } from "../../../core/reactive.ts";
+import { signal, untrack, getOwner, runWithOwner } from "../../../core/reactive.ts";
+import type { HapticKind } from "../../../behaviors/haptic/index.ts";
 import { h } from "../../../dom/h.ts";
 import { menuPanel, itemVisible, menuItems, type MenuItem } from "../../actions/menu/index.ts";
 import "./context-menu.css";
@@ -14,6 +16,14 @@ export interface ContextMenuProps {
   label?: MaybeFn<string | undefined>;
   /** Called before opening; return false to keep the browser menu. @tr Açılmadan önce çağrılır; tarayıcı menüsünü korumak için false döndür. */
   when?: (target: Element) => boolean;
+  /** Touch / pen hold opens the menu: true (500 ms, default), a hold time in ms, or false. @tr Dokunarak / kalemle basılı tutmak menüyü açar: true (500 ms, varsayılan), ms cinsinden süre ya da false. */
+  longPress?: boolean | number | undefined;
+  /** The lifted copy of the held item over a dimmed page: true (default: the nearest list item, row, card or option), a selector, `(target) => element`, or false. @tr Basılı tutulan öğenin karartılmış sayfa üstünde kalkan kopyası: true (varsayılan: en yakın liste öğesi, satır, kart ya da seçenek), bir seçici, `(target) => öğe` ya da false. */
+  preview?: boolean | string | ((target: Element) => Element | null | undefined) | undefined;
+  /** Haptic when a hold opens the menu: true (medium, default), false, or a kind (march/behaviors/haptic). @tr Basılı tutma menüyü açınca dokunsal geri bildirim: true (medium, varsayılan), false ya da bir tür (march/behaviors/haptic). */
+  haptic?: boolean | HapticKind | undefined;
+  /** The lift movement: true (default) or false (the copy appears at once; reduced motion too). @tr Kalkma hareketi: true (varsayılan) ya da false (kopya hemen görünür; azaltılmış harekette de). */
+  motion?: boolean | undefined;
   /** Extra class on the floating menu panel (`.m-menu`); `class` goes to the host around the children. @tr Yüzen menü paneline (`.m-menu`) ek sınıf; `class` children'ın çevresindeki ev sahibine gider. */
   menuClass?: ClassProp;
   /** Extra classes on the host around the children. @tr Children'ın çevresindeki ev sahibine eklenen sınıflar. */
@@ -44,8 +54,10 @@ export function ContextMenu(props: ContextMenuProps): Element {
     queueMicrotask(() => menuItems(panel)[0]?.focus());
   };
   const close = (refocus?: boolean): void => { open.set(null); if (refocus) returnTo?.focus?.(); };
+  const owner = getOwner();
   return h("div", {
     class: () => cx("m-ctxmenu", val(props.class)),
+    ref: (x: HTMLElement) => { if (props.longPress !== false) void import("./hold.ts").then((m) => runWithOwner(owner, () => m.hold(x, props, show, open))); },
     onContextMenu: (e: MouseEvent) => {
       if (props.when && !props.when(e.target as Element)) return;
       e.preventDefault();

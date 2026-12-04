@@ -9,6 +9,10 @@
 .m-ipk-sets { padding-block-end: var(--m-space-1); border-block-end: var(--m-border-w, 1px) solid var(--m-border); }
 .m-ipk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr)); gap: 2px; max-block-size: 15rem; overflow: hidden auto; }
 .m-icon-btn.m-ipk-item { inline-size: 100%; aspect-ratio: 1; }
+/* recently picked: a row over the grid */
+.m-ipk-recent { display: grid; gap: var(--m-space-1); padding-block-end: var(--m-space-2); border-block-end: var(--m-border-w, 1px) solid var(--m-border); }
+.m-ipk-recent-row { display: flex; flex-wrap: wrap; gap: 2px; }
+.m-icon-btn.m-ipk-ritem { inline-size: 2.25rem; block-size: 2.25rem; }
 .m-ipk-loading { display: grid; place-items: center; min-block-size: 6rem; }
 .m-ipk-count { margin: 0; color: var(--m-muted); font-size: var(--m-text-xs); }
 .m-ipk.m-ipk-inline { inline-size: min(22rem, 100%); border: 1px solid var(--m-border); border-radius: var(--m-radius); background: var(--m-surface); }

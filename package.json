@@ -137,6 +137,7 @@
     "./mask/validators": "./src/mask/validators.ts",
     "./behaviors/swipe": "./src/behaviors/swipe/index.ts",
     "./behaviors/dismiss": "./src/behaviors/dismiss/index.ts",
+    "./behaviors/haptic": "./src/behaviors/haptic/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/tr": "./src/i18n/tr.ts",
     "./icons": "./src/icons/index.ts",
@@ -604,7 +605,18 @@
     "./components/time/stage-timer": "./src/components/time/stage-timer/index.ts",
     "./components/time/time-tracker": "./src/components/time/time-tracker/index.ts",
     "./components/time/time-zone-converter": "./src/components/time/time-zone-converter/index.ts",
-    "./components/location/tr-region-picker": "./src/components/location/tr-region-picker/index.ts"
+    "./components/location/tr-region-picker": "./src/components/location/tr-region-picker/index.ts",
+    "./entry": "./src/components/entry/index.ts",
+    "./touch": "./src/components/touch/index.ts",
+    "./components/entry/bulk-edit-table": "./src/components/entry/bulk-edit-table/index.ts",
+    "./components/entry/emoji-picker": "./src/components/entry/emoji-picker/index.ts",
+    "./components/touch/gesture-hint": "./src/components/touch/gesture-hint/index.ts",
+    "./components/entry/mention-input": "./src/components/entry/mention-input/index.ts",
+    "./components/touch/one-handed": "./src/components/touch/one-handed/index.ts",
+    "./components/entry/palette-builder": "./src/components/entry/palette-builder/index.ts",
+    "./components/touch/swipe-actions": "./src/components/touch/swipe-actions/index.ts",
+    "./components/entry/tag-input": "./src/components/entry/tag-input/index.ts",
+    "./components/entry/calc-input": "./src/components/entry/calc-input/index.ts"
   },
   "imports": {
     "#code-engine/*": {

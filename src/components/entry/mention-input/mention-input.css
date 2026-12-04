@@ -1,0 +1,22 @@
+/* March — MentionInput: a Textarea over a highlight layer. The layer has the textarea's box, font and wrapping; the
+   textarea's own text is transparent (its caret and selection stay), so the layer's text and tokens are what is seen.
+   Imported by its component module; tokens.css provides the variables. */
+.m-mention { position: relative; width: 100%; min-width: 0; border-radius: var(--m-radius); background: var(--m-surface); }
+.m-mention > .m-mention-field.m-input { position: relative; z-index: 1; display: block; background: transparent; }
+.m-mention:not(.is-plain) > .m-mention-field { color: transparent; caret-color: var(--m-text); }
+.m-mention:not(.is-plain) > .m-mention-field::selection { color: transparent; background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 28%, transparent); }
+.m-mention.is-disabled { background: var(--m-surface-2); }
+.m-mention-hl {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--m-text);
+  /* the textarea's box: same border width (transparent), padding, font and wrapping */
+  padding: var(--m-space-2) var(--m-space-3); border: var(--m-border-w, 1px) solid transparent; border-radius: inherit;
+  font: inherit; font-size: var(--m-text-md); line-height: 1.45; letter-spacing: inherit;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; text-align: start;
+}
+.m-mention.is-disabled .m-mention-hl { color: var(--m-muted); }
+/* a token: tinted pill in its trigger's colour (data-m-color), no horizontal padding so the text stays in step */
+.m-mention-token { color: var(--m-accent-text, var(--m-primary-text)); font-weight: inherit; border-radius: .3125rem;
+  background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 14%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--m-accent, var(--m-primary)) 14%, transparent); display: inline; }
+.m-mention-at { display: inline-block; width: 0; height: 1.2em; vertical-align: text-bottom; }
+.m-mention-list { min-width: 14rem; max-width: min(22rem, calc(100vw - 2rem)); }

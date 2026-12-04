@@ -4,6 +4,7 @@ import { installDom } from "../../../testing/dom.ts";
 const { document } = installDom({ url: "http://localhost/" });
 const { h, render, signal } = await import("../../../index.ts");
 const { Drawer } = await import("./index.ts");
+await import("./sheet.ts"); // the sheet loads with the first Drawer: in the module cache it renders on the next tick
 const { layers } = await import("../../../dom/portal.ts");
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); return render(fn, el); };
@@ -140,6 +141,72 @@ test("Drawer: handle and × off, own handle name, own × name; motion off leaves
   again.set(false);
   await tick(); await tick();
   assert.equal(document.querySelector(".d-c"), null);
+  dispose();
+});
+
+test("Drawer: the scrim follows the drag; handle arrows step snap points; a drag to another point plays a haptic", async () => {
+  const { setHapticDriver } = await import("../../../behaviors/haptic/index.ts");
+  const buzz = [], seen = [];
+  setHapticDriver((k) => buzz.push(k));
+  const vh = 800, was = globalThis.innerHeight;
+  globalThis.innerHeight = vh;
+  const dispose = mount(() => h(Drawer, { open: true, side: "bottom", snapPoints: [0.4, 0.9], onSnap: (i) => seen.push(i), label: "Sheet", motion: false }, "x"));
+  const p = panelOf();
+  p.getBoundingClientRect = () => ({ width: 400, height: 720, top: 0, left: 0, right: 400, bottom: 720 });
+  await tick();
+  globalThis.dispatchEvent(new globalThis.Event("resize"));
+  const overlay = p.closest(".m-overlay");
+  const scrim = overlay.querySelector(".m-sheet-scrim");
+  assert.ok(scrim && overlay.classList.contains("m-sheet-dim"), "its own scrim");
+  assert.equal(scrim.style.getPropertyValue("opacity"), "1", "dimmed at the first (smallest) point");
+  // keyboard: ArrowUp grows a bottom sheet, ArrowDown shrinks it, Home / End
+  const btn = p.querySelector("button.m-sheet-handle");
+  btn.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+  btn.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+  btn.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }));
+  assert.deepEqual(seen, [1, 0], "grew to 0.9, stayed there, went back to 0.4");
+  // dragging down from the smallest point toward closed fades the scrim
+  const ev = (type, y, t) => { const e = new globalThis.Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { clientX: 10, clientY: y, button: 0, pointerId: 1, timeStamp: t }); return e; };
+  const head = p.querySelector(".m-sheet-handle");
+  head.dispatchEvent(ev("pointerdown", 0, 0));
+  head.dispatchEvent(ev("pointermove", 20, 500));
+  head.dispatchEvent(ev("pointermove", 160, 1000));
+  const o = Number(scrim.style.getPropertyValue("opacity"));
+  assert.ok(o > 0 && o < 1, `half way to closed: ${o}`);
+  // back up past the largest point: settles there, a haptic for the new point
+  head.dispatchEvent(ev("pointermove", -500, 1500));
+  head.dispatchEvent(ev("pointerup", -500, 2500));
+  assert.deepEqual(seen, [1, 0, 1]);
+  assert.deepEqual(buzz, ["selection"]);
+  setHapticDriver(null);
+  globalThis.innerHeight = was;
+  dispose();
+});
+
+test("Drawer: peek — non-modal at the smallest point, undimmed there; a press on the dimmed page returns to the peek", async () => {
+  const vh = 800, was = globalThis.innerHeight;
+  globalThis.innerHeight = vh;
+  const seen = [];
+  const dispose = mount(() => h(Drawer, { open: true, side: "bottom", snapPoints: [0.2, 0.9], peek: true, dragToClose: false, onSnap: (i) => seen.push(i), label: "Map results", motion: false }, "x"));
+  const p = panelOf();
+  p.getBoundingClientRect = () => ({ width: 400, height: 720, top: 0, left: 0, right: 400, bottom: 720 });
+  await tick();
+  globalThis.dispatchEvent(new globalThis.Event("resize"));
+  const overlay = p.closest(".m-overlay");
+  assert.equal(p.getAttribute("aria-modal"), null, "non-modal");
+  assert.ok(overlay.classList.contains("is-modeless"));
+  assert.equal(layers().at(-1).kind, "popover");
+  const scrim = overlay.querySelector(".m-sheet-scrim");
+  assert.equal(scrim.style.getPropertyValue("opacity"), "0", "no dimming at the peek");
+  assert.equal(overlay.classList.contains("is-dimmed"), false);
+  p.querySelector("button.m-sheet-handle").click();
+  assert.deepEqual(seen, [1]);
+  assert.equal(scrim.style.getPropertyValue("opacity"), "1");
+  assert.ok(overlay.classList.contains("is-dimmed"));
+  scrim.click();
+  assert.deepEqual(seen, [1, 0], "back to the peek");
+  assert.equal(overlay.classList.contains("is-dimmed"), false);
+  globalThis.innerHeight = was;
   dispose();
 });
 

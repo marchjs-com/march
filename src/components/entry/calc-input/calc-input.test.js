@@ -1,0 +1,80 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom, Event } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { CalcInput, calc } = await import("./index.ts");
+const { parseNumber } = await import("../../../forms/util.ts");
+
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const fire = (el, type, init = {}) => { const e = new Event(type, { bubbles: true, cancelable: true, ...init }); el.dispatchEvent(e); return e; };
+const type = (el, v) => { el.value = v; fire(el, "input"); };
+const key = (el, k) => fire(el, "keydown", { key: k });
+
+test("calc: + - * / ^ %, parentheses and locale decimals; anything else is refused", () => {
+  const tr = (s) => calc(s, (n) => parseNumber(n, "tr"));
+  assert.equal(calc("=12*3+4"), 40);
+  assert.equal(calc("2^3^2"), 512);
+  assert.equal(calc("-2^2"), -4);
+  assert.equal(calc("(1+2)×4 ÷ 2"), 6);
+  assert.equal(calc("200+18%"), 236);
+  assert.equal(calc("80-25%"), 60);
+  assert.equal(calc("50%*8"), 4);
+  assert.equal(tr("1,5+2,25"), 3.75);
+  for (const bad of ["12*", "(1+2", "2+*3", "alert(1)", "1/0", "constructor"]) assert.throws(() => calc(bad), bad);
+});
+
+test("CalcInput: an expression shows a live result, Enter keeps it (clamped), Escape drops it, plain numbers bind as typed", async () => {
+  const v = signal(7);
+  const done = [];
+  const { el, dispose } = mount(() => h(CalcInput, { "bind:value": v, locale: "tr", max: 100, onCalc: (r, s) => done.push([r, s]) }));
+  const input = el.querySelector("input");
+  assert.equal(input.value, "7");
+  fire(input, "focus");
+  type(input, "=1,5*4");
+  await tick(); await tick();
+  assert.equal(el.querySelector(".m-calc-preview").textContent, "= 6");
+  assert.equal(el.querySelector("[role=status]").textContent, "= 6");
+  assert.equal(v(), 7);
+  assert.equal(input.getAttribute("aria-invalid"), null);
+  type(input, "12*");
+  assert.ok(el.querySelector(".m-calc-preview").classList.contains("is-pending"));
+  type(input, "12*30");
+  const e = key(input, "Enter");
+  assert.ok(e.defaultPrevented);
+  assert.equal(v(), 100);
+  assert.equal(input.value, "100");
+  assert.deepEqual(done, [[100, "12*30"]]);
+  assert.equal(el.querySelector(".m-calc-preview"), null);
+  type(input, "5+5"); key(input, "Escape");
+  assert.equal(v(), 100);
+  assert.equal(input.value, "100");
+  type(input, "12,5"); assert.equal(v(), 12.5);
+  type(input, "abc"); assert.equal(input.getAttribute("aria-invalid"), "true");
+  fire(input, "blur");
+  assert.equal(input.value, "12,5");
+  assert.equal(input.getAttribute("aria-invalid"), null);
+  dispose();
+});
+
+test("CalcInput: trigger \"=\" reads only text that starts with =, preview replaced or hidden, ArrowUp steps", async () => {
+  const v = signal(null);
+  const a = mount(() => h(CalcInput, { "bind:value": v, trigger: "=", locale: "en", preview: (r) => h("b", null, `→ ${r}`) }));
+  const i = a.el.querySelector("input");
+  type(i, "2+2");
+  assert.equal(a.el.querySelector(".m-calc-preview"), null);
+  assert.equal(i.getAttribute("aria-invalid"), "true");
+  type(i, "=2+2"); await tick(); await tick();
+  assert.equal(a.el.querySelector(".m-calc-preview b").textContent, "→ 4");
+  fire(i, "blur");
+  assert.equal(v(), 4);
+  key(i, "ArrowUp");
+  assert.equal(v(), 5);
+  a.dispose();
+  const b = mount(() => h(CalcInput, { preview: false, motion: false, locale: "en" }));
+  type(b.el.querySelector("input"), "3*3"); await tick(); await tick();
+  assert.equal(b.el.querySelector(".m-calc-preview"), null);
+  assert.equal(b.el.querySelector("[role=status]").textContent, "= 9");
+  b.dispose();
+});

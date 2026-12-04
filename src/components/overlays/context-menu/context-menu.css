@@ -1,3 +1,11 @@
 /* March — ContextMenu. The host does not change layout; the point is a zero-size fixed anchor. */
 .m-ctxmenu { display: contents; }
 .m-ctxmenu-point { position: fixed; inline-size: 0; block-size: 0; pointer-events: none; }
+/* long press (hold.ts): no system callout on the held area; the lifted copy of the held item over a dimmed, blurred
+   page (its own layer, under the menu) */
+.m-ctxmenu[data-m-hold] > * { -webkit-touch-callout: none; }
+.m-ctxmenu-lift { position: fixed; inset: 0; }
+.m-ctxmenu-scrim { position: absolute; inset: 0; background: var(--m-overlay, color-mix(in oklab, var(--m-text) 40%, transparent));
+  -webkit-backdrop-filter: blur(6px) saturate(1.1); backdrop-filter: blur(6px) saturate(1.1); }
+.m-ctxmenu-lifted { position: fixed; margin: 0; box-sizing: border-box; pointer-events: none; transform-origin: 50% 50%;
+  background: var(--m-surface-raised, var(--m-surface)); border-radius: var(--m-radius-3, 0.75rem); box-shadow: var(--m-shadow-4); }

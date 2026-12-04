@@ -35,6 +35,8 @@ export const CATEGORIES = [
   { id: "landing", title: "Landing", desc: "Hero, feature, pricing and other landing page sections." },
   { id: "location", title: "Location", desc: "Maps, place and seat pickers, Turkish regions and address search." },
   { id: "time", title: "Time", desc: "Booking, availability, time zones, recurrence, countdowns and timers." },
+  { id: "entry", title: "Entry", desc: "Rich data entry: tags, mentions, emoji, calculator fields, colour palettes and bulk editing of records." },
+  { id: "touch", title: "Touch", desc: "Phone and touch patterns: swipe actions on rows, one-handed mode and animated gesture hints." },
 ] as const satisfies readonly Category[];
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

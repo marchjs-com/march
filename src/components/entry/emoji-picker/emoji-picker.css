@@ -1,0 +1,46 @@
+/* March — EmojiPicker. Imported by its component module; tokens.css provides the variables. --m-emo-cols (columns) and
+   --m-emo-rows (a section's rows: its height is kept before its cells are drawn) are set through the CSSOM. */
+.m-emo { --m-emo-cell: 2.375rem; --m-emo-accent: var(--m-accent, var(--m-primary));
+  display: flex; flex-direction: column; inline-size: min(100%, calc(var(--m-emo-cols, 8) * var(--m-emo-cell) + 1.5rem)); block-size: 26rem; min-width: 0;
+  border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-4, 1rem); background: var(--m-surface); box-shadow: var(--m-shadow-2); overflow: hidden; }
+.m-emo-top { display: flex; align-items: center; gap: var(--m-space-2); padding: var(--m-space-3) var(--m-space-3) var(--m-space-2); }
+.m-emo-search { flex: 1; min-width: 0; }
+.m-emo-tone .m-icon { font-size: 1.125rem; line-height: 1; }
+
+/* skin tones: a row of hands that drops in under the search */
+.m-emo-tones { display: flex; justify-content: flex-end; gap: 2px; padding: 0 var(--m-space-3) var(--m-space-2); }
+.m-emo-tone-opt { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.125rem; cursor: pointer;
+  transition: background-color var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease-spring); }
+.m-emo-tone-opt:hover { background: var(--m-surface-2); transform: scale(1.12); }
+.m-emo-tone-opt.is-on { background: color-mix(in srgb, var(--m-emo-accent) 18%, transparent); box-shadow: inset 0 0 0 2px var(--m-emo-accent); }
+.m-emo-tone-opt:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 1px; }
+
+/* category buttons and the marker gliding under the active one */
+.m-emo-nav { position: relative; display: flex; gap: 2px; padding: 0 var(--m-space-2); border-block-end: var(--m-border-w, 1px) solid var(--m-border); overflow-x: auto; scrollbar-width: none; flex: none; }
+.m-emo-cat { flex: 1 0 auto; display: grid; place-items: center; min-inline-size: 2rem; block-size: 2.25rem; padding: 0; border: 0; background: transparent; cursor: pointer;
+  filter: grayscale(.85); opacity: .7; transition: filter var(--m-dur-fast) var(--m-ease), opacity var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease-spring); }
+.m-emo-cat:hover { filter: none; opacity: 1; transform: translateY(-1px); }
+.m-emo-cat.is-on { filter: none; opacity: 1; }
+.m-emo-cat:focus-visible { outline: 2px solid var(--m-focus); outline-offset: -2px; border-radius: var(--m-radius-2); }
+.m-emo-cat-icon { font-size: 1.125rem; line-height: 1; }
+.m-emo-marker { position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 2px; inline-size: 0; border-radius: 2px; background: var(--m-emo-accent); transform-origin: 0 0; opacity: 0; pointer-events: none; }
+.m-emo-marker.is-on { opacity: 1; }
+
+/* the grid: sections with a head; a section keeps its height before its cells are drawn */
+.m-emo-body { position: relative; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--m-space-3) var(--m-space-2); scroll-padding-block: 2rem; }
+.m-emo-head { position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--m-space-2) 0 var(--m-space-1); background: color-mix(in srgb, var(--m-surface) 92%, transparent); backdrop-filter: blur(6px); }
+.m-emo-grid { display: grid; grid-template-columns: repeat(var(--m-emo-cols, 8), minmax(0, 1fr)); grid-auto-rows: var(--m-emo-cell); min-block-size: calc(var(--m-emo-rows, 1) * var(--m-emo-cell)); }
+.m-emo-e { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--m-radius-2); background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  transition: background-color var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease-spring); }
+.m-emo-e:hover { background: var(--m-surface-2); transform: scale(1.18); }
+.m-emo-e:focus-visible { outline: none; background: color-mix(in srgb, var(--m-emo-accent) 16%, transparent); box-shadow: inset 0 0 0 2px var(--m-emo-accent); }
+.m-emo-loading { display: grid; place-items: center; block-size: 100%; min-block-size: 8rem; }
+
+/* preview of the emoji under the pointer or the focus */
+.m-emo-preview { display: flex; align-items: center; gap: var(--m-space-2); min-block-size: 3rem; padding: var(--m-space-2) var(--m-space-3); border-block-start: var(--m-border-w, 1px) solid var(--m-border); background: var(--m-surface-2); flex: none; }
+.m-emo-preview-e { font-size: 1.75rem; line-height: 1; }
+.m-emo-preview-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-emo-preview-name::first-letter { text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) { .m-emo-e, .m-emo-cat, .m-emo-tone-opt { transition: none; } .m-emo-e:hover, .m-emo-cat:hover, .m-emo-tone-opt:hover { transform: none; } }

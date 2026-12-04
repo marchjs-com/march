@@ -1,0 +1,49 @@
+/* March — GestureHint (src/components/touch/gesture-hint). A box laid exactly over the target (fixed, physical
+   coordinates: gestures are drawn on the screen, not along the writing direction) holds the finger, ripples and trails;
+   the caption is placed beside the target. Movement comes from the motion engine (transform and opacity only). */
+.m-gh-anchor { display: contents; }
+.m-gh-layer { --m-gh-ink: var(--m-accent, var(--m-primary)); }
+.m-gh { position: fixed; pointer-events: none; overflow: visible; }
+.m-gh > * { position: absolute; inset: 0 auto auto 0; }
+
+/* the finger: its fingertip sits at the element's origin, so a translate puts the tip on the point */
+.m-gh-finger { inline-size: var(--m-gh-size, 56px); block-size: calc(var(--m-gh-size, 56px) * 1.24); opacity: 0;
+  margin: calc(var(--m-gh-size, 56px) * -0.03) 0 0 calc(var(--m-gh-size, 56px) * -0.36);
+  transform-origin: calc(var(--m-gh-size, 56px) * 0.36) calc(var(--m-gh-size, 56px) * 0.03); will-change: transform, opacity;
+  filter: drop-shadow(0 8px 14px color-mix(in oklab, var(--m-gh-ink) 28%, transparent)) drop-shadow(0 2px 3px color-mix(in oklab, var(--m-text) 18%, transparent)); }
+.m-gh.is-left .m-gh-finger { margin: calc(var(--m-gh-size, 56px) * -0.03) 0 0 calc(var(--m-gh-size, 56px) * -0.64); transform-origin: calc(var(--m-gh-size, 56px) * 0.64) calc(var(--m-gh-size, 56px) * 0.03); }
+.m-gh.is-left .m-gh-hand { transform: scaleX(-1); }
+.m-gh-finger > * { display: block; inline-size: 100%; block-size: 100%; }
+.m-gh-hand { overflow: visible; }
+.m-gh-outline { fill: var(--m-gh-ink); stroke: var(--m-gh-ink); stroke-width: 3.4; stroke-linejoin: round; }
+.m-gh-skin { fill: var(--m-surface-raised, var(--m-surface)); }
+.m-gh-nail { fill: color-mix(in oklab, var(--m-gh-ink) 22%, var(--m-surface-raised, var(--m-surface))); }
+.m-gh-crease { fill: none; stroke: color-mix(in oklab, var(--m-gh-ink) 45%, transparent); stroke-width: 1.2; stroke-linecap: round; }
+.m-gh-cuff { fill: var(--m-gh-ink); stroke: var(--m-gh-ink); stroke-width: 1.5; }
+
+/* a touch point (pinch: two of them) */
+.m-gh-dot { inline-size: 26px; block-size: 26px; margin: -13px 0 0 -13px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--m-surface-raised, var(--m-surface)) 55%, var(--m-gh-ink)), var(--m-gh-ink));
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--m-gh-ink) 25%, transparent), 0 6px 14px color-mix(in oklab, var(--m-gh-ink) 35%, transparent); }
+
+/* the press ripple */
+.m-gh-ripple { inline-size: 48px; block-size: 48px; margin: -24px 0 0 -24px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  border: 2px solid var(--m-gh-ink); background: color-mix(in oklab, var(--m-gh-ink) 18%, transparent); }
+
+/* the trail of a swipe / scroll / pinch: a comet that grows from the start (scaleX), with an arrowhead */
+.m-gh-trail { block-size: 8px; margin-top: -4px; border-radius: 999px; transform-origin: 0 50%; opacity: 0; will-change: transform, opacity;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--m-gh-ink) 55%, transparent) 55%, var(--m-gh-ink)); }
+.m-gh-trail::after { content: ""; position: absolute; inset: 50% auto auto 100%; inline-size: 0; block-size: 0; margin-block-start: -8px;
+  border-style: solid; border-width: 8px 0 8px 11px; border-color: transparent transparent transparent var(--m-gh-ink); }
+/* the path of a drag */
+.m-gh-path { overflow: visible; opacity: 0; }
+.m-gh-path polyline { fill: none; stroke: var(--m-gh-ink); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; stroke-linejoin: round; }
+.m-gh-path circle { fill: var(--m-surface-raised, var(--m-surface)); stroke: var(--m-gh-ink); stroke-width: 2.5; }
+
+/* the caption: a small card beside the target */
+.m-gh-caption { position: fixed; display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2) var(--m-space-3); max-inline-size: min(22rem, calc(100vw - 16px));
+  padding: var(--m-space-2) var(--m-space-2) var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius-full); pointer-events: auto;
+  background: var(--m-surface-raised, var(--m-surface)); color: var(--m-text); border: var(--m-border-w, 1px) solid color-mix(in oklab, var(--m-gh-ink) 35%, var(--m-border));
+  box-shadow: var(--m-shadow-2), 0 0 0 4px color-mix(in oklab, var(--m-gh-ink) 10%, transparent); font-size: var(--m-text-md); }
+.m-gh-text { font-weight: var(--m-weight-semibold); }
+.m-gh-actions { display: inline-flex; align-items: center; gap: var(--m-space-1); margin-inline-start: auto; }

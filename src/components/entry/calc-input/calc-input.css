@@ -1,0 +1,8 @@
+/* March — CalcInput (src/components/entry/calc-input). The field is a TextInput; the live result floats over its end edge. */
+.m-calc { position: relative; display: block; inline-size: 100%; }
+.m-calc-input { font-variant-numeric: tabular-nums; }
+.m-calc-preview { position: absolute; inset-inline-end: .5rem; inset-block-end: calc(100% - .5rem); z-index: 1; padding: .0625rem .5rem; border-radius: var(--m-radius-full);
+  background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); font-size: var(--m-text-xs); font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px color-mix(in srgb, var(--m-accent, var(--m-primary)) 30%, transparent);
+  transition: background-color var(--m-dur) var(--m-ease), color var(--m-dur) var(--m-ease); }
+.m-calc-preview.is-pending { background: var(--m-surface-2); color: var(--m-muted); box-shadow: none; }

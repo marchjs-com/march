@@ -1,0 +1,57 @@
+/* March — PaletteBuilder. Imported by its component module; tokens.css provides the variables. The swatch colours are
+   data (--m-sample from Swatch, --m-pal-on: white or near-black text, whichever reads better), set through the CSSOM. */
+.m-pal { display: flex; flex-direction: column; gap: var(--m-space-4); inline-size: 100%; min-width: 0; padding: var(--m-space-4);
+  border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-4, 1rem); background: var(--m-surface); }
+.m-pal.is-disabled { opacity: .6; }
+
+/* header: harmony chips and the shuffle button */
+.m-pal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2) var(--m-space-3); }
+.m-pal-modes { min-width: 0; }
+
+/* the strip: tall swatches side by side, one rounded band */
+.m-pal-strip { display: flex; gap: var(--m-space-2); min-width: 0; }
+.m-pal-item { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); flex: 1 1 0; min-width: 0; }
+.m-pal-swatch.m-sample { inline-size: 100%; block-size: clamp(6.5rem, 22vw, 10rem); border-radius: var(--m-radius-3); overflow: hidden; color: var(--m-pal-on, var(--m-on-primary-fill));
+  transform-origin: 50% 100%; place-items: end center; padding-block-end: var(--m-space-2); }
+/* the swatch's content sits in the colour itself; the ghost (the old colour) covers the whole swatch while it fades */
+.m-pal-swatch .m-sample-body { position: static; display: contents; }
+.m-pal-ghost { position: absolute; inset: 0; border-radius: inherit; background: var(--m-pal-old, transparent); opacity: 0; pointer-events: none; }
+.m-pal-hex { position: relative; font-family: var(--m-font-mono); font-size: var(--m-text-xs); font-weight: 600; letter-spacing: .04em; opacity: .9; }
+button.m-pal-swatch.m-sample:hover:not(:disabled, .is-selected) { transform: translateY(-3px); }
+.m-pal-swatch.m-sample.is-selected { box-shadow: 0 0 0 2px var(--m-surface), 0 0 0 4px var(--m-accent, var(--m-primary)); }
+.m-pal-item.is-locked .m-pal-hex::before { content: ""; display: inline-block; inline-size: .375rem; block-size: .375rem; margin-inline-end: .375rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.m-pal-tools { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.m-pal-lock.is-pressed { color: var(--m-accent, var(--m-primary)); }
+
+/* editor of the chosen colour */
+.m-pal-editor { display: flex; flex-direction: column; gap: var(--m-space-2); align-self: flex-start; max-inline-size: 100%; }
+.m-pal-editor-head { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); }
+
+/* contrast matrix */
+.m-pal-matrix-wrap { overflow-x: auto; min-width: 0; }
+.m-pal-matrix { inline-size: 100%; border-collapse: separate; border-spacing: var(--m-space-1); font-size: var(--m-text-sm); }
+.m-pal-caption { caption-side: top; text-align: start; padding-block-end: var(--m-space-1); font-size: var(--m-text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--m-muted); }
+.m-pal-matrix th { font-weight: 600; text-align: start; color: var(--m-muted); white-space: nowrap; }
+.m-pal-head { display: inline-flex; align-items: center; gap: .375rem; font-family: var(--m-font-mono); font-size: var(--m-text-xs); }
+.m-pal-cell { padding: .25rem .375rem; border-radius: var(--m-radius-2); background: var(--m-surface-2, transparent); white-space: nowrap; }
+.m-pal-cell > * { vertical-align: middle; }
+.m-pal-cell.is-self { color: var(--m-muted); text-align: center; }
+.m-pal-sample { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 1.5rem; margin-inline-end: .375rem; border-radius: var(--m-radius-1);
+  background: var(--m-pal-bg); color: var(--m-pal-fg); font-weight: 800; font-size: var(--m-text-xs); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 12%, transparent); }
+.m-pal-ratio { font-variant-numeric: tabular-nums; margin-inline-end: .375rem; }
+.m-pal-cell.is-fail .m-pal-ratio { color: var(--m-muted); }
+
+/* export */
+.m-pal-export { display: flex; flex-direction: column; gap: var(--m-space-2); min-width: 0; }
+.m-pal-export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-pal-export-bar > :first-child { margin-inline-end: auto; }
+.m-pal-code { margin: 0; padding: var(--m-space-3); max-block-size: 14rem; overflow: auto; border-radius: var(--m-radius-2); background: var(--m-surface-2, var(--m-bg));
+  font-family: var(--m-font-mono); font-size: var(--m-text-xs); line-height: 1.6; white-space: pre; }
+.m-pal-code:focus-visible { outline: 2px solid var(--m-focus); outline-offset: 2px; }
+
+@media (max-width: 30rem) {
+  .m-pal { padding: var(--m-space-3); }
+  .m-pal-strip { gap: 2px; }
+  .m-pal-hex { writing-mode: vertical-rl; transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) { button.m-pal-swatch.m-sample:hover:not(:disabled, .is-selected) { transform: none; } }
