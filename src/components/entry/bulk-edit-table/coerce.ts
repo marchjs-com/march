@@ -170,10 +170,10 @@ export function coerceCell(f: Field, raw: unknown, o: ReadOptions = {}): unknown
       const [d, t] = s.trim().split(/[T\s]+/);
       const day = parseDate(d, o.dateOrder);
       if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return s.trim();
-      const hm = t ? parseTime(t) : "00:00";
-      if (!/^\d{2}:\d{2}$/.test(hm)) return s.trim();
+      const clockTime = t ? parseTime(t) : "00:00";
+      if (!/^\d{2}:\d{2}$/.test(clockTime)) return s.trim();
       const [y, mo, dd] = day.split("-").map(Number) as [number, number, number];
-      const [hh, mm] = hm.split(":").map(Number) as [number, number];
+      const [hh, mm] = clockTime.split(":").map(Number) as [number, number];
       return new Date(y, mo - 1, dd, hh, mm).toISOString();
     }
     case "time": return parseTime(s);
