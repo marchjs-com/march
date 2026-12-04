@@ -1,0 +1,65 @@
+/* March — BulkEditTable: a spreadsheet layer on DataGrid (range, fill handle, error and change marks, toolbar).
+   Logical properties only (RTL); colours from theme tokens (dark mode, accent). */
+.m-bet { display: flex; flex-direction: column; gap: var(--m-space-2); min-width: 0; max-width: 100%; }
+
+/* toolbar: grouped tools, the error summary and Save at the end; wraps on narrow screens */
+.m-bet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1); min-width: 0; padding: .25rem;
+  border: var(--m-border-w, 1px) solid var(--m-border-subtle); border-radius: var(--m-radius-3); background: var(--m-surface-2); }
+.m-bet-pair { display: inline-flex; gap: 2px; padding-inline: .25rem; margin-inline: .125rem; border-inline: 1px solid var(--m-border-subtle); }
+.m-bet-spacer { flex: 1 1 0; }
+.m-bet-count { color: var(--m-text-2); font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; padding-inline: .5rem; }
+.m-bet-count b { color: var(--m-primary-text, var(--m-text)); font-weight: var(--m-weight-semibold); }
+.m-bet-errors { display: inline-flex; align-items: center; gap: .375rem; padding-block: 2px; padding-inline: .625rem 2px; border-radius: var(--m-radius-full);
+  background: var(--m-danger-soft); color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm); font-weight: var(--m-weight-medium);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-danger) 30%, transparent); }
+.m-bet-errors[hidden] { display: none; }
+.m-bet-errors-icon { display: inline-flex; } .m-bet-errors-icon .m-svg { width: 1rem; height: 1rem; }
+.m-bet-errors .m-bet-next { color: inherit; border-radius: var(--m-radius-full); }
+
+/* the grid's cells: no text selection while dragging a range */
+.m-bet .m-dg-body { user-select: none; -webkit-user-select: none; }
+.m-bet-val.is-editing-keep { user-select: text; }
+/* each cell's own layer: it covers the cell, so the range, error and change marks are drawn on it (DataGrid paints the
+   cell; the marks follow the range and the values on their own, without a repaint of the row) */
+.m-bet-val { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: .75rem; min-width: 0; }
+.m-bet-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-bet .m-dg-cell.m-align-end .m-bet-val { justify-content: flex-end; }
+.m-bet .m-dg-cell.m-align-center .m-bet-val { justify-content: center; }
+.m-bet-yes { display: inline-flex; color: var(--m-success-text, var(--m-success)); } .m-bet-yes .m-svg { width: 1rem; height: 1rem; }
+.m-bet-no { color: var(--m-faint); }
+.m-bet-val.is-readonly { color: var(--m-text-2); background-image: linear-gradient(color-mix(in srgb, var(--m-surface-3) 45%, transparent), color-mix(in srgb, var(--m-surface-3) 45%, transparent)); }
+
+/* range: a soft wash and a 2px frame on its outer edges */
+.m-bet-val.is-in-range { background-color: color-mix(in srgb, var(--m-accent, var(--m-primary)) 10%, transparent); }
+.m-bet-val.is-in-range::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 0 solid var(--m-accent, var(--m-primary)); z-index: 1; }
+.m-bet-val.is-rt::after { border-block-start-width: 2px; }
+.m-bet-val.is-rb::after { border-block-end-width: 2px; }
+.m-bet-val.is-rs::after { border-inline-start-width: 2px; }
+.m-bet-val.is-re::after { border-inline-end-width: 2px; }
+.m-bet-val.is-fill { background-color: color-mix(in srgb, var(--m-accent, var(--m-primary)) 6%, transparent); outline: 1.5px dashed var(--m-accent, var(--m-primary)); outline-offset: -2px; }
+
+/* fill handle: a small square in the range's corner (a larger invisible hit area for touch) */
+.m-bet-handle { position: absolute; inset-block-end: 1px; inset-inline-end: 1px; width: 9px; height: 9px; z-index: 2; border-radius: 2px; cursor: crosshair; touch-action: none;
+  background: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 2px var(--m-surface); transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-bet-handle::after { content: ""; position: absolute; inset: -8px; }
+.m-bet-handle:hover { transform: scale(1.3); }
+@media (pointer: coarse) { .m-bet-handle { width: 13px; height: 13px; } }
+
+/* errors: a corner flag and a red wash; the row's first cell carries a bar for row-level errors */
+.m-bet-val.is-invalid { color: var(--m-danger-text, var(--m-danger)); background-color: color-mix(in srgb, var(--m-danger) 9%, transparent); }
+.m-bet-val.is-invalid::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 0; height: 0; pointer-events: none;
+  border-style: solid; border-width: 0 7px 7px 0; border-color: transparent var(--m-danger) transparent transparent; }
+[dir="rtl"] .m-bet-val.is-invalid::before { border-width: 0 0 7px 7px; border-color: transparent transparent transparent var(--m-danger); }
+.m-bet-val.is-row-invalid { border-inline-start: 3px solid var(--m-danger); }
+
+/* changes: a dot in the cell's start corner; new rows: a bar on their first cell */
+.m-bet-val.is-changed { background-image: radial-gradient(circle at 5px 5px, var(--m-warning, var(--m-primary)) 2.5px, transparent 3px); }
+[dir="rtl"] .m-bet-val.is-changed { background-image: radial-gradient(circle at calc(100% - 5px) 5px, var(--m-warning, var(--m-primary)) 2.5px, transparent 3px); }
+.m-bet-val.is-new { border-inline-start: 3px solid var(--m-success); }
+.m-bet-val.is-new.is-row-invalid { border-inline-start-color: var(--m-danger); }
+
+.m-bet-empty { display: inline-flex; align-items: center; gap: .5rem; padding: var(--m-space-4); color: var(--m-text-2); }
+.m-bet-empty-icon { display: inline-flex; padding: .375rem; border-radius: var(--m-radius-full); background: var(--m-primary-soft); color: var(--m-primary-text, var(--m-primary)); }
+.m-bet-status { min-height: 1.25rem; color: var(--m-text-2); font-size: var(--m-text-xs); }
+
+@media (max-width: 640px) { .m-bet-spacer { display: none; } }

@@ -478,6 +478,11 @@ One interaction, written once, attached to any element; each behavior is its own
   write your own mask or digit-grouping onInput handler.
 - **dismiss** — `dismiss(panel, { inside, onDismiss(why), on, escape })`: outside press + Escape (capture phase) for
   popovers, menus and pickers. Never add document pointerdown / click / Escape listeners for that yourself.
+- **haptic** — `haptic(kind)` ("selection", "light", "medium", "heavy", "success", "warning", "error") or
+  `use:haptic={"light"}`: a short vibration for a touch moment (a full swipe that commits, a long press that opens a
+  menu, a new snap point, a pull past its threshold); `setHapticDriver(fn)` for a native shell, `setHaptics(false)` is
+  the user's saved switch; silent where the browser has no vibration. Components take a `haptic` prop (true / false /
+  kind). Never call navigator.vibrate yourself.
 
 ## 15a. Websites (march/landing)
 
@@ -844,7 +849,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | DateRangePicker | stable | Date range { from, to } with presets (Segmented) and a custom pair of DatePickers. | Segmented, DatePicker |
 | DateTimeInput | stable | A DatePicker and a TimeInput editing one ISO timestamp in local time. | DatePicker, TimeInput |
 | FileUpload | stable | Drop zone or click; accept / size checks, image and audio previews, upload progress and cancel. | Progress, ListRow, IconButton, Button, Badge |
-| IconPicker | experimental | Choose an icon: a button with the chosen icon and its name opens a panel with a search, filter chips and a grid of every icon; more icon sets (packs) as chips, several at once, load when chosen, the grid a page at a time. | Dropdown, SearchBox, Chip, IconButton, Spinner, Empty |
+| IconPicker | experimental | Choose an icon: a button with the chosen icon and its name opens a panel with a search (English and Turkish synonyms, typo tolerant), recently picked icons, filter chips and a grid of every icon; more icon sets (packs) as chips, several at once, load when chosen, the grid a page at a time. | Dropdown, SearchBox, Chip, IconButton, Spinner, Empty, SectionLabel |
 | KeyValueEditor | stable | Edit key → value rows as an object; order kept, duplicate keys flagged, numbers on request. | TextInput, RowTools, Button |
 | Knob | experimental | Rotary control (role slider): drag up or around, wheel, keys, double click resets; bipolar arc from the centre, ticks, a cap that glides on the motion engine. | — |
 | ListEditor | stable | Edit a list of strings: add, edit, reorder, remove; pasted lines become items. | TextInput, RowTools, Button |
@@ -936,7 +941,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | LiveStatus | experimental | A polite live region that says what changed (a count, a range, a move): shown as text or only read, with an optional hint line before it. | — |
 | Loader | stable | A full-area loading state (a large spinner and a line of text), inline or over its container; bootLoader hides the static boot screen. | Spinner |
 | Progress | stable | A progress bar: a value or indeterminate, tones, three sizes, a label with the percentage; brand colours as a gradient, segments or a flowing cycle; a thin line driven from outside, and equal parts with a timed fill. | — |
-| PullToRefresh | experimental | Pull a scroll area down (touch or mouse) past a threshold to run an async refresh; spinning indicator, keyboard button, live status. | Button |
+| PullToRefresh | experimental | Pull a scroll area down (touch or mouse) past a threshold to run an async refresh; spinner, arrow, dots, blob or ring indicator, haptic at the threshold, keyboard button, live status. | Button |
 | Skeleton | stable | Placeholder lines or a block in the shape of the content on its way, so nothing jumps when it arrives; brand or single-colour shimmer. | — |
 | Spinner | stable | A turning ring while something loads: three sizes, one colour or the theme's several (brand), an accessible label. | — |
 | StatusDot | experimental | A small dot in a tone or theme colour, still or pulsing (ring / blink); an image with a label, decoration without one. | — |
@@ -946,9 +951,9 @@ March must stay faster and smaller than the other libraries in the site's compar
 
 | Component | Status | What | Composed of |
 |---|---|---|---|
-| ContextMenu | experimental | Right-click / Shift+F10 menu anchored to the pointer: the same items, actions and keyboard as Menu, chosen per target. | Menu |
+| ContextMenu | experimental | Right-click / long-press / Shift+F10 menu anchored to the pointer: the same items, actions and keyboard as Menu, chosen per target; a hold lifts the item over a dimmed page with a haptic. | Menu |
 | Dialog | stable | Modal dialog: declarative <Dialog open> or openDialog() / openDrawer() returning a promise, plus confirm, prompt and askReason; focus trap, Escape, stacking. | Portal, PanelHeader, IconButton, Button, Field, TextInput, Textarea, Select, Drawer |
-| Drawer | experimental | Sheet from start / end / top / bottom (RTL-aware): drag to close, snap points, modal or non-modal; motion-engine animation. | Portal, Dialog |
+| Drawer | experimental | Sheet from start / end / top / bottom (RTL-aware): drag to close, snap points, peek, scrim that follows the drag, keyboard snap stepping, modal or non-modal; motion-engine animation. | Portal, Dialog |
 | Popover | experimental | A trigger and a floating panel: placed beside the trigger, closed by an outside press or Escape, focus in and back; own or controlled open state, title bar, footer, entrance choices. | PanelHeader, Button |
 | Toast | stable | Short, non-blocking messages: toast(message, { kind, action, timeout }) returns an id; undo actions, up to five stacked, a host mounts itself. | Portal, Alert, Button |
 | Tooltip | stable | Short hint on hover (after a delay) and on keyboard focus, positioned by the popover engine and linked with aria-describedby; Esc hides it. | — |
@@ -1275,4 +1280,23 @@ March must stay faster and smaller than the other libraries in the site's compar
 | StageTimer | experimental | A presenter's timer: counts a duration down (or up with laps), turns warning and danger colors at set limits, counts overtime up and pulses; start / pause / reset / +1 min, keys Space / R / L. | Button |
 | TimeTracker | experimental | Track time on tasks and projects: start / stop with a live elapsed time, the week as seven growing bars, entries grouped by day with totals, description, start and end edited in place, manual entries, delete with undo; plain JSON entries through bind:entries. | TextInput, TimeInput, ChoicePicker, Button, IconButton, StatusDot, LiveStatus, Empty, Toast |
 | TimeZoneConverter | experimental | Time zones on one 24-hour ruler: a cursor across every row (drag or keys), local times, offsets, the difference and +1 day to the home zone, night shading, a working-hours band; add by city search, remove, reorder; summer time from Intl. | Combobox, RowTools, Badge, PeriodNav |
+
+### Entry — `march/entry`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BulkEditTable | experimental | Spreadsheet-like editor for many records of one schema: paste from Excel / Sheets with typed reading, range selection, fill down and fill handle, add / duplicate / delete rows, schema validation with an error summary, undo / redo, changed-cell marks. | DataGrid, Button, IconButton, LiveStatus |
+| CalcInput | experimental | A number field that is also a calculator: typed arithmetic (+ - * / ^ %, parentheses, locale decimals) with a live result; Enter keeps it, Escape drops it. | TextInput |
+| EmojiPicker | experimental | The full emoji keyboard: search in English and Turkish, categories that follow the scroll, skin tones, recently used, arrow-key grid; the Unicode dataset loads lazily, categories draw as they near the view. | SearchBox, IconButton, Spinner, Empty, SectionLabel |
+| MentionInput | experimental | Textarea with @ / # (any) triggers: suggestions at the caret (static or async), tokens kept in a structured value, highlighted, removed whole. | Textarea, OptionList |
+| PaletteBuilder | experimental | Build a colour palette from a base colour: harmonies in OKLCH, lock and shuffle, edit a colour, WCAG contrast matrix, export as CSS, JSON or March theme tokens; changed swatches cross-fade. | Swatch, ChoicePicker, Segmented, Button, IconButton, CopyButton, Badge, Spinner, SectionLabel, ColorInput, ColorPicker |
+| TagInput | experimental | Free tags in one field: suggestions and async search (Combobox), delimiters and paste split, colour per tag, max, duplicates, validate, drag and keyboard reorder, animated. | Combobox, Chip, TextInput |
+
+### Touch — `march/touch`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| GestureHint | experimental | An animated finger (own drawing) showing a gesture on a target: tap, double tap, long press, swipe, drag, pinch, scroll; ripple, trail, caption, closes on first interaction, "don't show again". | Button |
+| OneHanded | experimental | One-handed mode for phone layouts: the app slides down into the thumb's reach (edge swipe, double tap, button, bind:active), optional thumb-side narrowing and a thumb-zone heat guide. | IconButton |
+| SwipeActions | experimental | A row that slides aside to show leading / trailing actions (RTL mirrored): full swipe runs the outermost with a stretch and a haptic, snap on the motion engine, one open per group, the same actions in a keyboard menu. | Button, Menu |
 <!-- components:end -->

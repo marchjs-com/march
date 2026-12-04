@@ -1,6 +1,6 @@
 # March
 
-> March is a small, fine-grained reactive TypeScript framework for web apps and sites: components run once, signals bind straight to DOM nodes (no virtual DOM), JSX is compiled by an esbuild plugin, and it ships 380+ accessible, animated components, a router, data, forms, tables, charts, motion, i18n and testing, all CSP and Trusted Types safe, with zero runtime dependencies.
+> March is a small, fine-grained reactive TypeScript framework for web apps and sites: components run once, signals bind straight to DOM nodes (no virtual DOM), JSX is compiled by an esbuild plugin, and it ships 390+ accessible, animated components, a router, data, forms, tables, charts, motion, i18n and testing, all CSP and Trusted Types safe, with zero runtime dependencies.
 
 Version 0.3.0 of this repository. The same pages, pinned to each release, are on the CDN: https://cdn.marchjs.com/<version>/ai/llms.txt (also https://cdn.marchjs.com/latest/ai/llms.txt), and on the site: https://marchjs.com/llms.txt. March is not on the npm registry: install it from GitHub or load it from the CDN.
 
@@ -92,7 +92,7 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [DateRangePicker](src/components/forms/date-range-picker/docs.md): Date range { from, to } with presets (Segmented) and a custom pair of DatePickers.
 - [DateTimeInput](src/components/forms/date-time-input/docs.md): A DatePicker and a TimeInput editing one ISO timestamp in local time.
 - [FileUpload](src/components/forms/file-upload/docs.md): Drop zone or click; accept / size checks, image and audio previews, upload progress and cancel.
-- [IconPicker](src/components/forms/icon-picker/docs.md): Choose an icon: a button with the chosen icon and its name opens a panel with a search, filter chips and a grid of every icon; more icon sets (packs) as chips, several at once, load when chosen, the grid a page at a time.
+- [IconPicker](src/components/forms/icon-picker/docs.md): Choose an icon: a button with the chosen icon and its name opens a panel with a search (English and Turkish synonyms, typo tolerant), recently picked icons, filter chips and a grid of every icon; more icon sets (packs) as chips, several at once, load when chosen, the grid a page at a time.
 - [KeyValueEditor](src/components/forms/key-value-editor/docs.md): Edit key → value rows as an object; order kept, duplicate keys flagged, numbers on request.
 - [Knob](src/components/forms/knob/docs.md): Rotary control (role slider): drag up or around, wheel, keys, double click resets; bipolar arc from the centre, ticks, a cap that glides on the motion engine.
 - [ListEditor](src/components/forms/list-editor/docs.md): Edit a list of strings: add, edit, reorder, remove; pasted lines become items.
@@ -180,7 +180,7 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [LiveStatus](src/components/feedback/live-status/docs.md): A polite live region that says what changed (a count, a range, a move): shown as text or only read, with an optional hint line before it.
 - [Loader](src/components/feedback/loader/docs.md): A full-area loading state (a large spinner and a line of text), inline or over its container; bootLoader hides the static boot screen.
 - [Progress](src/components/feedback/progress/docs.md): A progress bar: a value or indeterminate, tones, three sizes, a label with the percentage; brand colours as a gradient, segments or a flowing cycle; a thin line driven from outside, and equal parts with a timed fill.
-- [PullToRefresh](src/components/feedback/pull-to-refresh/docs.md): Pull a scroll area down (touch or mouse) past a threshold to run an async refresh; spinning indicator, keyboard button, live status.
+- [PullToRefresh](src/components/feedback/pull-to-refresh/docs.md): Pull a scroll area down (touch or mouse) past a threshold to run an async refresh; spinner, arrow, dots, blob or ring indicator, haptic at the threshold, keyboard button, live status.
 - [Skeleton](src/components/feedback/skeleton/docs.md): Placeholder lines or a block in the shape of the content on its way, so nothing jumps when it arrives; brand or single-colour shimmer.
 - [Spinner](src/components/feedback/spinner/docs.md): A turning ring while something loads: three sizes, one colour or the theme's several (brand), an accessible label.
 - [StatusDot](src/components/feedback/status-dot/docs.md): A small dot in a tone or theme colour, still or pulsing (ring / blink); an image with a label, decoration without one.
@@ -188,9 +188,9 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 
 ## Components: Overlays (march/overlays)
 
-- [ContextMenu](src/components/overlays/context-menu/docs.md): Right-click / Shift+F10 menu anchored to the pointer: the same items, actions and keyboard as Menu, chosen per target.
+- [ContextMenu](src/components/overlays/context-menu/docs.md): Right-click / long-press / Shift+F10 menu anchored to the pointer: the same items, actions and keyboard as Menu, chosen per target; a hold lifts the item over a dimmed page with a haptic.
 - [Dialog](src/components/overlays/dialog/docs.md): Modal dialog: declarative <Dialog open> or openDialog() / openDrawer() returning a promise, plus confirm, prompt and askReason; focus trap, Escape, stacking.
-- [Drawer](src/components/overlays/drawer/docs.md): Sheet from start / end / top / bottom (RTL-aware): drag to close, snap points, modal or non-modal; motion-engine animation.
+- [Drawer](src/components/overlays/drawer/docs.md): Sheet from start / end / top / bottom (RTL-aware): drag to close, snap points, peek, scrim that follows the drag, keyboard snap stepping, modal or non-modal; motion-engine animation.
 - [Popover](src/components/overlays/popover/docs.md): A trigger and a floating panel: placed beside the trigger, closed by an outside press or Escape, focus in and back; own or controlled open state, title bar, footer, entrance choices.
 - [Toast](src/components/overlays/toast/docs.md): Short, non-blocking messages: toast(message, { kind, action, timeout }) returns an id; undo actions, up to five stacked, a host mounts itself.
 - [Tooltip](src/components/overlays/tooltip/docs.md): Short hint on hover (after a delay) and on keyboard focus, positioned by the popover engine and linked with aria-describedby; Esc hides it.
@@ -485,6 +485,21 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [StageTimer](src/components/time/stage-timer/docs.md): A presenter's timer: counts a duration down (or up with laps), turns warning and danger colors at set limits, counts overtime up and pulses; start / pause / reset / +1 min, keys Space / R / L.
 - [TimeTracker](src/components/time/time-tracker/docs.md): Track time on tasks and projects: start / stop with a live elapsed time, the week as seven growing bars, entries grouped by day with totals, description, start and end edited in place, manual entries, delete with undo; plain JSON entries through bind:entries.
 - [TimeZoneConverter](src/components/time/time-zone-converter/docs.md): Time zones on one 24-hour ruler: a cursor across every row (drag or keys), local times, offsets, the difference and +1 day to the home zone, night shading, a working-hours band; add by city search, remove, reorder; summer time from Intl.
+
+## Components: Entry (march/entry)
+
+- [BulkEditTable](src/components/entry/bulk-edit-table/docs.md): Spreadsheet-like editor for many records of one schema: paste from Excel / Sheets with typed reading, range selection, fill down and fill handle, add / duplicate / delete rows, schema validation with an error summary, undo / redo, changed-cell marks.
+- [CalcInput](src/components/entry/calc-input/docs.md): A number field that is also a calculator: typed arithmetic (+ - * / ^ %, parentheses, locale decimals) with a live result; Enter keeps it, Escape drops it.
+- [EmojiPicker](src/components/entry/emoji-picker/docs.md): The full emoji keyboard: search in English and Turkish, categories that follow the scroll, skin tones, recently used, arrow-key grid; the Unicode dataset loads lazily, categories draw as they near the view.
+- [MentionInput](src/components/entry/mention-input/docs.md): Textarea with @ / # (any) triggers: suggestions at the caret (static or async), tokens kept in a structured value, highlighted, removed whole.
+- [PaletteBuilder](src/components/entry/palette-builder/docs.md): Build a colour palette from a base colour: harmonies in OKLCH, lock and shuffle, edit a colour, WCAG contrast matrix, export as CSS, JSON or March theme tokens; changed swatches cross-fade.
+- [TagInput](src/components/entry/tag-input/docs.md): Free tags in one field: suggestions and async search (Combobox), delimiters and paste split, colour per tag, max, duplicates, validate, drag and keyboard reorder, animated.
+
+## Components: Touch (march/touch)
+
+- [GestureHint](src/components/touch/gesture-hint/docs.md): An animated finger (own drawing) showing a gesture on a target: tap, double tap, long press, swipe, drag, pinch, scroll; ripple, trail, caption, closes on first interaction, "don't show again".
+- [OneHanded](src/components/touch/one-handed/docs.md): One-handed mode for phone layouts: the app slides down into the thumb's reach (edge swipe, double tap, button, bind:active), optional thumb-side narrowing and a thumb-zone heat guide.
+- [SwipeActions](src/components/touch/swipe-actions/docs.md): A row that slides aside to show leading / trailing actions (RTL mirrored): full swipe runs the outermost with a stretch and a haptic, snap on the motion engine, one open per group, the same actions in a keyboard menu.
 
 ## Optional
 

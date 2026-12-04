@@ -250,7 +250,7 @@
    "paths": [
     "src/components/overlays/context-menu"
    ],
-   "hash": "9d32cd0be7e970d735446a9e445fb214"
+   "hash": "8b75f27ef37f6b37bd27ac9a408d73d2"
   },
   "CopyButton": {
    "frozen": "2026-11-20",
@@ -362,7 +362,7 @@
    "paths": [
     "src/components/overlays/drawer"
    ],
-   "hash": "b6f84e5e8a2839e99003ada330e16ec9"
+   "hash": "2578ada1a190be92a8b30107d8153707"
   },
   "EasingCurveEditor": {
    "frozen": "2026-11-20",
@@ -495,7 +495,7 @@
    "paths": [
     "src/components/forms/icon-picker"
    ],
-   "hash": "ad24184f2100453b16abb7292aa98a7b"
+   "hash": "6693f3509efbef0e07fd581fc9218dd0"
   },
   "IconTile": {
    "frozen": "2026-11-20",
@@ -880,7 +880,7 @@
    "paths": [
     "src/components/feedback/pull-to-refresh"
    ],
-   "hash": "a0eea52837506e59e5897cb3f09c11fa"
+   "hash": "9471771eb22ec67e80af637e53c373ed"
   },
   "RadioGroup": {
    "frozen": "2026-11-20",
@@ -6087,6 +6087,36 @@
    "name": "DataGrid",
    "what": "refresh",
    "reason": "test reads the row transform through getPropertyValue (the test DOM keeps setStyle values there)"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "IconPicker",
+   "what": "refresh",
+   "reason": "ui-entry family: IconPicker synonym search (en/tr, lazily loaded) and recent icons; Drawer peek, scrim that follows the sheet, handle keys and haptic, its sheet now a lazy part; ContextMenu long press with a lifted preview and haptic (lazy part); PullToRefresh variants and haptic, its gesture now a lazy part"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "Drawer",
+   "what": "refresh",
+   "reason": "ui-entry family: IconPicker synonym search (en/tr, lazily loaded) and recent icons; Drawer peek, scrim that follows the sheet, handle keys and haptic, its sheet now a lazy part; ContextMenu long press with a lifted preview and haptic (lazy part); PullToRefresh variants and haptic, its gesture now a lazy part"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "ContextMenu",
+   "what": "refresh",
+   "reason": "ui-entry family: IconPicker synonym search (en/tr, lazily loaded) and recent icons; Drawer peek, scrim that follows the sheet, handle keys and haptic, its sheet now a lazy part; ContextMenu long press with a lifted preview and haptic (lazy part); PullToRefresh variants and haptic, its gesture now a lazy part"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "PullToRefresh",
+   "what": "refresh",
+   "reason": "ui-entry family: IconPicker synonym search (en/tr, lazily loaded) and recent icons; Drawer peek, scrim that follows the sheet, handle keys and haptic, its sheet now a lazy part; ContextMenu long press with a lifted preview and haptic (lazy part); PullToRefresh variants and haptic, its gesture now a lazy part"
+  },
+  {
+   "at": "2026-12-04",
+   "name": "PullToRefresh",
+   "what": "refresh",
+   "reason": "ui-entry family: shared clamp() in the lazy gesture part"
   }
  ]
 }

@@ -1,0 +1,57 @@
+/* March — OneHanded (src/components/touch/one-handed). The root is the screen: it clips the app that slides down into
+   the thumb's reach. Movement comes from the motion engine (transform only); nothing here animates layout. */
+.m-oh { position: relative; overflow: hidden; block-size: 100%; isolation: isolate; background: var(--m-bg-subtle, var(--m-surface-2, var(--m-surface))); }
+.m-oh-stage { position: relative; block-size: 100%; overflow: auto; background: var(--m-bg, var(--m-surface)); transform-origin: 50% 0;
+  will-change: transform; }
+.m-oh.is-active .m-oh-stage { border-start-start-radius: var(--m-radius-4); border-start-end-radius: var(--m-radius-4);
+  box-shadow: 0 -1px 0 var(--m-border), 0 -12px 32px -18px color-mix(in oklab, var(--m-text) 35%, transparent); }
+/* the thumb side: the app shrinks toward that bottom corner's column (start / end follow the writing direction) */
+.m-oh-side-left .m-oh-stage, .m-oh-side-start .m-oh-stage { transform-origin: 0 0; }
+.m-oh-side-right .m-oh-stage, .m-oh-side-end .m-oh-stage { transform-origin: 100% 0; }
+[dir="rtl"] .m-oh-side-start .m-oh-stage { transform-origin: 100% 0; }
+[dir="rtl"] .m-oh-side-end .m-oh-stage { transform-origin: 0 0; }
+
+/* the empty top area while on: one big target that brings the app back */
+.m-oh-back { position: absolute; z-index: 2; inset-block-start: 0; inset-inline: 0; display: none; align-items: flex-end; justify-content: center;
+  padding: 0 0 var(--m-space-3, 12px); border: 0; margin: 0; background: transparent; color: var(--m-text-2); font: inherit; cursor: pointer; }
+.m-oh.is-active .m-oh-back { display: flex; }
+.m-oh-back:focus-visible { outline: none; }
+.m-oh-back:focus-visible .m-oh-hint { box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)); }
+.m-oh-hint { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); padding: 6px 12px; border-radius: var(--m-radius-full, 999px);
+  background: color-mix(in oklab, var(--m-surface-raised, var(--m-surface)) 80%, transparent); border: var(--m-border-w, 1px) solid var(--m-border);
+  font-size: var(--m-text-sm, 0.875rem); backdrop-filter: blur(8px); box-shadow: var(--m-shadow-1); }
+.m-oh-hint .m-svg { inline-size: 1em; block-size: 1em; color: var(--m-accent, var(--m-primary)); }
+
+/* the bottom edge zone and its handle (the pill a double tap toggles) */
+.m-oh-zone { position: absolute; z-index: 3; inset-inline: 0; inset-block-end: 0; display: grid; place-items: center; touch-action: none; user-select: none; }
+.m-oh-handle { inline-size: 7.5rem; max-inline-size: 40%; block-size: 5px; border-radius: var(--m-radius-full, 999px); cursor: pointer;
+  background: color-mix(in oklab, var(--m-text) 55%, transparent); outline-offset: 6px; }
+.m-oh-handle::before { content: ""; position: absolute; inset-inline: 0; inset-block: 0; }
+.m-oh.is-active .m-oh-handle, .m-oh-handle:hover { background: var(--m-accent, var(--m-primary)); }
+.m-oh-handle:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); }
+
+/* the floating button (bottom end corner, above the zone) */
+.m-icon-btn.m-oh-toggle { position: absolute; z-index: 4; inset-inline-end: var(--m-space-3, 12px); inset-block-end: calc(var(--m-space-3, 12px) + 20px); }
+.m-icon-btn.m-oh-toggle.is-pressed { background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); border-color: transparent; }
+
+/* the thumb-zone guide: reach heat over the screen, never taking input */
+.m-oh-guide { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.m-oh-heat { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.m-oh-side-left .m-oh-heat, .m-oh-side-start .m-oh-heat { transform: scaleX(-1); }
+[dir="rtl"] .m-oh-side-start .m-oh-heat { transform: none; }
+[dir="rtl"] .m-oh-side-end .m-oh-heat, [dir="rtl"] .m-oh-side-none .m-oh-heat { transform: scaleX(-1); }
+.m-oh-hard { fill: var(--m-danger); opacity: 0.14; }
+.m-oh-ok { fill: var(--m-warn); opacity: 0.22; }
+.m-oh-easy { fill: var(--m-success); opacity: 0.3; }
+.m-oh-tag { position: absolute; padding: 2px 8px; border-radius: var(--m-radius-full, 999px); font-size: var(--m-text-xs, 0.75rem); font-weight: var(--m-weight-bold, 600);
+  letter-spacing: 0.02em; background: var(--m-surface-raised, var(--m-surface)); box-shadow: var(--m-shadow-1); }
+.m-oh-tag-hard { inset-block-start: 12%; inset-inline-start: 12%; color: var(--m-danger-text, var(--m-danger)); }
+.m-oh-tag-ok { inset-block-start: 46%; inset-inline-start: 22%; color: var(--m-warn-text, var(--m-warn)); }
+.m-oh-tag-easy { inset-block-end: 14%; inset-inline-end: 18%; color: var(--m-success-text, var(--m-success)); }
+/* the thumb on the inline-start side (start; left in LTR, right in RTL): the tags swap ends with the heat */
+.m-oh-side-start .m-oh-tag-easy, .m-oh-side-left .m-oh-tag-easy, [dir="rtl"] .m-oh-side-right .m-oh-tag-easy { inset-inline-end: auto; inset-inline-start: 18%; }
+.m-oh-side-start .m-oh-tag-hard, .m-oh-side-left .m-oh-tag-hard, [dir="rtl"] .m-oh-side-right .m-oh-tag-hard { inset-inline-start: auto; inset-inline-end: 12%; }
+.m-oh-side-start .m-oh-tag-ok, .m-oh-side-left .m-oh-tag-ok, [dir="rtl"] .m-oh-side-right .m-oh-tag-ok { inset-inline-start: auto; inset-inline-end: 22%; }
+[dir="rtl"] .m-oh-side-left .m-oh-tag-easy { inset-inline-start: auto; inset-inline-end: 18%; }
+[dir="rtl"] .m-oh-side-left .m-oh-tag-hard { inset-inline-end: auto; inset-inline-start: 12%; }
+[dir="rtl"] .m-oh-side-left .m-oh-tag-ok { inset-inline-end: auto; inset-inline-start: 22%; }

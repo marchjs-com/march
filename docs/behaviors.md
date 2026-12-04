@@ -153,3 +153,15 @@ pointerdown (a tap that scrolls does not close); `escape: false` leaves the key 
 phase, so the innermost open surface closes before a dialog underneath sees it. Floating panels (Menu, Dropdown,
 Tooltip, ContextMenu), Table menus and the chat reaction picker use it; modal dialogs keep their own stack.
 
+
+## haptic — `march/behaviors/haptic`
+
+A short vibration for a touch moment, written once: `haptic("medium")` plays one, `<Button use:haptic={"light"}>`
+plays one on every touch / pen press of the element. Kinds: `selection`, `light`, `medium`, `heavy` (impacts) and
+`success`, `warning`, `error` (rhythms; `HAPTIC_PATTERNS` holds the patterns). It uses `navigator.vibrate` where the
+browser has it and stays silent elsewhere (desktop, iOS Safari, before the page's first tap, so the browser logs no
+intervention). `setHapticDriver((kind, pattern) => native.impact(kind))` lets a native shell play its own;
+`setHaptics(false)` is the user's switch, saved for the next visit (`hapticsEnabled()` reads it). Reduced motion does
+not silence haptics: vibration is not visual motion and often replaces a motion cue. Components take a `haptic` prop
+(`true` = their default kind, `false`, or a kind; `hapticOf(prop, fallback)`): SwipeActions (full swipe), ContextMenu
+(a hold opens it), Drawer (a new snap point), PullToRefresh (past the threshold). No Permissions-Policy is needed.

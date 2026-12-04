@@ -35,7 +35,24 @@ const packs = [{ id: "lucide", label: "Lucide", count: 2356, load: () => import(
 | `label` | string | "Icon" | accessible name of the button and the panel |
 | `placeholder` | string | "Search icons" | of the search |
 | `size` | `"sm"` / `"md"` | `"sm"` | the button |
+| `synonyms` | `boolean` / `string[]` / `() => Promise<string[]>` | `true` | search words: the built-in English and Turkish lines (loaded with the first search), your own (`"trash\|delete\|çöp"`), or none |
+| `keywords` | `{ [name]: string }` | — | more search words for single icons (`{ rocket: "launch roket" }`) |
+| `recent` | number | `8` | recently picked icons above the grid; `0`: none |
+| `recents` | `Signal<string[]>` | remembered | your own store of them |
+| `storageKey` | string / `false` | `"icons"` | where recent icons are remembered; `false`: only while the page is open |
 | `class` | class value | — | on the button (inline: on the panel) |
+
+## Smart search
+
+The search ranks through March's search hub (`score` in march/ui fold): typo tolerant, Turkish İ / ı and accents
+folded, word starts before substrings, best match first. Besides the name it looks at synonyms: each line of
+`synonyms` is one meaning (`"home|house|ev|anasayfa"`), and an icon whose name holds one of its words is found by all
+of them, so `çöp` finds trash, `ev` and `home` find the house of any set, `ayarlar` finds settings. The built-in lines
+(≈150, a few KB) load with the first search, not with the picker.
+
+```tsx
+<IconPicker synonyms={["rocket|launch|start|roket|fırlat"]} keywords={{ zap: "flash şimşek" }} recent={12} storageKey="editor.icons" />
+```
 
 ## Keyboard
 
@@ -50,4 +67,5 @@ chosen one; the number of icons shown is announced (polite) while searching.
 ## Composed of
 
 Dropdown (the button and its panel), Chip (the icon sets and the filters; both combine), SearchBox (the search), Chip (the filters), IconButton
-(every icon), Spinner (a set loading), Empty (no match).
+(every icon), Spinner (a set loading), Empty (no match), SectionLabel (the recent row's title). The search hub
+(`score`, `fold`) and the storage manager (`persisted`).
