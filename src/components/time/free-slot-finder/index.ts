@@ -162,7 +162,8 @@ export function FreeSlotFinder(props: FreeSlotFinderProps): Element {
   const loc = (): string => val(props.locale) ?? locale();
   const motion = (): FreeSlotFinderMotion | null => { const m = val(props.motion); return still(m) ? null : typeof m === "object" && m ? m : {}; };
   const dur = signal<number>(untrack(() => val(props.duration)) ?? 60);
-  if (typeof props.duration === "function") effect(() => { const d = val(props.duration); if (d) untrack(() => dur.set(d)); });
+  // follow outside changes of `duration` (a signal, a getter prop or a function); the Segmented writes `dur` directly
+  effect(() => { const d = val(props.duration); if (d) untrack(() => dur.set(d)); });
   const people = (): readonly Attendee[] => val(props.attendees) ?? [];
   const days = computed((): IsoDate[] => daysFrom(val(props.date) ?? todayIso(), Math.max(1, val(props.days) ?? 1)));
   const H0 = (): number => (val(props.dayStart) ?? 8) * 60;
