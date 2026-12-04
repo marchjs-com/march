@@ -2493,12 +2493,14 @@ Full page: src/components/actions/menu/docs.md
 
 ## Metronome
 
-
+A metronome with a Knob for the tempo, nudge buttons and tap tempo, time signatures from 2/4 to 9/8 with their groupings (aksak 9/8 is 2+2+2+3), accents, subdivisions, sound on or off, a speed trainer and a count-in. Clicks are scheduled ahead on the audio clock (`march/studio/clock`); the swinging pendulum and the beat dots follow the same clock on the motion engine. Reduced motion (or `motion={false}`) shows the dots only.
 
 Composed of: [Knob](#knob), [IconButton](#iconbutton), [Button](#button), [Segmented](#segmented)
 
 ```tsx
-
+<Metronome bind:bpm={$bpm} signature="9/8" subdivision={2} />
+<Metronome bpm={90} trainer={{ every: 4, step: 5, max: 140 }} countIn={1} voice={(level, time) => kit.click(level, time)} />
+const { downbeat, done } = countIn(audioContext(), { bars: 1, bpm: 100 }); recorder.startAt(downbeat);
 ```
 
 Full page: src/components/studio/metronome/docs.md
