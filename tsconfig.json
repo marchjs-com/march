@@ -20,6 +20,6 @@
     "jsx": "preserve",
     "types": []
   },
-  "include": ["src/**/*.ts", "types/**/*.d.ts", "typetests/**/*.ts", "typetests/**/*.tsx"],
+  "include": ["src/**/*.ts", "types/**/*.d.ts", "typetests/**/*.ts", "typetests/**/*.tsx", "docs/recipes/**/*.tsx"],
   "exclude": ["src/vendor/**"]
 }

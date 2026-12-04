@@ -15,12 +15,14 @@
 //   mod/<path>.js    every module a barrel re-exports from (march/mod/<path>, for apps built with march.config.js › cdn)
 //   files.json       every file of the version (a deploy uses it to keep the older versions)
 //   data/…           the version's data: API reference, MarchIDE types, components (tools/cdn-data.mjs)
+//   ai/…             llms.txt, llms-full.txt, rules, guide, every component and module as Markdown (tools/ai-docs.mjs)
 // (latest/ is served by the Worker as a redirect to it). Usage: node tools/build-cdn.js [--base https://cdn.marchjs.com]
 import { readFileSync, writeFileSync, rmSync, cpSync, readdirSync, statSync, existsSync, mkdirSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import { writeData } from "./cdn-data.mjs";
+import { writeAi } from "./ai-docs.mjs";
 import { measure, check, readBudget } from "./cdn-size.mjs";
 import { exportMap } from "../compiler/deep-imports.js";
 import { march } from "../compiler/esbuild.js";
@@ -193,6 +195,8 @@ for (const [key, target] of Object.entries(pkg.exports)) {
 cpSync(join(root, "src/fonts"), join(out, "fonts"), { recursive: true });
 // the version's data (API reference, MarchIDE types, components) for sites that render March without its sources
 await writeData(out);
+// the version's pages for AI agents (llms.txt, rules, guide, every component and module as Markdown), from that data
+writeAi(out, { base: `${BASE}/${version}/ai/` });
 
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const importmap = { imports: Object.fromEntries(entries.map((e) => [e.spec, url(`${e.out}.js`)])) };

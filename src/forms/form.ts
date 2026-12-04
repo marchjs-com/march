@@ -352,6 +352,8 @@ export interface FormProps<V = Values> extends FieldsLayout {
   cancel?: boolean | ((form: FormController<V>) => unknown) | null | undefined;
   /** Text of the cancel button (default "Cancel"). @tr İptal düğmesinin metni (varsayılan "Cancel"). */
   cancelLabel?: unknown;
+  /** Text of the submit button while submitting (default "Saving…"). @tr Gönderirken gönder düğmesinin metni (varsayılan "Saving…"). */
+  busyLabel?: unknown;
   /** Titled groups of fields: `[{ title, description, fields, cols }]`. @tr Başlıklı alan grupları: `[{ title, description, fields, cols }]`. */
   sections?: readonly FormSection<V>[] | null | undefined;
   /** false hides the submit bar. @tr false gönder çubuğunu gizler. */
@@ -397,6 +399,6 @@ export function Form(props: FormProps): unknown {
       class: cx("m-form", props.class), novalidate: true, "aria-busy": () => (form.submitting() ? "true" : null),
       onSubmit: (e: Event) => { e.preventDefault(); form.submit(); },
       onKeyDown: noBar ? (e: KeyboardEvent) => { const el = e.target as HTMLInputElement; if (e.key === "Enter" && !e.defaultPrevented && el.tagName === "INPUT" && !["checkbox", "radio", "button", "file"].includes(el.type)) { e.preventDefault(); form.submit(); } } : null,
-    }, body, noBar ? null : h(FormActions, { form, cancel: props.cancel, cancelLabel: props.cancelLabel, submitLabel: props.submitLabel, requireDirty: props.requireDirty, extra: props.extraActions }));
+    }, body, noBar ? null : h(FormActions, { form, cancel: props.cancel, cancelLabel: props.cancelLabel, submitLabel: props.submitLabel, busyLabel: props.busyLabel, requireDirty: props.requireDirty, extra: props.extraActions }));
   });
 }

@@ -27,11 +27,22 @@ export function Counter(props: { label: string }) {
   persist, undo/redo), schema → forms → tables, access control, UI kit, data table (100k rows), charts, motion
   (springs, FLIP, timelines, gestures, View Transitions), fx (particles, aurora), i18n (ICU plural/select, RTL), testing.
 - **Friendly to humans and AIs:** few concepts, clear compile errors with code frames, dev warnings,
-  [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md), [`llms.txt`](llms.txt).
+  [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md), its two-page form [`docs/ai-rules.md`](docs/ai-rules.md),
+  [`llms.txt`](llms.txt); every release's pages for agents (one Markdown page per component and module) at
+  `https://cdn.marchjs.com/<version>/ai/llms.txt`; `march create` and `march init-ai` write `AGENTS.md` and the
+  editors' rule files.
 
 ## Getting started
 
 The only build tool is [esbuild](https://esbuild.github.io/) (TypeScript is optional, for `march check`).
+
+A new app (pages, a test, `AGENTS.md` and the AI editors' rule files, pinned to one release):
+
+```bash
+npx github:marchjs-com/march create my-app    # then: cd my-app && npm install && npm run dev
+```
+
+By hand:
 
 ```bash
 npm i github:marchjs-com/march#<commit-sha>   # pin a commit; not on the npm registry yet
