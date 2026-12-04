@@ -120,6 +120,7 @@
     "./ai/tools": "./src/ai/tools.ts",
     "./ai/audit": "./src/ai/audit.ts",
     "./ai/mask": "./src/ai/mask.ts",
+    "./island": "./src/island/index.ts",
     "./ai/context": "./src/ai/context.ts",
     "./props": "./src/props/index.ts",
     "./app-ui": "./src/app-ui/index.ts",
