@@ -1,0 +1,50 @@
+/* March — ErrorPage. The column is an Empty; here the page frame, the big code, the illustration's colours and the extras. */
+.m-errpage { --m-ep-accent: var(--m-accent, var(--m-primary)); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--m-space-5); padding: var(--m-space-7) var(--m-space-4); text-align: center; color: var(--m-text-2); }
+.m-errpage-page { min-block-size: min(100dvh, 46rem); }
+.m-errpage-section { padding: var(--m-space-5) var(--m-space-3); gap: var(--m-space-4); }
+/* each kind has its own accent unless a colour token is set (m:color) */
+.m-errpage-500 { --m-ep-accent: var(--m-danger); }
+.m-errpage-maintenance { --m-ep-accent: var(--m-warn); }
+.m-errpage-offline { --m-ep-accent: var(--m-info); }
+.m-errpage[data-m-color] { --m-ep-accent: var(--m-accent); }
+.m-empty.m-errpage-body { inline-size: 100%; max-inline-size: 34rem; }
+/* the illustration (or your own node in its place) */
+.m-errpage-art { display: block; inline-size: min(17rem, 72vw); block-size: auto; margin-block-end: var(--m-space-3); overflow: visible; }
+.m-errpage-section .m-errpage-art { inline-size: min(12rem, 60vw); }
+.m-errpage-art [data-m-move] { transform-box: fill-box; transform-origin: center; }
+.m-ep-line { fill: none; stroke: var(--m-text-2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.m-ep-soft { fill: var(--m-surface-2); }
+.m-ep-surface { fill: var(--m-surface); }
+.m-ep-accent { fill: var(--m-ep-accent); }
+.m-ep-accent-soft { fill: color-mix(in srgb, var(--m-ep-accent) 16%, var(--m-surface)); }
+.m-ep-shadow { fill: color-mix(in srgb, var(--m-text) 9%, transparent); }
+.m-ep-dash { stroke-dasharray: 2 9; stroke-width: 3; opacity: .7; }
+.m-ep-ink { stroke: var(--m-ep-accent); stroke-width: 3; }
+.m-ep-dot { fill: var(--m-ep-accent); }
+.m-ep-thick { stroke-width: 6; stroke: var(--m-text-2); }
+.m-ep-star { fill: color-mix(in srgb, var(--m-ep-accent) 70%, var(--m-surface)); }
+.m-ep-teeth { fill: none; stroke: var(--m-text-2); }
+.m-ep-alarm { fill: var(--m-danger); }
+.m-ep-alarm.m-ep-warn { fill: var(--m-warn); }
+.m-ep-smoke { fill: color-mix(in srgb, var(--m-text) 22%, transparent); }
+.m-ep-spark { fill: none; stroke: var(--m-warn); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* the big code: display type, the accent fading into the text colour */
+.m-errpage-code { margin: 0; font-family: var(--m-font-display); font-size: clamp(3rem, 9vw, 5.5rem); line-height: .95; font-weight: var(--m-weight-bold);
+  letter-spacing: var(--m-tracking-tighter); font-variant-numeric: tabular-nums; color: var(--m-ep-accent);
+  background: linear-gradient(135deg, var(--m-ep-accent), color-mix(in srgb, var(--m-ep-accent) 45%, var(--m-text))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.m-errpage-section .m-errpage-code { font-size: clamp(2.25rem, 7vw, 3.25rem); }
+.m-errpage-title { margin: var(--m-space-2) 0 0; font-family: var(--m-font-display); font-size: var(--m-text-2xl); line-height: var(--m-leading-tight); font-weight: var(--m-weight-semibold); color: var(--m-text); letter-spacing: var(--m-tracking-tight); text-wrap: balance; }
+.m-errpage-section .m-errpage-title { font-size: var(--m-text-xl); }
+.m-errpage-text { margin: var(--m-space-2) auto 0; max-inline-size: 30rem; font-size: var(--m-text-md); line-height: 1.6; text-wrap: pretty; }
+/* the countdown: a pill with tabular digits (role=timer: not read out every second) */
+.m-errpage-eta { display: inline-flex; align-items: center; gap: var(--m-space-2); margin: var(--m-space-4) 0 0; padding: var(--m-space-1) var(--m-space-3); border-radius: var(--m-radius-full);
+  background: color-mix(in srgb, var(--m-ep-accent) 14%, var(--m-surface)); color: var(--m-text); font-size: var(--m-text-sm); font-weight: var(--m-weight-medium); font-variant-numeric: tabular-nums; }
+.m-errpage-eta-icon { display: inline-flex; color: var(--m-ep-accent); }
+.m-errpage-eta-icon .m-svg { inline-size: 1rem; block-size: 1rem; }
+.m-errpage-search { inline-size: min(100%, 24rem); margin-block-start: var(--m-space-4); }
+.m-errpage-request { display: inline-flex; align-items: center; gap: var(--m-space-2); margin: var(--m-space-3) 0 0; font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-errpage-request-id { font-family: var(--m-font-mono); color: var(--m-text-2); padding: .125rem .375rem; border-radius: var(--m-radius-1); background: var(--m-surface-2); }
+.m-errpage-back .m-svg:dir(rtl) { transform: scaleX(-1); }
+.m-disclosure.m-errpage-details { inline-size: 100%; max-inline-size: 40rem; text-align: start; }
+.m-errpage-extra { inline-size: 100%; max-inline-size: 40rem; }

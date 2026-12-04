@@ -1,0 +1,48 @@
+/* March — AccessibilityPanel. Imported by its component module; tokens.css provides the variables. */
+.m-a11y-panel { min-inline-size: 0; }
+.m-a11y-panel-inline { display: block; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-surface); }
+.m-popover-panel.m-a11y-panel-pop { inline-size: min(25rem, calc(100vw - 16px)); max-block-size: min(86vh, 44rem); overflow-y: auto; }
+.m-a11y-panel-drawer .m-a11y-panel-body { padding: 0; }
+.m-a11y-panel-in-dialog { border: 0; background: none; }
+.m-a11y-panel-in-dialog .m-a11y-panel-head { display: none; }
+
+.m-a11y-panel-body { display: flex; flex-direction: column; gap: var(--m-space-3); padding: var(--m-space-4); }
+.m-a11y-panel-head { display: flex; align-items: center; gap: var(--m-space-2); }
+.m-a11y-panel-mark { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 999px; flex: none;
+  background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 14%, transparent); color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+.m-a11y-panel-title { margin: 0; flex: 1; font-size: var(--m-text-lg); font-weight: var(--m-weight-bold); line-height: 1.2; }
+
+/* the live preview: the page's own text, link and colours, under every setting */
+.m-a11y-panel-preview { display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-3); border-radius: var(--m-radius-3);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--m-accent, var(--m-primary)) 10%, var(--m-surface)), var(--m-surface));
+  border: var(--m-border-w, 1px) solid color-mix(in srgb, var(--m-accent, var(--m-primary)) 25%, var(--m-border)); transform-origin: 50% 0; }
+.m-a11y-panel-preview-head { display: flex; align-items: center; gap: var(--m-space-2); }
+.m-a11y-panel-aa { font-family: var(--m-font-display, inherit); font-size: var(--m-text-xl); line-height: 1; color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+.m-a11y-panel-preview-title { flex: 1; font-size: var(--m-text-sm); }
+.m-a11y-panel-preview-text { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-text)); }
+.m-a11y-panel-preview-link { color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+
+/* colour samples: the preview's row and each filter card's */
+.m-a11y-panel-sw { display: inline-flex; gap: 3px; }
+.m-a11y-panel-sw > i { inline-size: 1.1rem; block-size: 1.1rem; border-radius: 999px; background: var(--m-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-text) 12%, transparent); }
+.m-a11y-panel-filters .m-a11y-panel-sw > i { inline-size: .7rem; block-size: .7rem; }
+.m-a11y-panel-sw.is-protanopia { filter: url(#m-a11y-protanopia); }
+.m-a11y-panel-sw.is-deuteranopia { filter: url(#m-a11y-deuteranopia); }
+.m-a11y-panel-sw.is-tritanopia { filter: url(#m-a11y-tritanopia); }
+.m-a11y-panel-sw.is-grayscale { filter: grayscale(1); }
+.m-a11y-panel-sw.is-contrast { filter: contrast(1.35) saturate(1.15); }
+
+/* groups and rows: an icon, then the control */
+.m-a11y-panel-group { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-a11y-panel-row { display: flex; align-items: center; gap: var(--m-space-3); min-block-size: 2.5rem; padding-block: var(--m-space-1); }
+.m-a11y-panel-ico { flex: none; display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--m-radius-2);
+  background: var(--m-surface-2, color-mix(in srgb, var(--m-text) 5%, transparent)); color: var(--m-muted); }
+.m-a11y-panel-row:has([aria-checked="true"]) .m-a11y-panel-ico { background: color-mix(in srgb, var(--m-accent, var(--m-primary)) 16%, transparent); color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+.m-a11y-panel-toggle.m-switch-wrap { flex: 1; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: var(--m-space-3); min-inline-size: 0; }
+.m-a11y-panel-range { align-items: flex-start; }
+.m-a11y-panel-range-body { flex: 1; display: flex; flex-direction: column; gap: var(--m-space-1); min-inline-size: 0; }
+.m-a11y-panel-label { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); }
+.m-a11y-panel-slider { inline-size: 100%; }
+.m-a11y-panel-filters .m-picker { margin-block-start: var(--m-space-1); }
+.m-a11y-panel-actions { flex: 1; display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+.m-a11y-panel-note { margin: 0; font-size: var(--m-text-xs); color: var(--m-muted); }

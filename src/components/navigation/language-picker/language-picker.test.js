@@ -160,3 +160,31 @@ test("LanguagePicker menu: never breaks a name, sized to its widest name and kep
     assert.ok(left >= 8 && left + 150 <= 360 - 8, `inside the viewport: left ${left}`);
   } finally { if (had) Object.defineProperty(de, "clientWidth", had); else delete de.clientWidth; }
 });
+
+test("LanguagePicker search: loads on first use; the visitor's languages and recent picks on top; the search finds a language by any of its names; a pick applies it", async () => {
+  _resetLanguagePicker(); clearStore();
+  setNavLanguages(["de-AT", "en"]);
+  const { suggestedLanguages } = await import("./search.ts");
+  assert.deepEqual(suggestedLanguages(["en", "tr", "de", "ar"], ["de-AT", "en"]), ["de", "en"]);
+  await loadLocale("en");
+  const picked = [];
+  const [el, dispose] = mount(() => h(LanguagePicker, { variant: "search", auto: false, languages: ["en", "tr", "de", "ar", "fr", "ja", "es", "it", "nl"], onChange: (c) => picked.push(c), motion: false }));
+  const until = async (ok) => { for (let i = 0; i < 200 && !ok(); i++) await tick(); };
+  await until(() => el.querySelector(".m-langpick-trigger"));
+  const trigger = el.querySelector(".m-langpick-trigger");
+  assert.match(trigger.getAttribute("aria-label"), /^Language: /);
+  trigger.click();
+  await until(() => document.querySelector(".m-langpick-options"));
+  const rows = () => [...document.querySelectorAll(".m-langpick-options .m-option-list-row")];
+  assert.match(rows()[0].textContent, /Deutsch/, "the browser's first language on top");
+  const input = document.querySelector(".m-langpick-find input");
+  input.value = "japan"; input.dispatchEvent(new Event("input", { bubbles: true }));
+  assert.equal(rows().length, 1);
+  assert.match(rows()[0].textContent, /日本語/);
+  rows()[0].click();
+  await until(() => picked.length);
+  assert.deepEqual(picked, ["ja"]);
+  assert.equal(locale(), "ja");
+  dispose();
+  await loadLocale("en");
+});

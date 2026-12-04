@@ -590,7 +590,18 @@
     "./components/social/notification-center": "./src/components/social/notification-center/index.ts",
     "./components/social/poll-card": "./src/components/social/poll-card/index.ts",
     "./components/social/presence-stack": "./src/components/social/presence-stack/index.ts",
-    "./components/data/qr-code": "./src/components/data/qr-code/index.ts"
+    "./components/data/qr-code": "./src/components/data/qr-code/index.ts",
+    "./app": "./src/components/app/index.ts",
+    "./components/app/accessibility-panel": "./src/components/app/accessibility-panel/index.ts",
+    "./components/app/action-approval": "./src/components/app/action-approval/index.ts",
+    "./components/app/ai-chat": "./src/components/app/ai-chat/index.ts",
+    "./components/app/error-page": "./src/components/app/error-page/index.ts",
+    "./components/app/ghost-text": "./src/components/app/ghost-text/index.ts",
+    "./components/app/offline-band": "./src/components/app/offline-band/index.ts",
+    "./components/app/prompt-editor": "./src/components/app/prompt-editor/index.ts",
+    "./components/app/unit-picker": "./src/components/app/unit-picker/index.ts",
+    "./components/app/update-prompt": "./src/components/app/update-prompt/index.ts",
+    "./components/app/usage-meter": "./src/components/app/usage-meter/index.ts"
   },
   "imports": {
     "#code-engine/*": {

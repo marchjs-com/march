@@ -1,0 +1,36 @@
+/* March — UpdatePrompt. A floating card in a corner, a band on an edge, or inline; tokens.css provides the variables. */
+.m-update-prompt { --m-up-accent: var(--m-accent, var(--m-primary)); box-sizing: border-box; display: flex; align-items: flex-start; gap: var(--m-space-3);
+  padding: var(--m-space-3) var(--m-space-4); color: var(--m-text-2); font-size: var(--m-text-sm); line-height: 1.45; pointer-events: auto; }
+.m-update-prompt[data-m-color] { --m-up-accent: var(--m-accent); }
+/* card: the surface of a layer, an accent hairline on top that glows */
+.m-update-prompt-card { position: relative; inline-size: min(23rem, calc(100% - 2rem)); border: 1px solid var(--m-border); border-radius: var(--m-radius-4);
+  background: var(--m-surface-raised, var(--m-surface)); box-shadow: var(--m-shadow-4); overflow: hidden; }
+.m-update-prompt-card::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 3px;
+  background: linear-gradient(90deg, transparent, var(--m-up-accent), color-mix(in srgb, var(--m-up-accent) 40%, var(--m-info)), transparent); }
+.m-update-prompt-card.m-update-prompt-bottom { position: absolute; inset-block-end: var(--m-space-4); inset-inline-end: var(--m-space-4); }
+.m-update-prompt-card.m-update-prompt-top { position: absolute; inset-block-start: var(--m-space-4); inset-inline-end: var(--m-space-4); }
+/* band: full width on an edge, everything on one line when there is room */
+.m-update-prompt-band { align-items: center; flex-wrap: wrap; background: color-mix(in srgb, var(--m-up-accent) 10%, var(--m-surface)); border-block: 1px solid color-mix(in srgb, var(--m-up-accent) 25%, var(--m-border)); }
+.m-update-prompt-band.m-update-prompt-top, .m-update-prompt-band.m-update-prompt-bottom { position: absolute; inset-inline: 0; }
+.m-update-prompt-band.m-update-prompt-top { inset-block-start: 0; }
+.m-update-prompt-band.m-update-prompt-bottom { inset-block-end: 0; padding-block-end: max(var(--m-space-3), env(safe-area-inset-bottom)); }
+.m-update-prompt-band.m-update-prompt-inline { border: 1px solid color-mix(in srgb, var(--m-up-accent) 25%, var(--m-border)); border-radius: var(--m-radius-3); }
+.m-update-prompt-icon { display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--m-radius-3);
+  color: var(--m-up-accent); background: color-mix(in srgb, var(--m-up-accent) 14%, var(--m-surface)); }
+.m-update-prompt-icon .m-svg, .m-update-prompt-glyph .m-svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.m-update-prompt-glyph { display: inline-flex; }
+.m-update-prompt-band .m-update-prompt-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+.m-update-prompt-main { flex: 1 1 12rem; min-inline-size: 0; }
+.m-update-prompt-title { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m-space-1) var(--m-space-2); color: var(--m-text); font-weight: var(--m-weight-semibold); font-size: var(--m-text-md); }
+.m-update-prompt-version { padding: 0 .4375rem; border-radius: var(--m-radius-full); font-size: var(--m-text-xs); font-weight: var(--m-weight-medium); font-variant-numeric: tabular-nums;
+  color: var(--m-up-accent); background: color-mix(in srgb, var(--m-up-accent) 12%, var(--m-surface)); }
+.m-update-prompt-text { margin: .125rem 0 0; }
+.m-update-prompt-progress { margin-block-start: var(--m-space-2); }
+.m-disclosure.m-update-prompt-notes { margin-block-start: var(--m-space-2); }
+.m-update-prompt-list { margin: var(--m-space-1) 0 0; padding-inline-start: 1.125rem; display: grid; gap: .25rem; }
+.m-update-prompt-list li::marker { color: var(--m-up-accent); }
+.m-update-prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); flex: none; }
+/* a card puts its buttons under the text, the main one at the end */
+.m-update-prompt-card { flex-wrap: wrap; }
+.m-update-prompt-card .m-update-prompt-actions { flex-basis: 100%; flex-direction: row-reverse; justify-content: flex-start; padding-inline-start: calc(2.25rem + var(--m-space-3)); }
+.m-update-prompt-card[data-state="installing"] .m-update-prompt-actions:empty { display: none; }

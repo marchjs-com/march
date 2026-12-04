@@ -1,0 +1,32 @@
+/* March — OfflineBand. A slim band on the page's top or bottom edge (in its layer) or inline; tokens.css provides the variables. */
+.m-offline-band { --m-ob-bg: var(--m-inverse-bg); --m-ob-fg: var(--m-inverse-text); --m-ob-dot: var(--m-warn);
+  position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: var(--m-space-1) var(--m-space-3); min-block-size: 2.25rem; padding: var(--m-space-1) var(--m-space-4);
+  background: var(--m-ob-bg); color: var(--m-ob-fg); font-size: var(--m-text-sm); line-height: 1.35; font-weight: var(--m-weight-medium); }
+/* on an edge: the full width of its layer, a soft shadow toward the page */
+.m-offline-band-top, .m-offline-band-bottom { position: absolute; inset-inline: 0; pointer-events: auto; }
+.m-offline-band-top { inset-block-start: 0; box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--m-scrim) 60%, transparent); }
+.m-offline-band-bottom { inset-block-end: 0; box-shadow: 0 -6px 18px -10px color-mix(in srgb, var(--m-scrim) 60%, transparent);
+  padding-block-end: max(var(--m-space-1), env(safe-area-inset-bottom)); }
+.m-offline-band-inline { border-radius: var(--m-radius-3); }
+/* tones of the offline state */
+.m-offline-band-warn { --m-ob-bg: var(--m-warn-solid); --m-ob-fg: var(--m-on-warn-fill); --m-ob-dot: var(--m-ob-fg); }
+.m-offline-band-danger { --m-ob-bg: var(--m-danger-solid); --m-ob-fg: var(--m-on-danger-fill); --m-ob-dot: var(--m-ob-fg); }
+.m-offline-band-neutral { --m-ob-bg: var(--m-surface-2); --m-ob-fg: var(--m-text); border-block: 1px solid var(--m-border); }
+.m-offline-band-inline.m-offline-band-neutral { border: 1px solid var(--m-border); }
+.m-offline-band[data-m-color] { --m-ob-bg: var(--m-accent); --m-ob-fg: var(--m-on-primary-fill); --m-ob-dot: var(--m-ob-fg); }
+/* back online: the success colour lies over the band (it wipes in from the start edge when motion is on) */
+.m-offline-band-fill { position: absolute; inset: 0; z-index: -1; background: var(--m-success-solid); opacity: 0; transform-origin: left center; pointer-events: none; }
+.m-offline-band-fill:dir(rtl) { transform-origin: right center; }
+.m-offline-band[data-state="back"] { color: var(--m-on-success-fill); }
+.m-offline-band[data-state="back"] .m-offline-band-fill { opacity: 1; }
+.m-offline-band-icon { position: relative; display: inline-flex; flex: none; }
+.m-offline-band-icon .m-svg, .m-offline-band-glyph .m-svg { inline-size: 1rem; block-size: 1rem; }
+.m-offline-band-glyph { display: inline-flex; }
+.m-status-dot.m-offline-band-dot { --m-status-dot-c: var(--m-ob-dot); position: absolute; inset-block-start: -.125rem; inset-inline-end: -.25rem; }
+.m-offline-band-queued { opacity: .78; font-weight: var(--m-weight-regular); }
+.m-offline-band-queued::before { content: "·"; margin-inline-end: var(--m-space-3); }
+/* the retry button reads on any band colour */
+.m-btn.m-offline-band-retry { min-block-size: 1.625rem; padding-inline: var(--m-space-3); color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); background: color-mix(in srgb, currentColor 10%, transparent); }
+.m-btn.m-offline-band-retry:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+.m-btn.m-offline-band-retry:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -1371,7 +1371,9 @@
  },
  "march/managers/accessibility/ui": {
   "AccessibilitySettings": "Hazır erişilebilirlik ayar formu: hareket, yazı boyutu, yüksek karşıtlık, bağlantı altı çizgisi, metin aralığı ve güçlü odak halkası. Değişiklikler anında tüm uygulamaya uygulanır ve cihazda saklanır.",
-  "openAccessibilityPanel": "Erişilebilirlik ayarlarını bir diyalogda açar (Sıfırla düğmesiyle); bir menü ya da alt bilgi bağlantısından çağrılır ve diyalog kapanınca çözülen bir promise döndürür."
+  "openAccessibilityPanel": "Erişilebilirlik ayarlarını bir diyalogda açar (Sıfırla düğmesiyle); bir menü ya da alt bilgi bağlantısından çağrılır ve diyalog kapanınca çözülen bir promise döndürür.",
+  "AccessibilityPanel": "Erişilebilirlik paneli (march/app'teki bileşen, tembel yüklenir): yazı boyutu, aralıklar, okunur yazı tipi, renk filtreleri, okuma cetveli, büyük imleç, hareket ve sesli okuma, canlı önizlemeyle.",
+  "accessibilityIcon": "Erişilebilirlik işareti (daire içinde kollarını açmış figür); paneli açan kendi düğmelerin için."
  },
  "march/managers/shortcut-hint": {
   "comboOf": "Bir öğenin data-hotkey ya da aria-keyshortcuts niteliğinden kısayolunu \"mod+shift+s\" gibi bir kombinasyon metni olarak okur; yoksa null döner. Rozetler bunu kullanır."
@@ -3511,5 +3513,41 @@
   "qrFormatBits": "15 biçim bitini (düzey ve maske, BCH kodlu ve maskeli) tek bir sayı olarak döndürür; 14. bit önce gelir.",
   "qrVersionBits": "18 sürüm bitini (7–40. sürümler için) döndürür.",
   "qrPenalty": "Tamamlanmış bir sembolün cezasını (standardın N1–N4 kuralları) hesaplar; cezası en düşük maske kullanılır."
+ },
+ "march/managers/accessibility": {
+  "COLOR_FILTERS": "Erişilebilirlik yöneticisinin tüm sayfaya uygulayabildiği renk filtreleri, seçicideki sırasıyla: none, protanopia, deuteranopia, tritanopia, grayscale, contrast.",
+  "READABLE_FONT": "Varsayılan kolay okunur yazı tipi: kuruluysa açık lisanslı okuma yazı tipleri, yoksa net sistem yazı tipleri; hiçbir dosya indirilmez."
+ },
+ "march/app": {
+  "ActionApproval": "\"Asistan şunu yapmak istiyor\" kartı: başlık, araç, risk tonu, gerekçe, neyin değişeceği, düzenlenebilir parametreler; Reddet / Bu oturumda hep izin ver / Onayla, isteğe bağlı geri sayım ve Geri al'lı makbuz.",
+  "approvalCard": "Bir ajanın onay isteğinden kartı ve kararın Promise'ini verir: `const { view, decision } = approvalCard(req)`.",
+  "lineDiff": "İki metnin satır farkı: her satır same, add ya da del.",
+  "AiChat": "respond() kancasıyla çalışan yapay zekâ sohbeti: akan Markdown, kaynak çipleri, araç kartları, katlanan düşünme, kopyala / yeniden üret / düzenle / dallar arası geçiş, Gönder / Durdur.",
+  "splitBlocks": "Akan bir Markdown metnini bloklara böler (kod çitleri bütün kalır); AiChat'in blok blok çizimi için.",
+  "ErrorPage": "Tam sayfa hata durumları (404, 500, bakım, çevrimdışı, yasak): hareketli çizim, kod, başlık, metin, sonraki adımlar, arama, bakım geri sayımı ve kopyalanabilir hata ayrıntıları.",
+  "GhostText": "Bir metin alanında imlecin ardına öneriyi soluk çizen katman.",
+  "ghostText": "Herhangi bir input / textarea'ya hayalet tamamlama ekler: suggest kancası, Tab ya da → alır, Ctrl+→ bir kelime, Escape bırakır; durduran fonksiyon döndürür.",
+  "ghostTextExtension": "TextInput ve Textarea'ya `ghost` prop'u veren eklenti.",
+  "OfflineBand": "Bağlantı kopunca kayarak gelen, dönünce kısa bir \"yeniden çevrimiçi\" olup giden ince şerit: bekleyen değişiklikler, yeniden dene, konum ve tonlar.",
+  "PromptEditor": "İstem şablonu düzenleyici: {{değişken}} çipleri, türü varsayılandan gelen değişken alanları, kayıtlı şablonlar, karakter / token sayısı ve run() kancasıyla yan yana akan çıktı sütunları.",
+  "promptVariables": "Metinlerdeki {{ad}} ve {{ad:varsayılan}} değişkenlerini sırayla, her birini bir kez döndürür.",
+  "fillPrompt": "Bir şablonu doldurur: her {{ad}} değerini ya da varsayılanını alır; ikisi de yoksa yazıldığı gibi kalır.",
+  "wordDiff": "Kelime farkı: b'nin parçaları, a'da olmayanlar işaretli (boşluklar korunur).",
+  "UnitPicker": "Ölçü birimi seçici (uzunluk, kütle, sıcaklık, hacim, hız, alan, veri): metrik ve emperyal, her satırda diğer sistemdeki karşılığı, düğmede çevrilmiş miktar.",
+  "CurrencyPicker": "Para birimi seçici: Intl'den adlar ve semboller, üstte son seçilenler, seçilen birimde biçimlenmiş miktar.",
+  "UNITS": "Yerleşik birimler: yedi boyut, metrik ve emperyal, kesin çarpanlar.",
+  "UNIT_DIMENSIONS": "Boyutlar, bir seçicinin gösterdiği sırayla.",
+  "convert": "Bir değeri aynı boyuttaki iki birim arasında çevirir: `convert(1, \"mi\", \"km\")` → 1.609344; farklı boyutlarda NaN.",
+  "counterpart": "Diğer sistemde boyca en yakın birim: mi → km, °C → °F, kg → lb.",
+  "localeSystem": "Bir yerel ayarın ölçü sistemi: ABD, Liberya ve Myanmar'da emperyal, başka yerde metrik.",
+  "unitOf": "Bir birimi id'sinden bulur.",
+  "unitName": "Bir birimin çevrilmiş adı.",
+  "dimensionName": "Bir boyutun çevrilmiş adı.",
+  "currencyInfo": "Bir para biriminin bir dildeki adı ve dar sembolü (\"Türk Lirası\", \"₺\").",
+  "DEFAULT_CURRENCIES": "Verilmezse sunulan, yaygın kullanılan para birimleri.",
+  "UpdatePrompt": "march/sw üstünde \"yeni sürüm hazır\": yüzen kart ya da kenar şeridi, Yeniden yükle ve Sonra (erteleme), sürüm, yenilikler listesi ve kurulum ilerlemesi; kendiliğinden asla yenilemez.",
+  "UsageMeter": "Kota göstergesi: bir ya da birkaç kaynak çubuk, halka ya da parçalı çubuk olarak; eşiklerde uyarı / tehlike tonu, kalan miktar, sıfırlanma satırı ve yükseltme düğmesi.",
+  "formatUsage": "Bir kullanım miktarını biçimler: bytes (1,2 GB), count (12 B) ya da number.",
+  "usageLevel": "Yüzdeden düzey: ok, warn ya da danger (varsayılan eşikler 75 ve 90)."
  }
 }

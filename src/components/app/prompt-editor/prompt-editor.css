@@ -1,0 +1,60 @@
+/* March — PromptEditor. Imported by its component module; tokens.css provides the variables. The sections are a
+   transparent Textarea over a mirror that draws the {{variable}} chips (the same font, padding and wrapping, so the
+   caret never moves); the variables sit beside them, the output columns below. */
+.m-prompt { --m-prompt-accent: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-4); min-inline-size: 0; color: var(--m-text); }
+.m-prompt-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); gap: var(--m-space-4); align-items: start; }
+@media (max-width: 40rem) { .m-prompt-main { grid-template-columns: minmax(0, 1fr); } }
+.m-prompt-editor { display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-prompt-section { display: flex; flex-direction: column; gap: var(--m-space-1); }
+
+/* the field: the mirror behind, the Textarea (transparent) on top */
+.m-prompt-field { position: relative; display: grid; }
+.m-prompt-field > * { grid-area: 1 / 1; }
+.m-prompt-mirror { margin: 0; white-space: pre-wrap; overflow-wrap: break-word; overflow: hidden; color: transparent; pointer-events: none; resize: none; }
+.m-prompt-text .m-input, .m-prompt-text.m-input, .m-prompt-field textarea { background: transparent; position: relative; }
+.m-prompt-chip { border-radius: var(--m-radius-1); background: color-mix(in srgb, var(--m-prompt-accent) 18%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-prompt-accent) 40%, transparent); }
+.m-prompt-chip.is-empty { background: color-mix(in srgb, var(--m-warn, var(--m-prompt-accent)) 16%, transparent);
+  box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--m-warn, var(--m-prompt-accent)) 55%, transparent); }
+.m-prompt-foot { display: flex; justify-content: flex-end; }
+.m-prompt-count { color: var(--m-muted); font-size: var(--m-text-xs); font-variant-numeric: tabular-nums; }
+
+/* the variables */
+.m-prompt-vars { display: flex; flex-direction: column; gap: var(--m-space-2); padding: var(--m-space-3); border: var(--m-border-w, 1px) solid var(--m-border);
+  border-radius: var(--m-radius-3); background: var(--m-surface); }
+.m-prompt-var-list { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-prompt-var { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-prompt-var-label { display: flex; align-items: center; gap: var(--m-space-2); font-size: var(--m-text-sm); }
+.m-prompt-var-label .m-prompt-chip { padding-inline: .3em; color: var(--m-accent-text, var(--m-primary-text)); font-family: var(--m-font-mono); font-size: var(--m-text-xs); }
+.m-prompt-var-name { color: var(--m-text-2, var(--m-muted)); }
+.m-prompt-var-hint, .m-prompt-novars { margin: 0; color: var(--m-muted); font-size: var(--m-text-xs); }
+
+/* saved templates */
+.m-prompt-templates { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.m-prompt-template-list { display: flex; flex-wrap: wrap; gap: var(--m-space-1); flex: 1; min-inline-size: 0; }
+.m-prompt-template-tools { display: flex; gap: var(--m-space-1); margin-inline-start: auto; }
+.m-prompt-rename { inline-size: 12rem; }
+
+/* the run: Run / Stop, the diff switch, the columns side by side */
+.m-prompt-run { display: flex; flex-direction: column; gap: var(--m-space-3); }
+.m-prompt-run-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3); }
+.m-prompt-cols { display: grid; grid-template-columns: repeat(var(--m-prompt-cols, 1), minmax(0, 1fr)); gap: var(--m-space-3); }
+@media (max-width: 40rem) { .m-prompt-cols { grid-template-columns: minmax(0, 1fr); } }
+.m-prompt-col { display: flex; flex-direction: column; min-inline-size: 0; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3);
+  background: var(--m-surface); transition: border-color var(--m-dur), box-shadow var(--m-dur); }
+.m-prompt-col.is-running { border-color: color-mix(in srgb, var(--m-prompt-accent) 55%, var(--m-border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-prompt-accent) 12%, transparent); }
+.m-prompt-col.is-error { border-color: var(--m-danger); }
+.m-prompt-col-head { display: flex; align-items: center; gap: var(--m-space-2); padding: var(--m-space-2) var(--m-space-3); border-block-end: var(--m-border-w, 1px) solid var(--m-border); }
+.m-prompt-col-title { font-weight: var(--m-weight-semibold, 600); }
+.m-prompt-col-hint { color: var(--m-muted); font-size: var(--m-text-xs); margin-inline-end: auto; }
+.m-prompt-out-text { min-block-size: 6rem; max-block-size: 18rem; overflow-y: auto; padding: var(--m-space-3); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.m-prompt-out-text:focus-visible { outline: 2px solid var(--m-focus, var(--m-prompt-accent)); outline-offset: -2px; }
+.m-prompt-out-empty { color: var(--m-muted); font-size: var(--m-text-sm); }
+.m-prompt-out-error { margin: var(--m-space-2) 0 0; color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm); }
+.m-prompt-caret { display: inline-block; inline-size: .5em; block-size: 1em; margin-inline-start: .1em; vertical-align: -.12em; border-radius: .15em;
+  background: color-mix(in srgb, var(--m-prompt-accent) 70%, transparent); }
+.m-prompt-diff { border-radius: .2em; padding-inline: .1em; color: inherit; background: color-mix(in srgb, var(--m-success, var(--m-prompt-accent)) 22%, transparent); }
+.m-prompt-col-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); padding: var(--m-space-1) var(--m-space-2) var(--m-space-1) var(--m-space-3);
+  border-block-start: var(--m-border-w, 1px) solid var(--m-border); }
+.m-prompt-col-meta { color: var(--m-muted); font-size: var(--m-text-xs); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .m-prompt-col { transition: none; } }
