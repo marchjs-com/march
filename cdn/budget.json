@@ -478,8 +478,8 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/ui": {
-   "limit": 533504,
-   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 521 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB, 4 Dec 2026)"
+   "limit": 535552,
+   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026)"
   },
   "march/components/forms/knob": {
    "limit": 26624,
