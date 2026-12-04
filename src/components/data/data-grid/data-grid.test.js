@@ -160,3 +160,18 @@ test("DataGrid: columns and rows given by getters stay live (labels, aggregates,
   assert.equal(grid.getAttribute("aria-rowcount"), "6");
   m.dispose();
 });
+
+test("DataGrid: pinnedRows stay in the head; api drives the cursor", () => {
+  let api;
+  const m = mount(() => h(DataGrid, { rows: big.slice(0, 200), height: 300, pinnedRows: 2, toolbar: false, api: (a) => { api = a; },
+    columns: [{ key: "id", label: "ID" }, { key: "name", label: "Name" }] }));
+  const pinned = m.el.querySelectorAll(".m-dg-pinned .m-dg-row");
+  assert.deepEqual([...pinned].map((r) => r.dataset.r), ["0", "1"]);
+  assert.equal(m.el.querySelector(".m-dg-body .m-dg-row").dataset.r, "2");
+  assert.equal(m.el.querySelector(".m-dg-body .m-dg-row").style.getPropertyValue("transform"), "translateY(0px)");
+  api.go(1, 1);
+  assert.deepEqual(api.cursor(), { r: 1, c: 1 });
+  assert.equal(api.scroller.getAttribute("role"), "grid");
+  assert.equal(document.getElementById(api.scroller.getAttribute("aria-activedescendant")).closest("[data-r]").dataset.r, "1");
+  m.dispose();
+});

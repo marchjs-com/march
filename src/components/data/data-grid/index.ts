@@ -160,8 +160,26 @@ export interface DataGridProps<R = Row> {
   onActivate?: Handler<[row: R, key: string]> | undefined;
   /** Accessible name of the grid (default "Data grid"). @tr Izgaranın erişilebilir adı (varsayılan "Data grid"). */
   label?: MaybeFn<string | undefined>;
+  /** The first N rows stay under the header while the others scroll (frozen rows; off while grouped). @tr İlk N satır başlığın altında sabit kalır, diğerleri kayar (dondurulmuş satırlar; gruplanmışken kapalı). */
+  pinnedRows?: MaybeFn<number | undefined>;
+  /** Receives the grid's controls once: the cursor cell, moving it, focusing the grid, the table and the scroll element. @tr Izgaranın denetimlerini bir kez alır: imleç hücresi, onu taşıma, ızgarayı odaklama, tablo ve kaydırma öğesi. */
+  api?: ((api: DataGridApi<R>) => void) | undefined;
   /** Extra CSS classes on the grid. @tr Izgaraya eklenen CSS sınıfları. */
   class?: ClassProp;
+}
+
+/** What `api` gives: for components built on DataGrid (a spreadsheet drives the cursor itself). */
+export interface DataGridApi<R = Row> {
+  /** The cursor cell (reactive): row index in the shown order, column index with pinned start columns first. */
+  cursor: () => { r: number; c: number };
+  /** Moves the cursor (clamped to the grid) and scrolls it into view. */
+  go(r: number, c: number): void;
+  /** Focuses the grid (the one tab stop) without scrolling. */
+  focus(): void;
+  /** The table state the grid runs on. */
+  table: TableState<R>;
+  /** The scroll element (role="grid"). */
+  scroller: HTMLElement;
 }
 
 const SEL_W = 44;
@@ -228,10 +246,12 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
   const startW = computed(() => selW() + sum(cols().start));
   const endW = computed(() => sum(cols().end));
   const colAxis = createAxis({ count: () => cols().middle.length, size: (i) => widthOf(cols().middle[i] as TableColumn<R>) });
-  const rows = createAxis({ count, size: () => rowH() });
+  // pinned (frozen) rows: the first items are drawn in the sticky head; the body window covers the rest
+  const pinTop = (): number => (grouped() ? 0 : Math.max(0, Math.min(val(props.pinnedRows) ?? 0, count())));
+  const rows = createAxis({ count: () => count() - pinTop(), size: () => rowH() });
   const vp = createViewport({
     rows, cols: colAxis, height: props.height ?? 480,
-    inset: () => ({ top: headH() + (filtersOpen() ? filterH : 0), bottom: showFooter() ? rowH() : 0, start: startW(), end: endW() }),
+    inset: () => ({ top: headH() + (filtersOpen() ? filterH : 0) + pinTop() * rowH(), bottom: showFooter() ? rowH() : 0, start: startW(), end: endW() }),
   });
   const totalW = (): number => startW() + colAxis.total() + endW();
 
@@ -247,7 +267,8 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
     if (!n || !m) return;
     const next = { r: clamp(r, 0, n - 1), c: clamp(c, 0, m - 1) };
     cursor.set(next);
-    vp.reveal(next.r, middleIndex(next.c));
+    const p = pinTop();
+    vp.reveal(next.r >= p ? next.r - p : null, middleIndex(next.c));
   };
 
   // ------------------------------------------------------------------ editing
@@ -385,7 +406,7 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
     const key = String(col.key);
     let chars = col.label.length + 4;
     const { start, end } = vp.rows();
-    for (let i = start; i < end; i++) { const it = itemAt(i); if (it?.kind === "row") chars = Math.max(chars, String(formatValue(it.row, col) ?? "").length); }
+    for (let i = start; i < end + pinTop(); i++) { const it = itemAt(i); if (it?.kind === "row") chars = Math.max(chars, String(formatValue(it.row, col) ?? "").length); }
     table.setWidth(key, Math.min(480, chars * 8 + 32));
   };
 
@@ -464,7 +485,8 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
 
   // ------------------------------------------------------------------ DOM
   const headRow = h("div", { role: "row", class: "m-dg-row m-dg-head-row", "aria-rowindex": "1" }) as HTMLElement;
-  const head = h("div", { role: "rowgroup", class: "m-dg-head" }, headRow, () => (filtersOpen() ? filterRow() : null)) as HTMLElement;
+  const pinnedEl = h("div", { class: "m-dg-pinned" }) as HTMLElement;
+  const head = h("div", { role: "rowgroup", class: "m-dg-head" }, headRow, () => (filtersOpen() ? filterRow() : null), pinnedEl) as HTMLElement;
   const rowsEl = h("div", { role: "rowgroup", class: "m-dg-body" }) as HTMLElement;
   const footRow = h("div", { role: "row", class: "m-dg-row m-dg-foot-row" }) as HTMLElement;
   const foot = h("div", { role: "rowgroup", class: "m-dg-foot", hidden: () => !showFooter() }, footRow) as HTMLElement;
@@ -513,17 +535,21 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
     // body rows: reuse a painted row while its item, layout, edit and selection state are unchanged
     const keep = new Set<string>();
     const fresh: HTMLElement[] = [];
-    for (let r = range.start; r < range.end; r++) {
+    // pinned rows first (in the head, in order), then the body window shifted past them
+    const pin = pinTop(), order: number[] = [], pins: HTMLElement[] = [];
+    for (let r = 0; r < pin; r++) order.push(r);
+    for (let i = range.start; i < range.end; i++) order.push(i + pin);
+    for (const r of order) {
       const it = itemAt(r);
       if (!it) continue;
-      const k = keyOf(it);
+      const k = keyOf(it), pinned = r < pin, y = (r - pin) * h0;
       keep.add(k);
       const isSel = it.kind === "row" && sel.has(table.idOf(it.row));
       const edKey = ed && it.kind === "row" && ed.id === table.idOf(it.row) ? `${ed.key}:${ed.error ?? ""}:${ed.saving}` : "";
-      const sig = `${layout}|${r}|${isSel}|${edKey}|${it.kind === "group" ? `${it.open}:${it.count}:${vp.width()}:${JSON.stringify(it.aggregates)}` : ""}`;
+      const sig = `${layout}|${r}|${pinned}|${isSel}|${edKey}|${it.kind === "group" ? `${it.open}:${it.count}:${vp.width()}:${JSON.stringify(it.aggregates)}` : ""}`;
       let p = painted.get(k);
       const rowObj = it.kind === "row" ? it.row : null;
-      if (p && p.sig === sig && (p.el as unknown as { _row?: unknown })._row === rowObj) { setStyle(p.el, { transform: `translateY(${r * h0}px)` }); continue; }
+      if (p && p.sig === sig && (p.el as unknown as { _row?: unknown })._row === rowObj) { if (pinned) pins.push(p.el); else setStyle(p.el, { transform: `translateY(${y}px)` }); continue; }
       p?.dispose(); p?.el.remove();
       const el = createRoot((dispose) => {
         const row = h("div", {
@@ -534,15 +560,17 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
         const lead = props.selectable ? (it.kind === "row" ? checkCell(isSel, lb("selectRow"), (e) => { go(r, untrack(cursor).c); table.toggle(it.row, { range: e.shiftKey }); }) : (() => { const x = h("div", { role: "gridcell", class: "m-dg-cell m-dg-check" }) as HTMLElement; setStyle(x, { width: `${SEL_W}px` }); return x; })()) : null;
         if (it.kind === "group") row.append(groupBar(it, r));
         else row.append(rowShell((col, i) => bodyCell(it, r, col, i), lead));
-        setStyle(row, { width: `${totalW()}px`, height: `${h0}px`, transform: `translateY(${r * h0}px)`, "--m-dg-depth": String(it.depth) });
+        setStyle(row, { width: `${totalW()}px`, height: `${h0}px`, transform: pinned ? null : `translateY(${y}px)`, "--m-dg-depth": String(it.depth) });
         (row as unknown as { _row?: unknown })._row = rowObj;
         painted.set(k, { el: row, sig, dispose });
         return row;
       });
-      rowsEl.append(el);
+      if (pinned) pins.push(el); else rowsEl.append(el);
       if (animateNext || (justOpened && isInside(it, justOpened))) fresh.push(el);
     }
     for (const [k, p] of painted) if (!keep.has(k)) { p.dispose(); p.el.remove(); painted.delete(k); }
+    // pinned rows in their order (moved only when it changed: a focused editor inside one keeps its focus)
+    if (pins.length !== pinnedEl.children.length || pins.some((x, i) => pinnedEl.children[i] !== x)) pinnedEl.replaceChildren(...pins);
     paintedLayout = `${layout}|${st}`;
     // cursor ring + aria-activedescendant
     for (const x of rowsEl.querySelectorAll(".is-cursor")) x.classList.remove("is-cursor");
@@ -668,5 +696,6 @@ export function DataGrid<R = Row>(props: DataGridProps<R>): Element {
   // keep the cursor inside the collection
   effect(() => { const n = count(), m = cols().nav.length, c = untrack(cursor); if (n && (c.r >= n || c.c >= m)) cursor.set({ r: Math.min(c.r, n - 1), c: Math.min(c.c, Math.max(0, m - 1)) }); });
   onCleanup(() => { disposeHead(); for (const p of painted.values()) p.dispose(); painted.clear(); });
+  props.api?.({ cursor: () => cursor(), go, focus: focusGrid, table, scroller });
   return root;
 }
