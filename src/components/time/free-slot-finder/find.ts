@@ -30,7 +30,7 @@ export interface FindSlotsOptions {
 /** One suggestion: the range, who is free (their indices), the score and the rank (1 = best). */
 export interface FreeSlot extends TimeRange { free: number; total: number; who: number[]; score: number; rank: number }
 
-const hm = (s: string): number => { const [h, m] = s.split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+const minutesOf = (s: string): number => { const [h, m] = s.split(":").map(Number); return (h || 0) * 60 + (m || 0); };
 const endOf = (s: string): number => (s.includes("T") ? toWall(s) : toWall(s) + 1440);
 const people = (busy: readonly (readonly TimeRange[])[] | readonly TimeRange[]): (readonly TimeRange[])[] =>
   busy.length && !Array.isArray(busy[0]) ? [busy as readonly TimeRange[]] : [...(busy as readonly (readonly TimeRange[])[])];
@@ -41,7 +41,7 @@ export function atWork(wh: WorkHours | null | undefined, a: number, b: number, z
   const pa = shiftZone(a, zone, wh.timeZone ?? zone), day = Math.floor(pa / 1440), m0 = pa - day * 1440, m1 = m0 + (b - a);
   // 1970-01-01 was a Thursday
   if (wh.days && !wh.days.includes((day + 4) % 7)) return false;
-  return m0 >= hm(wh.start) && m1 <= hm(wh.end);
+  return m0 >= minutesOf(wh.start) && m1 <= minutesOf(wh.end);
 }
 
 /** For every step from `from` to `to`: who is free for `duration` minutes from there (indices per start time). */

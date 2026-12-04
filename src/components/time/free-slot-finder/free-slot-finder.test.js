@@ -9,7 +9,7 @@ setLocale("en");
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 const fire = (el, type, init = {}) => { const e = new Event(type, { bubbles: true, cancelable: true }); Object.assign(e, init); el.dispatchEvent(e); return e; };
 const D = "2026-03-03"; // a Tuesday
-const at = (hm) => `${D}T${hm}`;
+const at = (time) => `${D}T${time}`;
 const ayse = [{ start: at("09:00"), end: at("10:00") }, { start: at("13:00"), end: at("14:00") }];
 const mert = [{ start: at("10:00"), end: at("11:30") }, { start: at("15:00"), end: at("17:00") }];
 
