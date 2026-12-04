@@ -27,7 +27,7 @@ import "./sampler.css";
 import { signal, computed, effect, untrack, onCleanup } from "../../../core/reactive.ts";
 import { h } from "../../../dom/h.ts";
 import { t, messages } from "../../../core/i18n.ts";
-import { val, cx, clamp, on, type MaybeFn, type ClassProp } from "../../../core/util.ts";
+import { val, cx, clamp, on, type MaybeFn, type ClassProp, type Handler } from "../../../core/util.ts";
 import { locked, isActivateKey } from "../../../ui/behave.ts";
 import { hasPart } from "../../../ui/parts.ts";
 import { whenVisible } from "../../../ui/observe.ts";
@@ -101,6 +101,8 @@ export interface SamplerProps {
   kit?: boolean | undefined;
   /** "pads" (default) or "keys": the selected pad played chromatically on a keyboard. @tr "pads" (varsayılan) ya da "keys": seçili ped klavyede kromatik çalınır. */
   mode?: MaybeFn<"pads" | "keys" | undefined>;
+  /** Called when the Pads/Keys switch changes the view. @tr Ped/Klavye düğmesi görünümü değiştirince çağrılır. */
+  onModeChange?: Handler<[mode: "pads" | "keys"]> | undefined;
   /** The parts: true (default) all, false none, or a list (editor, mode, keys). @tr Parçalar: true (varsayılan) hepsi, false hiçbiri ya da liste (editor, mode, keys). */
   parts?: boolean | readonly SamplerPart[] | undefined;
   /** Pads on 1–4 / Q–R / A–F / Z–V while focused (default true). @tr Odaktayken 1–4 / Q–R / A–F / Z–V tuşlarında pedler (varsayılan true). */
@@ -179,8 +181,10 @@ export function Sampler(props: SamplerProps): Element {
     eng.setZones(untrack(zones));
     return eng;
   };
-  const view = (): "pads" | "keys" => val(props.mode) ?? viewOwn();
-  const viewOwn = signal<"pads" | "keys">("pads");
+  // `mode` sets the view (and follows a live value); the Pads/Keys switch still changes it and reports onModeChange
+  const viewOwn = signal<"pads" | "keys">(untrack(() => val(props.mode)) ?? "pads");
+  effect(() => { const m = val(props.mode); if (m) untrack(() => viewOwn.set(m)); });
+  const view = (): "pads" | "keys" => viewOwn();
   const selected = signal(0);
   const zoneOf = (p: SamplerPad, buffer: AudioBuffer, note: number, keys = false): SampleZone => ({
     buffer, root: keys ? 60 : note, lo: keys ? 0 : note, hi: keys ? 127 : note, gain: p.gain ?? 1, tune: p.pitch ?? 0,
@@ -342,7 +346,7 @@ export function Sampler(props: SamplerProps): Element {
   part("mode") ? h("div", { class: "m-sampler-head" }, h(Segmented, {
     size: "sm" as const, "aria-label": live(() => L().view ?? t`View`), value: live(() => view()),
     options: live(() => [{ value: "pads", label: L().padsView ?? t`Pads` }, { value: "keys", label: L().keysView ?? t`Keys` }]),
-    onChange: (v: unknown) => { if (v === "pads" || v === "keys") viewOwn.set(v); },
+    onChange: (v: unknown) => { if (v === "pads" || v === "keys") { viewOwn.set(v); props.onModeChange?.(v); } },
   })) : null,
   () => (view() === "keys" && part("keys") ? h("div", { class: "m-sampler-keys" }, keyboard()) : grid),
   part("editor") ? editor() : null,
