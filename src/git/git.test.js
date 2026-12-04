@@ -292,3 +292,20 @@ T("clone keeps credentials out of .git/config; a failed clone leaves no .git", a
     assert.equal(existsSync(join(other, ".git")), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test("a file rewritten at once with the same size is still seen as changed (racy clean)", async () => {
+  // a file system whose clock counts whole seconds (as many do): every rewrite below has the same size and mtime
+  const dir = tmp(), disk = diskFs(dir);
+  const fs = { ...disk, async stat(p) { const st = await disk.stat(p); return st && { ...st, mtimeMs: Math.floor(st.mtimeMs / 1000) * 1000 }; } };
+  const repo = await initRepo(fs, { author, now });
+  const nl = String.fromCharCode(10);
+  await fs.writeFile("/r.txt", "aa" + nl); await repo.add("."); await repo.commit({ message: "one" });
+  for (const text of ["bb", "cc", "dd"]) {
+    await fs.writeFile("/r.txt", text + nl);
+    await repo.add(".");
+    await repo.commit({ message: text });
+  }
+  assert.equal(repo.status().size, 0);
+  assert.deepEqual((await repo.log()).map((l) => l.commit.message.trim()), ["dd", "cc", "bb", "one"]);
+  rmSync(dir, { recursive: true, force: true });
+});

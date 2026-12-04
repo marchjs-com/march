@@ -225,7 +225,9 @@ export class Repo {
       if (!h) get(p).staged = "added"; else if (h.oid !== e.oid || h.mode !== e.mode) get(p).staged = "modified";
       const w = work.get(p);
       if (!w) get(p).unstaged = "deleted";
-      else if (w.size !== e.size || Math.floor(w.mtimeMs) !== Math.floor(e.mtimeMs)) {
+      // a file written again within the clock's resolution keeps its size and mtime ("racy clean", as git calls it): a
+      // stat match is trusted only for files older than two seconds, newer ones are hashed
+      else if (w.size !== e.size || Math.floor(w.mtimeMs) !== Math.floor(e.mtimeMs) || Date.now() - w.mtimeMs < 2000) {
         const oid = await this.hashFile(p);
         if (oid !== e.oid) get(p).unstaged = "modified";
         else { e.mtimeMs = w.mtimeMs; e.size = w.size; indexDirty = true; }   // same content, new stat: remember it

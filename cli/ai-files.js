@@ -67,6 +67,11 @@ re-render, no virtual DOM.
 - Index of every page: ${docs}llms.txt; all in one file: ${docs}llms-full.txt
 Prefer these over memory: March changes between versions.
 
+### MCP server
+\`node node_modules/march/cli/march.js mcp\` is a local MCP server (stdio) with the same pages and commands as tools:
+get_rules, search_components, get_component, get_recipe, get_page, find_icon, get_tokens, compile, why, check, fix.
+Add it to your agent's MCP settings (command \`node\`, those arguments); setup per tool: ${docs}guides/mcp.md
+
 ${rulesBody()}
 ${END}`;
 }
