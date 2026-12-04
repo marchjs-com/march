@@ -18,6 +18,7 @@
 //   march check [--src src]                          type-check .tsx/.ts including March syntax (pipes, modifiers…)
 //   march seo check [--dir dist] [--no-canonical]    built pages: missing title / description / canonical / img alt…
 //   march icons list | add lucide … | gallery <dir>  open-source icon sets → march/icons/<pack> (see cli/icons.js)
+//   march mcp [tools | call <tool> '<json>']         local MCP server on stdio for AI coding agents (cli/mcp/, docs/mcp.md)
 // Config (optional): march.config.js exporting { entry, outdir, publicDir, pagesDir, components, alias, define, port, html,
 //   base: "/" | "/app/" | "./" (asset URLs in index.html; "./" = works from any sub-folder), redirects: true (_redirects for
 //   Cloudflare Pages / Netlify, absolute base only), fallback404: false (no 404.html), stableNames: true (or --stable-names:
@@ -718,11 +719,12 @@ async function initAi() {
 
 const cmd = argv[0];
 const icons = async () => (await import("./icons.js")).main(argv.slice(1));
+const mcp = async () => { process.exitCode = await (await import("./mcp/index.js")).main(argv.slice(1)); };
 // `march build` and `march build --release`: the release build (chunk planning, 10 KB floor, budgets, prerender).
 // `march build --dev [--watch]`: the fast build (buildDev).
-const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, fix: fixCmd, why, session, seo, icons, create, "init-ai": initAi }[cmd];
+const run = { dev, build: () => (flag("--dev") === true || flag("--watch") === true ? buildDev({ watch: flag("--watch") === true }) : build()), gen, i18n, check: typecheck, fix: fixCmd, why, session, seo, icons, create, "init-ai": initAi, mcp }[cmd];
 if (!run) {
-  console.log("March\n  march create <dir>   (a new app with AGENTS.md and editor rule files)\n  march init-ai [--ai agents,cursor…] [--force]   (AGENTS.md and editor rule files for this March version)\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--only build,types,lint,a11y,csp,size] [--fast] [--json]   (everything, with stable error codes)\n  march fix [--dry-run] [--only M4301,…] [--json]   (applies the safe fixes march check found)\n  march why <code> [--json]   (what an error code means, why, the fix, examples)\n  march session start | status | checkpoint | undo [--all] | diff | end   (undoable agent sessions)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)\nEvery command that reports takes --json (one object on stdout; exit 0 ok, 1 problems, 2 usage).");
+  console.log("March\n  march create <dir>   (a new app with AGENTS.md and editor rule files)\n  march init-ai [--ai agents,cursor…] [--force]   (AGENTS.md and editor rule files for this March version)\n  march dev [--port 5173] [--mock openapi.json]\n  march build [--no-minify]\n  march gen routes|page|component|crud|api <name>\n  march i18n [--messages src/i18n]\n  march check [--only build,types,lint,a11y,csp,size] [--fast] [--json]   (everything, with stable error codes)\n  march fix [--dry-run] [--only M4301,…] [--json]   (applies the safe fixes march check found)\n  march why <code> [--json]   (what an error code means, why, the fix, examples)\n  march session start | status | checkpoint | undo [--all] | diff | end   (undoable agent sessions)\n  march check component <name>   (in the march repo: the component checklist)\n  march seo check [--dir dist]   (titles, descriptions, canonical, img alt)\n  march icons list | add <pack…|all> | gallery <dir>   (open-source icon sets as icon packs)\n  march mcp [tools | call <tool> '<json>']   (local MCP server on stdio for AI coding agents: docs, rules, why, check, fix)\nEvery command that reports takes --json (one object on stdout; exit 0 ok, 1 problems, 2 usage).");
   process.exit(cmd ? 2 : 0);
 }
 await run();

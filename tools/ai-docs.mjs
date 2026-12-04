@@ -143,7 +143,8 @@ export function aiFiles(input, { base = "" } = {}) {
     link("rules.md", "30 rules and 20 mistakes", "the two pages to read before writing March code"),
     link("instructions.md", "Full guide for AI assistants", "syntax, data, actions, forms, routing, motion, network, managers, do and don't"),
     link("llms-full.txt", "Everything in one file", "rules, guide, guides and every component page"),
-    ...(input.errors ? [link("errors.md", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`")] : []), "",
+    ...(input.errors ? [link("errors.md", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`")] : []),
+    ...(input.guides.mcp ? [link("guides/mcp.md", "MCP server", "`march mcp`: these pages, the compiler and `march why / check / fix` as tools for coding agents (any MCP client)")] : []), "",
     "## Guides", "",
     ...Object.entries(input.guides).map(([n, md]) => link(`guides/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];
@@ -177,6 +178,15 @@ export function inputFromData(out, root = ROOT) {
   return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), errors: errorsPage(pkg.version), guides: guides(root), recipes: recipes(root), categories, components, api };
 }
 
+/** The same input straight from this repository's sources (no API reference: that is tools/api-docs.js's heavier job).
+ *  `march mcp` (cli/mcp/) uses it in a checkout, so its answers are the pages the next release publishes. */
+export async function inputFromSources(root = ROOT) {
+  const reg = await import(pathToFileURL(join(root, "tools", "gen-registry.js")).href);
+  const [list, categories] = await Promise.all([reg.components(root), reg.categories(root)]);
+  const pkg = JSON.parse(read(root, "package.json"));
+  return { version: pkg.version, rules: read(root, "docs/ai-rules.md"), instructions: read(root, "AI_INSTRUCTIONS.md"), errors: errorsPage(pkg.version), guides: guides(root), recipes: recipes(root), categories, components: list.map((c) => ({ ...c, files: undefined })) };
+}
+
 /** Write <out>/ai/ (out: a CDN version folder whose data/ is written). Returns the number of files. */
 export function writeAi(out, { base = "", root = ROOT } = {}) {
   const files = aiFiles(inputFromData(out, root), { base });
@@ -205,7 +215,8 @@ export async function repoFiles(root = ROOT) {
     link("AI_INSTRUCTIONS.md", "Full guide for AI assistants", "syntax, data, actions, forms, routing, motion, network, managers, do and don't"),
     link("README.md", "README", "overview, getting started, the language table"),
     link("AGENTS.md", "Working on March itself", "tests, types and size before finishing"),
-    link("errors/catalog.js", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`"), "",
+    link("errors/catalog.js", "Error codes", "every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`"),
+    ...(g.mcp ? [link("docs/mcp.md", "MCP server", "`march mcp`: these pages, the compiler and `march why / check / fix` as tools for coding agents (any MCP client)")] : []), "",
     "## Guides", "",
     ...Object.entries(g).map(([n, md]) => link(`docs/${n}.md`, title(md, n), firstPara(md, 160))), "",
   ];

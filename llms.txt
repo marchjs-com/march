@@ -11,6 +11,7 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [README](README.md): overview, getting started, the language table
 - [Working on March itself](AGENTS.md): tests, types and size before finishing
 - [Error codes](errors/catalog.js): every March error code (M1xxx–M6xxx): what, why, the fix, bad and good code; `march why <code>`
+- [MCP server](docs/mcp.md): `march mcp`: these pages, the compiler and `march why / check / fix` as tools for coding agents (any MCP client)
 
 ## Guides
 
@@ -25,6 +26,7 @@ Version 0.3.0 of this repository. The same pages, pinned to each release, are on
 - [Hosting: normal addresses under any base path](docs/hosting.md): A March app uses normal addresses (`/motion`, `/users/7`), not `#/motion`. The same build works at a domain root, in a sub-folder (`example.com/app/`), on a…
 - [Icons](docs/icons.md): March draws icons as SVG built with `createElementNS` (no `innerHTML`, Trusted Types safe).
 - [Managers](docs/managers.md): App-wide services with one instance, a lazy start, a global config and a dispose: ViewportManager, ConsentManager and CommandManager.
+- [March for AI agents: `march mcp`](docs/mcp.md): `march mcp` is a local Model Context Protocol server. A coding agent (any MCP client: the setup for the common ones is below) starts it as a child process and…
 - [Motion engine (march/motion)](docs/motion.md): One keyframe-based engine for every animation: DOM, CSS variables, canvas, WebGL and plain values play on the same playback model and the same clock, under one…
 - [march/net and march/errors](docs/net.md): One place for all traffic, one collector for all errors. App code never calls `fetch()` / `new WebSocket()` itself.
 - [SEO (`march/seo`)](docs/seo.md): Head tags per route, Open Graph / Twitter cards, JSON-LD, build-time prerendering with hydration, `sitemap.xml`, `robots.txt` and a page check.

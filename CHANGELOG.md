@@ -5,6 +5,11 @@ All notable changes to March. Versions follow [semver](https://semver.org/).
 ## Unreleased
 
 ### New
+- `march mcp`: a local MCP server on stdio for coding agents, with no dependency: get_rules, search_components,
+  get_component, get_recipe, get_page (the pages tools/ai-docs.mjs makes, from a checkout or a version on the CDN),
+  find_icon, get_tokens, compile, and why / check / fix (the functions behind `march why|check|fix --json`).
+  `march mcp tools` and `march mcp call <tool> '<json>'` give the same answers without a client; setup per agent in
+  docs/mcp.md, and the AGENTS.md block `march init-ai` writes points to it.
 - `march/fs`: one file-system interface for projects in the browser (absolute POSIX paths, bytes, Node-like error
   codes) with providers: `memoryFs`, `idbFs` (IndexedDB, other tabs' changes arrive as external), `opfsFs`, `localFs`
   over a folder on the user's disk (`pickFolder`, `folderPermission`, `rememberFolder`; outside changes found by
