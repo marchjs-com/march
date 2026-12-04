@@ -142,7 +142,8 @@ export interface EditorApi {
   setPanel(id: string): void;
   readonly root: HTMLElement | null;
 }
-type Slot = unknown | ((api: EditorApi) => unknown);
+/** A part you give: a node (text, element, list) or a function of the api that returns one. */
+type Slot = Node | string | number | boolean | null | undefined | readonly unknown[] | ((api: EditorApi) => unknown);
 
 export interface VideoEditorLabels {
   editor?: string; topBar?: string; name?: string; untitled?: string; undo?: string; redo?: string; aspect?: string;

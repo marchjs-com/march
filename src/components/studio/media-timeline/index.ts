@@ -127,7 +127,8 @@ export interface TimelineApi {
 export interface ClipRenderContext { zoom: () => number; selected: () => boolean; api: TimelineApi }
 /** A named animation of the timeline, replaced by your own (or false). @tr Zaman çizelgesinin adlı bir animasyonu. */
 export type TimelineMotion = ((el: HTMLElement, opts: { dx?: number; dy?: number }) => void | Played) | false;
-type Slot = unknown | ((api: TimelineApi) => unknown);
+/** A part you give: a node (text, element, list) or a function of the api that returns one. */
+type Slot = Node | string | number | boolean | null | undefined | readonly unknown[] | ((api: TimelineApi) => unknown);
 type Said = "split" | "move" | "trim" | "roll" | "slip" | "slide" | "remove" | "ripple" | "marker" | "markerMove" | "rename" | "fade" | "duplicate" | "nudge" | "undo" | "redo";
 
 export interface MediaTimelineProps {

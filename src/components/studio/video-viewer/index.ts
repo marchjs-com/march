@@ -66,7 +66,8 @@ export interface ViewerApi {
   fps(): number;
   readonly root: HTMLElement | null;
 }
-type Slot = unknown | ((api: ViewerApi) => unknown);
+/** A part you give: a node (text, element, list) or a function of the api that returns one. */
+type Slot = Node | string | number | boolean | null | undefined | readonly unknown[] | ((api: ViewerApi) => unknown);
 
 export interface VideoViewerLabels {
   region?: string | undefined; picture?: string | undefined; controls?: string | undefined;
