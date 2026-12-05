@@ -1,0 +1,9 @@
+/* March — HandMark (src/components/text/hand-mark). The text stays as it is; an SVG over it (under it for the marker)
+   holds the pen strokes. Colour: the accent of the colour scope (data-m-color), width: --m-hmark-w. */
+.m-hmark { position: relative; isolation: isolate; }
+.m-hmark-svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: visible; pointer-events: none; z-index: 1; }
+.m-hmark-stroke { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-width: var(--m-hmark-w, 2.5px); stroke-linecap: round; stroke-linejoin: round; }
+/* the marker: a wide translucent pen under the text */
+.m-hmark-marker .m-hmark-svg { z-index: -1; }
+.m-hmark-marker .m-hmark-stroke { stroke-width: var(--m-hmark-w, 0.95em); stroke-linecap: butt; opacity: 0.42; }
+.m-hmark-strike .m-hmark-stroke, .m-hmark-cross .m-hmark-stroke { stroke-width: var(--m-hmark-w, 2px); }

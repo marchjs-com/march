@@ -455,6 +455,9 @@ replay(), stop() }`. Never split text by hand or animate letters with your own l
 - `typeLoop`, `wordCycle`, `morph` take `words` (or the text split at `|`); `counter` reads the number in the text.
 - Catalog: `TEXT_ANIMATIONS` in `march/motion/text/meta`. Reference: src/motion/text/docs.md. Showcase: Hareket ›
   Metin animasyonları (/text-motion).
+- As components (march/text): `<KineticText text effect="typewriter|scramble|words|letters|lines"|anim>` (plays in view,
+  loops, `play` replays), `<TextOnPath shape="arc|wave|circle|line|d">`, `<HandMark kind="underline|circle|box|marker…">`
+  (drawn with drawPath). The endless ticker is `Marquee` (march/typography). Never hand-roll these.
 
 ### 15a3. Behaviors (march/behaviors/*)
 One interaction, written once, attached to any element; each behavior is its own subpath (docs/behaviors.md).
@@ -1348,4 +1351,20 @@ March must stay faster and smaller than the other libraries in the site's compar
 | GestureHint | experimental | An animated finger (own drawing) showing a gesture on a target: tap, double tap, long press, swipe, drag, pinch, scroll; ripple, trail, caption, closes on first interaction, "don't show again". | Button |
 | OneHanded | experimental | One-handed mode for phone layouts: the app slides down into the thumb's reach (edge swipe, double tap, button, bind:active), optional thumb-side narrowing and a thumb-zone heat guide. | IconButton |
 | SwipeActions | experimental | A row that slides aside to show leading / trailing actions (RTL mirrored): full swipe runs the outermost with a stretch and a haptic, snap on the motion engine, one open per group, the same actions in a keyboard menu. | Button, Menu |
+
+### Text — `march/text`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| CodeWalkthrough | experimental | A step-by-step code tour: the code stays in view while the notes scroll; each note's lines light up and the rest dims, the code scrolls to them; prev / next, bind:step, split or stacked layout. | CodeView, IconButton |
+| ConsentEmbed | experimental | Any third-party frame (map, post, form, deck, sandbox) that loads nothing from the other site until a click: a placeholder card with the provider and a notice, optional remembered choice in the consent manager, sandboxed frame, link when the page's CSP refuses it. | Button, Checkbox, Spinner, Picture |
+| Footnote | experimental | A numbered note on a word: a sidenote beside the paragraph on wide screens (opens in place on narrow ones), a floating panel, or an inline note; counts itself in reading order, lights up its note on hover. | Popover |
+| GlossaryTerm | experimental | A word with its meaning in a tip on hover and keyboard focus; definitions given inline or from one app-wide glossary (setGlossary, aliases), optionally a link to the glossary page. | Tooltip |
+| HandMark | experimental | A hand-drawn mark that draws itself on text when it comes into view: underline, wavy underline, circle, box, marker highlight, strike-through, cross-out or brackets; wrapped lines get their own strokes. | — |
+| KineticText | experimental | Text that moves in: typed, scrambled, word by word, letter by letter, line by line or with any march/motion/text animation; plays in view, at mount, on hover or on demand, loops; readable all along. | — |
+| LinkPreview | experimental | A link unfurled into a card (site, title, description, image): data given or from your unfurl hook, nothing fetched by default; skeleton while loading, http(s) only, card / row / compact, optional remove button. | Picture, Skeleton, IconButton |
+| Spoiler | experimental | Text or a block hidden until the reader asks: blurred, a solid bar or grainy noise; click, Enter or Space reveals it with a short unblur, out of reach for screen readers until then; bind:revealed, hide again. | — |
+| TerminalDemo | experimental | A terminal that types its own commands and prints their output (ANSI colours, [ok] tags): starts in view, loops, pause / replay, copies the commands; engine timing, the whole session as text for screen readers. | IconButton, CopyButton |
+| TextOnPath | experimental | Text set along a curve (arc, wave, circle, line or your own SVG path): slides into place, flows along the path like a ticker or spins around a circle badge; real SVG text with one accessible name. | — |
+| TranslatedText | experimental | Text in the reader's language with a Show original switch: the translation given or from your hook (nothing sent anywhere by default), loading skeleton, failure with retry, each version with its own lang and direction, crossfade. | Button, Skeleton |
 <!-- components:end -->

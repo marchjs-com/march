@@ -9,10 +9,13 @@ locale.set("en");
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const now = Date.now();
+// Same-day items stay inside today even just after local midnight (keeps their order: newest first).
+const today0 = new Date(new Date(now).setHours(0, 0, 0, 0)).getTime();
+const ago = (ms, floor) => Math.max(now - ms, today0 + floor);
 const ITEMS = [
-  { id: 1, kind: "like", actors: [{ name: "Ayşe" }, { name: "Mert" }, { name: "Can" }], text: "liked your post", time: now - 60_000, thread: "p1" },
-  { id: 2, kind: "like", actors: [{ name: "Ece" }], text: "liked your post", time: now - 120_000, thread: "p1" },
-  { id: 3, kind: "mention", actors: [{ name: "Deniz" }], text: "mentioned you", body: "@you look!", time: now - 3 * 3_600_000, read: true },
+  { id: 1, kind: "like", actors: [{ name: "Ayşe" }, { name: "Mert" }, { name: "Can" }], text: "liked your post", time: ago(60_000, 3), thread: "p1" },
+  { id: 2, kind: "like", actors: [{ name: "Ece" }], text: "liked your post", time: ago(120_000, 2), thread: "p1" },
+  { id: 3, kind: "mention", actors: [{ name: "Deniz" }], text: "mentioned you", body: "@you look!", time: ago(3 * 3_600_000, 1), read: true },
   { id: 4, kind: "invite", actors: [{ name: "Selin" }], text: "invited you", time: now - 2 * 86_400_000, actions: [{ id: "ok", label: "Accept", done: "Accepted" }, { id: "no", label: "Decline" }] },
 ];
 const articles = (el) => [...el.querySelectorAll("article.m-notif-item")];

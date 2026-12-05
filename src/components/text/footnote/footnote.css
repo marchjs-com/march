@@ -1,0 +1,26 @@
+/* March — Footnote (src/components/text/footnote). The number is a small button in a <sup>; the note is a sidenote
+   (floats to the end side; --m-fn-shift pushes it out into the margin the page leaves for it), an in-place note or a
+   floating panel. */
+.m-fn { --m-fn-width: 13rem; --m-fn-shift: 0px; }
+.m-fn-anchor { border-radius: var(--m-radius-1, 3px); transition: background-color var(--m-dur) var(--m-ease, ease); }
+.m-fn-anchor.is-lit { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent); }
+.m-fn-ref { line-height: 0; vertical-align: super; font-size: 0.72em; }
+.m-fn-btn { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.45em; block-size: 1.45em; padding: 0 0.3em;
+  margin-inline-start: 0.1em; border: 0; border-radius: var(--m-radius-full, 999px); font: inherit; font-weight: var(--m-weight-bold, 700);
+  font-variant-numeric: tabular-nums; line-height: 1; cursor: pointer; color: var(--m-accent-text, var(--m-primary-text, var(--m-primary)));
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 12%, transparent);
+  transition: background-color var(--m-dur) var(--m-ease, ease), color var(--m-dur) var(--m-ease, ease); }
+.m-fn-btn:hover, .m-fn.is-open .m-fn-btn { background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-fn-btn:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+
+.m-fn-note { color: var(--m-text-2); font-size: var(--m-text-sm, 0.875rem); line-height: 1.5; font-weight: normal; font-style: normal; }
+.m-fn-note-mark { display: inline-block; min-inline-size: 1.2em; font-weight: var(--m-weight-bold, 700); color: var(--m-accent-text, var(--m-primary-text, var(--m-primary))); }
+/* the sidenote: beside the paragraph on wide screens */
+.m-fn-side.is-margin { float: inline-end; clear: inline-end; inline-size: var(--m-fn-width); margin-block: 0.15em 0.6em;
+  margin-inline: var(--m-space-4, 16px) calc(-1 * var(--m-fn-shift)); padding-inline-start: var(--m-space-3, 12px);
+  border-inline-start: 2px solid var(--m-border); transition: border-color var(--m-dur) var(--m-ease, ease), color var(--m-dur) var(--m-ease, ease); }
+.m-fn-side.is-margin.is-lit { border-inline-start-color: var(--m-accent, var(--m-primary)); color: var(--m-text); }
+/* in place: a soft box on its own line */
+.m-fn-side.is-inline, .m-fn-inline { display: block; margin-block: var(--m-space-2, 8px); padding: var(--m-space-2, 8px) var(--m-space-3, 12px);
+  border-radius: var(--m-radius-2, 6px); background: var(--m-surface-2, var(--m-bg-subtle)); border-inline-start: 3px solid var(--m-accent, var(--m-primary)); }
+.m-fn-panel .m-fn-pop-note { display: block; max-inline-size: 22rem; color: var(--m-text); }

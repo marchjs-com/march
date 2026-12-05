@@ -1,0 +1,27 @@
+/* March — Spoiler (src/components/text/spoiler). Hidden content is blurred, covered with a bar or grainy noise; the
+   cover follows wrapped lines (box-decoration-break). Revealing is the motion engine's short unblur (index.ts). */
+.m-spoiler { border-radius: var(--m-radius-1, 4px); }
+.m-spoiler.is-hidden { cursor: pointer; user-select: none; }
+.m-spoiler:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-spoiler.is-revealed[role="button"] { cursor: pointer; }
+.m-spoiler-content { border-radius: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* blur */
+.m-spoiler-blur.is-hidden .m-spoiler-content { filter: blur(0.32em); }
+.m-spoiler-blur.is-hidden:hover .m-spoiler-content { filter: blur(0.24em); }
+/* a solid bar in the text's colour */
+.m-spoiler-bar.is-hidden .m-spoiler-content { color: transparent; background: var(--m-text); }
+.m-spoiler-bar.is-hidden:hover .m-spoiler-content { background: color-mix(in oklab, var(--m-text) 82%, transparent); }
+.m-spoiler-bar.is-hidden .m-spoiler-content * { visibility: hidden; }
+/* grainy noise: two fine dot grids over a muted ground */
+.m-spoiler-noise.is-hidden .m-spoiler-content { color: transparent;
+  background: radial-gradient(circle at 30% 40%, color-mix(in oklab, var(--m-text) 55%, transparent) 0.06em, transparent 0.08em) 0 0 / 0.33em 0.31em,
+    radial-gradient(circle at 70% 60%, color-mix(in oklab, var(--m-text) 35%, transparent) 0.05em, transparent 0.07em) 0.1em 0.12em / 0.27em 0.29em,
+    color-mix(in oklab, var(--m-text) 16%, var(--m-surface, transparent)); }
+.m-spoiler-noise.is-hidden .m-spoiler-content * { visibility: hidden; }
+
+/* a block: the whole area is covered and says what it is */
+.m-spoiler-block { position: relative; display: block; }
+.m-spoiler-block .m-spoiler-content { display: block; }
+.m-spoiler-hint { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--m-space-3, 12px); text-align: center; pointer-events: none;
+  font-size: var(--m-text-sm, 0.875rem); font-weight: var(--m-weight-semibold, 600); color: var(--m-text); }
+.m-spoiler-bar .m-spoiler-hint { color: var(--m-bg, var(--m-surface)); }

@@ -1,0 +1,20 @@
+/* March — TerminalDemo (src/components/text/terminal-demo). It wears the Terminal's colours (m-term, m-term-auto and
+   its palette); here only the window bar, the growing height and the typing caret. */
+.m-term.m-tdemo { display: flex; flex-direction: column; block-size: auto; box-shadow: var(--m-shadow-3); }
+.m-tdemo-bar { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-block-size: 2.25rem; padding: 0 var(--m-space-2, 8px) 0 var(--m-space-3, 12px);
+  border-block-end: 1px solid color-mix(in oklab, var(--m-term-fg) 10%, transparent); color: color-mix(in oklab, var(--m-term-fg) 62%, transparent); font-size: var(--m-text-xs, 0.75rem); }
+.m-tdemo-dots { display: inline-flex; gap: 6px; }
+.m-tdemo-dots i { inline-size: 11px; block-size: 11px; border-radius: 50%; background: color-mix(in oklab, var(--m-term-fg) 22%, transparent); }
+.m-tdemo-dots i:nth-child(1) { background: color-mix(in oklab, var(--m-danger) 80%, var(--m-term-bg)); }
+.m-tdemo-dots i:nth-child(2) { background: color-mix(in oklab, var(--m-warn) 85%, var(--m-term-bg)); }
+.m-tdemo-dots i:nth-child(3) { background: color-mix(in oklab, var(--m-success) 80%, var(--m-term-bg)); }
+.m-tdemo-title { flex: 1; min-inline-size: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--m-font-sans, inherit); }
+.m-tdemo-tools { display: inline-flex; align-items: center; gap: 2px; }
+.m-tdemo-tools .m-icon-btn, .m-tdemo-tools .m-copy { color: inherit; }
+.m-tdemo-tools .m-icon-btn:hover, .m-tdemo-tools .m-copy:hover { color: var(--m-term-fg); background: color-mix(in oklab, var(--m-term-fg) 10%, transparent); }
+.m-tdemo-screen { block-size: auto; min-block-size: 6rem; overflow: auto; cursor: default; }
+.m-tdemo.is-fixed .m-tdemo-screen { flex: none; }
+.m-tdemo-cmd { color: var(--m-term-fg); }
+.m-tdemo-caret { display: inline-block; inline-size: 0.6em; block-size: 1.15em; margin-inline-start: 1px; vertical-align: -0.2em; background: var(--m-term-cursor);
+  animation: m-fade-in calc(var(--m-dur-slow) * 4.4) steps(2, jump-none) infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .m-tdemo-caret { animation: none; } }

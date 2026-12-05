@@ -1,0 +1,4 @@
+/* March — KineticText (src/components/text/kinetic-text). The moving parts come from march/motion/text (CSSOM only);
+   here only the caret takes the accent and block elements keep their own margins. */
+.m-ktext { overflow-wrap: anywhere; }
+.m-ktext .m-tx-caret { background: var(--m-accent, var(--m-primary)) !important; border-radius: 1px; }

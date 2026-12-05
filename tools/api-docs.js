@@ -82,6 +82,8 @@ export const MD_PENDING = new Set([
   "march/app",
   // agents inside apps (the agent loop, tools from commands and forms, the audit log, masking, screen context): its pages come next
   "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/mask", "march/ai/context",
+  // the text family (kinetic type, hand-drawn marks, notes, glossary, spoilers, translations, link previews, consent-gated embeds, code walkthroughs, terminal demos): its pages come next
+  "march/text",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;
