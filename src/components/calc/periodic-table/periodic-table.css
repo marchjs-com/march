@@ -1,0 +1,49 @@
+/* March — PeriodicTable (src/components/calc/periodic-table). An 18-column grid (rows 1–7, a gap row, the f-block rows
+   9 and 10); each cell takes its colour from --m-pt-c, set by its category, block or state class. The chosen
+   element's card sits beside the table (below it on a narrow screen); the grid scrolls sideways on a phone. */
+.m-ptable { --m-pt-cell: 3.4rem; display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-ptable.is-compact { --m-pt-cell: 2.2rem; }
+.m-ptable-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }
+.m-ptable-search { inline-size: min(100%, 16rem); }
+.m-ptable-legend { display: flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); }
+.m-ptable-chip { --m-chip-dot: var(--m-pt-c); border-inline-start: 3px solid var(--m-pt-c); }
+.m-ptable-body { display: grid; gap: var(--m-space-3, 12px); align-items: start; }
+@container (min-width: 70rem) { .m-ptable-body:has(.m-ptable-card) { grid-template-columns: minmax(0, 1fr) 17rem; } }
+.m-ptable-scroll { overflow-x: auto; padding-block-end: var(--m-space-1, 4px); }
+.m-ptable-grid { display: grid; grid-template-columns: repeat(18, minmax(var(--m-pt-cell), 1fr)); grid-template-rows: repeat(7, auto) var(--m-space-3, 12px) auto auto; gap: 3px; min-inline-size: calc(18 * var(--m-pt-cell) + 51px); }
+.m-ptable-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; aspect-ratio: 1 / 1.1; min-inline-size: 0; padding: 2px; border: var(--m-border-w, 1px) solid color-mix(in oklab, var(--m-pt-c) 45%, transparent); border-radius: var(--m-radius-1, 4px); background: color-mix(in oklab, var(--m-pt-c) 16%, var(--m-surface)); color: var(--m-text); font: inherit; cursor: pointer; transition: opacity var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-ptable-cell:hover { transform: translateY(-2px) scale(1.06); z-index: 1; box-shadow: var(--m-shadow-2); }
+.m-ptable-cell:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 1px; z-index: 2; }
+.m-ptable-cell.is-selected { background: var(--m-pt-c); color: var(--m-on-primary-fill, var(--m-surface)); box-shadow: 0 0 0 2px var(--m-pt-c), var(--m-shadow-2); z-index: 1; }
+.m-ptable-cell.is-dim { opacity: .22; }
+.m-ptable-num { align-self: flex-start; font-size: .58rem; line-height: 1; opacity: .75; font-variant-numeric: tabular-nums; }
+.m-ptable-sym { font-size: 1.05rem; font-weight: var(--m-weight-bold, 700); line-height: 1.1; }
+.m-ptable.is-compact .m-ptable-sym { font-size: .85rem; }
+.m-ptable.is-compact .m-ptable-num { display: none; }
+.m-ptable-name, .m-ptable-mass { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .52rem; line-height: 1.2; }
+.m-ptable-mass { opacity: .7; font-variant-numeric: tabular-nums; }
+.m-ptable-gap { display: grid; place-items: center; font-size: .6rem; color: var(--m-text-2, var(--m-muted)); border: var(--m-border-w, 1px) dashed var(--m-border); border-radius: var(--m-radius-1, 4px); }
+.m-ptable-card { position: relative; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-4, 16px); border-radius: var(--m-radius-3, 12px); background: linear-gradient(160deg, color-mix(in oklab, var(--m-pt-c) 26%, var(--m-surface)), var(--m-surface) 70%); border: var(--m-border-w, 1px) solid color-mix(in oklab, var(--m-pt-c) 40%, var(--m-border)); }
+.m-ptable-close { position: absolute; inset-block-start: var(--m-space-2, 8px); inset-inline-end: var(--m-space-2, 8px); }
+.m-ptable-big { display: flex; flex-direction: column; inline-size: 5.5rem; aspect-ratio: 1; padding: var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); background: var(--m-pt-c); color: var(--m-on-primary-fill, var(--m-surface)); }
+.m-ptable-big-num { font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; }
+.m-ptable-big-sym { margin-block-start: auto; font-size: 2.4rem; font-weight: var(--m-weight-bold, 700); line-height: 1; }
+.m-ptable-title { margin: 0; font-size: var(--m-text-xl, 1.25rem); }
+.is-alkali { --m-pt-c: var(--m-cat-1, var(--m-brand-orange)); }
+.is-alkaline-earth { --m-pt-c: var(--m-cat-2, var(--m-brand-gold)); }
+.is-transition { --m-pt-c: var(--m-cat-3, var(--m-brand-blue)); }
+.is-post-transition { --m-pt-c: var(--m-cat-4, var(--m-brand-green)); }
+.is-metalloid { --m-pt-c: var(--m-cat-5, var(--m-brand-purple)); }
+.is-nonmetal { --m-pt-c: var(--m-cat-6, var(--m-brand-green)); }
+.is-noble-gas { --m-pt-c: var(--m-cat-7, var(--m-brand-pink)); }
+.is-lanthanide { --m-pt-c: var(--m-cat-8, var(--m-brand-purple)); }
+.is-actinide { --m-pt-c: var(--m-brand-pink); }
+.is-unknown { --m-pt-c: var(--m-neutral, var(--m-muted)); }
+.is-block-s { --m-pt-c: var(--m-brand-orange); }
+.is-block-p { --m-pt-c: var(--m-brand-blue); }
+.is-block-d { --m-pt-c: var(--m-brand-green); }
+.is-block-f { --m-pt-c: var(--m-brand-purple); }
+.is-state-solid { --m-pt-c: var(--m-neutral, var(--m-muted)); }
+.is-state-liquid { --m-pt-c: var(--m-brand-blue); }
+.is-state-gas { --m-pt-c: var(--m-brand-pink); }
+.is-state-unknown { --m-pt-c: var(--m-border); }

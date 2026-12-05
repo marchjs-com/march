@@ -1,0 +1,31 @@
+/* March — RecipeCard (src/components/life/recipe-card). A card: the photo across the top, the title and badges, then
+   ingredients and steps side by side on a wide screen. The current step is lit with the accent; past steps fade. */
+.m-recipe { display: grid; gap: var(--m-space-4, 16px); padding-block-end: var(--m-space-4, 16px); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-4, 16px); background: var(--m-surface); overflow: hidden; container-type: inline-size; }
+.m-recipe > :not(.m-recipe-photo) { padding-inline: var(--m-space-4, 16px); }
+@container (min-width: 46rem) { .m-recipe { grid-template-columns: minmax(16rem, 2fr) 3fr; } .m-recipe-photo, .m-recipe-head { grid-column: 1 / -1; } }
+.m-recipe-photo { inline-size: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; }
+.m-recipe-head { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding-block-start: var(--m-space-3, 12px); }
+.m-recipe-title { margin: 0; font-size: var(--m-text-2xl, 1.75rem); line-height: 1.15; }
+.m-recipe-desc { margin: 0; color: var(--m-text-2, var(--m-muted)); }
+.m-recipe-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px); }
+.m-recipe-awake { margin-inline-start: auto; }
+.m-recipe-ings, .m-recipe-method { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-recipe-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-recipe-h { margin: 0; font-size: var(--m-text-lg, 1.125rem); }
+.m-recipe-scale { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); padding: 2px; border-radius: var(--m-radius-pill, 999px); background: var(--m-surface-2); }
+.m-recipe-serv { min-inline-size: 6.5rem; text-align: center; font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.m-recipe-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.m-recipe-ing { padding-block: var(--m-space-1, 4px); border-block-end: var(--m-border-w, 1px) dashed var(--m-border-subtle, var(--m-border)); transition: opacity var(--m-dur-fast) var(--m-ease); }
+.m-recipe-ing.is-done { opacity: .5; }
+.m-recipe-ing.is-done .m-recipe-ing-name { text-decoration: line-through; }
+.m-recipe-qty { display: inline-block; min-inline-size: 3.5rem; font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); }
+.m-recipe-note { color: var(--m-text-2, var(--m-muted)); font-size: var(--m-text-sm); }
+.m-recipe-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-recipe-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--m-space-3, 12px); padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px); border: var(--m-border-w, 1px) solid transparent; transition: background-color var(--m-dur-fast) var(--m-ease), opacity var(--m-dur-fast) var(--m-ease); }
+.m-recipe-step.is-current { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 9%, var(--m-surface)); border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 35%, transparent); }
+.m-recipe-step.is-past { opacity: .62; }
+.m-recipe-step-num { inline-size: 2rem; block-size: 2rem; min-inline-size: 2rem; padding: 0; border-radius: 50%; font-weight: var(--m-weight-bold, 700); }
+.m-recipe-step.is-current .m-recipe-step-num { background: var(--m-accent, var(--m-primary)); color: var(--m-on-primary-fill, var(--m-surface)); }
+.m-recipe-step-body { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-recipe-step-text { margin: 0; line-height: 1.55; }
+.m-recipe-timer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }

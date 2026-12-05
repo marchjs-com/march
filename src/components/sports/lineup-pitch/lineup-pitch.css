@@ -1,0 +1,24 @@
+/* March — LineupPitch (src/components/sports/lineup-pitch). A green pitch with its lines (theme greens, drawn with
+   borders); the pitch is a size container, so each player is placed with translate in container units (cqw / cqh) and
+   glides to a new place on a CSS transition of `translate` (compositor only, the theme's duration; none when still). */
+.m-lineup { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); max-inline-size: 30rem; }
+.m-lineup-pitch { position: relative; inline-size: 100%; aspect-ratio: 68 / 100; container-type: size; border-radius: var(--m-radius-3, 12px); overflow: hidden;
+  background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--m-brand-green) 78%, var(--m-text)) 0 10%, color-mix(in oklab, var(--m-brand-green) 70%, var(--m-text)) 10% 20%); }
+.m-lineup-lines { position: absolute; inset: 4%; border: 2px solid color-mix(in oklab, var(--m-surface) 70%, transparent); border-radius: 4px; pointer-events: none; }
+.m-lineup-lines::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%; border-block-start: 2px solid color-mix(in oklab, var(--m-surface) 70%, transparent); }
+.m-lineup-circle { position: absolute; inset-inline-start: 50%; inset-block-start: 50%; inline-size: 26%; aspect-ratio: 1; translate: -50% -50%; border: 2px solid color-mix(in oklab, var(--m-surface) 70%, transparent); border-radius: 50%; }
+.m-lineup-box { position: absolute; inset-inline-start: 50%; inline-size: 44%; block-size: 14%; translate: -50% 0; border: 2px solid color-mix(in oklab, var(--m-surface) 70%, transparent); }
+.m-lineup-box.is-top { inset-block-start: -2px; }
+.m-lineup-box.is-bottom { inset-block-end: -2px; }
+.m-lineup-player { position: absolute; inset-inline-start: 0; inset-block-start: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px; border: 0; background: none; color: var(--m-surface); font: inherit; cursor: pointer;
+  translate: calc(var(--m-lineup-x, 50) * 1cqw - 50%) calc(var(--m-lineup-y, 50) * 1cqh - 50%); transition: translate var(--m-dur-slow) var(--m-ease-spring, var(--m-ease)); }
+[dir="rtl"] .m-lineup-player { translate: calc(var(--m-lineup-x, 50) * -1cqw + 50%) calc(var(--m-lineup-y, 50) * 1cqh - 50%); }
+.m-lineup.is-still .m-lineup-player { transition: none; }
+.m-lineup-player:focus-visible { outline: 2px solid var(--m-surface); outline-offset: 2px; border-radius: 8px; }
+.m-lineup-shirt { box-shadow: 0 2px 6px color-mix(in oklab, var(--m-text) 40%, transparent); transition: scale var(--m-dur-fast) var(--m-ease); }
+.m-lineup-player:hover .m-lineup-shirt { scale: 1.08; }
+.m-lineup-player.is-selected .m-lineup-shirt { box-shadow: 0 0 0 3px var(--m-surface), 0 0 0 6px var(--m-brand-gold); }
+.m-lineup-player.is-swapping .m-lineup-shirt { box-shadow: 0 0 0 3px var(--m-surface), 0 0 0 6px var(--m-brand-pink); }
+.m-lineup-name { max-inline-size: 6.5rem; padding: 0 6px; border-radius: 4px; background: color-mix(in oklab, var(--m-text) 55%, transparent); font-size: var(--m-text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-lineup-c { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; inline-size: 1rem; block-size: 1rem; border-radius: 50%; background: var(--m-brand-gold); color: var(--m-text); font-size: .6rem; font-weight: var(--m-weight-bold, 700); }
+.m-lineup-player.is-bench { display: none; }

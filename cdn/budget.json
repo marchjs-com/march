@@ -434,8 +434,8 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/data": {
-   "limit": 83968,
-   "why": "the barrel of the data components with the meters and dials (gauges, clocks, displays); pages load one component entry, not this barrel"
+   "limit": 84992,
+   "why": "the barrel of the data components with the meters and dials (gauges, clocks, displays); pages load one component entry, not this barrel (82.02 KB measured 5 Dec 2026: 20 bytes over 82 KB from a shared chunk moving when the new families' entries were added; the data sources did not change)"
   },
   "march/flow": {
    "limit": 97280,
@@ -1136,6 +1136,102 @@
   "march/components/time/world-clock": {
    "limit": 61440,
    "why": "three clock faces (AnalogClock on Gauge, FlipClock on Odometer and SplitFlap) and TimeZonePicker for adding cities, with the zone maths (55.4 KB measured 5 Dec 2026)"
+  },
+  "march/calc": {
+   "limit": 115712,
+   "why": "the calculators barrel (FunctionPlot on LineChart, UnitConverter on UnitPicker, PeriodicTable with its 118 elements, LoanCalculator on BarChart, BudgetPlanner on PieChart, BillSplitter) in one entry; pages use the per-component entries (111.2 KB measured 5 Dec 2026)"
+  },
+  "march/life": {
+   "limit": 83968,
+   "why": "the everyday barrel (RecipeCard, NutritionLabel, Itinerary on Timeline, BoardingPass with QrCode, CvBuilder on PrintPreview) in one entry; pages use the per-component entries (80.3 KB measured 5 Dec 2026)"
+  },
+  "march/company": {
+   "limit": 83968,
+   "why": "the company barrel (JobBoard with FilterChipBar, ApplicationBoard on Kanban, TeamGrid, ContactForm, PressKit) in one entry; pages use the per-component entries (80.4 KB measured 5 Dec 2026)"
+  },
+  "march/components/company/application-board": {
+   "limit": 41984,
+   "why": "Kanban (drag, keyboard moves) with Rating, Avatar, SearchBox and ChoicePicker (39.8 KB measured 5 Dec 2026)"
+  },
+  "march/components/events/badge-designer": {
+   "limit": 29696,
+   "why": "PrintPreview sheets, QrCode, Segmented, Swatch, Toggle, TextInput and Textarea (27.9 KB measured 5 Dec 2026)"
+  },
+  "march/components/calc/bill-splitter": {
+   "limit": 45056,
+   "why": "MoneyInput, NumberInput, TextInput, Segmented, Toggle and Avatar for every person, the split maths (42.7 KB measured 5 Dec 2026)"
+  },
+  "march/components/calc/budget-planner": {
+   "limit": 50176,
+   "why": "PieChart for the shares (about 28 KB) with MoneyInput rows, Progress and StatTiles (47.3 KB measured 5 Dec 2026)"
+  },
+  "march/components/events/certificate-maker": {
+   "limit": 29696,
+   "why": "PrintPreview pages, QrCode, Segmented, Swatch, TextInput and Textarea (27.6 KB measured 5 Dec 2026)"
+  },
+  "march/components/company/contact-form": {
+   "limit": 41984,
+   "why": "Field, TextInput, Textarea, ChoicePicker, Checkbox, Alert and CheckMark; the map (MapView) is a lazy part (39.3 KB measured 5 Dec 2026)"
+  },
+  "march/components/life/cv-builder": {
+   "limit": 45056,
+   "why": "PrintPreview (paper, print stylesheet), TagInput for skills, Textareas, Disclosure sections and the three templates (42.3 KB measured 5 Dec 2026)"
+  },
+  "march/components/home/dimmer": {
+   "limit": 27648,
+   "why": "the pill with the drag track and spring, and the warmth Slider (25.5 KB measured 5 Dec 2026)"
+  },
+  "march/components/calc/function-plot": {
+   "limit": 52224,
+   "why": "a graphing calculator on LineChart (axes, zoom, tooltip, data table: about 40 KB of it) with its formula compiler, inputs and parameter sliders (49.2 KB measured 5 Dec 2026)"
+  },
+  "march/components/company/job-board": {
+   "limit": 55296,
+   "why": "FilterChipBar (scroll, counts, clear all) with SearchBox, Badge, Button, Empty and animateList (52.3 KB measured 5 Dec 2026)"
+  },
+  "march/components/sports/lineup-pitch": {
+   "limit": 32768,
+   "why": "ChoicePicker for the formation (chips or combobox) and Avatar shirts (30.5 KB measured 5 Dec 2026)"
+  },
+  "march/components/calc/loan-calculator": {
+   "limit": 51200,
+   "why": "BarChart for principal and interest per year (about 30 KB) with MoneyInput, PercentInput, Slider, Segmented and StatTiles (48.6 KB measured 5 Dec 2026)"
+  },
+  "march/components/sports/match-timeline": {
+   "limit": 32768,
+   "why": "Segmented filters, Avatar crests, animateList and the event marks (30.1 KB measured 5 Dec 2026)"
+  },
+  "march/components/company/press-kit": {
+   "limit": 27648,
+   "why": "Picture, Swatch, CopyButton, KeyValue, Segmented and Avatar sections (26.0 KB measured 5 Dec 2026)"
+  },
+  "march/components/configure/product-configurator": {
+   "limit": 53248,
+   "why": "Stepper (morphing panels, Steps, Back / Next) with ChoicePicker cards, Swatch, Toggle, Picture and the turning stage (50.9 KB measured 5 Dec 2026)"
+  },
+  "march/components/life/recipe-card": {
+   "limit": 48128,
+   "why": "Picture, Checkbox list, Segmented, Badge, WakeLockToggle (Toggle) and UnitPicker's conversions; the step timers' Countdown is a lazy part (45.4 KB measured 5 Dec 2026)"
+  },
+  "march/components/sports/scoreboard": {
+   "limit": 28672,
+   "why": "CountRoll digits, Progress stat bars, Badge and Avatar crests, the clock beat (26.5 KB measured 5 Dec 2026)"
+  },
+  "march/components/company/team-grid": {
+   "limit": 37888,
+   "why": "Avatar cards, Chip filters, SearchBox, Buttons and animateList (35.5 KB measured 5 Dec 2026)"
+  },
+  "march/components/home/thermostat-dial": {
+   "limit": 40960,
+   "why": "Gauge (the dial engine with needles, zones and readout: about 25 KB) with Segmented and IconButtons (39.0 KB measured 5 Dec 2026)"
+  },
+  "march/components/configure/translation-editor": {
+   "limit": 37888,
+   "why": "ChoicePicker, Segmented, SearchBox, Textarea rows, Progress bars and the ICU plural helpers (35.9 KB measured 5 Dec 2026)"
+  },
+  "march/components/calc/unit-converter": {
+   "limit": 69632,
+   "why": "two UnitPickers (popover, search, 47 units) and the dimension ChoicePicker (chips / combobox), the amount NumberInput and the table rows (66.7 KB measured 5 Dec 2026)"
   }
  }
 }

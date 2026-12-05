@@ -1,0 +1,33 @@
+/* March — NutritionLabel (src/components/life/nutrition-label). "label": a boxed panel with thick and thin rules like
+   the printed facts panel (always ink on paper colours of the theme); "traffic": a row of rounded front-of-pack badges,
+   low / medium / high in success, warning and danger; "bars": a list of thin Progress bars. */
+.m-nutri { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); max-inline-size: 26rem; color: var(--m-text); }
+.m-nutri.is-traffic { max-inline-size: none; }
+.m-nutri-head { display: flex; flex-direction: column; gap: 2px; }
+.m-nutri-title { margin: 0; font-size: var(--m-text-xl, 1.25rem); font-weight: var(--m-weight-bold, 800); letter-spacing: -.01em; }
+.m-nutri-servings, .m-nutri-size { margin: 0; font-size: var(--m-text-sm); }
+.m-nutri-size { font-weight: var(--m-weight-semibold, 600); }
+.m-nutri-per { margin-block-start: var(--m-space-1, 4px); align-self: flex-start; }
+.m-nutri.is-label { padding: var(--m-space-3, 12px); border: 2px solid var(--m-text); border-radius: var(--m-radius-1, 4px); background: var(--m-surface); }
+.m-nutri.is-label .m-nutri-head { padding-block-end: var(--m-space-2, 8px); border-block-end: 8px solid var(--m-text); }
+.m-nutri-table { display: flex; flex-direction: column; }
+.m-nutri-row { display: flex; justify-content: space-between; gap: var(--m-space-2, 8px); padding-block: 3px; border-block-end: var(--m-border-w, 1px) solid var(--m-text); font-size: var(--m-text-sm); }
+.m-nutri-row.is-headrow { font-size: var(--m-text-xs); font-weight: var(--m-weight-bold, 700); border-block-end-width: 3px; }
+.m-nutri-row.is-energy { font-size: var(--m-text-lg, 1.125rem); border-block-end-width: 4px; }
+.m-nutri-row.is-sub { padding-inline-start: var(--m-space-4, 16px); }
+.m-nutri-row.is-sub .m-nutri-name { font-weight: var(--m-weight-regular, 400); }
+.m-nutri-row.is-extra:first-of-type { border-block-start: 6px solid var(--m-text); }
+.m-nutri-amount, .m-nutri-pct { font-variant-numeric: tabular-nums; }
+.m-nutri-pct { font-weight: var(--m-weight-bold, 700); }
+.m-nutri-foot { margin: 0; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-nutri-traffic { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: var(--m-space-2, 8px); }
+.m-nutri-light { --m-nutri-c: var(--m-border); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--m-space-3, 12px) var(--m-space-2, 8px); border-radius: 999px / 40%; border: 2px solid var(--m-nutri-c); background: color-mix(in oklab, var(--m-nutri-c) 18%, var(--m-surface)); text-align: center; transition: background-color var(--m-dur-base, var(--m-dur-fast)) var(--m-ease), border-color var(--m-dur-base, var(--m-dur-fast)) var(--m-ease); }
+.m-nutri-light.is-low { --m-nutri-c: var(--m-success); }
+.m-nutri-light.is-medium { --m-nutri-c: var(--m-warning, var(--m-warn)); }
+.m-nutri-light.is-high { --m-nutri-c: var(--m-danger); }
+.m-nutri-light-name { font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); }
+.m-nutri-light-value { font-size: var(--m-text-sm); font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; }
+.m-nutri-light-level { font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: .04em; }
+.m-nutri-light-pct { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-nutri-bars { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-nutri-bar.is-sub { padding-inline-start: var(--m-space-4, 16px); }

@@ -1,0 +1,27 @@
+/* March — BadgeDesigner (src/components/events/badge-designer). Controls above the sheets; badges are real sizes in
+   millimetres laid out in a wrapping row with thin dashed cut lines; an accent band on top (on the inline start in the
+   vertical layout), the name big, role and company under it, the QR code at the end. */
+.m-badge { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-badge-controls { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px) var(--m-space-4, 16px); }
+.m-badge-field { display: flex; flex-direction: column; gap: 2px; }
+.m-badge-cap { font-size: var(--m-text-xs); font-weight: var(--m-weight-medium, 500); color: var(--m-text-2, var(--m-muted)); }
+.m-badge-accents { display: flex; gap: var(--m-space-1, 4px); }
+.m-badge-sheet { display: flex; flex-wrap: wrap; gap: 0; }
+.m-badge-card { --m-badge-c: var(--m-brand-orange); position: relative; display: flex; flex-direction: column; overflow: hidden; outline: 1px dashed color-mix(in oklab, currentColor 30%, transparent); outline-offset: -.5px; break-inside: avoid; font-size: 10pt; }
+.m-badge-band { padding: 2.2mm 3mm; background: var(--m-badge-c); color: var(--m-on-primary-fill, var(--m-surface)); font-size: 7.5pt; font-weight: var(--m-weight-bold, 700); letter-spacing: .08em; text-transform: uppercase; }
+.m-badge-body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 2.5mm 3mm; min-block-size: 0; }
+.m-badge-text { display: flex; flex-direction: column; gap: .6mm; min-inline-size: 0; }
+.m-badge-name { font-size: 15pt; line-height: 1.05; overflow-wrap: anywhere; }
+.m-badge-role { font-weight: var(--m-weight-semibold, 600); color: var(--m-badge-c); }
+.m-badge-org { opacity: .75; font-size: 8.5pt; }
+.m-badge-qr { flex: none; }
+.m-badge-card.is-lanyard { font-size: 12pt; }
+.m-badge-card.is-lanyard .m-badge-body { flex-direction: column; justify-content: center; text-align: center; }
+.m-badge-card.is-lanyard .m-badge-text { align-items: center; }
+.m-badge-card.is-lanyard .m-badge-name { font-size: 22pt; }
+.m-badge-card.is-label .m-badge-band { padding-block: 1.2mm; }
+.m-badge-card.is-label .m-badge-name { font-size: 12pt; }
+.m-badge-card.is-vertical:not(.is-lanyard) { flex-direction: row; }
+.m-badge-card.is-vertical:not(.is-lanyard) .m-badge-band { writing-mode: vertical-rl; rotate: 180deg; padding: 3mm 2mm; }
+.m-badge-card.is-vertical .m-badge-body { flex-direction: column; justify-content: center; }

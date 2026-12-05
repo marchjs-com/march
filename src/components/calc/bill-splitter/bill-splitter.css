@@ -1,0 +1,17 @@
+/* March — BillSplitter (src/components/calc/bill-splitter). The bill and the tip on top, the mode and round-up switch,
+   one card per person (avatar, name, shares, the part), the total line at the bottom. */
+.m-split { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-split-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--m-space-3, 12px); align-items: end; }
+@container (max-width: 30rem) { .m-split-head { grid-template-columns: 1fr; } }
+.m-split-field { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-split-caption { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); color: var(--m-text-2, var(--m-muted)); }
+.m-split-bill input { font-size: var(--m-text-xl, 1.25rem); font-weight: var(--m-weight-semibold, 600); }
+.m-split-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-split-people { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-split-person { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); }
+.m-split-shares { inline-size: 5.5rem; font-variant-numeric: tabular-nums; }
+.m-split-amount { min-inline-size: 6rem; text-align: end; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); }
+.m-split-add { align-self: flex-start; }
+.m-split-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m-space-1, 4px) var(--m-space-3, 12px); padding-block-start: var(--m-space-2, 8px); border-block-start: var(--m-border-w, 1px) dashed var(--m-border); }
+.m-split-total { font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.m-split-tipline, .m-split-extra { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }

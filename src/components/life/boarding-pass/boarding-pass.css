@@ -1,0 +1,38 @@
+/* March — BoardingPass (src/components/life/boarding-pass). A ticket card: the band in --m-bpass-c, the route with the
+   big codes and a dashed half circle the vehicle rides (a rotating arm: compositor only), the facts, a stub cut off by a
+   perforation with two round notches. The card turns on its Y axis to show its back. */
+.m-bpass { --m-bpass-c: var(--m-accent, var(--m-primary)); perspective: 1200px; max-inline-size: 30rem; container-type: inline-size; }
+.m-bpass-card { position: relative; display: grid; transform-style: preserve-3d; transition: transform var(--m-dur-slow) var(--m-ease); }
+.m-bpass-card.is-flipped { transform: rotateY(180deg); }
+.m-bpass-face { grid-area: 1 / 1; backface-visibility: hidden; display: flex; flex-direction: column; border-radius: var(--m-radius-4, 16px); background: var(--m-surface); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); box-shadow: var(--m-shadow-2); overflow: hidden; }
+.m-bpass-face.is-back { transform: rotateY(180deg); padding: var(--m-space-4, 16px); gap: var(--m-space-3, 12px); }
+.m-bpass-band { display: flex; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px) var(--m-space-4, 16px); background: var(--m-bpass-c); color: var(--m-on-primary-fill, var(--m-surface)); }
+.m-bpass-carrier { font-weight: var(--m-weight-bold, 700); letter-spacing: .02em; }
+.m-bpass-number { font-variant-numeric: tabular-nums; opacity: .9; }
+.m-bpass-status { margin-inline-start: auto; }
+.m-bpass.is-cancelled .m-bpass-route { opacity: .45; }
+.m-bpass-route { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-4, 16px) var(--m-space-4, 16px) var(--m-space-2, 8px); }
+.m-bpass-end { display: flex; flex-direction: column; gap: 2px; }
+.m-bpass-end.is-to { text-align: end; align-items: flex-end; }
+.m-bpass-code { font-size: 2.4rem; font-weight: var(--m-weight-bold, 800); line-height: 1; letter-spacing: -.02em; }
+.m-bpass-city { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-bpass-time { font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.m-bpass-arc { position: relative; block-size: 3.4rem; border-block-start: 2px dashed color-mix(in oklab, var(--m-bpass-c) 55%, var(--m-border)); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.m-bpass-orbit { position: absolute; inset-inline-start: 50%; inset-block-start: 100%; inline-size: 0; block-size: 0; transform-origin: 0 0; }
+.m-bpass-vehicle { position: absolute; inset-inline-start: -.8rem; inset-block-start: calc(-3.4rem - .8rem); display: grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%; background: var(--m-bpass-c); color: var(--m-on-primary-fill, var(--m-surface)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--m-bpass-c) 20%, transparent); }
+.m-bpass-vehicle .m-svg { inline-size: 1rem; block-size: 1rem; rotate: 90deg; }
+[dir="rtl"] .m-bpass-vehicle .m-svg { rotate: -90deg; scale: -1 1; }
+.m-bpass-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--m-space-2, 8px) var(--m-space-3, 12px); padding: var(--m-space-2, 8px) var(--m-space-4, 16px) var(--m-space-3, 12px); }
+.m-bpass-fact { display: flex; flex-direction: column; gap: 1px; min-inline-size: 0; }
+.m-bpass-fact.is-wide { grid-column: 1 / -1; }
+.m-bpass-k { font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--m-text-2, var(--m-muted)); }
+.m-bpass-v { font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-bpass-fact.is-big .m-bpass-v { font-size: var(--m-text-xl, 1.25rem); color: var(--m-bpass-c); }
+.m-bpass-stub { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-3, 12px); padding: var(--m-space-3, 12px) var(--m-space-4, 16px); border-block-start: 2px dashed var(--m-border); background: var(--m-surface-2); }
+.m-bpass-stub::before, .m-bpass-stub::after { content: ""; position: absolute; inset-block-start: -.75rem; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; background: var(--m-bg, var(--m-surface-2)); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); }
+.m-bpass-stub::before { inset-inline-start: -.75rem; }
+.m-bpass-stub::after { inset-inline-end: -.75rem; }
+.m-bpass-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--m-space-2, 8px); }
+.m-bpass-back-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); }
+.m-bpass-notes { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-bpass-flipback { align-self: flex-end; margin-block-start: auto; }

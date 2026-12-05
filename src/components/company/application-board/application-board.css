@@ -1,0 +1,16 @@
+/* March — ApplicationBoard (src/components/company/application-board). Tools on top, then the Kanban; candidate
+   cards are compact: avatar, name and position, rating and days in the stage (red when the card has waited long). */
+.m-apply { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-apply-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }
+.m-apply-search { inline-size: min(100%, 16rem); }
+.m-apply-card { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-apply-head { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-apply-who { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-apply-name { padding: 0; border: 0; background: none; color: var(--m-text); font: inherit; font-weight: var(--m-weight-semibold, 600); text-align: start; overflow-wrap: anywhere; }
+button.m-apply-name { cursor: pointer; }
+button.m-apply-name:hover { text-decoration: underline; }
+.m-apply-pos { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-apply-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-apply-days { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; }
+.m-apply-days.is-stale { color: var(--m-danger-text, var(--m-danger)); font-weight: var(--m-weight-semibold, 600); }
+.m-apply-tags { display: flex; flex-wrap: wrap; gap: 4px; }

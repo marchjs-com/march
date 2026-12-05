@@ -1,0 +1,19 @@
+/* March — Dimmer (src/components/home/dimmer). A tall rounded pill: the fill is a full-size layer moved down by the
+   missing share (transform only), tinted with the warmth (--m-dim-glow); when on, the pill glows by its level. */
+.m-dim { --m-dim-w: 5.5rem; --m-dim-h: 11rem; display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); }
+.m-dim.is-lg { --m-dim-w: 7rem; --m-dim-h: 15rem; }
+.m-dim-pill { position: relative; inline-size: var(--m-dim-w); block-size: var(--m-dim-h); border-radius: calc(var(--m-dim-w) * .42); background: var(--m-surface-2); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); overflow: hidden; cursor: ns-resize; touch-action: none; isolation: isolate; transition: box-shadow var(--m-dur-base, var(--m-dur-fast)) var(--m-ease); }
+.m-dim-pill:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 3px; }
+.m-dim.is-on .m-dim-pill { box-shadow: 0 0 calc(4px + 28px * var(--m-dim-level, 0)) color-mix(in oklab, var(--m-dim-glow) calc(70% * var(--m-dim-level, 0)), transparent); }
+.m-dim-fill { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--m-dim-glow), color-mix(in oklab, var(--m-dim-glow) 70%, var(--m-surface))); will-change: transform; }
+.m-dim-icon { position: absolute; inset-block-end: 14%; inset-inline: 0; display: grid; place-items: center; color: var(--m-text-2, var(--m-muted)); }
+.m-dim.is-on .m-dim-icon { color: var(--m-text); }
+.m-dim-icon .m-svg { inline-size: 1.6rem; block-size: 1.6rem; }
+.m-dim-pct { position: absolute; inset-block-start: 10%; inset-inline: 0; text-align: center; font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; }
+.m-dim-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.m-dim-name { font-weight: var(--m-weight-semibold, 600); }
+.m-dim-room { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-dim.is-disabled { opacity: .55; }
+.m-dim.is-disabled .m-dim-pill { cursor: not-allowed; }
+.m-dim-warmth { inline-size: max(var(--m-dim-w), 10rem); }
+.m-dim-warmth-track { background: linear-gradient(to right, var(--m-brand-gold), color-mix(in oklab, var(--m-brand-blue) 55%, var(--m-brand-gold))); }

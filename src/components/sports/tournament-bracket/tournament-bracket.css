@@ -1,0 +1,27 @@
+/* March — TournamentBracket (src/components/sports/tournament-bracket). Rounds as columns; in each column the match
+   pairs share the height evenly, so a match sits level with the two it comes from. A pair draws its bracket line with
+   borders (logical, so RTL mirrors it); the road of the team in focus is lit with the accent. */
+.m-brk { overflow-x: auto; padding-block-end: var(--m-space-2, 8px); }
+.m-brk-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 1fr); gap: var(--m-space-6, 24px); min-inline-size: max-content; }
+.m-brk-round { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-brk-title { margin: 0; font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--m-text-2, var(--m-muted)); text-align: center; }
+.m-brk-matches { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: var(--m-space-3, 12px); }
+.m-brk-pair { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: var(--m-space-3, 12px); flex: 1; }
+.m-brk-pair:not(.is-single)::after { content: ""; position: absolute; inset-inline-end: calc(-1 * var(--m-space-3, 12px)); inset-block: 25%; inline-size: var(--m-space-3, 12px); border: 2px solid var(--m-border); border-inline-start: 0; border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.m-brk-round:not(:first-child) .m-brk-match::before { content: ""; position: absolute; inset-inline-start: calc(-1 * var(--m-space-3, 12px) - 2px); inset-block-start: 50%; inline-size: calc(var(--m-space-3, 12px) + 2px); border-block-start: 2px solid var(--m-border); }
+.m-brk-match { position: relative; display: flex; flex-direction: column; inline-size: 100%; padding: 0; border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-2, 8px); background: var(--m-surface); color: var(--m-text); font: inherit; text-align: start; cursor: pointer; transition: border-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease); }
+.m-brk-match:hover { transform: translateY(-1px); box-shadow: var(--m-shadow-1); }
+.m-brk-match:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.m-brk-match.is-road { border-color: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--m-accent, var(--m-primary)) 25%, transparent); }
+.m-brk-match.is-live { border-color: color-mix(in oklab, var(--m-danger) 55%, var(--m-border)); }
+.m-brk-side { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-1, 4px) var(--m-space-2, 8px); }
+.m-brk-side + .m-brk-side { border-block-start: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); }
+.m-brk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--m-text-sm); }
+.m-brk-score { min-inline-size: 1.5rem; text-align: end; font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; }
+.m-brk-side.is-won .m-brk-name { font-weight: var(--m-weight-bold, 700); }
+.m-brk-side.is-lost { opacity: .5; }
+.m-brk-side.is-hl { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, transparent); }
+.m-brk-live, .m-brk-time { position: absolute; inset-block-start: -.6rem; inset-inline-end: var(--m-space-2, 8px); }
+.m-brk-time { font-size: var(--m-text-xs); padding-inline: 4px; border-radius: 4px; background: var(--m-surface); color: var(--m-text-2, var(--m-muted)); }
+.m-brk-round.is-final .m-brk-match { border-width: 2px; border-color: color-mix(in oklab, var(--m-brand-gold) 60%, var(--m-border)); }
+.m-team-crest.is-empty { opacity: .45; }

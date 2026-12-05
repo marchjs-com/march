@@ -3906,5 +3906,83 @@
   "validateVector": "Bir march.vector/v1 belgesini denetler ve sorunların listesini verir (sorunsuzsa boş).",
   "vectorColor": "Vektör biçiminin bir rengini CSS'e çevirir: tema belirteçleri (\"accent\", \"cat-3\") CSS değişkenine dönüşür.",
   "VectorPlayer": "March'ın kendi JSON biçimindeki (march.vector/v1) vektör animasyonlarını oynatır: konum, ölçek, dönüş, opaklık, çizgi çizimi ve yol dönüşümü; işaretler, hız, sarma çubuğu."
+ },
+ "march/calc": {
+  "amortize": "Bir kredinin aylık ödeme planı (yıllık yüzde oranın aylık bileşik hesabı): taksit, toplam ve faiz.",
+  "BillSplitter": "Ortak hesabı bölüştürür (yalnız arayüz): hesap, bahşiş, kişiler; eşit ya da paya göre, kuruşu kuruşuna tutan ve kayarak değişen paylar, yukarı yuvarlama.",
+  "BudgetPlanner": "Aylık bütçe (yalnız arayüz): gelir ve yerinde düzenlenen harcama satırları, kalanı da gösteren halka grafik, sona yaklaşınca uyaran harcama çubuğu.",
+  "categoryName": "Bir element kategorisinin çevrilmiş adı.",
+  "compileExpression": "Bir formülü eval olmadan bir fonksiyona derler: işlemler, örtük çarpma, sin… gibi fonksiyonlar, sabitler ve parametreler.",
+  "ELEMENT_CATEGORIES": "Göstergedeki sırasıyla element kategorileri.",
+  "elements": "Atom numarasına göre 118 element: simge, ad, kütle, kategori, grup, periyot, blok, hal ve ızgara yeri.",
+  "EXPRESSION_FUNCTIONS": "Bir formülün çağırabileceği fonksiyon adları.",
+  "formatMeasure": "Bir değeri sayfanın dilinde anlamlı basamaklarla biçimler; çok büyük ya da küçük değerlerde bilimsel gösterim.",
+  "FunctionPlot": "Grafik hesap makinesi: x'in formülleri tek bir LineChart'ta kendi renkleriyle; hatalı formül yerini söyler; x dışındaki harfler oynatılabilen parametre kaydırıcıları olur.",
+  "LoanCalculator": "Kredi maliyeti taslağı (yalnız arayüz, tavsiye değil): tutar, oran, vade ve yöntemden aylık taksit, toplam ve faiz; yıllara göre anapara ve faiz grafiği.",
+  "PeriodicTable": "Periyodik tablo: 118 element kategoriye, bloğa ya da hale göre renkli; arama ve kategori çipleri, seçilen elementin kartı, ok tuşlarıyla gezinme.",
+  "placeOf": "Bir atom numarasının yeri: periyot, grup, blok ve ızgara konumu.",
+  "sampleFunction": "Bir formülü bir aralıkta örnekler; sonlu olmayan ve asimptotta sıçrayan yerlerde null verir.",
+  "splitAmount": "Bir tutarı ağırlıklara göre tam kuruşlarla böler; parçalar her zaman toplamı verir.",
+  "stateName": "Bir elementin oda sıcaklığındaki halinin çevrilmiş adı.",
+  "UnitConverter": "Birim dönüştürücü: iki yanda UnitPicker, boyut çipleri, dönen değiştir düğmesi, kayarak değişen sonuç ve boyutun her birimindeki karşılık."
+ },
+ "march/life": {
+  "BoardingPass": "Biniş kartı: renkli bant, durum, kodlar arasında yayda ilerleyen araç, kapı ve koltuk, QR kodlu koçan; arka yüzü çevrilir, cüzdana ekleme bir kancadır.",
+  "CvBuilder": "Özgeçmiş oluşturucu: düzenleyici ve üç şablonda kâğıt önizleme; PrintPreview ile yazdır ya da PDF olarak kaydet.",
+  "emptyCv": "Başlamak için boş bir özgeçmiş.",
+  "formatQuantity": "Mutfak miktarı: yakın bir kesir varsa kesir işaretiyle (1½, ¾), yoksa ondalıkla.",
+  "Itinerary": "Gün gün gezi planı: her gün bir Disclosure, duraklar Timeline üzerinde tür ikonlarıyla; şimdi verilince biten, süren durak ve bugün işaretlenir.",
+  "NUTRIENT_REFERENCES": "Yetişkin için referans alımlar: AB ve ABD günlük değerleri.",
+  "nutrientLevel": "Bir besinin 100 g başına ön yüz düzeyi: düşük, orta ya da yüksek.",
+  "NutritionLabel": "Besin değerleri: klasik etiket, ön yüz trafik ışıkları ya da dolan çubuklar; porsiyon ya da 100 g başına.",
+  "RecipeCard": "Tarif kartı: porsiyon ölçekleyici, birim çevirme, işaretlenen malzemeler, zamanlayıcılı adımlar ve ekranı açık tutma.",
+  "scaleIngredient": "Bir malzemeyi porsiyona göre ölçekler ve birimini bir sisteme çevirir.",
+  "stopTime": "Bir durağın saatini epoch ms'ye çevirir."
+ },
+ "march/home": {
+  "Dimmer": "Işık kısıcı: parlaklıkla yükselen dolgulu uzun hap; sürükle ya da ok tuşları, basınca aç / kapa, renk sıcaklığına göre ışıltı.",
+  "SceneTiles": "Tek dokunuşla sahneler: renkli karolar, bekleme göstergesi, hata sallanması ve basılan noktadan yayılan dolgu.",
+  "SmartLock": "Akıllı kilit: açmak için basılı tutma, kilitleme düğmesi, otomatik kilit geri sayımı, meşgul ve sıkıştı durumları, pil ve son olay.",
+  "thermostatAction": "Termostatın yaptığı iş: ısıtma, soğutma, tutma ya da kapalı.",
+  "ThermostatDial": "Gauge üzerinde termostat: hedef ibresi sürükle, tuş ya da − / + ile; odanın şimdiki sıcaklığı ikinci ibre; ısıtma turuncu, soğutma mavi.",
+  "warmthColor": "Bir renk sıcaklığının ışıltısını temanın altın ve mavisinin karışımı olarak verir."
+ },
+ "march/sports": {
+  "bracketFrom": "Takımlar için tek eleme turnuvasının boş turlarını tohumlayarak kurar; gerekirse bay verir.",
+  "formationSpots": "Bir dizilişin yerleri: kaleci ve her saha oyuncusu sahanın yüzdesi olarak.",
+  "LeagueTable": "Puan durumu: puan, averaj, son beş maç, sıra değişim okları, renkli bölgeler; satırlar yeni yerlerine kayar.",
+  "LineupPitch": "Sahada kadro: dizilişe göre yerleşen formalı oyuncular; diziliş değişince kayarlar, düzenlenebilir modda yer değiştirir.",
+  "MatchTimeline": "Maç olayları dakika dakika: goller ve kartlar şeridi, orta çizgide iki taraflı olaylar, süzgeç ve sıra.",
+  "matchWinner": "Karar verildiyse bir maçın kazananı.",
+  "runningScore": "Her golden sonraki skor; kendi kalesine goller diğer tarafa sayılır.",
+  "Scoreboard": "Canlı skor: armalar, gol gelince dönen rakamlar, dakika ve uzatma, canlı rozeti, golcüler ve istatistik çubukları.",
+  "shortName": "Takımın kısa adı.",
+  "standings": "Sonuç satırlarından sıralı puan durumu.",
+  "teamOf": "Bir ad ya da takım nesnesinden takım.",
+  "TournamentBracket": "Eleme tablosu: sütun sütun turlar, maç kartları, sonraki maça bağlanan çizgiler ve bir takımın yolunun vurgusu."
+ },
+ "march/events": {
+  "BADGE_SIZES": "Milimetre olarak yaka kartı boyutları.",
+  "BadgeDesigner": "Yaka kartı ve etiket tasarlayıcı: satır satır kişiler, gerçek boyutlu kartlar, vurgu bandı, QR kod; PrintPreview sayfalarında yazdırılır.",
+  "CertificateMaker": "Katılım sertifikası üretici: tek tasarım, imzacılar ve ad listesi; her ad için yatay bir sayfa, isteğe bağlı doğrulama QR kodu.",
+  "parsePeople": "\"Ad; Görev; Şirket\" satırlarından kişi listesi çıkarır."
+ },
+ "march/company": {
+  "ApplicationBoard": "Kanban üzerinde işe alım süreci: aşama sütunları, aday kartları, sürükleyerek ya da Alt + okla taşıma, arama ve pozisyon süzgeci.",
+  "ContactForm": "Bize ulaşın formu: denetlenen alanlar, gönderme kancası, teşekkür ekranı; yanında haritada ofis, adres ve saatler.",
+  "hiringStages": "Varsayılan işe alım aşamaları.",
+  "JobBoard": "İş ilanları: arama, sayılı süzgeç çipleri, kayarak değişen ilan kartları ve boş durum.",
+  "PressKit": "Basın kiti: logolar, kopyalanan renk kodları, yazı tipleri, tanıtım metni, bilgiler, fotoğraflar ve basın iletişimi.",
+  "TeamGrid": "Ekip sayfası: ekip çipleri, arama, kişi kartları; açılan kartta özgeçmiş, yetenekler ve bağlantılar."
+ },
+ "march/configure": {
+  "defaultConfig": "Her adımın ilk seçeneğiyle varsayılan yapılandırma.",
+  "langDir": "Bir dilin yazı yönü: rtl ya da ltr.",
+  "parsePlural": "Bir ICU mesajındaki ilk çoğul kısmını ve durumlarını çıkarır.",
+  "pluralCategories": "Bir dilin gerektirdiği çoğul kategorileri (Intl.PluralRules).",
+  "previewPlural": "Bir mesajın çoğulunu bir sayı ve dil için biçimler.",
+  "priceConfig": "Bir yapılandırmanın fiyat satırları ve toplamı.",
+  "ProductConfigurator": "Ürün yapılandırıcı: adım adım seçimler, renkler ve ekler; dönen önizleme sahnesi ve kayarak değişen toplam.",
+  "TranslationEditor": "Çeviri anahtarı düzenleyici: eksik anahtarlar, dilin istediği çoğul biçimleri, ilerleme ve sağdan sola önizleme."
  }
 }

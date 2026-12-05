@@ -1,0 +1,26 @@
+// Turkish texts of NutritionLabel. English source → Turkish.
+const tr: Record<string, string> = {
+  "Energy": "Enerji",
+  "Fat": "Yağ",
+  "of which saturates": "doymuş yağ",
+  "Carbohydrate": "Karbonhidrat",
+  "of which sugars": "şekerler",
+  "Fibre": "Lif",
+  "Protein": "Protein",
+  "Salt": "Tuz",
+  "Saturates": "Doymuş yağ",
+  "Sugars": "Şeker",
+  "Low": "Düşük",
+  "Medium": "Orta",
+  "High": "Yüksek",
+  "Nutrition facts": "Besin değerleri",
+  "{0} servings per pack": "Pakette {0} porsiyon",
+  "Serving size {0}": "Porsiyon {0}",
+  "Amounts per": "Miktarlar",
+  "Per serving": "Porsiyon başına",
+  "Per 100 g": "100 g başına",
+  "% RI*": "% RA*",
+  "* Percent daily values are based on a 2,000 calorie diet.": "* Günlük değer yüzdeleri 2.000 kalorilik beslenmeye göredir.",
+  "* Reference intake of an average adult (8400 kJ / 2000 kcal).": "* Ortalama bir yetişkinin referans alımı (8400 kJ / 2000 kcal).",
+};
+export default tr;

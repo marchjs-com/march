@@ -1519,4 +1519,68 @@ March must stay faster and smaller than the other libraries in the site's compar
 | SpriteAnimation | experimental | Frame-by-frame animation from a sprite sheet (frames in a grid): the sheet moves under a frame-sized window with a transform on the motion clock (global speed and Stop all apply); loop, ping-pong or once, at any frame rate; plays while on screen, on hover, always or when you say; bind:frame scrubs it; pixel-art scaling stays crisp. | — |
 | ThemeSwitch | experimental | The light / dark switch with the circular reveal: the new look grows as a circle from the switch itself (themeWave; or drip, spray, sweep, splat); as a switch a day sky turns to a starry night and the sun becomes a moon, as an icon button the rays draw away and a shadow makes a crescent; it sets the page theme or one of your own. | Toggle, IconButton |
 | VectorPlayer | experimental | Plays vector animations in March's own JSON format (march.vector/v1): layers of paths and shapes with keyframed position, scale, rotation, opacity, stroke drawing and path morphing, theme colours; the SVG is built once and each frame of the motion clock writes only what changed; plays while on screen, loops, named markers (play "intro", loop "idle"), speed, bind:time / bind:playing, optional play / pause and scrub bar; reduced motion shows the poster frame. | IconButton, MorphIcon, Slider |
+
+### Calculators — `march/calc`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BillSplitter | experimental | Split a shared bill (UI only: it divides a number): the bill, a tip, people with avatars and names, equally or by shares; parts that always add up to the cent and glide to their new values, an optional round-up with the extra shown. | MoneyInput, Segmented, Avatar, TextInput, NumberInput, IconButton, Button, Toggle |
+| BudgetPlanner | experimental | Monthly budget (UI only: it adds up what people type): income and rows of spending edited in place, a donut of shares with what is left as its own slice, a spent bar that warns near the end and turns red past it, figures that glide to their new values. | MoneyInput, TextInput, IconButton, Button, PieChart, Progress, StatTile |
+| FunctionPlot | experimental | Graphing calculator: formulas of x (sin(x), x^2 − 2, a·cos(b x)) drawn together on one LineChart, each in its own colour; a wrong formula says where while the others keep drawing; letters other than x become parameter sliders that can play, and the curves morph as they move; zoom buttons and drag to zoom, bind:domain. | LineChart, TextInput, Slider, IconButton, Button |
+| LoanCalculator | experimental | Loan cost sketch (UI only, no money moves, no advice): amount, yearly rate, term slider and equal-payment or equal-principal method give the monthly payment, the total repaid and the interest, figures that glide to new values, and a stacked bar chart of principal and interest per year. | MoneyInput, PercentInput, Slider, Segmented, StatTile, BarChart |
+| PeriodicTable | experimental | The periodic table: 118 elements on their grid with the f-block rows, coloured by category, block or state; category chips and a search dim the rest, highlight marks a lesson's elements; a chosen cell opens its card (symbol, name, facts); arrow keys move by position; the cells wave in. | SearchBox, Chip, KeyValue, IconButton |
+| UnitConverter | experimental | Unit converter: an amount and its unit, the result in another unit (UnitPicker on both sides, exact factors, temperatures by formula), the dimension as chips, a swap button that turns, a result that glides to its new value, and the amount in every unit of the dimension below. | NumberInput, UnitPicker, IconButton, ChoicePicker, ListRow |
+
+### Everyday — `march/life`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BoardingPass | experimental | A ticket for the gate: a coloured band with the carrier, number and status (boarding pulses), the big codes joined by a dashed arc the plane, train or bus flies along to its progress, the facts (gate, boarding, seat, zone), a perforated stub with a QR code; it flips to its back for details; add-to-wallet is a hook. | QrCode, Badge, Button, IconButton, KeyValue |
+| CvBuilder | experimental | Write a CV and see it as paper: an editor (you, summary, experience and education entries, skills and languages as tags) beside the CV in a classic, modern or compact template and an accent colour, on A4 or Letter sheets in PrintPreview for print and PDF; one side at a time on a narrow screen. | PrintPreview, TextInput, Textarea, TagInput, Button, IconButton, Segmented, Swatch, Disclosure |
+| Itinerary | experimental | A trip day by day: each day a Disclosure with its date and stop count, the stops on a Timeline with kind icons (flight, train, stay, food, sight), place buttons for a map, notes and the way to the next stop; with now, past stops go quiet, the current one pulses and today opens; stops wave in. | Disclosure, Timeline, Button, Badge |
+| NutritionLabel | experimental | What a portion holds, in three looks: the boxed facts panel with the share of the daily reference, front-of-pack traffic lights (low / medium / high in words and colour) or Progress bars that fill; per serving or per 100 g; EU reference intakes or US daily values. | Progress, Segmented |
+| RecipeCard | experimental | A recipe to cook from: photo, time and tags; a serving scaler that rescales every amount as kitchen fractions (1½, ¾), units as written, metric or imperial; ingredients to tick off; steps with the current one lit and a Countdown ring timer each; a keep-the-screen-on button (WakeLockToggle). | Picture, IconButton, Button, Segmented, Checkbox, Badge, Countdown, WakeLockToggle |
+
+### Smart home — `march/home`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| Dimmer | experimental | A light's control as a tall pill: the fill rises with the brightness (drag up or down, arrow keys), a press turns it on and off and remembers the level, the pill glows in the light's warmth (an optional warm-to-cool Slider); onCommit when a change is finished. | Slider |
+| SceneTiles | experimental | One-press scenes as tiles: each a toggle with its icon (IconTile) in its colour, a name and a line; pressing runs onActivate (Spinner while busy, a shake on failure) and the tile fills with its colour from the press point; one scene at a time or several; arrow keys move between tiles. | IconTile, Spinner |
+| SmartLock | experimental | A door lock: locked, a big padlock and a hold-to-unlock button (HoldButton) so a pocket press does not open it; unlocked, the shackle springs open, Lock closes it and auto-lock counts down; lock and unlock are promise hooks with busy and jammed states; battery and the last event below. | HoldButton, Button, Badge |
+| ThermostatDial | experimental | A thermostat on the Gauge dial: the needle is the target (drag around, arrow keys, − / +), a short needle the room now, the arc between them orange while heating and blue while cooling; the target big in the middle, a status line and a heat / cool / auto / off switch. | Gauge, IconButton, Segmented |
+
+### Sports — `march/sports`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| LeagueTable | experimental | League standings from results: points (3 / 1 / 0 or your own), goal difference, the last five as W D L marks, rank-change arrows, coloured zones with a legend, a marked team; rows glide to their new places when results change; detail columns fold away on a narrow screen. | Avatar, Badge |
+| LineupPitch | experimental | A lineup on the pitch: the formation (4-3-3) places the goalkeeper and every line; each player a shirt with the number (Avatar in the team colour), the name under it, a captain mark; another formation (ChoicePicker) makes the players glide to their new places; editable swaps two pressed players. | Avatar, ChoicePicker |
+| MatchTimeline | experimental | A match minute by minute: a strip with every goal and card over the 90 minutes, events on a centre line (home on one side, away on the other) with goals and the running score, cards drawn as cards, substitutions and VAR checks; filter goals or cards, newest or oldest first; a new live event slides in. | Segmented, Avatar |
+| Scoreboard | experimental | A live score as a broadcast shows it: crests and names, score digits that roll on a goal (CountRoll) with a flash on the scoring side, the minute with added time or a running clock, a pulsing Live, scorers under each side and stat bars that grow from the middle; size sm is a one-line ticker. | CountRoll, Avatar, Badge, Progress |
+| TournamentBracket | experimental | A knockout bracket: rounds as columns, match cards with crests, names and scores (winner bold, loser faded, live marked), lines joining each pair to the next match; pointing at a team lights its road; bracketFrom(teams) seeds an empty single elimination with byes; a newly decided slot pops in. | Avatar, Badge |
+
+### Events — `march/events`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BadgeDesigner | experimental | Name badges and labels for an event: people typed or pasted one per line, a size (card, lanyard, sticker label) in real millimetres, a layout, an accent band, the event's name and a QR code per person; every badge on PrintPreview sheets with cut lines, ready to print or save as PDF. | PrintPreview, QrCode, Segmented, Swatch, Toggle, TextInput, Textarea |
+| CertificateMaker | experimental | Participation certificates for a list of names: one design (classic double frame, modern band or minimal; accent; a turning seal), the words and up to three signers; one landscape page per name in PrintPreview, printed or saved as PDF at once; an optional verification QR code per name. | PrintPreview, QrCode, Segmented, Swatch, TextInput, Textarea |
+
+### Company — `march/company`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| ApplicationBoard | experimental | The hiring pipeline on a Kanban: stages as columns with counts, candidate cards (Avatar, name, position, a read-only Rating, days in the stage, tags); drag or Alt + arrows moves a card, writing bind:candidates and calling onMove; a search and a position filter narrow the board. | Kanban, Avatar, Rating, Badge, SearchBox, ChoicePicker |
+| ContactForm | experimental | Get in touch with the office beside it: name, e-mail, optional phone, a topic, the message and privacy consent, checked on send (errors under fields, the first wrong one focused and shaken); onSubmit as a promise with busy, failure and a thank-you with a drawn check; a MapView with the office marker (your tiles), address, hours and links. | Field, TextInput, Textarea, ChoicePicker, Checkbox, Button, Alert, CheckMark, MapView |
+| JobBoard | experimental | Open positions with filters: a search, team, work type and remote filter chips with live counts (FilterChipBar), the number found, job cards (title, team, place, badges, a New mark, pay, tags, Apply and Details) that glide as filters change, and an empty state that offers to clear them. | SearchBox, FilterChipBar, Badge, Button, Empty |
+| PressKit | experimental | A press kit page: logos on their backgrounds with a download per format, brand colours with copyable codes, typefaces drawn in themselves, the boilerplate in a short and a long version with a copy button, key facts, photos with credits, the press contact and one download-everything button; sections rise in as they come into view. | Button, CopyButton, Swatch, KeyValue, Picture, Segmented, Avatar |
+| TeamGrid | experimental | The people of a company: team chips with counts and a search, a grid of cards (Avatar, name, role, team, city); a pressed card opens across its row with the bio, skills and links, Escape closes it; the cards glide as the filter changes. | Avatar, Chip, SearchBox, Button, Badge |
+
+### Configurators — `march/configure`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| ProductConfigurator | experimental | Build a product step by step: a Stepper of choices (cards with price hints), colours (Swatch) and extras (Toggle); a preview stage that turns when dragged or spins, tinted with the chosen colour and stacking option pictures (or your own 3D view); a summary with every price and a total that glides; onDone hands over the configuration. | Stepper, ChoicePicker, Swatch, Toggle, Picture, Button |
+| TranslationEditor | experimental | Translate an app's texts key by key: rows of key, source and an in-place translation; a progress bar per language; all / missing / plural filters and a search; plural messages list the categories the target language needs (Intl.PluralRules) and the ones missing; a preview formats the text for sample numbers, right to left where the language is. | ChoicePicker, Segmented, SearchBox, Textarea, Progress, Badge |
 <!-- components:end -->

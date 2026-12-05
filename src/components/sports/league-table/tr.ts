@@ -1,0 +1,27 @@
+// Turkish texts of LeagueTable. English source → Turkish.
+const tr: Record<string, string> = {
+  "Win": "Galibiyet",
+  "Draw": "Beraberlik",
+  "Loss": "Mağlubiyet",
+  "W": "G",
+  "D": "B",
+  "L": "M",
+  "Up {0}": "{0} sıra yükseldi",
+  "Down {0}": "{0} sıra düştü",
+  "Standings": "Puan durumu",
+  "Position": "Sıra",
+  "Team": "Takım",
+  "Played": "Oynanan",
+  "P": "O",
+  "Won": "Galibiyet",
+  "Drawn": "Beraberlik",
+  "Lost": "Mağlubiyet",
+  "Goals": "Goller",
+  "G": "Gol",
+  "Goal difference": "Averaj",
+  "GD": "Av",
+  "Points": "Puan",
+  "Pts": "P",
+  "Last 5": "Son 5",
+};
+export default tr;

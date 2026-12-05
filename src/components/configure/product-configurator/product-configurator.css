@@ -1,0 +1,26 @@
+/* March — ProductConfigurator (src/components/configure/product-configurator). The view (name, turning stage, summary)
+   beside the Stepper from 52rem (stacked below). The stage has perspective; the turner rotates on Y (compositor only);
+   the default body is a soft tinted shape in the chosen colour with the option pictures stacked on it. */
+.m-config { --m-config-c: var(--m-accent, var(--m-primary)); display: grid; gap: var(--m-space-4, 16px); align-items: start; container-type: inline-size; }
+@container (min-width: 52rem) { .m-config { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.m-config-view { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-config-name { margin: 0; font-size: var(--m-text-2xl, 1.75rem); }
+.m-config-stage { position: relative; display: grid; place-items: center; block-size: 18rem; perspective: 900px; border-radius: var(--m-radius-4, 16px); background: radial-gradient(ellipse at 50% 85%, color-mix(in oklab, var(--m-text) 10%, transparent), transparent 60%), var(--m-surface-2); cursor: grab; touch-action: pan-y; overflow: hidden; }
+.m-config-stage:active { cursor: grabbing; }
+.m-config-stage:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.m-config-turner { position: relative; inline-size: 70%; block-size: 80%; transform-style: preserve-3d; will-change: transform; }
+.m-config-face { position: absolute; inset: 0; display: grid; place-items: center; }
+.m-config-body { position: absolute; inset: 18% 8%; border-radius: 40% 40% 30% 30% / 30% 30% 22% 22%; background: linear-gradient(135deg, color-mix(in oklab, var(--m-config-c) 70%, var(--m-surface)), var(--m-config-c) 60%, color-mix(in oklab, var(--m-config-c) 70%, var(--m-text))); box-shadow: inset 0 -12px 30px color-mix(in oklab, var(--m-text) 25%, transparent), 0 24px 40px -20px color-mix(in oklab, var(--m-text) 50%, transparent); transition: background-color var(--m-dur-base, var(--m-dur-fast)) var(--m-ease); }
+.m-config-layer { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.m-config-summary { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); background: var(--m-surface); }
+.m-config-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: var(--m-text-sm); }
+.m-config-lines li { display: flex; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-config-lines li > :last-child { font-variant-numeric: tabular-nums; color: var(--m-text-2, var(--m-muted)); }
+.m-config-total { margin: 0; display: flex; justify-content: space-between; align-items: baseline; padding-block-start: var(--m-space-2, 8px); border-block-start: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); }
+.m-config-total strong { font-size: var(--m-text-xl, 1.25rem); font-variant-numeric: tabular-nums; }
+.m-config-colors { display: flex; flex-wrap: wrap; gap: var(--m-space-3, 12px); }
+.m-config-color { display: flex; flex-direction: column; align-items: center; gap: 2px; min-inline-size: 5rem; text-align: center; }
+.m-config-color-name { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); }
+.m-config-price { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; }
+.m-config-extras { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-config-extra { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border-radius: var(--m-radius-2, 8px); background: var(--m-surface-2); }

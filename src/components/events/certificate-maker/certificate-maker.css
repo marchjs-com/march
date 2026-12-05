@@ -1,0 +1,31 @@
+/* March — CertificateMaker (src/components/events/certificate-maker). Each certificate is exactly one printable page
+   tall; inside, a frame by style: classic (a double rule in the accent with corner ornaments), modern (a broad accent
+   band on the inline start), minimal (white space and one thin rule). The seal is a rosette drawn with gradients. */
+.m-cert { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-cert-controls { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--m-space-2, 8px); }
+.m-cert-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px) var(--m-space-4, 16px); }
+.m-cert-field { display: flex; flex-direction: column; gap: 2px; }
+.m-cert-cap { font-size: var(--m-text-xs); font-weight: var(--m-weight-medium, 500); color: var(--m-text-2, var(--m-muted)); }
+.m-cert-accents { display: flex; gap: var(--m-space-1, 4px); }
+.m-cert-flow { display: flex; flex-direction: column; }
+.m-cert-page { --m-cert-c: var(--m-brand-gold); display: flex; box-sizing: border-box; padding: 6mm; break-after: page; text-align: center; }
+.m-cert-frame { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3mm; padding: 10mm 16mm; }
+.m-cert-page.is-classic .m-cert-frame { border: 3px double var(--m-cert-c); outline: 1px solid var(--m-cert-c); outline-offset: -5mm; }
+.m-cert-page.is-modern .m-cert-frame { align-items: flex-start; text-align: start; padding-inline-start: 34mm; background: linear-gradient(to right, var(--m-cert-c) 0 22mm, transparent 22mm); }
+[dir="rtl"] .m-cert-page.is-modern .m-cert-frame { background: linear-gradient(to left, var(--m-cert-c) 0 22mm, transparent 22mm); }
+.m-cert-page.is-minimal .m-cert-frame { border-block-end: 1px solid var(--m-cert-c); }
+.m-cert-seal { position: absolute; inset-block-end: 12mm; inset-inline-end: 14mm; display: grid; place-items: center; inline-size: 24mm; aspect-ratio: 1; border-radius: 50%; color: var(--m-surface);
+  background: radial-gradient(circle, var(--m-cert-c) 54%, transparent 55%), repeating-conic-gradient(var(--m-cert-c) 0 6deg, color-mix(in oklab, var(--m-cert-c) 70%, var(--m-surface)) 6deg 12deg); }
+.m-cert-seal .m-svg { inline-size: 9mm; block-size: 9mm; }
+.m-cert-page.is-minimal .m-cert-seal { inline-size: 16mm; }
+.m-cert-title { margin: 0; font-size: 28pt; font-weight: var(--m-weight-bold, 700); letter-spacing: .04em; text-transform: uppercase; color: var(--m-cert-c); }
+.m-cert-page.is-minimal .m-cert-title { font-size: 20pt; letter-spacing: .2em; }
+.m-cert-lead, .m-cert-event, .m-cert-text { margin: 0; font-size: 12pt; }
+.m-cert-name { margin: 2mm 0; font-size: 34pt; font-weight: var(--m-weight-bold, 700); line-height: 1.1; padding-block-end: 2mm; border-block-end: 1px solid color-mix(in oklab, var(--m-cert-c) 60%, transparent); }
+.m-cert-text { max-inline-size: 150mm; opacity: .8; }
+.m-cert-date { margin: 0; font-size: 10pt; opacity: .75; }
+.m-cert-signers { display: flex; gap: 18mm; margin-block-start: 6mm; }
+.m-cert-signer { display: flex; flex-direction: column; align-items: center; gap: 1mm; font-size: 10pt; min-inline-size: 45mm; }
+.m-cert-line { inline-size: 100%; border-block-start: 1px solid currentColor; margin-block-end: 1mm; }
+.m-cert-qr { position: absolute; inset-block-end: 10mm; inset-inline-start: 12mm; }

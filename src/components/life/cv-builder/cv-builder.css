@@ -1,0 +1,48 @@
+/* March — CvBuilder (src/components/life/cv-builder). Editor and paper side by side from 60rem; below that the switch
+   shows one of them. The sheet is paper (PrintPreview keeps it white with black ink); the accent is --m-cv-c. Three
+   templates: classic (centred head, rules under headings), modern (a tinted side column), compact (small and dense). */
+.m-cv { display: grid; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-cv-switch { justify-self: start; }
+@container (min-width: 60rem) { .m-cv.is-view-both { grid-template-columns: minmax(20rem, 2fr) 3fr; align-items: start; } .m-cv.is-view-both .m-cv-switch { display: none; } .m-cv-switch { grid-column: 1 / -1; } }
+@container (max-width: 59.99rem) { .m-cv.is-view-both .m-cv-print { display: none; } }
+.m-cv-editor { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-cv-look { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-cv-accents { display: flex; gap: var(--m-space-1, 4px); }
+.m-cv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--m-space-2, 8px); }
+.m-cv-field { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.m-cv-label { font-size: var(--m-text-xs); font-weight: var(--m-weight-medium, 500); color: var(--m-text-2, var(--m-muted)); }
+.m-cv-entries { display: flex; flex-direction: column; align-items: flex-start; gap: var(--m-space-2, 8px); }
+.m-cv-entry-list { align-self: stretch; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-cv-entry { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); background: var(--m-surface-2); }
+.m-cv-entry-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-2, 8px); }
+.m-cv-entry-row.is-dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+.m-cv-sheet { --m-cv-c: var(--m-brand-blue); display: flex; flex-direction: column; gap: 14px; font-size: 10.5pt; line-height: 1.45; }
+.m-cv-top { display: flex; flex-direction: column; gap: 2px; }
+.m-cv-name { margin: 0; font-size: 22pt; line-height: 1.1; color: var(--m-cv-c); letter-spacing: -.01em; }
+.m-cv-title { margin: 0; font-size: 12pt; opacity: .8; }
+.m-cv-contact { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 9pt; }
+.m-cv-contact-item { display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.m-cv-contact-item .m-svg { inline-size: 11px; block-size: 11px; color: var(--m-cv-c); flex: none; }
+.m-cv-cols { display: grid; gap: 18px; }
+.m-cv-main { display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
+.m-cv-sec { display: flex; flex-direction: column; gap: 6px; }
+.m-cv-h { margin: 0; font-size: 10pt; text-transform: uppercase; letter-spacing: .12em; color: var(--m-cv-c); }
+.m-cv-item { display: flex; flex-direction: column; gap: 2px; break-inside: avoid; }
+.m-cv-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.m-cv-org { opacity: .8; }
+.m-cv-dates { margin-inline-start: auto; font-size: 9pt; opacity: .7; font-variant-numeric: tabular-nums; }
+.m-cv-text { margin: 0; white-space: pre-line; }
+.m-cv-tags { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.m-cv-tag { padding: 1px 8px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--m-cv-c) 50%, transparent); font-size: 9pt; }
+.m-cv-sheet.is-classic .m-cv-top { align-items: center; text-align: center; padding-block-end: 10px; border-block-end: 2px solid var(--m-cv-c); }
+.m-cv-sheet.is-classic .m-cv-contact { justify-content: center; }
+.m-cv-sheet.is-classic .m-cv-h { padding-block-end: 2px; border-block-end: 1px solid color-mix(in oklab, var(--m-cv-c) 35%, transparent); }
+.m-cv-sheet.is-modern .m-cv-cols { grid-template-columns: 34% 1fr; }
+.m-cv-sheet.is-modern .m-cv-side { display: flex; flex-direction: column; gap: 14px; padding: 12px; border-radius: 6px; background: color-mix(in oklab, var(--m-cv-c) 12%, transparent); }
+.m-cv-sheet.is-modern .m-cv-contact { flex-direction: column; }
+.m-cv-sheet.is-modern .m-cv-name { font-size: 26pt; }
+.m-cv-sheet.is-compact { font-size: 9.5pt; gap: 10px; }
+.m-cv-sheet.is-compact .m-cv-top { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.m-cv-sheet.is-compact .m-cv-name { font-size: 16pt; }
+.m-cv-sheet.is-compact .m-cv-contact { margin: 0; flex-basis: 100%; }
+.m-cv-sheet.is-compact .m-cv-main { gap: 8px; }

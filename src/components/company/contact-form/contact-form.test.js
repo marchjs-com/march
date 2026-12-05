@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render } = await import("../../../index.ts");
+const { ContactForm } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+const { setReducedMotion } = await import("../../../motion/env.ts");
+locale.set("en");
+setReducedMotion(true);
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const type = (el, v) => { el.value = v; el.dispatchEvent(new globalThis.Event("input", { bubbles: true })); el.dispatchEvent(new globalThis.Event("change", { bubbles: true })); };
+const submit = (m) => m.el.querySelector("form").dispatchEvent(new globalThis.Event("submit", { bubbles: true, cancelable: true }));
+
+test("ContactForm: checks the fields on send and says what is wrong", async () => {
+  let sent = 0;
+  const m = mount(() => h(ContactForm, { onSubmit: () => { sent++; } }));
+  await tick();
+  submit(m);
+  await tick();
+  assert.equal(sent, 0);
+  assert.match(m.el.textContent, /Please fill this in\./);
+  assert.match(m.el.textContent, /Write at least 10 characters\./);
+  assert.match(m.el.textContent, /Please agree so we can answer\./);
+  type(m.el.querySelector("input[type=email]"), "not-mail");
+  submit(m);
+  await tick();
+  assert.match(m.el.textContent, /This does not look like an e-mail address\./);
+  m.dispose();
+});
+
+test("ContactForm: a valid message goes to onSubmit and becomes a thank-you; the office has a map", async () => {
+  const got = [];
+  const m = mount(() => h(ContactForm, { onSubmit: async (x) => { got.push(x); }, location: { lng: 29, lat: 41, label: "HADİ" }, address: ["Kadıköy"], email: "hello@example.com" }));
+  await tick();
+  const inputs = [...m.el.querySelectorAll("input")];
+  type(inputs.find((i) => i.getAttribute("autocomplete") === "name"), "Ayşe");
+  type(m.el.querySelector("input[type=email]"), "ayse@example.com");
+  type(m.el.querySelector("textarea"), "Hello, I would like a demo.");
+  const cb = m.el.querySelector("input[type=checkbox]");
+  cb.checked = true;
+  cb.dispatchEvent(new globalThis.Event("change", { bubbles: true }));
+  await tick();
+  submit(m);
+  await tick(5);
+  assert.deepEqual(got, [{ name: "Ayşe", email: "ayse@example.com", message: "Hello, I would like a demo." }]);
+  assert.match(m.el.querySelector("[role=status]").textContent, /Thank you!/);
+  for (let i = 0; i < 50 && !m.el.querySelector(".m-map"); i++) await tick(20);
+  assert.ok(m.el.querySelector(".m-map"), "MapView with the office (a lazy part)");
+  assert.ok([...m.el.querySelectorAll("a")].some((a) => a.getAttribute("href") === "mailto:hello@example.com"));
+  m.dispose();
+});

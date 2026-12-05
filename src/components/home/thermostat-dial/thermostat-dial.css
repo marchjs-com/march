@@ -1,0 +1,19 @@
+/* March — ThermostatDial (src/components/home/thermostat-dial). The Gauge in a round, focusable dial; the target big in
+   the centre; under it − status +; the mode switch. Heating tints orange, cooling blue; the status dot breathes. */
+.m-tdial { --m-tdial-c: var(--m-brand-orange); display: inline-flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); }
+.m-tdial.is-cooling { --m-tdial-c: var(--m-brand-blue); }
+.m-tdial.is-holding { --m-tdial-c: var(--m-success); }
+.m-tdial.is-off { --m-tdial-c: var(--m-neutral, var(--m-muted)); }
+.m-tdial-dial { border-radius: 50%; cursor: grab; touch-action: none; transition: box-shadow var(--m-dur-base, var(--m-dur-fast)) var(--m-ease); }
+.m-tdial-dial:active { cursor: grabbing; }
+.m-tdial-dial:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 4px; }
+.m-tdial.is-heating .m-tdial-dial, .m-tdial.is-cooling .m-tdial-dial { box-shadow: 0 0 40px color-mix(in oklab, var(--m-tdial-c) 25%, transparent); }
+.m-tdial.is-off .m-tdial-dial, .m-tdial.is-disabled .m-tdial-dial { cursor: default; opacity: .7; }
+.m-tdial-read { display: inline-flex; align-items: flex-start; }
+.m-tdial-target { font-size: 2.6rem; font-weight: var(--m-weight-bold, 700); line-height: 1; font-variant-numeric: tabular-nums; }
+.m-tdial-deg { font-size: var(--m-text-sm); margin-block-start: .25rem; color: var(--m-text-2, var(--m-muted)); }
+.m-tdial-row { display: flex; align-items: center; gap: var(--m-space-2, 8px); }
+.m-tdial-btn { border-radius: 50%; }
+.m-tdial-status { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); min-inline-size: 9rem; justify-content: center; margin: 0; font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); }
+.m-tdial-dot { inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--m-tdial-c); }
+.m-tdial.is-heating .m-tdial-dot, .m-tdial.is-cooling .m-tdial-dot { box-shadow: 0 0 0 4px color-mix(in oklab, var(--m-tdial-c) 25%, transparent); }

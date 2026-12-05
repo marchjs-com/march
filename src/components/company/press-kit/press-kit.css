@@ -1,0 +1,37 @@
+/* March — PressKit (src/components/company/press-kit). Sections stacked with roomy spacing: logos on their own
+   backgrounds in a grid, colour cards with copyable codes, typefaces drawn in themselves, the boilerplate, facts,
+   photos, the contact card. */
+.m-press { display: flex; flex-direction: column; gap: var(--m-space-6, 24px); min-inline-size: 0; }
+.m-press-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-3, 12px); }
+.m-press-title { margin: 0; font-size: var(--m-text-2xl, 1.75rem); }
+.m-press-sec { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); }
+.m-press-h { margin: 0; font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: .1em; color: var(--m-text-2, var(--m-muted)); }
+.m-press-logos, .m-press-colors, .m-press-fonts, .m-press-photos { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--m-space-3, 12px); }
+.m-press-logos { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.m-press-logo { display: flex; flex-direction: column; border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-3, 12px); overflow: hidden; }
+.m-press-logo-stage { display: grid; place-items: center; block-size: 8rem; padding: var(--m-space-4, 16px); }
+.m-press-logo-stage img { max-block-size: 100%; max-inline-size: 100%; }
+.m-press-logo.is-light .m-press-logo-stage { background: var(--m-surface); }
+.m-press-logo.is-dark .m-press-logo-stage { background: var(--m-text); }
+.m-press-logo.is-brand .m-press-logo-stage { background: var(--m-accent, var(--m-primary)); }
+.m-press-logo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-1, 4px); padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border-block-start: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); background: var(--m-surface); }
+.m-press-logo-name { font-weight: var(--m-weight-semibold, 600); }
+.m-press-files { display: flex; flex-wrap: wrap; gap: 2px; }
+.m-press-colors { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.m-press-color { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-press-color .m-swatch, .m-press-color > :first-child { inline-size: 100%; block-size: 5rem; border-radius: var(--m-radius-3, 12px); }
+.m-press-color-name { font-size: var(--m-text-sm); }
+.m-press-codes { display: flex; flex-wrap: wrap; gap: 2px; }
+.m-press-code { font-family: var(--m-font-mono); font-size: var(--m-text-xs); }
+.m-press-fonts { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.m-press-font { display: flex; align-items: baseline; gap: var(--m-space-2, 8px); padding: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px); background: var(--m-surface-2); }
+.m-press-font-aa { font-size: 2.4rem; line-height: 1; }
+.m-press-about { margin: 0; max-inline-size: 46rem; line-height: 1.65; }
+.m-press-photos { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.m-press-photo { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-press-photo img { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--m-radius-3, 12px); }
+.m-press-photo-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-1, 4px); }
+.m-press-credit { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-press-contact { display: flex; align-items: center; gap: var(--m-space-3, 12px); }
+.m-press-who { display: flex; flex-direction: column; gap: 2px; }
+.m-press-reach { display: flex; flex-wrap: wrap; gap: 2px; }

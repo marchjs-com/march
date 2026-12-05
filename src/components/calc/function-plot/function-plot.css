@@ -1,0 +1,18 @@
+/* March — FunctionPlot (src/components/calc/function-plot). The chart on top with its zoom buttons in the corner, the
+   formula list under it (a colour dot, "y =", the input, remove), then the parameter sliders. Side by side from 52rem. */
+.m-fplot { display: grid; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+@container (min-width: 52rem) { .m-fplot:has(.m-fplot-side) { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; } }
+.m-fplot-stage { position: relative; min-inline-size: 0; border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); padding: var(--m-space-2, 8px); }
+.m-fplot-zoom { position: absolute; inset-block-start: var(--m-space-2, 8px); inset-inline-end: var(--m-space-2, 8px); display: flex; gap: 2px; padding: 2px; border-radius: var(--m-radius-2, 8px); background: color-mix(in oklab, var(--m-surface) 85%, transparent); box-shadow: var(--m-shadow-1); }
+.m-fplot-axis { --m-c: var(--m-text-2, var(--m-muted)); opacity: .55; }
+.m-fplot-side { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-fplot-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-fplot-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--m-space-2, 8px); }
+.m-fplot-dot { inline-size: .75rem; block-size: .75rem; border-radius: 50%; background: var(--m-fplot-c, var(--m-accent, var(--m-primary))); box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-fplot-c, var(--m-primary)) 22%, transparent); transition: transform var(--m-dur-fast) var(--m-ease); }
+.m-fplot-row.is-invalid .m-fplot-dot { transform: scale(.6); opacity: .5; }
+.m-fplot-fx { font-family: var(--m-font-mono); font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-fplot-input input { font-family: var(--m-font-mono); }
+.m-fplot-error { grid-column: 3 / -1; margin: 0; font-size: var(--m-text-xs); color: var(--m-danger-text, var(--m-danger)); }
+.m-fplot-add { align-self: flex-start; }
+.m-fplot-params { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding-block-start: var(--m-space-2, 8px); border-block-start: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); }
+.m-fplot-param { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--m-space-2, 8px); }

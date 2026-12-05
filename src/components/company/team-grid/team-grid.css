@@ -1,0 +1,27 @@
+/* March — TeamGrid (src/components/company/team-grid). Team chips and search on top; a grid of centred cards (a big
+   avatar, the name, the role, team and city); an open card spans the whole row and shows the bio and links. */
+.m-team { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-team-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-team-filters { display: flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); }
+.m-team-search { inline-size: min(100%, 15rem); }
+.m-team-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--m-team-cols, auto-fill), minmax(11rem, 1fr)); gap: var(--m-space-3, 12px); grid-auto-flow: dense; }
+.m-team-item.is-open { grid-column: 1 / -1; }
+.m-team-card { block-size: 100%; display: flex; flex-direction: column; border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-4, 16px); background: var(--m-surface); overflow: hidden; transition: box-shadow var(--m-dur-fast) var(--m-ease), border-color var(--m-dur-fast) var(--m-ease); }
+.m-team-card:hover { box-shadow: var(--m-shadow-2); }
+.m-team-item.is-open .m-team-card { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 45%, var(--m-border)); box-shadow: var(--m-shadow-2); }
+.m-team-face { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-4, 16px) var(--m-space-3, 12px); border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.m-team-item.is-open .m-team-face { flex-direction: row; text-align: start; }
+.m-team-face:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: -2px; }
+.m-team-photo { transition: scale var(--m-dur-fast) var(--m-ease); }
+.m-team-face:hover .m-team-photo { scale: 1.05; }
+.m-team-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.m-team-item.is-open .m-team-text { align-items: flex-start; }
+.m-team-name { font-size: var(--m-text-base, 1rem); }
+.m-team-role { font-size: var(--m-text-sm); color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); }
+.m-team-sub { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--m-space-2, 8px); font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-team-city { display: inline-flex; align-items: center; gap: 2px; }
+.m-team-city .m-svg { inline-size: .8rem; block-size: .8rem; }
+.m-team-more { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: 0 var(--m-space-4, 16px) var(--m-space-4, 16px); }
+.m-team-bio { margin: 0; line-height: 1.55; }
+.m-team-skills, .m-team-links { display: flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); }
+.m-team-none { margin: 0; color: var(--m-text-2, var(--m-muted)); }

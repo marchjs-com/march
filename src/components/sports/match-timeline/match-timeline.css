@@ -1,0 +1,39 @@
+/* March — MatchTimeline (src/components/sports/match-timeline). A strip with the half-time line and a tick per goal
+   (a dot above for home, below for away) and card (a small card); events on a centre line in three columns: home on
+   the start side, the minute in the middle, away on the end side. Notes span the middle. */
+.m-mtl { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-mtl-strip { position: relative; block-size: 1.75rem; margin-inline: var(--m-space-2, 8px); border-block-start: 2px solid var(--m-border); margin-block-start: .9rem; }
+.m-mtl-half { position: absolute; inset-inline-start: 50%; inset-block: -.6rem .2rem; border-inline-start: 2px dashed var(--m-border); }
+.m-mtl-tick { position: absolute; inset-block-start: -.4rem; inline-size: .6rem; block-size: .6rem; margin-inline-start: -.3rem; border-radius: 50%; background: var(--m-text); }
+.m-mtl-tick.is-away { inset-block-start: .25rem; }
+.m-mtl-tick.is-home { inset-block-start: -1.05rem; }
+.m-mtl-tick.is-goal { background: var(--m-success); box-shadow: 0 0 0 2px var(--m-surface); }
+.m-mtl-tick.is-yellow, .m-mtl-tick.is-red { border-radius: 2px; inline-size: .45rem; block-size: .62rem; margin-inline-start: -.22rem; }
+.m-mtl-tick.is-yellow { background: var(--m-brand-gold); }
+.m-mtl-tick.is-red { background: var(--m-danger); }
+.m-mtl-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--m-space-2, 8px); }
+.m-mtl-team { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); font-weight: var(--m-weight-semibold, 600); }
+.m-mtl-team.is-away { justify-self: end; }
+.m-mtl-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-1, 4px); }
+.m-mtl-list { position: relative; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-mtl-list::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 50%; border-inline-start: 2px solid var(--m-border-subtle, var(--m-border)); }
+.m-mtl-row { position: relative; display: grid; grid-template-columns: 1fr 3.4rem 1fr; align-items: center; min-block-size: 2.5rem; }
+.m-mtl-start { display: flex; justify-content: flex-end; }
+.m-mtl-end { display: flex; justify-content: flex-start; }
+.m-mtl-min { justify-self: center; z-index: 1; padding: 2px 6px; border-radius: 999px; background: var(--m-surface-2); font-size: var(--m-text-xs); font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; }
+.m-mtl-row.is-goal .m-mtl-min { background: var(--m-success); color: var(--m-on-primary-fill, var(--m-surface)); }
+.m-mtl-row.is-mid .m-mtl-end { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+.m-mtl-body { display: inline-flex; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-1, 4px) var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); max-inline-size: 100%; }
+.m-mtl-row.is-home .m-mtl-body { flex-direction: row-reverse; text-align: end; }
+.m-mtl-row.is-goal .m-mtl-body { background: color-mix(in oklab, var(--m-success) 10%, transparent); }
+.m-mtl-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-mtl-player { font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-mtl-what { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-mtl-card { display: inline-block; inline-size: .7rem; block-size: 1rem; border-radius: 2px; flex: none; }
+.m-mtl-card.is-yellow { background: var(--m-brand-gold); }
+.m-mtl-card.is-red { background: var(--m-danger); }
+.m-mtl-card.is-second { background: linear-gradient(135deg, var(--m-brand-gold) 50%, var(--m-danger) 50%); }
+.m-mtl-glyph { display: inline-grid; place-items: center; color: var(--m-text-2, var(--m-muted)); flex: none; }
+.m-mtl-glyph.is-goal, .m-mtl-glyph.is-penalty { color: var(--m-success); }
+.m-mtl-glyph.is-own-goal, .m-mtl-glyph.is-missed-penalty { color: var(--m-danger); }
+.m-mtl-glyph .m-svg { inline-size: 1.1rem; block-size: 1.1rem; }

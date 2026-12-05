@@ -1,0 +1,13 @@
+/* March — LoanCalculator (src/components/calc/loan-calculator). Inputs in a two-column grid (the term slider and the
+   method across both), the three figures as tiles (the payment the biggest), the yearly chart, a quiet note. */
+.m-loan { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); min-inline-size: 0; container-type: inline-size; }
+.m-loan-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--m-space-3, 12px); }
+.m-loan-field { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-loan-field.is-wide { grid-column: 1 / -1; }
+.m-loan-label { font-size: var(--m-text-sm); font-weight: var(--m-weight-medium, 500); color: var(--m-text-2, var(--m-muted)); }
+.m-loan-figures { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--m-space-2, 8px); }
+@container (max-width: 34rem) { .m-loan-figures { grid-template-columns: 1fr 1fr; } .m-loan-pay { grid-column: 1 / -1; } }
+.m-loan-pay { background: linear-gradient(135deg, color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, var(--m-surface)), var(--m-surface)); }
+.m-loan-figures .m-stat-tile-value, .m-loan-figures [class*="-value"] { font-variant-numeric: tabular-nums; }
+.m-loan-interest { --m-loan-tint: var(--m-brand-orange); }
+.m-loan-note { margin: 0; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }

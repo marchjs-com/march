@@ -1,0 +1,31 @@
+/* March — Scoreboard (src/components/sports/scoreboard). A dark broadcast strip in every theme (the night surface):
+   crests and names at the ends, the score big in the middle with the clock under it, scorers in two columns, stat bars
+   that grow from the middle (the home bar mirrored). "sm" is one line. */
+.m-sb { --m-sb-c: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; gap: var(--m-space-3, 12px); padding: var(--m-space-4, 16px); border-radius: var(--m-radius-4, 16px); background: linear-gradient(160deg, color-mix(in oklab, var(--m-text) 92%, var(--m-brand-blue)), var(--m-text)); color: var(--m-surface); container-type: inline-size; }
+.m-sb.is-sm { padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border-radius: var(--m-radius-pill, 999px); }
+.m-sb-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--m-space-3, 12px); }
+.m-sb-side { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1, 4px); min-inline-size: 0; text-align: center; border-radius: var(--m-radius-3, 12px); padding: var(--m-space-1, 4px); }
+.m-sb.is-sm .m-sb-side { flex-direction: row; }
+.m-sb.is-sm .m-sb-side.is-away { flex-direction: row-reverse; }
+.m-sb-team { font-weight: var(--m-weight-semibold, 600); min-inline-size: 0; overflow-wrap: anywhere; }
+.m-sb-short { display: none; }
+@container (max-width: 26rem) { .m-sb-long { display: none; } .m-sb-short { display: inline; } }
+.m-sb.is-sm .m-sb-long { display: none; }
+.m-sb.is-sm .m-sb-short { display: inline; }
+.m-sb-mid { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1, 4px); }
+.m-sb-score { display: flex; align-items: center; gap: var(--m-space-2, 8px); font-size: 2.6rem; font-weight: var(--m-weight-bold, 800); line-height: 1; font-variant-numeric: tabular-nums; }
+.m-sb.is-sm .m-sb-score { font-size: var(--m-text-xl, 1.25rem); }
+.m-sb-dash { opacity: .6; font-weight: var(--m-weight-regular, 400); }
+.m-sb-clock { display: flex; align-items: center; gap: var(--m-space-1, 4px); font-size: var(--m-text-sm); }
+.m-sb-time { font-variant-numeric: tabular-nums; font-weight: var(--m-weight-semibold, 600); }
+.m-sb-period { opacity: .7; }
+.m-sb-goals { display: grid; grid-template-columns: 1fr 1fr; gap: var(--m-space-3, 12px); }
+.m-sb-scorers { margin: 0; padding: 0; list-style: none; font-size: var(--m-text-xs); opacity: .85; display: flex; flex-direction: column; gap: 2px; }
+.m-sb-scorers.is-home { text-align: end; }
+.m-sb-stats { margin: 0; padding: var(--m-space-2, 8px) 0 0; list-style: none; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); border-block-start: var(--m-border-w, 1px) solid color-mix(in oklab, var(--m-surface) 20%, transparent); }
+.m-sb-stat { display: grid; grid-template-columns: 3rem 1fr 3rem; gap: 2px var(--m-space-2, 8px); align-items: center; font-size: var(--m-text-xs); }
+.m-sb-stat-l { text-align: center; opacity: .8; }
+.m-sb-stat-v { font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; }
+.m-sb-stat-v:last-of-type { text-align: end; }
+.m-sb-bars { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.m-sb-bar.is-home { scale: -1 1; }

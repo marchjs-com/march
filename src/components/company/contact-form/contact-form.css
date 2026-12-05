@@ -1,0 +1,17 @@
+/* March — ContactForm (src/components/company/contact-form). The form and the office side by side from 50rem (stacked
+   below); name and e-mail share a row; the side has the map card, then address, hours and links with small icons. */
+.m-contact { display: grid; gap: var(--m-space-5, 20px); align-items: start; container-type: inline-size; }
+@container (min-width: 50rem) { .m-contact:has(.m-contact-side) { grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); } }
+.m-contact-main { min-inline-size: 0; }
+.m-contact-form { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); }
+.m-contact-title { margin: 0; font-size: var(--m-text-2xl, 1.75rem); }
+.m-contact-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--m-space-3, 12px); }
+.m-contact-form > button[type="submit"] { align-self: flex-start; }
+.m-contact-err { margin: var(--m-space-1, 4px) 0 0; font-size: var(--m-text-sm); color: var(--m-danger-text, var(--m-danger)); }
+.m-contact-thanks { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-3, 12px); padding: var(--m-space-6, 24px) var(--m-space-4, 16px); text-align: center; border-radius: var(--m-radius-4, 16px); background: color-mix(in oklab, var(--m-success) 8%, var(--m-surface)); }
+.m-contact-thanks p { margin: 0; max-inline-size: 28rem; color: var(--m-text-2, var(--m-muted)); }
+.m-contact-side { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-contact-map { border-radius: var(--m-radius-3, 12px); overflow: hidden; border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); }
+.m-contact-line { margin: 0; display: flex; align-items: flex-start; gap: var(--m-space-2, 8px); line-height: 1.5; }
+.m-contact-line .m-svg { flex: none; inline-size: 1.1rem; block-size: 1.1rem; margin-block-start: .2rem; color: var(--m-accent, var(--m-primary)); }
+.m-contact-links { display: flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); }

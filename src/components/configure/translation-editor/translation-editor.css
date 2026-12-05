@@ -1,0 +1,23 @@
+/* March — TranslationEditor (src/components/configure/translation-editor). Progress bars per language, the tools, then
+   rows of three columns (key, source, translation) that stack on a narrow screen; a missing row has a warm edge; the
+   open row shows the plural forms and the preview (in the target's direction). */
+.m-i18n { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-i18n-langs { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--m-space-2, 8px); }
+.m-i18n-lang { padding: var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); background: var(--m-surface-2); }
+.m-i18n-lang.is-target { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--m-accent, var(--m-primary)) 50%, transparent); }
+.m-i18n-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }
+.m-i18n-search { inline-size: min(100%, 16rem); margin-inline-start: auto; }
+.m-i18n-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.m-i18n-row { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr); gap: var(--m-space-1, 4px) var(--m-space-3, 12px); align-items: start; padding: var(--m-space-2, 8px); border-block-end: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-inline-start: 3px solid transparent; }
+@container (max-width: 44rem) { .m-i18n-row { grid-template-columns: minmax(0, 1fr); } }
+.m-i18n-row.is-missing { border-inline-start-color: var(--m-warning, var(--m-warn)); }
+.m-i18n-row.is-open { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 5%, var(--m-surface)); }
+.m-i18n-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-inline-size: 0; }
+.m-i18n-key code { font-family: var(--m-font-mono); font-size: var(--m-text-xs); overflow-wrap: anywhere; }
+.m-i18n-source { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-i18n-plural, .m-i18n-preview { grid-column: 1 / -1; }
+.m-i18n-needs, .m-i18n-lacks { margin: 0; font-size: var(--m-text-xs); }
+.m-i18n-lacks { color: var(--m-warning-text, var(--m-warning, var(--m-warn))); font-weight: var(--m-weight-semibold, 600); }
+.m-i18n-preview { display: flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); }
+.m-i18n-sample { padding: 2px 8px; border-radius: 999px; background: var(--m-surface-2); font-size: var(--m-text-sm); }
+.m-i18n-empty { margin: 0; color: var(--m-text-2, var(--m-muted)); }

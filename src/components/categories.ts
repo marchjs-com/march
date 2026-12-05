@@ -47,6 +47,13 @@ export const CATEGORIES = [
   { id: "files", title: "Files", desc: "Working with files: a file explorer (grid / list, drag to move, rename), a previewer for any file type, a zip content viewer, a drop and paste zone, print preview and a share sheet." },
   { id: "device", title: "Device", desc: "The device under the page: battery and network status, a spirit level and a compass on the motion sensors (with a drawn stand-in), keep the screen awake, fullscreen and picture-in-picture buttons, the install-as-app prompt." },
   { id: "animation", title: "Animation", desc: "Animated icons and drawings on the motion engine: morphing icons, a vector animation player with its own JSON format, path drawing, shape morphing, sprite sheets, a cursor trail, emoji and sticker bursts, the circular theme switch." },
+  { id: "calc", title: "Calculators", desc: "Calculators that draw what they compute: a graphing calculator with parameters, a unit converter, the periodic table, loan, budget and bill-split calculators (UI only: no money moves)." },
+  { id: "life", title: "Everyday", desc: "Everyday life pages: a recipe card with a serving scaler and step timers, a nutrition label, a trip itinerary, a boarding pass, a CV builder that prints." },
+  { id: "home", title: "Smart home", desc: "Smart-home controls: a light dimmer, a thermostat dial, a door lock and scene tiles." },
+  { id: "sports", title: "Sports", desc: "Sports screens (not games): a tournament bracket, a league table, a live scoreboard, a match event timeline and a lineup on the pitch." },
+  { id: "events", title: "Events", desc: "Event paper: a name badge and label designer and a participation certificate generator, both printing through PrintPreview." },
+  { id: "company", title: "Company", desc: "Company pages: job listings with filters, an application tracker board, a team grid, a contact form with a map and a press kit." },
+  { id: "configure", title: "Configurators", desc: "Configurators: a product configurator (steps, colour and trim, a turning preview, the price) and a translation key editor (missing keys, plural forms, right-to-left preview)." },
 ] as const satisfies readonly Category[];
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

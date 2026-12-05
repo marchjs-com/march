@@ -1,0 +1,31 @@
+/* March — LeagueTable (src/components/sports/league-table). A quiet table: tabular numbers, a zone colour as a bar on
+   the inline start of the rows it covers, the marked team tinted, W D L as small rounded marks. Below 36rem the detail
+   columns fold away. */
+.m-league { min-inline-size: 0; overflow-x: auto; container-type: inline-size; }
+.m-league-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; font-size: var(--m-text-sm); }
+.m-league-caption { caption-side: top; text-align: start; padding-block-end: var(--m-space-2, 8px); font-weight: var(--m-weight-semibold, 600); }
+.m-league-table th, .m-league-table td { padding: var(--m-space-1, 4px) var(--m-space-2, 8px); text-align: center; border-block-end: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); white-space: nowrap; }
+.m-league-table thead th { font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); color: var(--m-text-2, var(--m-muted)); }
+.m-league-table abbr { text-decoration: none; }
+.m-league-table .m-league-team { text-align: start; inline-size: 100%; font-weight: var(--m-weight-medium, 500); }
+.m-league-team, .m-league-teambtn { display: flex; align-items: center; gap: var(--m-space-2, 8px); }
+td.m-league-rank, th.m-league-rank { position: relative; inline-size: 2.6rem; }
+.m-league-teambtn { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.m-league-teambtn:hover .m-league-name { text-decoration: underline; }
+.m-league-name { overflow: hidden; text-overflow: ellipsis; }
+.m-league-row { background: var(--m-surface); }
+.m-league-row.is-zone td.m-league-rank { box-shadow: inset 3px 0 0 var(--m-league-z, var(--m-border)); }
+[dir="rtl"] .m-league-row.is-zone td.m-league-rank { box-shadow: inset -3px 0 0 var(--m-league-z, var(--m-border)); }
+.m-league-row.is-hl { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface)); }
+.m-league-row.is-hl .m-league-team { font-weight: var(--m-weight-bold, 700); }
+.m-league-pts { font-weight: var(--m-weight-bold, 700); }
+.m-league-move { position: absolute; inset-inline-end: 2px; inset-block-start: 50%; translate: 0 -50%; font-size: .55rem; }
+.m-league-move.is-up { color: var(--m-success-text, var(--m-success)); }
+.m-league-move.is-down { color: var(--m-danger-text, var(--m-danger)); }
+.m-league-marks { display: inline-flex; gap: 2px; }
+.m-league-mark { display: inline-grid; place-items: center; inline-size: 1.15rem; block-size: 1.15rem; border-radius: 4px; font-size: .62rem; font-weight: var(--m-weight-bold, 700); color: var(--m-on-primary-fill, var(--m-surface)); }
+.m-league-mark.is-W { background: var(--m-success); }
+.m-league-mark.is-D { background: var(--m-neutral, var(--m-muted)); }
+.m-league-mark.is-L { background: var(--m-danger); }
+@container (max-width: 36rem) { .m-league-detail, .m-league-form { display: none; } }
+.m-league-legend { margin: var(--m-space-2, 8px) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px); }

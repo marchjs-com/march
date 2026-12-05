@@ -1,0 +1,22 @@
+/* March — JobBoard (src/components/company/job-board). Search and chip rows on top, a count, then job cards in one or
+   two columns: the title with its badges, a meta line, the summary, tags, and a foot with the pay, the date and actions. */
+.m-jobs { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-jobs-filters { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-jobs-row { display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px) var(--m-space-4, 16px); }
+.m-jobs-count { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-jobs-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--m-space-2, 8px); }
+@container (min-width: 48rem) { .m-jobs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.m-jobs-card { block-size: 100%; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-3, 12px) var(--m-space-4, 16px); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); transition: border-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-jobs-card:hover { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 40%, var(--m-border)); box-shadow: var(--m-shadow-1); }
+.m-jobs-head { display: flex; align-items: center; gap: var(--m-space-2, 8px); }
+.m-jobs-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); }
+.m-jobs-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px) var(--m-space-2, 8px); font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-jobs-team { font-weight: var(--m-weight-semibold, 600); color: var(--m-text); }
+.m-jobs-place { display: inline-flex; align-items: center; gap: 2px; }
+.m-jobs-place .m-svg { inline-size: .9rem; block-size: .9rem; }
+.m-jobs-summary { margin: 0; font-size: var(--m-text-sm); line-height: 1.5; }
+.m-jobs-tags { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.m-jobs-tag { padding: 1px 8px; border-radius: 999px; background: var(--m-surface-2); font-size: var(--m-text-xs); }
+.m-jobs-foot { margin-block-start: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); }
+.m-jobs-when { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-jobs-actions { display: flex; gap: var(--m-space-1, 4px); }

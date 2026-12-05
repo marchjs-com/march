@@ -1,0 +1,13 @@
+/* March — UnitConverter (src/components/calc/unit-converter). The dimension chips on top; the pair (amount + unit,
+   the round swap button, result + unit) as two cards side by side, stacked on a narrow screen; the table of every unit. */
+.m-uconv { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; container-type: inline-size; }
+.m-uconv-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--m-space-2, 8px); }
+@container (max-width: 30rem) { .m-uconv-pair { grid-template-columns: minmax(0, 1fr); justify-items: stretch; } .m-uconv-swap { justify-self: center; rotate: 90deg; } }
+.m-uconv-side { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-3, 12px); border: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); min-inline-size: 0; }
+.m-uconv-side.is-result { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 7%, var(--m-surface)); border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 30%, var(--m-border)); }
+.m-uconv-amount input { font-size: var(--m-text-xl, 1.25rem); font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.m-uconv-result { display: block; min-block-size: 2.5rem; padding-inline: var(--m-space-1, 4px); font-size: var(--m-text-2xl, 1.75rem); font-weight: var(--m-weight-bold, 700); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); }
+.m-uconv-swap { border-radius: 50%; }
+.m-uconv-table { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2px var(--m-space-2, 8px); }
+.m-uconv-row { inline-size: 100%; font-variant-numeric: tabular-nums; }
+.m-uconv-row.is-target { color: var(--m-accent-text, var(--m-primary-text)); }

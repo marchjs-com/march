@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { Dimmer } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+const { setReducedMotion } = await import("../../../motion/env.ts");
+locale.set("en");
+setReducedMotion(true);
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const key = (el, k) => el.dispatchEvent(new globalThis.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+
+test("Dimmer: arrow keys step the level; Enter turns it off and back to the last level", async () => {
+  const value = signal(70), on = signal(true), commits = [];
+  const m = mount(() => h(Dimmer, { label: "Ceiling", room: "Living room", get value() { return value(); }, setValue: (v) => value.set(v), get on() { return on(); }, setOn: (v) => on.set(v), onCommit: (s) => commits.push(s) }));
+  await tick();
+  const pill = m.el.querySelector("[role=slider]");
+  assert.equal(pill.getAttribute("aria-valuetext"), "70% brightness");
+  assert.match(m.el.querySelector(".m-dim-text").textContent, /Ceiling.*Living room/);
+  key(pill, "ArrowUp");
+  await tick();
+  assert.equal(value(), 75);
+  key(pill, "Enter");
+  await tick();
+  assert.equal(on(), false);
+  assert.equal(pill.getAttribute("aria-valuetext"), "Off");
+  assert.equal(pill.getAttribute("aria-valuenow"), "0");
+  key(pill, " ");
+  await tick();
+  assert.equal(on(), true);
+  assert.equal(value(), 75, "the remembered level");
+  assert.equal(commits.length, 3);
+  m.dispose();
+});
+
+test("Dimmer: Home turns it off, End to full; the warmth slider writes bind:warmth", async () => {
+  const on = signal(true), value = signal(40);
+  const m = mount(() => h(Dimmer, { warmthControl: true, get value() { return value(); }, setValue: (v) => value.set(v), get on() { return on(); }, setOn: (v) => on.set(v) }));
+  await tick();
+  const pill = m.el.querySelector("[role=slider]");
+  key(pill, "Home");
+  assert.equal(on(), false);
+  key(pill, "End");
+  assert.equal(on(), true);
+  assert.equal(value(), 100);
+  assert.ok(m.el.querySelector(".m-dim-warmth input[type=range]"), "a Slider for the warmth");
+  m.dispose();
+});

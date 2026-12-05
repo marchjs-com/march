@@ -1,0 +1,26 @@
+// Turkish texts of MatchTimeline. English source → Turkish.
+const tr: Record<string, string> = {
+  "Goal": "Gol",
+  "Own goal": "Kendi kalesine gol",
+  "Penalty goal": "Penaltı golü",
+  "Missed penalty": "Kaçan penaltı",
+  "Yellow card": "Sarı kart",
+  "Second yellow": "İkinci sarı",
+  "Red card": "Kırmızı kart",
+  "Substitution": "Oyuncu değişikliği",
+  "VAR check": "VAR incelemesi",
+  "Big chance": "Net fırsat",
+  "Note": "Not",
+  "off: {0}": "çıkan: {0}",
+  "assist: {0}": "asist: {0}",
+  "Match events": "Maç olayları",
+  "Goals and cards over the match": "Maç boyunca goller ve kartlar",
+  "Show": "Göster",
+  "All": "Tümü",
+  "Goals": "Goller",
+  "Cards": "Kartlar",
+  "Order": "Sıra",
+  "Newest": "En yeni",
+  "Oldest": "En eski",
+};
+export default tr;
