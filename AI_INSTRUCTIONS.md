@@ -664,6 +664,19 @@ const tools = () => [...commandTools({ group: "Tasks" }), formTool(form, { name:
 - `command:` input schemas use the March schema vocabulary (§5); a command with `agent: false` is never a tool.
 - Tool names are 1–64 letters, digits, _ or - and unique per step (M3061, M3062): `toolName("doc.save")` → `doc_save`.
 
+## 16d. Coming from React, Vue or Svelte (march convert, march/island)
+- `march convert src/components --out march-src` converts React (.jsx/.tsx), Vue (.vue) and Svelte (.svelte)
+  components to March by rule; what it converted with doubt is listed at the top of each file (rule id, original line):
+  read those notes, then `march check`. `march convert --table [react|vue|svelte]` prints the whole mapping.
+- The mapping in short: `useState` / `ref()` / `$state` / Svelte 4 `let` → `let $x`; `useMemo` / `computed` / `$:` /
+  `$derived` → `const $y = …` (derived only when it reads a `$` variable); `useEffect` / `watch` / `$effect` →
+  `effect` + `onCleanup`; `{cond && …}` / `v-if` / `{#if}` → `<If>`; `.map` / `v-for` / `{#each}` → `<For>` (item and
+  index are accessors); props are never destructured (`props.x`); emits / dispatch → `props.onX?.(v)`.
+- Moving one piece at a time: `mountIsland(Comp, el, props)` (march/island) mounts a March component into one element
+  of a page another framework owns; `update(props)` sets live props, `unmount()` disposes. In React / Next.js:
+  `const Chart = reactIsland(React, MarchChart)` at module level, then `<Chart data={rows} />` (a `"use client"` file in
+  Next.js; on the server it renders the empty host). Any framework can also use a custom element: `define("m-chart", Chart)`.
+
 ## 17. Managers (march/managers/*)
 
 One instance each, started on first use, `configureX()` for global options, `disposeX()` to shut down. Import each

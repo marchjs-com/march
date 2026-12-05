@@ -3707,6 +3707,10 @@
   "SwipeActions": "Kaydırınca eylemlerini gösteren satır: baştan ve sondan eylemler, tam kaydırmayla en dıştakini çalıştırma, dokunsal geri bildirim, klavye için eylem menüsü.",
   "showGestureHint": "Bir hedefte hareket ipucunu bileşensiz gösterir (bir tur adımı gibi); kapatma işlevini döndürür."
  },
+ "march/island": {
+  "mountIsland": "Bir March bileşenini March'ın sahibi olmadığı bir sayfanın tek öğesine canlı prop'larla bağlar (React, Next.js, Vue, Svelte ya da düz sayfa); `update` yalnız değişen prop'ları ayarlar, `unmount` ağacı temizler.",
+  "reactIsland": "Bir March bileşenini React bileşenine çevirir (React, uygulamanın kendisinden verilir: bağımlılık yok); sunucuda boş barındırıcıyı çizer, tarayıcıda bağlanır. Next.js'te \"use client\" dosyasında kullanın."
+ },
  "march/text": {
   "addGlossary": "Uygulamanın sözlüğüne girdi ekler ya da var olanı değiştirir.",
   "CodeWalkthrough": "Adım adım kod turu: notlar kayarken kod görünür kalır, her adımın satırları parlar, diğerleri soluklaşır; önceki / sonraki, bind:step.",

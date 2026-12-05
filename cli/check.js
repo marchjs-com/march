@@ -34,7 +34,11 @@ export async function typeDiagnostics({ cwd = process.cwd(), srcDir = "src", com
   const all = walk(src);
   const files = all.filter((f) => /\.(tsx|ts)$/.test(f) && !f.endsWith(".d.ts"));
   result.files = files.map(posix);
-  for (const f of all.filter((x) => x.endsWith(".d.ts"))) { const t = join(out, relative(src, f)); mkdirSync(dirname(t), { recursive: true }); writeFileSync(t, readFileSync(f)); }
+  // the app's own declarations, and what March's build gives every app: a stylesheet import (`import "./card.css"`)
+  const decls = [join(out, "march-env.d.ts")];
+  mkdirSync(out, { recursive: true });
+  writeFileSync(decls[0], `declare module "*.css";\n`);
+  for (const f of all.filter((x) => x.endsWith(".d.ts"))) { const t = join(out, relative(src, f)); mkdirSync(dirname(t), { recursive: true }); writeFileSync(t, readFileSync(f)); decls.push(t); }
   const map = new Map();
   for (const f of files) {
     const target = join(out, relative(src, f));
@@ -51,7 +55,7 @@ export async function typeDiagnostics({ cwd = process.cwd(), srcDir = "src", com
   const base = existsSync(resolve(cwd, tsconfig)) ? ts.readConfigFile(resolve(cwd, tsconfig), ts.sys.readFile).config ?? {} : {};
   const options = ts.convertCompilerOptionsFromJson({ ...(base.compilerOptions ?? {}), noEmit: true, jsx: "preserve", allowJs: true, rootDir: undefined }, cwd).options;
   options.paths = { "march": [join(MARCH_ROOT, "src", "index.js")], "march/*": [join(MARCH_ROOT, "src", "*")] };
-  const program = ts.createProgram([...map.keys()], options);
+  const program = ts.createProgram([...map.keys(), ...decls], options);
   for (const d of ts.getPreEmitDiagnostics(program)) {
     if (d.file && !map.has(resolve(d.file.fileName))) continue;
     const message = ts.flattenDiagnosticMessageText(d.messageText, "\n");
