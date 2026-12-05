@@ -9,6 +9,7 @@ const { setReducedMotion } = await import("../../../motion/env.ts");
 locale.set("en");
 setReducedMotion(true);
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const until = async (fn, ms = 2000) => { const end = Date.now() + ms; while (!fn()) { if (Date.now() > end) return; await tick(5); } };
 const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
 const DATA = { title: "Trip photos", text: "Look at these", url: "https://example.com/trip" };
 
@@ -19,7 +20,7 @@ test("share(): unsupported without navigator.share; shared / cancelled with it",
   assert.equal(await share(DATA), "shared");
   navigator.share = async () => { const e = new Error("x"); e.name = "AbortError"; throw e; };
   assert.equal(await share(DATA), "cancelled");
-  delete navigator.share;
+  navigator.share = undefined;
 });
 
 test("ShareSheet: without the system sheet ours opens: preview, link with Copy, targets, QR code", async () => {
@@ -30,7 +31,8 @@ test("ShareSheet: without the system sheet ours opens: preview, link with Copy, 
     targets: [{ id: "board", label: "Post to the board", onSelect: (d) => log.push(`board:${d.url}`) }] }));
   assert.equal(document.querySelector(".m-share"), null);
   open.set(true);
-  await tick(5);
+  // the Drawer may load a part lazily (Node 22): wait for the sheet
+  await until(() => document.querySelector(".m-share"));
   const sheet = document.querySelector(".m-share");
   assert.ok(sheet, "our sheet is open");
   assert.ok(sheet.querySelector(".m-share-card").textContent.includes("Trip photos"));
@@ -56,6 +58,6 @@ test("ShareSheet: the system sheet first; shared closes it without ours", async 
   assert.deepEqual(log, ["native"]);
   assert.equal(open(), false);
   assert.equal(document.querySelector(".m-share"), null);
-  delete navigator.share;
+  navigator.share = undefined;
   m.dispose();
 });
