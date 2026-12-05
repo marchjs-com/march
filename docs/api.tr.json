@@ -3732,5 +3732,52 @@
   "TextOnPath": "Bir eğri boyunca yazılan metin (yay, dalga, daire, çizgi ya da kendi SVG yolun): yerine kayar, bant gibi akar ya da daire rozet olarak döner.",
   "textPathD": "Yerleşik bir şeklin (yay, dalga, daire, çizgi) SVG yol verisini verir.",
   "TranslatedText": "Okurun dilinde metin ve Özgününü göster düğmesi: çeviri verilir ya da kancandan gelir; yükleniyor, hata ve yeniden dene."
+ },
+ "march/behaviors/sortable": {
+  "applyDrop": "Bir bırakmayı kap kimliğine göre tutulan listelere uygular ve yeni bir kayıt döndürür.",
+  "applyTreeDrop": "Bir bırakmayı iç içe bir ağaca uygular (kap kimliği üst düğümün anahtarı).",
+  "dropIndex": "Bir noktanın öge kutuları arasında düştüğü sırayı verir: dikey liste, yatay satır (RTL aynalı) ya da ızgara okuma sırası.",
+  "reorder": "Listenin, bir ögesi başka sıraya taşınmış kopyasını verir.",
+  "sortable": "Bir kabın ögelerini işaretçi ve klavyeyle sıralanabilir yapar: liste, satır, ızgara, aynı gruptaki kaplar arası ve iç içe kaplar; hayalet, bırakma çizgisi, Boşluk ile kaldır, oklarla taşı, okunan duyurular; bırakma `onDrop` ile bildirilir."
+ },
+ "march/behaviors/lasso": {
+  "boxesHit": "Bir dikdörtgenin dokunduğu kutuların sıralarını verir.",
+  "combine": "Kement sonrası seçimi verir: isabetler eskisinin yerine geçer, ona eklenir ya da onu tersine çevirir.",
+  "lasso": "Kement (çerçeve) çoklu seçimi: boş alanda sürükleyince kutunun dokunduğu ögeler seçilir; Shift ekler, Ctrl / ⌘ tersine çevirir, Escape geri alır, Ctrl / ⌘ + A tümünü seçer."
+ },
+ "march/workspace": {
+  "alphabetOf": "Bir dilin dizin harflerini verir (Türkçede Ç, Ğ, I, İ, Ö, Ş, Ü; İspanyolcada Ñ; diğerlerinde A–Z).",
+  "arcPoint": "Bir yay üstündeki i. eylemin düğmenin merkezine göre konumunu (px) verir.",
+  "autoMap": "Dosya sütunlarını alan adlarına eşler (null: atla); her alan bir kez, en iyi puanlar önce.",
+  "bentoColumns": "Verilen genişliğe, en dar sütun ve boşlukla kaç sütun sığdığını verir.",
+  "BentoGrid": "Farklı boyutlarda karoların sıkıca yerleştiği ızgara: görününce sırayla gelir, üzerine gelince kalkar ya da eğilir; düzenleme kipinde sürükleyerek ya da klavyeyle taşınır ve boyutlandırılır.",
+  "BulkActionBar": "Seçimin çubuğu: kaç öge seçili (dönen sayı, okunur), N ögenin tümünü seç, temizle (Escape de) ve sığmayınca Daha fazla menüsüne geçen eylemler; ilk seçimle kayarak gelir, yüzen ya da satır içi.",
+  "curvePath": "Ebeveyn kutusunun yanından çocuğun karşı yanına yumuşak S eğrisinin SVG yol verisi (zihin haritaları).",
+  "DependencyTree": "Bir paketin ya da işin bağımlılıkları kılavuz çizgili ağaçta: sürüm, not ve durum; tekrarlar işaretli (ilkine atlama), döngüler belirtilir, sayı özeti, isabetlere giden yolu koruyan süzgeç, seçilen satırın kökten yolu.",
+  "detectSeparator": "Ayraçlı metnin ayracını bulur: sekme, \";\" ya da \",\" (her satırda aynı sayıda olan), yoksa \",\".",
+  "didYouMean": "Sorgudaki her kelimeyi bilinen kelimelerin en yakınıyla düzeltir (yazım hatası); değişiklik yoksa null.",
+  "elbowPath": "İki kutu arasında yuvarlak köşeli dirsek bağlantının SVG yol verisi (aşağı ya da sağa).",
+  "exportCell": "Tek bir değeri CSV / TSV metni olarak yazar: tarihler ISO, listeler birleşik, sayılar seçilen ondalık işaretiyle.",
+  "ExportDialog": "Tablonun dışa aktarma penceresi: CSV, TSV, JSON ya da Excel; sütun seçimi ve sırası (sürükle ya da klavye), tüm / süzülen / seçilen satırlar, dosya adı, ayraç, ondalık ve canlı önizleme.",
+  "exportFile": "Seçimlere göre dosyanın tamamını üretir (Excel yazıcısı yalnız .xlsx için yüklenir).",
+  "exportText": "Satırları seçilen sütunlarla CSV, TSV ya da JSON metnine çevirir (CSV hücreleri formül güvenli).",
+  "FamilyTree": "Kuşaklar yukarıdan aşağı, yakınlaştırılabilir görünümde: kişi ve eşleri yan yana, çocuklar çiftin altında, fotoğraf ya da baş harfler ve yıllar; seçilenin atası ve torunları parlar, aileler kayarak katlanır, bir kişi görünüme getirilebilir.",
+  "FilterChipBar": "Sayı ve ikonlu filtre çipleri: tek ya da çoklu seçim (bind:value), tümünü temizle, kaldırılabilen uygulanmış filtreler, kaydırma, alt satır ya da +N menüsü.",
+  "GroupedList": "Yapışkan başlıklı gruplu liste: harfe ya da anahtara göre gruplar, katlanan başlıklar ve sayılar, A–Z rayı, seçim, gruplar arası sürükle bırak.",
+  "guessHeader": "İlk satırın sütun adları olup olmadığını tahmin eder: alanlarla eşleşiyorsa ya da sayısızken alttaki satırda sayı varsa.",
+  "highlight": "Sorgunun kelimelerini metinde <mark> ile işaretler; büyük küçük harf, aksan ve Türkçe i farkını yok sayar.",
+  "ImportWizard": "CSV, TSV, Excel .xlsx dosyasından ya da yapıştırılan hücrelerden bir şemanın kayıtlarına dört adımda içe aktarma: yükle, sütunları eşle, hatalı hücreleri yerinde düzelt, ilerlemeyle içe aktar.",
+  "indexLetter": "Bir metnin dizinde düştüğü harfi verir (\"çiçek\" → \"Ç\", \"Élodie\" → \"E\", rakam ve simgeler → \"#\").",
+  "IndexRail": "Uzun listenin kenarındaki A–Z rayı: basınca ya da parmak kayınca harfe atlar, balonda harfi gösterir, dokunsal tık verir; dilin alfabesi, boş harfler atlanır.",
+  "matchScore": "Bir dosya başlığının bir alanla eşleşme puanı (0…1): sadeleştirilmiş ad ya da etiket 1, yakın yazımlar daha az.",
+  "mindLayout": "Zihin haritası yerleşimi: kök ortada, dallar boyuta göre dengelenerek (ya da sabitlenerek) sağa ve sola büyür.",
+  "MindMap": "Ortada bir konu, iki yana renkli dallar ve eğri bağlar: Enter kardeş, Tab alt konu, F2 yeniden adlandırma, Delete silme, Boşluk katlama, Ctrl+Z geri alma; oklar yöne göre gezer, her değişiklik kayarak oturur; bind:value, salt okunur.",
+  "nearestBox": "Bir yöndeki en yakın kutuyu verir (yön tuşlarıyla uzamsal gezinme için).",
+  "OrgChart": "Kişi ağacı (fotoğraf, ad, unvan, bağlı kişi sayısı): yukarıdan aşağı ya da soldan sağa, yakınlaştırılabilir; dallar kayarak açılıp kapanır, arama kişiyi bulur, seçilenin yönetici zinciri parlar, sürükleyerek yönetici değişir.",
+  "parseSpan": "\"2x1\" ya da { cols, rows } biçimindeki karo boyutunu { cols, rows } olarak verir (en az 1 × 1).",
+  "rowsToRecords": "Hücre metni satırlarını ve sütun eşlemesini, her hücreyi alanının türüne göre okuyarak kayıtlara çevirir.",
+  "SearchResults": "Arama sonuçları: kelimeleri işaretli sonuçlar, \"Bunu mu demek istediniz\", tür sekmeleri, kayıtlı aramalar, yükleniyor iskeleti, boş durum ve daha fazla yükle.",
+  "SpeedDial": "Eylemlerini etiketleriyle yukarı, yana ya da bir yay üstünde açan yüzen eylem düğmesi; sırayla gelen hareket, karartma, köşeye iğneleme.",
+  "tidyTree": "Bir ağacı (ya da ormanı) boyutlardan konumlara yerleştirir: ebeveyn çocuklarının ortasında, düzeyler hizalı, kapalı dallar yer kaplamaz; aşağı, yukarı, sağa, sola, RTL aynalı."
  }
 }

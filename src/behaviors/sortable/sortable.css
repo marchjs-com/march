@@ -1,0 +1,11 @@
+/* March — sortable behavior (src/behaviors/sortable). The ghost that follows the pointer, the line where the item would
+   land (both in the drag layer, placed by the behavior), the item left behind while it is dragged, the lifted item of
+   a keyboard move and the container under the pointer. Restyle any of them with these classes. */
+.m-sort-ghost { position: fixed; inset: 0 auto auto 0; margin: 0; pointer-events: none; cursor: grabbing; z-index: 1;
+  box-shadow: var(--m-shadow-3); rotate: -1.2deg; opacity: .96; box-sizing: border-box; }
+.m-sort-line { position: fixed; inset: 0 auto auto 0; pointer-events: none; border-radius: var(--m-radius-full, 999px);
+  background: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-accent, var(--m-primary)) 22%, transparent); }
+.is-sort-source { opacity: .35; }
+.is-sort-lifted { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; box-shadow: var(--m-shadow-3); }
+.is-sort-over { background-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 6%, transparent); }
+@media (prefers-reduced-motion: reduce) { .m-sort-ghost { rotate: none; } }

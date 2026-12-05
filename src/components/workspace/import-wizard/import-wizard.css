@@ -1,0 +1,41 @@
+/* March — ImportWizard (src/components/workspace/import-wizard). The steps on top, one step's body (upload, column
+   matching, review table, import), and Back / Next under it. The review table is BulkEditTable with its own styles. */
+.m-import { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); min-inline-size: 0; }
+.m-import-stage { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-import-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); }
+.m-import-title:focus { outline: none; }
+.m-import-title:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; border-radius: var(--m-radius-1, 4px); }
+.m-import-upload, .m-import-review, .m-import-ready, .m-import-done { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); }
+.m-import-paste { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-import-label { font-size: var(--m-text-sm, .875rem); color: var(--m-text-muted, var(--m-text)); }
+.m-import-found { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px);
+  padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border-radius: var(--m-radius-2, 8px);
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 7%, var(--m-surface, var(--m-bg))); }
+.m-import-found .m-import-alert { flex-basis: 100%; }
+.m-import-stat { font-variant-numeric: tabular-nums; font-weight: var(--m-weight-medium, 500); }
+
+/* column matching: file column (name + sample) → field */
+.m-import-map-head, .m-import-map-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--m-space-3, 12px); }
+.m-import-map-head { font-size: var(--m-text-xs, .75rem); text-transform: uppercase; letter-spacing: .04em; color: var(--m-text-muted, var(--m-text)); padding-inline: var(--m-space-3, 12px); }
+.m-import-map-head span:last-child { grid-column: 3; }
+.m-import-map-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-import-map-row { padding: var(--m-space-2, 8px) var(--m-space-3, 12px); border: 1px solid var(--m-border); border-radius: var(--m-radius-2, 8px); background: var(--m-surface, var(--m-bg));
+  transition: opacity var(--m-dur) var(--m-ease), border-color var(--m-dur) var(--m-ease); }
+.m-import-map-row.is-skipped { opacity: .6; border-style: dashed; }
+.m-import-map-src { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-import-map-src strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-import-sample { font-size: var(--m-text-xs, .75rem); color: var(--m-text-muted, var(--m-text)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-import-arrow { color: var(--m-text-muted, var(--m-text)); }
+.m-import-select { min-inline-size: 0; inline-size: 100%; }
+
+.m-import-summary { margin: 0; font-size: var(--m-text-md, 1rem); }
+.m-import-go { align-self: flex-start; }
+.m-import-again { align-self: flex-start; }
+.m-import-nav { display: flex; justify-content: space-between; gap: var(--m-space-2, 8px); }
+
+@media (max-width: 560px) {
+  .m-import-map-head { display: none; }
+  .m-import-map-row { grid-template-columns: minmax(0, 1fr); }
+  .m-import-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .m-import-map-row { transition: none; } }

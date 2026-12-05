@@ -144,6 +144,8 @@
     "./behaviors/swipe": "./src/behaviors/swipe/index.ts",
     "./behaviors/dismiss": "./src/behaviors/dismiss/index.ts",
     "./behaviors/haptic": "./src/behaviors/haptic/index.ts",
+    "./behaviors/sortable": "./src/behaviors/sortable/index.ts",
+    "./behaviors/lasso": "./src/behaviors/lasso/index.ts",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/tr": "./src/i18n/tr.ts",
     "./icons": "./src/icons/index.ts",
@@ -645,7 +647,21 @@
     "./components/text/spoiler": "./src/components/text/spoiler/index.ts",
     "./components/text/terminal-demo": "./src/components/text/terminal-demo/index.ts",
     "./components/text/text-on-path": "./src/components/text/text-on-path/index.ts",
-    "./components/text/translated-text": "./src/components/text/translated-text/index.ts"
+    "./components/text/translated-text": "./src/components/text/translated-text/index.ts",
+    "./workspace": "./src/components/workspace/index.ts",
+    "./components/workspace/bulk-action-bar": "./src/components/workspace/bulk-action-bar/index.ts",
+    "./components/workspace/bento-grid": "./src/components/workspace/bento-grid/index.ts",
+    "./components/workspace/dependency-tree": "./src/components/workspace/dependency-tree/index.ts",
+    "./components/workspace/export-dialog": "./src/components/workspace/export-dialog/index.ts",
+    "./components/workspace/family-tree": "./src/components/workspace/family-tree/index.ts",
+    "./components/workspace/filter-chip-bar": "./src/components/workspace/filter-chip-bar/index.ts",
+    "./components/workspace/grouped-list": "./src/components/workspace/grouped-list/index.ts",
+    "./components/workspace/import-wizard": "./src/components/workspace/import-wizard/index.ts",
+    "./components/workspace/index-rail": "./src/components/workspace/index-rail/index.ts",
+    "./components/workspace/mind-map": "./src/components/workspace/mind-map/index.ts",
+    "./components/workspace/org-chart": "./src/components/workspace/org-chart/index.ts",
+    "./components/workspace/search-results": "./src/components/workspace/search-results/index.ts",
+    "./components/workspace/speed-dial": "./src/components/workspace/speed-dial/index.ts"
   },
   "imports": {
     "#code-engine/*": {

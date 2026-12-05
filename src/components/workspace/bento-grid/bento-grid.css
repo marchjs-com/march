@@ -1,0 +1,36 @@
+/* March — BentoGrid (src/components/workspace/bento-grid). A dense CSS grid: the column count, row height and gap come
+   from the component (--m-bento-cols, --m-bento-row, --m-bento-gap), each tile's span from --m-bento-c / --m-bento-r.
+   Tiles are Cards; a media layer fills a tile behind its text. */
+.m-bento-wrap { min-inline-size: 0; }
+.m-bento { display: grid; grid-template-columns: repeat(var(--m-bento-cols, 3), minmax(0, 1fr)); grid-auto-rows: var(--m-bento-row, 150px);
+  gap: var(--m-bento-gap, 12px); min-inline-size: 0; }
+.m-bento.is-dense { grid-auto-flow: row dense; }
+.m-bento.is-waiting .m-bento-tile { opacity: 0; }
+.m-bento-tile { grid-column: span var(--m-bento-c, 1); grid-row: span var(--m-bento-r, 1); overflow: hidden; isolation: isolate; min-block-size: 0;
+  border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 18%, var(--m-border)); }
+.m-bento-tile[data-m-color] { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 9%, var(--m-panel-bg, var(--m-surface))); }
+.m-bento-tile .m-card-body { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-block-size: 0; overflow: hidden; }
+.m-bento-icon { display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--m-radius-2, 8px); font-size: 1.15rem;
+  color: var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent); }
+.m-bento-body { flex: 1 1 auto; min-block-size: 0; color: var(--m-text-muted, var(--m-text)); }
+/* media fills the tile; its text sits on a scrim above it */
+.m-bento-media { position: absolute; inset: 0; z-index: -1; }
+.m-bento-media > * { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.m-bento-tile.is-media { color: var(--m-on-dark, var(--m-bg)); border-color: transparent; }
+.m-bento-tile.is-media::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, color-mix(in oklab, var(--m-black, var(--m-text)) 72%, transparent), transparent 65%); }
+.m-bento-tile.is-media :is(.m-card-title, .m-card-sub, .m-bento-body) { color: inherit; }
+/* a link or button tile: the title's hit area covers the whole tile */
+.m-bento-hit { all: unset; cursor: pointer; }
+.m-bento-hit::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.m-bento-tile:has(.m-bento-hit:focus-visible) { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+/* hover lift (motion off and reduced motion: none) */
+.m-bento-lift .m-bento-tile { transition: translate var(--m-dur-slow) var(--m-ease-out), box-shadow var(--m-dur-slow) var(--m-ease-out); }
+.m-bento-lift .m-bento-tile:hover { translate: 0 -3px; box-shadow: var(--m-shadow-3); }
+/* edit mode: tiles can be grabbed, the resize handle sits in the end corner */
+.m-bento.is-editing .m-bento-tile { cursor: grab; outline: 1px dashed color-mix(in oklab, var(--m-accent, var(--m-primary)) 45%, transparent); outline-offset: -4px; }
+.m-bento.is-editing .m-bento-tile:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-bento-tile.is-resizing { box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)), var(--m-shadow-3); }
+.m-bento-resize { position: absolute; inset-block-end: var(--m-space-2, 8px); inset-inline-end: var(--m-space-2, 8px); z-index: 2; cursor: nwse-resize; }
+.m-bento-resize:dir(rtl) { cursor: nesw-resize; }
+@media (prefers-reduced-motion: reduce) { .m-bento-lift .m-bento-tile { transition: none; } .m-bento-lift .m-bento-tile:hover { translate: none; } }

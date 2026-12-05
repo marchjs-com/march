@@ -84,6 +84,8 @@ export const MD_PENDING = new Set([
   "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/mask", "march/ai/context",
   // the text family (kinetic type, hand-drawn marks, notes, glossary, spoilers, translations, link previews, consent-gated embeds, code walkthroughs, terminal demos): its pages come next
   "march/text",
+  // the workspace family (bulk action bar, filter chips, index rail, grouped lists, search results, speed dial, structure views, import / export, bento grid) and its behaviors (sortable, lasso): its pages come next
+  "march/workspace", "march/behaviors/sortable", "march/behaviors/lasso",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

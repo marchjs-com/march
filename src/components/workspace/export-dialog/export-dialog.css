@@ -1,0 +1,22 @@
+/* March — ExportDialog (src/components/workspace/export-dialog). Choices on one side (format, rows, file name,
+   header, separator, decimal), the column list (tick and reorder) and the preview on the other; one column on phones. */
+.m-export-body { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); gap: var(--m-space-5, 20px); min-inline-size: 0; }
+.m-export-side, .m-export-main { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-export-field { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-export-label { font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-medium, 500); color: var(--m-text-muted, var(--m-text)); }
+.m-export-cols-head { display: flex; align-items: center; gap: var(--m-space-1, 4px); }
+.m-export-cols-head .m-export-label { flex: 1; }
+.m-export-cols { list-style: none; margin: 0; padding: var(--m-space-1, 4px); display: flex; flex-direction: column; gap: 2px; max-block-size: 14rem; overflow: auto;
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-2, 8px); }
+.m-export-col { display: flex; align-items: center; gap: var(--m-space-2, 8px); padding-block: 2px; padding-inline: var(--m-space-1, 4px); border-radius: var(--m-radius-1, 4px);
+  background: var(--m-surface, var(--m-bg)); cursor: grab; transition: opacity var(--m-dur) var(--m-ease); }
+.m-export-col:hover { background: var(--m-bg-subtle, var(--m-surface)); }
+.m-export-col.is-off { opacity: .55; }
+.m-export-col:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: -2px; }
+.m-export-grip { flex: none; inline-size: 8px; block-size: 14px; opacity: .5;
+  background: radial-gradient(circle, var(--m-text) 1px, transparent 1.5px) 0 0 / 4px 4px; }
+.m-export-preview { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-export-code { max-block-size: 11rem; overflow: auto; font-size: var(--m-text-xs, .75rem); }
+.m-export-sum { margin-inline-end: auto; font-size: var(--m-text-sm, .875rem); color: var(--m-text-muted, var(--m-text)); font-variant-numeric: tabular-nums; align-self: center; }
+@media (max-width: 640px) { .m-export-body { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .m-export-col { transition: none; } }

@@ -1,0 +1,32 @@
+/* March — MindMap (src/components/workspace/mind-map). A ZoomPan holds a canvas the size of the layout: curved
+   connectors (SVG) in each branch's colour under topic bubbles placed by a transform (index.ts glides them). The centre
+   is a filled pill, first-level topics are tinted pills, deeper ones are text on an underline. */
+.m-mind { display: flex; flex-direction: column; min-inline-size: 0; block-size: 28rem; }
+.m-mind-view.m-zp { flex: 1 1 auto; min-block-size: 0; }
+.m-mind-view .m-zp-layer { box-shadow: none; }
+.m-mind-view .m-zp-layer > * { pointer-events: auto; }
+.m-mind-canvas { position: relative; }
+.m-mind-links { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+.m-mind-link { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-linecap: round; stroke-width: 2; opacity: .85; }
+.m-mind-l1 { stroke-width: 4; }
+.m-mind-l2 { stroke-width: 2.5; }
+.m-mind-nodes { position: absolute; inset: 0; }
+/* physical left: bubbles are placed by a transform from the canvas's top-left corner in every writing direction */
+.m-mind-node { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  padding-inline: var(--m-space-3, 12px); border-radius: var(--m-radius-full, 999px); color: var(--m-text); cursor: pointer; outline: none;
+  will-change: transform; transition: box-shadow var(--m-dur) var(--m-ease), background-color var(--m-dur) var(--m-ease); }
+.m-mind-text { min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-mind-d0 { background: var(--m-text); color: var(--m-bg, var(--m-surface)); font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); box-shadow: var(--m-shadow-2); }
+.m-mind-d1 { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, var(--m-surface, var(--m-bg)));
+  border: 2px solid var(--m-accent, var(--m-primary)); font-weight: var(--m-weight-semibold, 600); }
+.m-mind-d2 { border-radius: var(--m-radius-1, 4px); font-size: var(--m-text-sm, .875rem);
+  background: color-mix(in oklab, var(--m-surface, var(--m-bg)) 85%, transparent); box-shadow: inset 0 -2px 0 var(--m-accent, var(--m-primary)); }
+.m-mind-node:hover { box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-accent, var(--m-primary)) 22%, transparent); }
+.m-mind-d0:hover { box-shadow: var(--m-shadow-3); }
+.m-mind-node:focus-visible, .m-mind-node.is-editing { box-shadow: 0 0 0 3px var(--m-focus, var(--m-primary)); }
+.m-mind-edit { inline-size: 100%; min-inline-size: 8rem; }
+/* a folded branch: its hidden count on the outer side */
+.m-mind-fold { position: absolute; inset-block-start: 50%; translate: 0 -50%; z-index: 1; }
+.m-mind-node.is-end .m-mind-fold { inset-inline-start: calc(100% + 6px); }
+.m-mind-node.is-start .m-mind-fold { inset-inline-end: calc(100% + 6px); }
+@media (prefers-reduced-motion: reduce) { .m-mind-node { transition: none; } }

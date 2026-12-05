@@ -1,0 +1,23 @@
+/* March — GroupedList (src/components/workspace/grouped-list). Groups with sticky headers in a scroll area; an optional
+   IndexRail at the inline end; a drag grip before each row when sortable. */
+.m-glist { display: flex; align-items: stretch; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-glist-scroll { flex: 1 1 auto; min-inline-size: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.m-glist-group { position: relative; }
+.m-glist-head { position: sticky; inset-block-start: 0; z-index: 1; margin: 0; display: flex; align-items: center; gap: var(--m-space-2, 8px);
+  padding-block: var(--m-space-1, 4px); padding-inline: var(--m-space-3, 12px); font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-semibold, 600);
+  background: color-mix(in oklab, var(--m-surface, var(--m-bg)) 92%, transparent); backdrop-filter: blur(8px); border-block-end: 1px solid var(--m-border); color: var(--m-text); }
+.m-glist-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--m-space-2, 8px); inline-size: 100%; cursor: pointer; border-radius: var(--m-radius-1, 4px); }
+.m-glist-toggle:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-glist-title { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-glist-chevron { display: inline-flex; margin-inline-start: auto; color: var(--m-text-muted, var(--m-text)); transition: rotate var(--m-dur) var(--m-ease); }
+.m-glist-chevron .m-svg { inline-size: 1rem; block-size: 1rem; }
+.m-glist-group.is-folded .m-glist-chevron { rotate: -90deg; }
+.m-glist-group.is-folded .m-glist-chevron:dir(rtl) { rotate: 90deg; }
+.m-glist-body { list-style: none; margin: 0; padding: 0; }
+.m-glist-body[hidden] { display: none; }
+.m-glist-item { display: flex; align-items: center; min-inline-size: 0; border-radius: var(--m-radius-1, 4px); }
+.m-glist-item > :last-child { flex: 1 1 auto; min-inline-size: 0; }
+.m-glist-grip { flex: none; display: grid; gap: 2px; padding-inline: var(--m-space-1, 4px); cursor: grab; color: var(--m-text-muted, var(--m-text)); touch-action: none; }
+.m-glist-grip > span { inline-size: 10px; block-size: 2px; border-radius: 2px; background: currentColor; opacity: .55; }
+.m-glist-rail { flex: none; }
+@media (prefers-reduced-motion: reduce) { .m-glist-chevron { transition: none; } }

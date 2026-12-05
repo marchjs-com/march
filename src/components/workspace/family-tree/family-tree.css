@@ -1,0 +1,31 @@
+/* March — FamilyTree (src/components/workspace/family-tree). A ZoomPan holds a canvas the size of the layout: elbow
+   lines (SVG) from each couple to their children, families (a person and their partners side by side, joined by a
+   line) placed by a transform that glides (index.ts). The chosen person's line (ancestors and descendants) lights up. */
+.m-fam { display: flex; flex-direction: column; min-inline-size: 0; block-size: 28rem; }
+.m-fam-view.m-zp { flex: 1 1 auto; min-block-size: 0; }
+.m-fam-view .m-zp-layer { box-shadow: none; }
+.m-fam-view .m-zp-layer > * { pointer-events: auto; }
+.m-fam-canvas { position: relative; }
+.m-fam-links { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+.m-fam-link { fill: none; stroke: color-mix(in oklab, var(--m-text) 25%, transparent); stroke-width: 1.5; }
+.m-fam-link.is-lineage { stroke: var(--m-accent, var(--m-primary)); stroke-width: 2.5; }
+.m-fam-units { position: absolute; inset: 0; }
+/* physical left: families are placed by a transform from the canvas's top-left corner in every writing direction */
+.m-fam-unit { position: absolute; inset: 0 auto auto 0; will-change: transform; }
+.m-fam-join { position: absolute; inset-inline: var(--m-space-4, 16px); inset-block-start: 50%; border-block-start: 2px solid color-mix(in oklab, var(--m-text) 25%, transparent); }
+.m-fam-unit.is-lineage .m-fam-join { border-block-start-color: var(--m-accent, var(--m-primary)); }
+.m-fam-card { position: absolute; inset-block: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--m-space-2, 8px);
+  padding-inline: var(--m-space-2, 8px); border-radius: var(--m-radius-3, 12px); background: var(--m-surface, var(--m-bg)); color: var(--m-text);
+  border: 1px solid var(--m-border); box-shadow: var(--m-shadow-1); cursor: pointer; outline: none;
+  transition: box-shadow var(--m-dur) var(--m-ease), border-color var(--m-dur) var(--m-ease), background-color var(--m-dur) var(--m-ease); }
+.m-fam-card[data-m-color] { border-inline-start: 4px solid var(--m-accent); }
+.m-fam-card.is-partner { background: color-mix(in oklab, var(--m-text) 3%, var(--m-surface, var(--m-bg))); }
+.m-fam-card:hover { box-shadow: var(--m-shadow-2); }
+.m-fam-card:focus-visible { box-shadow: 0 0 0 3px var(--m-focus, var(--m-primary)); }
+.m-fam-card.is-lineage { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 55%, var(--m-border)); }
+.m-fam-card.is-selected { border-color: var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface, var(--m-bg))); }
+.m-fam-text { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.25; }
+.m-fam-name { font-weight: var(--m-weight-semibold, 600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-fam-years { font-size: var(--m-text-xs, .75rem); color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.m-fam-count { position: absolute; inset-block-end: -.75rem; inset-inline-start: 50%; translate: -50% 0; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .m-fam-card { transition: none; } }
