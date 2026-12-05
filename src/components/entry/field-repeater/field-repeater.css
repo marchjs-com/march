@@ -1,0 +1,18 @@
+/* March — FieldRepeater (src/components/entry/field-repeater). Rows of fields in soft cards: the grip at the start, the
+   fields in the middle (they wrap on narrow screens), duplicate / move / remove at the end; add and its hint below. */
+.m-frep { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-frep-rows { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-frep-rows:empty { display: none; }
+.m-frep-row { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; box-sizing: border-box;
+  padding-block: var(--m-space-2, 8px); padding-inline: var(--m-space-1, 4px) var(--m-space-2, 8px);
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-2, 8px); background: var(--m-surface, var(--m-bg)); }
+.m-frep-row.is-sort-source { opacity: .4; }
+.m-frep-row.is-leaving { pointer-events: none; }
+.m-frep-body { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }
+.m-frep-body > * { flex: 1 1 10rem; min-inline-size: 0; }
+.m-frep-tools { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.m-frep-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2, 8px); }
+.m-frep-hint { font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-frep-hint[hidden] { display: none; }
+.m-frep .m-empty { padding-block: var(--m-space-4, 16px); border: 1px dashed var(--m-border); border-radius: var(--m-radius-2, 8px); }
+@media (max-width: 30rem) { .m-frep-row { flex-wrap: wrap; } .m-frep-body { flex-basis: calc(100% - 2.5rem); } .m-frep-tools { margin-inline-start: auto; } }

@@ -1,0 +1,25 @@
+/* March — FeatureBeacon (src/components/guide/feature-beacon). The dot sits on a corner of what it wraps (or of an
+   overlay the size of its target, placed beside it at its offsets) with logical insets, so the corners mirror in RTL;
+   the ring behind it pulses on the motion engine. The tip is a Popover panel. */
+.m-beacon-wrap { position: relative; display: inline-flex; max-inline-size: 100%; }
+.m-beacon-on { position: absolute; z-index: 2; pointer-events: none; }
+.m-beacon-on > .m-beacon { pointer-events: auto; }
+.m-popover.m-beacon { position: absolute; z-index: 2; inline-size: 1.5rem; block-size: 1.5rem; display: grid; place-items: center; }
+.m-beacon-top-end { inset-block-start: -.75rem; inset-inline-end: -.75rem; }
+.m-beacon-top-start { inset-block-start: -.75rem; inset-inline-start: -.75rem; }
+.m-beacon-bottom-end { inset-block-end: -.75rem; inset-inline-end: -.75rem; }
+.m-beacon-bottom-start { inset-block-end: -.75rem; inset-inline-start: -.75rem; }
+.m-beacon-center { inset-block-start: calc(50% - .75rem); inset-inline-start: calc(50% - .75rem); }
+.m-icon-btn.m-beacon-dot { position: relative; inline-size: 1.5rem; block-size: 1.5rem; min-inline-size: 0; min-block-size: 0; padding: 0; background: transparent; }
+.m-icon-btn.m-beacon-dot:hover { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent); }
+.m-beacon-core { position: relative; inline-size: .75rem; block-size: .75rem; box-shadow: 0 0 0 2px var(--m-surface, var(--m-bg)); }
+.m-beacon-ping { position: absolute; inset: calc(50% - .375rem); border-radius: 50%; background: var(--m-accent, var(--m-primary)); opacity: 0; pointer-events: none; }
+.m-popover.m-beacon.is-open .m-beacon-ping { visibility: hidden; }
+.m-beacon-panel { max-inline-size: min(20rem, calc(100vw - 2 * var(--m-space-3, 12px))); }
+.m-beacon-tip { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); }
+.m-beacon-media { margin: calc(-1 * var(--m-space-1, 4px)); border-radius: var(--m-radius-2, 8px); overflow: hidden; background: var(--m-surface-2, var(--m-surface)); }
+.m-beacon-media > :is(img, video, picture, .m-picture) { display: block; inline-size: 100%; block-size: auto; }
+.m-beacon-body { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); }
+.m-beacon-title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-beacon-text { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); line-height: 1.5; overflow-wrap: anywhere; }
+.m-beacon-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--m-space-2, 8px); }

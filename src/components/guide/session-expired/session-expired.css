@@ -1,0 +1,36 @@
+/* March — SessionExpired (src/components/guide/session-expired). The column is an Empty (page, inline card) or the
+   body of a Dialog (overlay); here the frame, the drawing's colours and the lines under the title. */
+.m-sesx { --m-sesx-accent: var(--m-accent, var(--m-primary)); color: var(--m-text-2); }
+.m-sesx-revoked { --m-sesx-accent: var(--m-warn); }
+.m-sesx[data-m-color] { --m-sesx-accent: var(--m-accent); }
+.m-sesx-page { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: min(100dvh, 40rem);
+  padding: var(--m-space-7, 48px) var(--m-space-4, 16px); text-align: center; }
+.m-sesx-inline { text-align: center; }
+.m-empty.m-sesx-body { inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; }
+.m-sesx-host { display: contents; }
+.m-sesx-dialog-body { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); text-align: center; }
+/* the drawing (or your own node in its place) */
+.m-sesx-art { display: block; inline-size: min(11rem, 60vw); block-size: auto; margin-block-end: var(--m-space-2, 8px); overflow: visible; }
+.m-sesx-inline .m-sesx-art, .m-sesx-overlay .m-sesx-art { inline-size: min(8.5rem, 50vw); }
+.m-sesx-art [data-m-move] { transform-box: fill-box; transform-origin: center; }
+.m-sesx-line { fill: none; stroke: var(--m-text-2); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.m-sesx-soft { fill: var(--m-surface-2); }
+.m-sesx-surface { fill: var(--m-surface); }
+.m-sesx-accent { fill: var(--m-sesx-accent); }
+.m-sesx-accent-soft { fill: color-mix(in srgb, var(--m-sesx-accent) 18%, var(--m-surface)); }
+.m-sesx-shadow { fill: color-mix(in srgb, var(--m-text) 9%, transparent); }
+.m-sesx-dash { stroke-dasharray: 2 7; stroke-width: 2.5; }
+.m-sesx-star { fill: color-mix(in srgb, var(--m-sesx-accent) 70%, var(--m-surface)); }
+.m-sesx-ping { fill: var(--m-success); }
+.m-sesx-stop { stroke: var(--m-danger); stroke-width: 4; stroke-linecap: round; }
+/* the lines under the title */
+.m-sesx-title { margin: 0; font-family: var(--m-font-display); font-size: var(--m-text-2xl); line-height: var(--m-leading-tight); font-weight: var(--m-weight-semibold, 600); color: var(--m-text); text-wrap: balance; }
+.m-sesx-inline .m-sesx-title { font-size: var(--m-text-lg); }
+.m-sesx-overlay .m-dialog-head { text-align: center; }
+.m-sesx-text { margin: var(--m-space-2, 8px) auto 0; max-inline-size: 28rem; line-height: 1.6; text-wrap: pretty; }
+.m-sesx-account { margin: var(--m-space-2, 8px) 0 0; font-size: var(--m-text-sm); color: var(--m-text); overflow-wrap: anywhere; }
+.m-sesx-keep { display: inline-flex; align-items: flex-start; gap: var(--m-space-2, 8px); margin: var(--m-space-3, 12px) auto 0; padding: var(--m-space-2, 8px) var(--m-space-3, 12px);
+  border-radius: var(--m-radius-2, 8px); background: var(--m-surface-2); font-size: var(--m-text-sm); text-align: start; line-height: 1.5; }
+.m-sesx-keep-icon { flex: none; inline-size: 1.1em; block-size: 1.1em; margin-block-start: .15em; color: var(--m-success); }
+.m-sesx-error { margin-block-start: var(--m-space-3, 12px); text-align: start; }
+.m-sesx-overlay .m-dialog-foot { justify-content: center; flex-wrap: wrap; }

@@ -1,0 +1,12 @@
+/* March — the field of the period pickers (MonthPicker, WeekPicker; src/components/time/picker-field.ts): a button
+   that looks like a text field, the chosen period or a placeholder, and the picker's panel in a Popover. */
+.m-tpf { display: inline-flex; max-inline-size: 100%; }
+.m-tpf .m-popover { display: flex; inline-size: 100%; }
+.m-tpf-field.m-btn { justify-content: flex-start; inline-size: 100%; min-inline-size: 12rem; font-weight: var(--m-weight-regular, 400);
+  padding-inline: var(--m-space-3); box-shadow: var(--m-shadow-inset); }
+.m-tpf-field .m-btn-label { flex: 1 1 auto; min-inline-size: 0; text-align: start; }
+.m-tpf-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-tpf-text.is-empty { color: var(--m-faint); }
+.m-tpf-icon, .m-tpf-field > .m-icon, .m-tpf-field > svg { color: var(--m-muted); flex: none; }
+.m-tpf-field[aria-readonly="true"] { background: var(--m-surface-2); }
+.m-tpf-panel .m-popover-body { padding: var(--m-space-2); }

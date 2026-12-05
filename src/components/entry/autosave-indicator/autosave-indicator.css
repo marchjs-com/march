@@ -1,0 +1,15 @@
+/* March — AutosaveIndicator (src/components/entry/autosave-indicator). One quiet line: an icon and a text per state, the
+   states stacked in one grid cell so the old one fades out where the new one fades in. */
+.m-autosave { display: inline-flex; align-items: center; min-block-size: 1.75rem; font-size: var(--m-text-sm); color: var(--m-muted); vertical-align: middle; }
+.m-autosave-stage { display: inline-grid; align-items: center; }
+.m-autosave-face { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); white-space: nowrap; }
+.m-autosave-face.is-leaving { pointer-events: none; }
+.m-autosave-icon { display: inline-flex; align-items: center; justify-content: center; inline-size: 1em; flex: none; }
+.m-autosave-icon:empty { display: none; }
+.m-autosave-icon > svg, .m-autosave-icon > .m-svg { inline-size: 1em; block-size: 1em; }
+.m-autosave-dot { inline-size: .5em; block-size: .5em; border-radius: 50%; background: var(--m-warn); }
+.m-autosave-face.is-saved .m-autosave-icon { color: var(--m-success-text); }
+.m-autosave-face.is-error { color: var(--m-danger-text); }
+.m-autosave-face.is-offline .m-autosave-icon { color: var(--m-warn-text); }
+.m-autosave-retry { min-block-size: 0; padding-block: 0; }
+.m-autosave.is-compact .m-autosave-face { gap: 0; }

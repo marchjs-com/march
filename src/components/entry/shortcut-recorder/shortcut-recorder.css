@@ -1,0 +1,22 @@
+/* March — ShortcutRecorder (src/components/entry/shortcut-recorder). A field of key caps (Kbd) with a clear button and
+   a hint line under it; recording glows in the accent, a refused key in the danger colour, a taken one in warn. */
+.m-shrec { display: inline-flex; flex-direction: column; gap: var(--m-space-1, 4px); max-inline-size: 100%; vertical-align: middle; }
+.m-shrec-box { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-shrec-field { display: inline-flex; align-items: center; box-sizing: border-box; min-block-size: var(--m-control-h); min-inline-size: 11rem; max-inline-size: 100%;
+  padding-block: var(--m-space-1, 4px); padding-inline: var(--m-space-3); border: var(--m-border-w, 1px) solid var(--m-border-strong); border-radius: var(--m-radius);
+  background: var(--m-surface); color: var(--m-text); cursor: pointer; box-shadow: var(--m-shadow-inset);
+  transition: border-color var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease); }
+.m-shrec-field:focus-visible, .m-shrec.is-recording .m-shrec-field { outline: none; border-color: var(--m-accent, var(--m-focus));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-focus)) 22%, transparent); }
+.m-shrec.is-invalid .m-shrec-field { border-color: var(--m-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-danger) 20%, transparent); }
+.m-shrec.is-warning .m-shrec-field { border-color: var(--m-warn); }
+.m-shrec.is-disabled .m-shrec-field { background: var(--m-surface-2); color: var(--m-muted); cursor: not-allowed; }
+.m-shrec-keys { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; min-inline-size: 0; }
+.m-shrec-key.is-held { opacity: .75; }
+.m-shrec-more { color: var(--m-muted); padding-inline: 2px; }
+.m-shrec-placeholder { color: var(--m-faint); font-size: var(--m-text-sm); }
+.m-shrec-placeholder.is-live { color: var(--m-accent-text, var(--m-text)); }
+.m-shrec-hint { font-size: var(--m-text-xs); color: var(--m-muted); max-inline-size: 22rem; }
+.m-shrec-hint[hidden] { display: none; }
+.m-shrec-hint.is-error { color: var(--m-danger-text); }
+.m-shrec-hint.is-warn { color: var(--m-warn-text); }

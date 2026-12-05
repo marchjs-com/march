@@ -1,0 +1,20 @@
+/* March — ShortcutSheet (src/components/guide/shortcut-sheet). The search, the groups flowing into CSS columns (as many
+   as fit `--m-shortcuts-col`), each row an action and its key caps, and the hint line. */
+.m-shortcuts-host { display: contents; }
+.m-shortcuts { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-shortcuts-inline { padding: var(--m-space-4, 16px); border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px); background: var(--m-surface, var(--m-bg)); }
+.m-shortcuts-title { margin: 0; font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold, 600); color: var(--m-text); }
+.m-shortcuts-search { inline-size: 100%; }
+.m-shortcuts-cols { columns: var(--m-shortcuts-col, 260px) auto; column-gap: var(--m-space-5, 24px); }
+.m-shortcuts-group { break-inside: avoid; margin-block-end: var(--m-space-4, 16px); }
+.m-shortcuts-head { margin: 0 0 var(--m-space-1, 4px); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); letter-spacing: .04em; text-transform: uppercase; color: var(--m-text-2); }
+.m-shortcuts-list { margin: 0; }
+.m-shortcuts-row { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-3, 12px); padding-block: var(--m-space-1, 4px);
+  border-block-end: 1px solid color-mix(in oklab, var(--m-border) 60%, transparent); }
+.m-shortcuts-row:last-child { border-block-end: 0; }
+.m-shortcuts-row.is-inactive { opacity: .5; }
+.m-shortcuts-what { margin: 0; min-inline-size: 0; color: var(--m-text); font-size: var(--m-text-sm); overflow-wrap: anywhere; }
+.m-shortcuts-keys { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--m-space-1, 4px); flex: none; max-inline-size: 60%; }
+.m-shortcuts-combo { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); }
+.m-shortcuts-sep { font-size: var(--m-text-xs); color: var(--m-text-2); }
+.m-shortcuts-hint { margin: 0; font-size: var(--m-text-sm); line-height: 1.8; color: var(--m-text-2); }

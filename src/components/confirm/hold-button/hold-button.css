@@ -1,0 +1,29 @@
+/* March — HoldButton (src/components/confirm/hold-button). A Button the fill sweeps across while held (fill), or a
+   round IconButton with a ring that fills (ring). The tone (data-m-color) colours the fill, the ring and the done state. */
+.m-hold-wrap { display: inline-flex; position: relative; max-inline-size: 100%; }
+.m-hold { -webkit-touch-callout: none; touch-action: manipulation; }
+
+/* fill: the sweep sits under the text, from the inline start (mirrored in RTL) */
+.m-btn.m-hold-fill { isolation: isolate; overflow: hidden; color: var(--m-accent-text, var(--m-accent, var(--m-primary)));
+  border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 45%, var(--m-border)); max-inline-size: 100%; }
+.m-hold-fill > .m-btn-label { display: inline-flex; min-inline-size: 0; }
+.m-hold-text { position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-hold-sweep { position: absolute; inset: 0; z-index: -1; transform-origin: 0 50%; pointer-events: none;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 22%, transparent); }
+.m-hold:dir(rtl) .m-hold-sweep { transform-origin: 100% 50%; }
+.m-btn.m-hold-fill.is-holding { border-color: var(--m-accent, var(--m-primary)); }
+.m-btn.m-hold-fill.is-done { background: var(--m-accent, var(--m-primary)); border-color: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-btn.m-hold-fill.is-done .m-hold-sweep { opacity: 0; }
+.m-btn.m-hold-fill.is-error { color: var(--m-danger-text, var(--m-danger)); border-color: var(--m-danger); }
+.m-btn.m-hold-fill.is-busy .m-hold-sweep { opacity: .6; }
+.m-hold-check { color: inherit; }
+
+/* ring: a circle around the round icon button */
+.m-icon-btn.m-hold-ring { position: relative; overflow: visible; color: var(--m-accent-text, var(--m-accent, var(--m-primary))); }
+.m-hold-ring-svg { position: absolute; inset: -5px; inline-size: calc(100% + 10px); block-size: calc(100% + 10px); pointer-events: none; overflow: visible; }
+.m-hold-track { fill: none; stroke: color-mix(in oklab, var(--m-accent, var(--m-primary)) 18%, transparent); stroke-width: 3; }
+.m-hold-arc { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-width: 3; stroke-linecap: round; }
+.m-hold-ring:dir(rtl) .m-hold-ring-svg { transform: scaleX(-1); }
+.m-icon-btn.m-hold-ring.is-done { background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-icon-btn.m-hold-ring.is-error { color: var(--m-danger-text, var(--m-danger)); }
+.m-icon-btn.m-hold-ring.is-error .m-hold-arc { stroke: var(--m-danger); }

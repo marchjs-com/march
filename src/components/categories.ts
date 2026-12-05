@@ -40,6 +40,10 @@ export const CATEGORIES = [
   { id: "touch", title: "Touch", desc: "Phone and touch patterns: swipe actions on rows, one-handed mode and animated gesture hints." },
   { id: "workspace", title: "Workspace", desc: "Selection and data work: bulk action bar, filter chips, A–Z index rail, grouped lists, search results, speed dial, org charts, mind maps, dependency and family trees, import and export, bento grids (on march/behaviors/sortable and march/behaviors/lasso)." },
   { id: "text", title: "Text", desc: "Reading and teaching: kinetic type, text on a path, hand-drawn marks, footnotes and sidenotes, glossary tips, spoilers, show-original translations, link previews, consent-gated embeds, code walkthroughs and terminal demos." },
+  { id: "confirm", title: "Confirm", desc: "Confirming what cannot be undone: hold to confirm, slide to confirm and a small confirm popover beside its button." },
+  { id: "settings", title: "Settings", desc: "Settings screens: a searchable settings page, the sticky unsaved changes bar that warns on leave, per-field reset, settings import / export with a diff." },
+  { id: "account", title: "Account", desc: "Account screens (UI only, every action a hook): sign in, sign up, forgot password, verify e-mail, magic link; account and workspace switcher, invites with roles, profile completion, download my data, account deletion, age gate, scroll-to-accept terms." },
+  { id: "guide", title: "Guide", desc: "Guiding people through an app: keyboard shortcut sheet, idle-timeout warning, session expired screen, rate-limit countdown, onboarding checklist and new-feature beacon." },
 ] as const satisfies readonly Category[];
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

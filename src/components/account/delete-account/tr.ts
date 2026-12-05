@@ -1,0 +1,32 @@
+// Turkish texts of DeleteAccount. English source → Turkish.
+const tr: Record<string, string> = {
+  "I don't use it anymore": "Artık kullanmıyorum",
+  "Privacy concerns": "Gizlilik kaygıları",
+  "Too expensive": "Çok pahalı",
+  "I found another service": "Başka bir hizmet buldum",
+  "Something else": "Başka bir neden",
+  "Your profile, photo and settings": "Profilin, fotoğrafın ve ayarların",
+  "Everything you created or uploaded": "Oluşturduğun ya da yüklediğin her şey",
+  "Your messages and connections": "Mesajların ve bağlantıların",
+  "Your subscriptions and saved payment methods": "Aboneliklerin ve kayıtlı ödeme yöntemlerin",
+  "DELETE": "SİL",
+  "Delete your account?": "Hesabın silinsin mi?",
+  "Your account will be deleted at the end of the grace period. Until then you can cancel.": "Hesabın bekleme süresinin sonunda silinecek. O zamana kadar iptal edebilirsin.",
+  "Delete my account": "Hesabımı sil",
+  "Deletion cancelled. Your account stays.": "Silme iptal edildi. Hesabın duruyor.",
+  "Download your data first": "Önce verilerini indir",
+  "Invoices and records the law requires us to keep stay for the legal period (usually 10 years), separate from your account, and are deleted after it.":
+    "Yasanın saklamamızı istediği faturalar ve kayıtlar yasal süre boyunca (genelde 10 yıl) hesabından ayrı tutulur, sonra silinir.",
+  "Delete your account": "Hesabını sil",
+  "This deletes your account and everything in it. You can change your mind until the date we show you.": "Bu, hesabını ve içindeki her şeyi siler. Gösterdiğimiz tarihe kadar fikrini değiştirebilirsin.",
+  "What will be deleted": "Neler silinecek",
+  "What we keep": "Neleri saklıyoruz",
+  "Why are you leaving? (optional)": "Neden ayrılıyorsun? (isteğe bağlı)",
+  "Anything we could have done better? (optional)": "Daha iyi yapabileceğimiz bir şey var mıydı? (isteğe bağlı)",
+  "Type {0} to confirm": "Onaylamak için {0} yaz",
+  "Your account will be deleted on {0}": "Hesabın {0} tarihinde silinecek",
+  "{n, plural, one {# day left} other {# days left}}": "{n, plural, other {# gün kaldı}}",
+  "Sign in and cancel any time before then to keep everything.": "Her şeyi korumak için o tarihten önce istediğin an giriş yapıp iptal edebilirsin.",
+  "Cancel deletion": "Silmeyi iptal et",
+};
+export default tr;

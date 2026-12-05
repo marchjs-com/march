@@ -86,6 +86,8 @@ export const MD_PENDING = new Set([
   "march/text",
   // the workspace family (bulk action bar, filter chips, index rail, grouped lists, search results, speed dial, structure views, import / export, bento grid) and its behaviors (sortable, lasso): its pages come next
   "march/workspace", "march/behaviors/sortable", "march/behaviors/lasso",
+  // the forms / account / settings family (confirm buttons, settings kit, account screens, guidance): its pages come next
+  "march/confirm", "march/settings", "march/account", "march/guide",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

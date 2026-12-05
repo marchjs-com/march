@@ -1,0 +1,22 @@
+/* March — MonthPicker (src/components/time/month-picker): a year header (PeriodNav) over a 3 × 4 grid of months or of a
+   decade's years. The field is the shared period field (../picker-field.css). */
+.m-mpk { display: inline-flex; flex-direction: column; gap: var(--m-space-2); inline-size: 17rem; max-inline-size: 100%; }
+.m-mpk.is-inline { padding: var(--m-space-2); border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); }
+.m-mpk-head { justify-content: space-between; }
+.m-mpk-title { font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; text-transform: capitalize; }
+.m-mpk-up.m-btn { padding-inline: var(--m-space-2); }
+.m-mpk-grid { overflow: hidden; border-radius: var(--m-radius); }
+.m-mpk-body { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-mpk-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-1); }
+.m-mpk-cell { min-block-size: 2.75rem; padding-inline: var(--m-space-1); border: 0; border-radius: var(--m-radius); background: transparent; color: var(--m-text);
+  font: inherit; font-size: var(--m-text-sm); font-variant-numeric: tabular-nums; text-transform: capitalize; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background-color var(--m-dur-fast) var(--m-ease), color var(--m-dur-fast) var(--m-ease), transform var(--m-dur-fast) var(--m-ease); }
+.m-mpk-cell:hover { background: var(--m-surface-2); }
+.m-mpk-cell:active { transform: scale(.96); }
+.m-mpk-cell:focus-visible { outline: 2px solid var(--m-accent, var(--m-focus)); outline-offset: 1px; }
+.m-mpk-cell.is-out { color: var(--m-muted); }
+.m-mpk-cell[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--m-accent, var(--m-primary)); }
+.m-mpk-cell[aria-selected="true"] { background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); font-weight: var(--m-weight-semibold, 600); }
+.m-mpk-cell[aria-disabled="true"] { opacity: .35; cursor: not-allowed; background: transparent; text-decoration: line-through; }
+.m-mpk-grid[aria-disabled="true"] .m-mpk-cell { cursor: not-allowed; }

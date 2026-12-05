@@ -1,0 +1,15 @@
+/* March — MagicLinkWait (src/components/account/magic-link-wait): the card comes from ../auth-shell.css; here the
+   drawn envelope (theme tokens: the paper is the surface, the envelope the accent) and the waiting line. */
+.m-magic-wait { text-align: center; }
+.m-magic-figure { display: flex; justify-content: center; }
+.m-magic-art { inline-size: 7.5rem; block-size: auto; overflow: visible; }
+.m-magic-shadow { fill: var(--m-text); opacity: .08; }
+.m-magic-paper { fill: var(--m-surface); stroke: var(--m-border); stroke-width: 1.5; }
+.m-magic-ink { fill: none; stroke: var(--m-muted); stroke-width: 2; stroke-linecap: round; opacity: .6; }
+.m-magic-body { fill: var(--m-primary-soft); stroke: var(--m-accent, var(--m-primary)); stroke-width: 2; stroke-linejoin: round; }
+.m-magic-flap { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-magic-spark { fill: var(--m-warn, var(--m-accent, var(--m-primary))); }
+.m-magic-text { margin: 0; overflow-wrap: anywhere; }
+.m-magic-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--m-space-2); }
+.m-magic-status { display: flex; align-items: center; justify-content: center; gap: var(--m-space-2); margin: 0; font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-magic-done-text { margin: 0; color: var(--m-muted); }

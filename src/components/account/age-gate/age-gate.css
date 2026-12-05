@@ -1,0 +1,21 @@
+/* March — AgeGate (src/components/account/age-gate). A centred card in front of the content: icon, heading, the three
+   date fields (or a DatePicker, or yes / no), the error line, continue and the privacy line; the blocked card. */
+.m-age { min-inline-size: 0; color: var(--m-text); }
+.m-age.is-ask, .m-age.is-blocked { display: grid; place-items: center; padding: var(--m-space-4, 16px); }
+.m-age-card { inline-size: 100%; max-inline-size: 26rem; box-sizing: border-box; padding: var(--m-space-5, 24px);
+  border-radius: var(--m-radius-4, 16px); border: 1px solid var(--m-border); background: var(--m-surface, var(--m-bg)); box-shadow: var(--m-shadow-2); }
+.m-age-ask, .m-age-blocked { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-3, 12px); text-align: center; }
+.m-age-icon { inline-size: 3rem; block-size: 3rem; display: grid; place-items: center; border-radius: 50%;
+  color: var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 12%, transparent); }
+.m-age-blocked .m-age-icon { color: var(--m-danger-text, var(--m-danger)); background: color-mix(in oklab, var(--m-danger) 12%, transparent); }
+.m-age-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-age-lead, .m-age-privacy { margin: 0; color: var(--m-muted, var(--m-text)); font-size: var(--m-text-sm, .875rem); overflow-wrap: anywhere; }
+.m-age-privacy { font-size: var(--m-text-xs, .75rem); }
+.m-age-fields { display: flex; justify-content: center; gap: var(--m-space-2, 8px); margin: 0; padding: 0; border: 0; inline-size: 100%; min-inline-size: 0; text-align: start; }
+.m-age-fields .m-field { flex: 2 1 0; min-inline-size: 0; }
+.m-age-fields .m-age-year { flex: 3 1 0; }
+.m-age-fields .m-input { text-align: center; font-variant-numeric: tabular-nums; }
+.m-age-picker { inline-size: 100%; text-align: start; }
+.m-age-error { margin: 0; min-block-size: 1.25em; font-size: var(--m-text-sm, .875rem); color: var(--m-danger-text, var(--m-danger)); }
+.m-age-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-2, 8px); inline-size: 100%; }
+.m-age-ask .m-age-actions > * { flex: 1 1 8rem; }

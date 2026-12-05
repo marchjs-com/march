@@ -1,0 +1,147 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal } = await import("../../../index.ts");
+const { MonthPicker } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+const { setReducedMotion } = await import("../../../motion/env.ts");
+locale.set("en");
+const NOW = () => new Date(2026, 5, 15, 12, 0); // 15 June 2026, a fixed clock
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const key = (k, o = {}) => new globalThis.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...o });
+const cells = (el) => [...el.querySelectorAll(".m-mpk-cell")];
+const focused = (el) => el.querySelector('.m-mpk-cell[tabindex="0"]');
+
+test("MonthPicker inline: a labelled grid of 12 months, today and the value marked, a pick writes YYYY-MM", async () => {
+  setReducedMotion(true);
+  const v = signal("2026-03"), picked = [];
+  const m = mount(() => h(MonthPicker, { inline: true, value: v, now: NOW, locale: "en", onPick: (x) => picked.push(x) }));
+  const grid = m.el.querySelector('[role="grid"]');
+  assert.ok(grid.getAttribute("aria-labelledby"));
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2026");
+  assert.equal(cells(m.el).length, 12);
+  assert.equal(m.el.querySelectorAll('[role="row"]').length, 4);
+  assert.equal(cells(m.el)[0].textContent, "Jan");
+  assert.equal(cells(m.el)[0].getAttribute("aria-label"), "January 2026");
+  assert.equal(m.el.querySelector('[aria-selected="true"]').getAttribute("data-value"), "2026-03");
+  assert.equal(m.el.querySelector('[aria-current="date"]').getAttribute("data-value"), "2026-06");
+  assert.equal(focused(m.el).getAttribute("data-value"), "2026-03", "one Tab stop, on the value");
+  cells(m.el)[7].click();
+  assert.equal(v(), "2026-08");
+  assert.deepEqual(picked, ["2026-08"]);
+  m.dispose();
+  setReducedMotion(null);
+});
+
+test("MonthPicker: arrows move (across the year's edge), PageUp / PageDown change the year, Enter picks", async () => {
+  setReducedMotion(true);
+  const v = signal("2026-12");
+  const m = mount(() => h(MonthPicker, { inline: true, value: v, now: NOW, locale: "en" }));
+  const grid = m.el.querySelector('[role="grid"]');
+  grid.dispatchEvent(key("ArrowRight"));
+  await tick();
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2027", "December → next January");
+  assert.equal(focused(m.el).getAttribute("data-value"), "2027-01");
+  grid.dispatchEvent(key("ArrowDown"));
+  assert.equal(focused(m.el).getAttribute("data-value"), "2027-04");
+  grid.dispatchEvent(key("End"));
+  assert.equal(focused(m.el).getAttribute("data-value"), "2027-06");
+  grid.dispatchEvent(key("PageUp"));
+  assert.equal(focused(m.el).getAttribute("data-value"), "2026-06");
+  grid.dispatchEvent(key("PageDown", { shiftKey: true }));
+  assert.equal(focused(m.el).getAttribute("data-value"), "2036-06", "Shift: ten years");
+  grid.dispatchEvent(key("Enter"));
+  assert.equal(v(), "2036-06");
+  m.dispose();
+  setReducedMotion(null);
+});
+
+test("MonthPicker: min / max and isDisabled block months; the year button jumps through the years", async () => {
+  setReducedMotion(true);
+  const v = signal(null);
+  const m = mount(() => h(MonthPicker, { inline: true, value: v, now: NOW, locale: "en", min: "2026-03", max: "2027", isDisabled: (x) => x === "2026-07" }));
+  const by = (val) => m.el.querySelector(`[data-value="${val}"]`);
+  assert.equal(by("2026-02").getAttribute("aria-disabled"), "true");
+  assert.equal(by("2026-07").getAttribute("aria-disabled"), "true");
+  by("2026-02").click();
+  by("2026-07").click();
+  assert.equal(v(), null, "blocked months are not picked");
+  m.el.querySelector(".m-mpk-up").click();
+  await tick();
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2020–2029");
+  assert.equal(by("2028").getAttribute("aria-disabled"), "true", "after max");
+  by("2027").click();
+  await tick();
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2027", "a year opens its months");
+  assert.equal(v(), null, "jumping is not picking");
+  by("2027-02").click();
+  assert.equal(v(), "2027-02");
+  m.dispose();
+  setReducedMotion(null);
+});
+
+test("MonthPicker view=year picks a year from a decade; labels and own month format", async () => {
+  setReducedMotion(true);
+  const v = signal("2024");
+  const m = mount(() => h(MonthPicker, { inline: true, view: "year", value: v, now: NOW, locale: "en", labels: { previousYears: "Earlier", nextYears: "Later" } }));
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2020–2029");
+  assert.ok(m.el.querySelector('[data-value="2019"]').classList.contains("is-out"));
+  assert.equal(m.el.querySelector(".m-mpk-prev").getAttribute("aria-label"), "Earlier");
+  m.el.querySelector(".m-mpk-next").click();
+  await tick();
+  assert.equal(m.el.querySelector(".m-mpk-title").textContent, "2030–2039");
+  m.el.querySelector('[data-value="2031"]').click();
+  assert.equal(v(), "2031");
+  m.dispose();
+  const n = mount(() => h(MonthPicker, { inline: true, now: NOW, locale: "en", monthFormat: "long", renderCell: (val, name) => `${name}!` }));
+  assert.equal(cells(n.el)[5].textContent, "June!");
+  assert.equal(focused(n.el).getAttribute("data-value"), "2026-06", "no value: the cursor starts on this month");
+  n.dispose();
+  setReducedMotion(null);
+});
+
+test("MonthPicker field: shows the month, opens the grid in a popover, a pick closes it; readonly does not open", async () => {
+  setReducedMotion(true);
+  const v = signal("2026-06");
+  const m = mount(() => h(MonthPicker, { value: v, now: NOW, locale: "en", name: "month", labels: { choose: "Billing month" } }));
+  const field = m.el.querySelector(".m-tpf-field");
+  assert.equal(field.textContent.trim(), "June 2026");
+  assert.equal(field.getAttribute("aria-haspopup"), "dialog");
+  assert.equal(m.el.querySelector('input[type="hidden"]').value, "2026-06");
+  field.click();
+  await tick();
+  const panel = document.querySelector(".m-tpf-panel");
+  assert.ok(panel, "the popover is open");
+  assert.equal(panel.getAttribute("aria-label"), "Billing month");
+  panel.querySelector('[data-value="2026-09"]').click();
+  await tick();
+  assert.equal(v(), "2026-09");
+  assert.equal(document.querySelector(".m-tpf-panel"), null, "closed after the pick");
+  assert.equal(field.textContent.trim(), "September 2026");
+  m.dispose();
+  const r = mount(() => h(MonthPicker, { readonly: true, now: NOW, locale: "en" }));
+  assert.equal(r.el.querySelector(".m-tpf-text").textContent, "Choose month", "placeholder");
+  r.el.querySelector(".m-tpf-field").click();
+  await tick();
+  assert.equal(document.querySelector(".m-tpf-panel"), null, "readonly: no popover");
+  r.dispose();
+  setReducedMotion(null);
+});
+
+test("MonthPicker motion: the grid slides on a year change; own motion gets the direction; false plays nothing", async () => {
+  const dirs = [];
+  const m = mount(() => h(MonthPicker, { inline: true, now: NOW, locale: "en", motion: (el, d) => { dirs.push([el.className, d]); } }));
+  m.el.querySelector(".m-mpk-next").click();
+  await tick();
+  m.el.querySelector(".m-mpk-prev").click();
+  await tick();
+  assert.deepEqual(dirs, [["m-mpk-body", 1], ["m-mpk-body", -1]]);
+  m.dispose();
+  const n = mount(() => h(MonthPicker, { inline: true, now: NOW, locale: "en", motion: false }));
+  n.el.querySelector(".m-mpk-next").click();
+  await tick();
+  assert.equal(n.el.querySelector(".m-mpk-title").textContent, "2027");
+  n.dispose();
+});

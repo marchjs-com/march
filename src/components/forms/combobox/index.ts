@@ -154,7 +154,7 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): unknown {
         : loading() ? lb?.searching ?? t`Searching…`
           : props.search && remote() == null ? lb?.typeToSearch ?? t`Type to search` : lb?.noResults ?? t`No results`);
   };
-  const rows = computed(() => items().map((o): OptionItem<Option> => ({ value: o, label: o.label, trailing: o.hint || undefined, disabled: !!o.disabled })));
+  const rows = computed(() => items().map((o): OptionItem<Option> => ({ value: o, label: o.label, trailing: o.hint || undefined, disabled: !!o.disabled, group: o.group as string | undefined })));
   const chosen = computed(() => { const on = items().filter((o) => isSel(o.value)); return multi ? on : on[0] ?? null; });
   // the options are an OptionList driven from here: focus stays in the input, `active` is the highlight
   const panel = () => floating({

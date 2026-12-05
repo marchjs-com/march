@@ -1,0 +1,28 @@
+/* March — TreeSelect (src/components/entry/tree-select). The field (chips, the trigger Button, "+N", clear) looks like
+   a text field; the panel is at least as wide as the field: a filter, the TreeView, a footer with the count. */
+.m-trs { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px); inline-size: 100%; min-inline-size: 0; box-sizing: border-box;
+  min-block-size: var(--m-control-h); padding: 2px; border: var(--m-border-w, 1px) solid var(--m-border-strong); border-radius: var(--m-radius); background: var(--m-surface);
+  transition: border-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-trs:focus-within, .m-trs.is-open { border-color: var(--m-accent, var(--m-focus)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-focus)) 22%, transparent); }
+.m-trs.is-invalid { border-color: var(--m-danger); }
+.m-trs.is-disabled { opacity: .6; }
+.m-trs-chips { display: contents; }
+.m-trs-chip { display: inline-flex; max-inline-size: 100%; min-inline-size: 0; }
+.m-trs-more { flex: none; }
+.m-trs .m-popover { display: flex; flex: 1 1 6rem; min-inline-size: 0; }
+.m-trs-trigger { flex: 1 1 auto; min-inline-size: 0; justify-content: space-between; text-align: start; font-weight: var(--m-weight-regular, 400); box-shadow: none; }
+.m-trs-trigger .m-btn-label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-trs-multi .m-trs-trigger .m-btn-label:empty { display: none; }
+.m-trs-placeholder { color: var(--m-muted); }
+.m-trs:has(.m-trs-clear) .m-trs-trigger { padding-inline-end: calc(var(--m-space-3, 12px) + 2.5rem); }
+.m-trs-clear { position: absolute; inset-block-start: 50%; inset-inline-end: calc(var(--m-space-2, 8px) + 1.5rem); translate: 0 -50%; }
+.m-trs-panel { inline-size: max(var(--m-trs-w, 16rem), 16rem); }
+.m-trs-pop { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-trs-search { margin: var(--m-space-2, 8px); margin-block-end: var(--m-space-1, 4px); inline-size: auto; }
+.m-trs-body { padding-inline: var(--m-space-1, 4px); }
+.m-trs-tree { border: 0; border-radius: 0; }
+.m-trs-mark { display: inline-flex; pointer-events: none; }
+.m-trs-mark .m-choice { margin: 0; }
+.m-trs-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px);
+  border-block-start: var(--m-border-w, 1px) solid var(--m-border); }
+.m-trs-count { font-size: var(--m-text-sm); color: var(--m-muted); font-variant-numeric: tabular-nums; }

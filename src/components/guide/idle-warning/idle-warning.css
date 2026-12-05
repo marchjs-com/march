@@ -1,0 +1,9 @@
+/* March — IdleWarning (src/components/guide/idle-warning). The host takes no room; the dialog's body centres the ring
+   and the line with the time left. */
+.m-idle-warn-host { display: contents; }
+.m-idle-warn .m-dialog-body { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-3, 12px); text-align: center; }
+.m-idle-warn-ring { display: flex; justify-content: center; padding-block: var(--m-space-2, 8px); }
+.m-idle-warn-ring .m-ring-text { font-variant-numeric: tabular-nums; font-weight: var(--m-weight-semibold, 600); }
+.m-idle-warn-msg { margin: 0; font-size: var(--m-text-md); line-height: 1.5; color: var(--m-text); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.m-idle-warn-failed { margin: 0; font-size: var(--m-text-sm); color: var(--m-danger-text, var(--m-danger)); }
+.m-idle-warn .m-dialog-foot { justify-content: flex-end; flex-wrap: wrap; }

@@ -1,0 +1,23 @@
+/* March — WeekPicker (src/components/time/week-picker): a Calendar whose rows are weeks. The row under the pointer (or
+   holding the focused day) lights up as one band, the chosen week is one filled band, the week numbers sit in a column
+   before the rows. The field is the shared period field (../picker-field.css). */
+.m-wkp { display: inline-flex; flex-direction: column; max-inline-size: 100%; }
+.m-wkp.is-inline { padding: var(--m-space-2); border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); }
+.m-wkp.is-numbered .m-wkp-cal { padding-inline-start: 1.75rem; }
+.m-wkp-cal .m-cal-row { gap: 0; }
+.m-wkp-cal .m-cal-day { position: relative; border-radius: 0; overflow: visible; }
+.m-wkp-cal .m-cal-row > .m-cal-day:first-child { border-start-start-radius: var(--m-radius); border-end-start-radius: var(--m-radius); }
+.m-wkp-cal .m-cal-row > .m-cal-day:last-child { border-start-end-radius: var(--m-radius); border-end-end-radius: var(--m-radius); }
+/* the row under the pointer, or the one holding the keyboard's day, is one band */
+.m-wkp-cal .m-cal-body .m-cal-row:hover > .m-cal-day:not([aria-disabled="true"]),
+.m-wkp-cal .m-cal-body .m-cal-row:has(> .m-cal-day:focus-visible) > .m-cal-day { background: var(--m-surface-2); }
+.m-wkp-cal .m-cal-day:focus-visible { outline: 2px solid var(--m-accent, var(--m-focus)); outline-offset: -2px; }
+/* the chosen week: from, to and the days between are one filled band */
+.m-wkp-cal .m-cal-body .m-cal-day.m-cal-range, .m-wkp-cal .m-cal-body .m-cal-day[aria-selected="true"] {
+  background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); font-weight: 600; }
+.m-wkp-cal .m-cal-day[aria-current="date"] { box-shadow: none; }
+.m-wkp-day { display: inline-block; }
+.m-wkp-day.is-now { font-weight: 700; text-decoration: underline; text-decoration-color: var(--m-accent, var(--m-primary)); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.m-wkp-num { position: absolute; inset-block: 0; inset-inline-end: 100%; inline-size: 1.75rem; display: flex; align-items: center; justify-content: center;
+  font-size: var(--m-text-xs); font-weight: 400; color: var(--m-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.m-wkp-cal .m-cal-row:hover .m-wkp-num, .m-wkp-cal [aria-selected="true"] .m-wkp-num { color: var(--m-accent, var(--m-primary)); font-weight: 600; }

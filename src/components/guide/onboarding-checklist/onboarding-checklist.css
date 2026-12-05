@@ -1,0 +1,48 @@
+/* March — OnboardingChecklist (src/components/guide/onboarding-checklist). A card: the ring and "3 of 5", fold and
+   dismiss, then the steps (a ListRow header with a drawn check, a panel that opens with its height) or the final
+   message; folded, a pill with a small ring. floating pins either to the bottom end corner of the screen. */
+.m-ob { display: block; max-inline-size: 100%; }
+.m-ob[hidden] { display: none; }
+.m-ob-floating { position: fixed; inset-block-end: var(--m-space-4, 16px); inset-inline-end: var(--m-space-4, 16px); z-index: var(--m-z-float, 30);
+  max-inline-size: calc(100vw - 2 * var(--m-space-4, 16px)); }
+.m-ob-card { box-sizing: border-box; inline-size: 100%; max-inline-size: 26rem; display: flex; flex-direction: column; gap: var(--m-space-2, 8px);
+  padding: var(--m-space-4, 16px); border: 1px solid var(--m-border); border-radius: var(--m-radius-4, 16px); background: var(--m-surface, var(--m-bg)); color: var(--m-text); box-shadow: var(--m-shadow-2); }
+.m-ob-floating .m-ob-card { inline-size: 22rem; box-shadow: var(--m-shadow-3, var(--m-shadow-2)); }
+.m-ob-head { display: flex; align-items: center; gap: var(--m-space-3, 12px); }
+.m-ob-ring { position: relative; display: inline-grid; flex: none; }
+.m-ob-burst { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: 0; block-size: 0; pointer-events: none; }
+.m-ob-spark { position: absolute; inset-block-start: -3px; inset-inline-start: -3px; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--m-cat-1); }
+.m-ob-spark:nth-child(4n + 2) { background: var(--m-cat-2); }
+.m-ob-spark:nth-child(4n + 3) { background: var(--m-cat-3); }
+.m-ob-spark:nth-child(4n + 4) { background: var(--m-cat-4); }
+.m-ob-heading { flex: 1 1 auto; min-inline-size: 0; }
+.m-ob-name { margin: 0; font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-ob-count { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; }
+.m-ob-tools { display: flex; gap: var(--m-space-1, 4px); flex: none; align-self: flex-start; }
+.m-ob-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.m-ob-step { border-radius: var(--m-radius-3, 12px); transition: background-color var(--m-dur) var(--m-ease); }
+.m-ob-step.is-open { background: var(--m-surface-2, var(--m-surface)); }
+.m-listrow.m-ob-row { border-radius: inherit; padding-block: var(--m-space-2, 8px); }
+.m-ob-title { font-weight: var(--m-weight-medium, 500); }
+.m-ob-step.is-done .m-ob-title, .m-ob-step.is-skipped .m-ob-title { color: var(--m-text-2, var(--m-muted)); text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 50%, transparent); }
+.m-ob-mark { color: var(--m-accent, var(--m-primary)); inline-size: 1.25rem; block-size: 1.25rem; display: inline-grid; place-items: center; }
+.m-ob-step.is-skipped .m-ob-mark { color: var(--m-muted); }
+.m-ob-circle { display: block; box-sizing: border-box; inline-size: 1.05rem; block-size: 1.05rem; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--m-text) 30%, transparent); }
+.m-ob-step.is-open .m-ob-circle { border-color: var(--m-accent, var(--m-primary)); }
+.m-ob-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--m-dur-slow) var(--m-ease-out); }
+.m-ob-step.is-open .m-ob-panel { grid-template-rows: 1fr; }
+.m-ob-inner { overflow: hidden; min-block-size: 0; padding-inline: calc(var(--m-space-3, 12px) + 1.25rem + var(--m-space-2, 8px)) var(--m-space-3, 12px); }
+.m-ob-step.is-open .m-ob-inner { padding-block-end: var(--m-space-3, 12px); }
+.m-ob-desc { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); line-height: 1.5; overflow-wrap: anywhere; }
+.m-ob-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px); margin-block-start: var(--m-space-2, 8px); }
+.m-ob-error { margin: var(--m-space-2, 8px) 0 0; font-size: var(--m-text-sm); color: var(--m-danger-text, var(--m-danger)); }
+.m-ob-final { display: flex; align-items: center; gap: var(--m-space-3, 12px); padding: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px);
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface, var(--m-bg))); }
+.m-ob-final-icon { display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%;
+  background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-ob-final-title { margin: 0; font-weight: var(--m-weight-semibold, 600); }
+.m-ob-final-text { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-btn.m-ob-pill { gap: var(--m-space-2, 8px); box-shadow: var(--m-shadow-2); padding-inline: var(--m-space-2, 8px) var(--m-space-3, 12px); }
+.m-ob-pill > .m-btn-label { display: inline-flex; gap: var(--m-space-2, 8px); align-items: baseline; }
+.m-ob-pill-count { color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .m-ob-floating .m-ob-card { inline-size: calc(100vw - 2 * var(--m-space-4, 16px)); } }

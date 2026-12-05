@@ -1,0 +1,11 @@
+/* March — CharCounter (src/components/entry/char-counter). Tabular numbers that do not shake while typing; warning near
+   the limit, danger over it; the ring variant is a small ProgressRing with what is left beside it. */
+.m-chc { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); font-size: var(--m-text-xs); color: var(--m-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--m-dur) var(--m-ease); }
+.m-chc.is-warn { color: var(--m-warn-text); }
+.m-chc.is-over { color: var(--m-danger-text); font-weight: var(--m-weight-semibold, 600); }
+.m-chc-ring { display: inline-flex; }
+.m-chc-ring .m-ring-text { display: none; }
+.m-chc-num:empty { display: none; }
+.m-chc-wrap { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-chc-foot { display: flex; justify-content: flex-end; }

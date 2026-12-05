@@ -1,0 +1,31 @@
+/* March — DataExportRequest (src/components/account/data-export-request). The form (categories with sizes, the format,
+   Request), the status panel of the current request, the earlier requests and the legal note. */
+.m-dx { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); min-inline-size: 0; color: var(--m-text); }
+.m-dx-body, .m-dx-form { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); min-inline-size: 0; }
+.m-dx-group { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.m-dx-legend { padding: 0; margin: 0; font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-semibold, 600); color: var(--m-text); }
+.m-dx-cats, .m-dx-past-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.m-dx-cats { border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px); }
+.m-dx-cat { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--m-space-3, 12px);
+  padding-block: var(--m-space-2, 8px); padding-inline: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-dx-cat + .m-dx-cat { border-block-start: 1px solid var(--m-border); }
+.m-dx-cat > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.m-dx-size, .m-dx-meta, .m-dx-asked, .m-dx-hint, .m-dx-total, .m-dx-past-date { font-size: var(--m-text-sm, .875rem); color: var(--m-muted, var(--m-text)); }
+.m-dx-size { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-dx-total, .m-dx-hint, .m-dx-asked { margin: 0; }
+.m-dx-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px); align-items: center; }
+.m-dx-status { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); padding: var(--m-space-4, 16px);
+  border-radius: var(--m-radius-3, 12px); border: 1px solid var(--m-border); background: var(--m-surface, var(--m-bg)); }
+.m-dx-status-head { display: flex; align-items: center; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-dx-status-head > strong, .m-dx-ready-text { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.m-dx-ready { border-color: color-mix(in oklab, var(--m-success) 40%, var(--m-border)); background: color-mix(in oklab, var(--m-success) 6%, var(--m-surface, var(--m-bg))); }
+.m-dx-ready-text { display: flex; flex-direction: column; gap: 2px; }
+.m-dx-archive { flex: none; inline-size: 2.5rem; block-size: 2.5rem; display: grid; place-items: center; border-radius: var(--m-radius-2, 8px);
+  color: var(--m-success-text, var(--m-success)); background: color-mix(in oklab, var(--m-success) 14%, transparent); }
+.m-dx-until { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--m-space-2, 8px); font-size: var(--m-text-sm, .875rem); }
+.m-dx-history { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-dx-past { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); padding-block: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-dx-past + .m-dx-past { border-block-start: 1px solid var(--m-border); }
+.m-dx-past-date { color: var(--m-text); font-variant-numeric: tabular-nums; min-inline-size: 5.5em; }
+.m-dx-past .m-dx-meta { flex: 1 1 auto; }
+.m-dx-legal { font-size: var(--m-text-xs, .75rem); color: var(--m-muted, var(--m-text)); border-block-start: 1px solid var(--m-border); padding-block-start: var(--m-space-3, 12px); }

@@ -3619,7 +3619,20 @@
   "zoneDate": "Bir anın bir dilimdeki yerel tarihi, \"YYYY-MM-DD\" (dilimler arasında günleri karşılaştırmak için).",
   "zoneMidnight": "Anın `zone` diliminde düştüğü günün yerel gece yarısı (00:00) anı.",
   "zoneName": "Bir dilimin bir dildeki kısa adı (\"GMT+3\", \"UTC\"); Intl adlandıramazsa dilim kimliği.",
-  "zoneOffset": "Dilimin o anda UTC'nin kaç dakika ilerisinde olduğu (İstanbul: 180, yazın New York: -240)."
+  "zoneOffset": "Dilimin o anda UTC'nin kaç dakika ilerisinde olduğu (İstanbul: 180, yazın New York: -240).",
+  "isMonthValue": "Bir dizenin geçerli bir ay değeri (\"YYYY-MM\") olup olmadığını söyler.",
+  "isWeekValue": "Bir dizenin geçerli bir hafta değeri (\"2026-W24\") olup olmadığını söyler.",
+  "MonthPicker": "Ay ya da yıl seçici: yıl başlığı, on iki ay ızgarası, en erken / en geç ay, klavyeyle yıl değiştirme; alan, açılır panel ya da satır içi.",
+  "monthValue": "Bir yıl ve aydan \"YYYY-MM\" ay değerini yazar.",
+  "parseWeek": "\"2026-W24\" hafta değerini yıl ve hafta numarasına ayırır (geçersizse null).",
+  "relativeClock": "Göreli zamanların ortak saatinin durumunu verir: abone sayısı ve tek zamanlayıcının kurulu olup olmadığı (testler ve geliştirici araçları için).",
+  "relativeParts": "Bir anın şimdiye göre uzaklığını birim, sayı ve bir sonraki değişime kalan süreyle verir; yuvarlanır, bir üst birime taşan sayı o birim olur.",
+  "RelativeTime": "Kendini güncel tutan \"3 dakika önce\" metni: tüm örnekler için tek ortak saat, sekme gizliyken durur, eşikten sonra tarih, tam tarih ipucu ve dönen sayı.",
+  "TimeZonePicker": "Bölgelere göre gruplanmış saat dilimi seçici: şehir, UTC farkı ve şimdiki saat; şehir, ülke, kısaltma ya da farkla arama, Bul düğmesi ve son seçilenler.",
+  "weekOf": "Bir günün düştüğü haftayı verir (Pazartesi + minDays 4 = ISO 8601).",
+  "WeekPicker": "Bütün bir haftayı seçen takvim: satır tek bant olur, hafta numaraları, ISO hafta değeri ve alanda haftanın tarih aralığı.",
+  "weekValue": "Bir yıl ve hafta numarasından \"2026-W24\" hafta değerini yazar.",
+  "zoneOptions": "Bir an için saat dilimi satırlarını verir: önce son seçilenler, sonra bölge ve şehre göre (testler ve kendi listelerin için)."
  },
  "march/managers/accessibility": {
   "COLOR_FILTERS": "Erişilebilirlik yöneticisinin tüm sayfaya uygulayabildiği renk filtreleri, seçicideki sırasıyla: none, protanopia, deuteranopia, tritanopia, grayscale, contrast.",
@@ -3698,7 +3711,18 @@
   "randomBase": "Karıştır için yeni rastgele bir taban renk: her ton, canlı bir renk veren açıklık ve kroma.",
   "readableOn": "Beyaz ya da koyuya yakın: `bg` üzerinde hangisi daha iyi okunuyorsa.",
   "shiftMentions": "Metin `prev`'den `next`'e değişince kalan bahsetmeler: düzenlemeden öncekiler kalır, sonrakiler kayar, dokunulan düşer.",
-  "withTone": "Emojiyi ten rengiyle verir (1–5; 0 ya da ten rengi olmayan emoji olduğu gibi kalır)."
+  "withTone": "Emojiyi ten rengiyle verir (1–5; 0 ya da ten rengi olmayan emoji olduğu gibi kalır).",
+  "autosave": "Bir değeri kendi kendine kaydeder: her değişiklik sessiz bir aradan sonra kaydedilir, son hata tutulur, yeniden dene, sayfa gizlenince hemen kaydet; AutosaveIndicator'a verilir.",
+  "AutosaveIndicator": "Otomatik kaydedilen belgenin küçük durumu: kaydedilmemiş, kaydediliyor, \"Kaydedildi · 2 dk önce\", hata ve Yeniden dene, çevrimdışı.",
+  "Cascader": "Ülke → il → ilçe gibi bir yolu sütun sütun açılan panelden seçtiren alan; tüm yollarda arama, kancayla geç yüklenen dallar.",
+  "CharCounter": "Metin alanının sayacı: \"120 / 280\" ya da dolan halka, sınıra yaklaşınca uyarı, aşınca tehlike rengi; harf, kelime ya da bayt sayar.",
+  "countText": "Bir metni sayar: harf kümeleri (emoji ve birleşik harfler bir kez), kelimeler, UTF-8 baytları ya da kendi ölçün.",
+  "FieldRepeater": "Tekrarlanan alan grupları (\"bir telefon daha ekle\"): ekle, kaldır, çoğalt, sürükleyerek ya da klavyeyle sırala, en az / en çok, hareketli satırlar.",
+  "InlineEdit": "Metin olarak görünen ve yerinde düzenleyiciye dönen değer: tıkla, Enter ya da F2 başlatır, Enter kaydeder, Escape vazgeçer; kaydetme kancası, doğrulama, hata.",
+  "shortcutKeys": "Bir tuş birleşiminin bu platformdaki tuş adlarını verir: \"ctrl+shift+k\" → [\"Ctrl\", \"Shift\", \"K\"] (Mac'te ⌃⇧K).",
+  "ShortcutRecorder": "Basılan tuş birleşimini kaydeden alan: Kbd tuşları, platforma göre gösterim, Escape vazgeçer, temizle, kayıtlı kısayollarla çakışma uyarısı.",
+  "TransferList": "Yan yana iki liste: seçilebilenleri arayıp işaretle, seçilenlere taşı, sürükleyerek sırala; en çok sınırı, boş durumlar, hareketli satırlar.",
+  "TreeSelect": "Ağaç açan seçim alanı: tek düğüm ya da üç durumlu onay kutularıyla çoklu seçim, seçilenler chip olarak, yolu koruyan süzgeç."
  },
  "march/touch": {
   "GESTURE_KINDS": "GestureHint'in gösterdiği tüm hareketler (dokun, çift dokun, basılı tut, kaydır, sürükle, kıstır, kaydırma).",
@@ -3779,5 +3803,45 @@
   "SearchResults": "Arama sonuçları: kelimeleri işaretli sonuçlar, \"Bunu mu demek istediniz\", tür sekmeleri, kayıtlı aramalar, yükleniyor iskeleti, boş durum ve daha fazla yükle.",
   "SpeedDial": "Eylemlerini etiketleriyle yukarı, yana ya da bir yay üstünde açan yüzen eylem düğmesi; sırayla gelen hareket, karartma, köşeye iğneleme.",
   "tidyTree": "Bir ağacı (ya da ormanı) boyutlardan konumlara yerleştirir: ebeveyn çocuklarının ortasında, düzeyler hizalı, kapalı dallar yer kaplamaz; aşağı, yukarı, sağa, sola, RTL aynalı."
+ },
+ "march/confirm": {
+  "HoldButton": "Basılı tutarak onaylanan düğme: tutarken dolar, erken bırakınca geri döner, bitince onay işareti ve dokunsal geri bildirim; klavyede Boşluk / Enter tutulur.",
+  "Popconfirm": "Düğmesinin yanında açılan küçük onay balonu: soru, açıklama, Onayla / Vazgeç, tehlike tonu, beklenen onay kancası.",
+  "SlideToConfirm": "Sona kaydırılarak onaylanan şerit: eşiğin altında yaylanarak geri döner, başarı durumu, klavye ve ekran okuyucu için düğme seçeneği."
+ },
+ "march/settings": {
+  "checkSettings": "İçe aktarılan ayarları şemaya ya da mevcut değerlerin türlerine göre denetler; geçen değerleri ve sorunları verir, bilinmeyen anahtarları atar.",
+  "diffSettings": "İki ayar nesnesi arasındaki farkları üst düzey anahtar başına verir (eklendi, değişti, kaldırıldı); iç içe nesneler içerikle karşılaştırılır.",
+  "FieldReset": "Bir alanın yanındaki \"varsayılana dön\" düğmesi: yalnız değer varsayılandan farklıyken görünür, ipucu varsayılanı söyler, isteğe bağlı geri al.",
+  "SettingsPage": "Veriden aranabilir ayarlar sayfası: bölümler ve gezinme, eşleşen kelimeleri işaretleyen arama, ayara derin bağlantı, satır başına sıfırlama ve değişiklik işaretleri.",
+  "SettingsTransfer": "Ayarları dışa aktar (JSON) ve içe aktar (dosya ya da yapıştır): doğrulama, mevcutla anahtar anahtar fark, seçilenleri uygula.",
+  "UnsavedChangesBar": "\"Kaydedilmemiş değişiklikler\" çubuğu: Vazgeç ve Kaydet, sayfadan çıkarken uyarı, engellenen çıkışta dikkat çeken hareket, Ctrl+S."
+ },
+ "march/account": {
+  "AccountSwitcher": "Hesap ve çalışma alanı değiştirici: hesaplar, alanları, plan ve okunmamış sayıları, arama, ok tuşları, ekleme ve çıkış kancaları.",
+  "AgeGate": "İçerikten önce yaş doğrulama: dilin sırasıyla doğum tarihi alanları, takvim ya da evet / hayır; artık yıl güvenli yaş hesabı, hatırlanan geçiş, engel ekranı.",
+  "ageOn": "Doğum tarihinden (ISO) verilen güne kadar dolan tam yılları verir; 29 Şubat doğumlular diğer yıllarda 1 Mart'tan sayılır.",
+  "DataExportRequest": "KVKK / GDPR \"verilerimi indir\" bölümü: kategori ve biçim seçimi, istek, hazırlanıyor, indirilebilir (süreli), süresi doldu ya da başarısız durumları.",
+  "DeleteAccount": "Hesap silmenin tehlike bölgesi: silinecekler ve kalanlar, neden, yazarak onay, son onay ve iptal edilebilen bekleme süresi.",
+  "fieldOrder": "Bir dilde gün, ay ve yıl alanlarının sırasını verir (\"tr\": gün ay yıl, \"en-US\": ay gün yıl).",
+  "ForgotPasswordForm": "Parolamı unuttum ekranı: e-posta, \"gelen kutunu kontrol et\" durumu, geri sayımlı yeniden gönder ve girişe dönüş.",
+  "InviteMembers": "Ekip arkadaşı davet etme: yazılan ya da yapıştırılan e-postalar, rol, kişisel mesaj, boş koltuk sınırı, adres başına sonuç, bekleyen davetler ve davet bağlantısı.",
+  "MagicLinkWait": "Sihirli bağlantı bekleme ekranı: süzülen zarf çizimi, posta uygulaması düğmeleri, geri sayımlı yeniden gönder, parolayla giriş ve isteğe bağlı yoklama.",
+  "passwordRules": "Varsayılan parola kurallarını verir: uzunluk, bir harf, bir rakam, bir sembol.",
+  "ProfileCompletion": "Profil tamamlanma ölçeri: kayan halka ya da çubuk, ağırlıklı eksik adımlar ve eylemleri, öne çıkan sıradaki adım, tamamlanınca sakin bir kutlama.",
+  "SignInForm": "Giriş ekranı: e-posta ve parola, beni hatırla, parolamı unuttum, Caps Lock uyarısı, sağlayıcı düğmeleri ve e-postayla bağlantı; her eylem bir kanca.",
+  "SignUpForm": "Kayıt ekranı: ad, e-posta, güç ölçerli ve kural listeli parola, koşullara onay, sağlayıcı düğmeleri; her eylem bir kanca.",
+  "TermsAccept": "Kaydırarak kabul edilen koşullar: okuma çizgisi, sona kaydır düğmesi, sona gelince açılan Kabul et ya da onay kutusu, sürüm ve tarih.",
+  "VerifyEmail": "E-posta doğrulama: 6 haneli kod kutuları (yapıştır, dolunca gönder), yanlış kodda sarsılma, geri sayımlı yeniden gönder, başarı işareti."
+ },
+ "march/guide": {
+  "beaconSeen": "Bir özelliğin ipucunun görülüp görülmediğini söyler (depolama yöneticisinin yerel alanı).",
+  "FeatureBeacon": "Bir öğeye iliştirilen nabız gibi atan nokta ve \"Yeni: …\" ipucu: başlık, metin, medya, Anladım ve Daha fazla bilgi; görüldüğü hatırlanır.",
+  "IdleWarning": "Hareketsizlik uyarısı: bir süre işlem yapılmayınca geri sayım halkasıyla \"Hâlâ orada mısınız?\" penceresi, oturumda kal ve çıkış kancaları.",
+  "OnboardingChecklist": "\"Başlarken\" listesi: ilerleme halkası, adımlar ve eylemleri, atla, küçük bir hapa katlanma, kapatma ve bitince kısa bir kutlama.",
+  "RateLimitNotice": "\"Çok fazla deneme\" bildirimi: halka ya da çubukla geri sayar, koruduğu düğmeyi süre dolana dek kapalı tutar, dolunca haber verir.",
+  "resetBeacon": "Bir özelliğin görüldü bilgisini unutur (nokta bir sonraki çizimde geri gelir).",
+  "SessionExpired": "\"Oturumunuz sona erdi\" ekranı: küçük hareketli çizim, neden (süre doldu, başka yerde giriş, erişim kaldırıldı), yeniden giriş kancası; sayfa, katman ya da satır içi.",
+  "ShortcutSheet": "Klavye kısayolları sayfası: ? ile açılır, gruplar, platforma göre tuşlar, eyleme ya da tuşa göre arama, genişliğe sığan sütunlar; pencere ya da satır içi."
  }
 }

@@ -1,0 +1,7 @@
+/* March — SignInForm (src/components/account/sign-in-form): the card and its parts come from ../auth-shell.css; here
+   the Caps Lock line under the password and the quiet magic-link button. */
+.m-signin-pass { display: flex; flex-direction: column; gap: var(--m-space-1); }
+.m-signin-caps { display: flex; align-items: center; gap: var(--m-space-1); margin: 0; font-size: var(--m-text-sm); color: var(--m-warn-text, var(--m-text)); }
+.m-signin-caps:empty { display: none; }
+.m-signin-caps-icon { flex: none; }
+.m-signin-forgot { margin-inline-start: auto; }

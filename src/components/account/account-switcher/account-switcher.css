@@ -1,0 +1,32 @@
+/* March — AccountSwitcher (src/components/account/account-switcher). The trigger (Avatar, name, workspace, up-down
+   icon; Avatar only when compact) and the floating panel: search, the accounts with their workspaces, the foot. */
+.m-acct { display: inline-flex; min-inline-size: 0; max-inline-size: 100%; }
+.m-acct-trigger { display: inline-flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; max-inline-size: 100%;
+  padding-inline: var(--m-space-1, 4px) var(--m-space-2, 8px); text-align: start; }
+.m-acct-trigger.is-compact { padding-inline: var(--m-space-1, 4px); }
+.m-acct-trigger.is-busy { cursor: progress; }
+.m-acct-trigger-avatar { display: inline-flex; flex: none; }
+.m-acct-trigger-text { display: flex; flex-direction: column; min-inline-size: 0; line-height: 1.2; }
+.m-acct-trigger-name { font-weight: var(--m-weight-semibold, 600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-acct-trigger-sub { font-size: var(--m-text-xs, .75rem); color: var(--m-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-acct-trigger-chevron { flex: none; margin-inline-start: auto; color: var(--m-muted); display: inline-flex; }
+
+.m-acct-pop { inline-size: min(22rem, calc(100vw - 2 * var(--m-space-3, 12px))); }
+.m-acct-panel { display: flex; flex-direction: column; max-block-size: min(32rem, 70vh); }
+.m-acct-search { margin: var(--m-space-2, 8px); }
+.m-acct-error { margin-inline: var(--m-space-2, 8px); margin-block-end: var(--m-space-2, 8px); }
+.m-acct-list { overflow: auto; overscroll-behavior: contain; padding-block: var(--m-space-1, 4px); flex: 1 1 auto; min-block-size: 0; }
+.m-acct-group + .m-acct-group { border-block-start: 1px solid var(--m-border); margin-block-start: var(--m-space-1, 4px); padding-block-start: var(--m-space-1, 4px); }
+.m-acct-account { font-weight: var(--m-weight-semibold, 600); }
+.m-acct-account .m-listrow-sub { font-weight: var(--m-weight-regular, 400); }
+.m-acct-ws { padding-inline-start: calc(var(--m-space-3, 12px) + var(--m-space-2, 8px)); }
+.m-acct-row[aria-busy="true"] { cursor: progress; }
+.m-acct-row .m-listrow-trail { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); }
+.m-acct-new { color: var(--m-muted); padding-inline-start: calc(var(--m-space-3, 12px) + var(--m-space-2, 8px)); }
+.m-acct-check { color: var(--m-accent, var(--m-primary)); }
+.m-acct-plan { flex: none; }
+.m-acct-icon { display: inline-flex; }
+.m-acct-empty { padding: var(--m-space-3, 12px); }
+.m-acct-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--m-space-1, 4px);
+  border-block-start: 1px solid var(--m-border); padding: var(--m-space-1, 4px) var(--m-space-2, 8px); }
+.m-acct-all { color: var(--m-danger-text); }
