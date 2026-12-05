@@ -69,9 +69,9 @@ export interface DependencyTreeProps {
   /** Called when a row is chosen, with its path from the root. @tr Bir satır seçilince kökten ona giden yolla çağrılır. */
   onSelect?: Handler<[pick: DependencyPick]> | undefined;
   /** The toolbar: filter, expand / collapse all (default true). @tr Araç çubuğu: süzgeç, hepsini aç / kapat (varsayılan true). */
-  toolbar?: boolean | undefined;
+  toolbar?: MaybeFn<boolean | undefined>;
   /** The summary line of counts (default true). @tr Sayıların özet satırı (varsayılan true). */
-  summary?: boolean | undefined;
+  summary?: MaybeFn<boolean | undefined>;
   /** Mark repeated packages and leave their children out (default true); false repeats them in full. @tr Tekrarlanan paketleri işaretler ve altlarını atlar (varsayılan true); false olunca tamamen tekrarlar. */
   dedupe?: boolean | undefined;
   /** Height of the tree, px (default 360) or "fill". @tr Ağacın yüksekliği, px (varsayılan 360) ya da "fill". */
@@ -149,11 +149,11 @@ export function DependencyTree(props: DependencyTreeProps): Element {
   };
 
   return h("div", { class: () => cx("m-dep", val(props.class)) },
-    props.toolbar === false ? null : h("div", { class: "m-dep-bar" },
+    () => (val(props.toolbar) === false ? null : h("div", { class: "m-dep-bar" },
       h(SearchBox, { class: "m-dep-filter", size: "sm", value: query, setValue: setQuery, onInput: setQuery, label: () => L().filter ?? t`Filter packages`, placeholder: () => L().filter ?? t`Filter packages`, debounce: 120 }),
       h(Button, { size: "sm", variant: "ghost", onClick: () => api?.expand(built().branches) }, () => L().expandAll ?? t`Expand all`),
-      h(Button, { size: "sm", variant: "ghost", onClick: () => api?.collapseAll() }, () => L().collapseAll ?? t`Collapse all`)),
-    props.summary === false ? null : h("p", { class: "m-dep-sum", role: "status" }, statusLine),
+      h(Button, { size: "sm", variant: "ghost", onClick: () => api?.collapseAll() }, () => L().collapseAll ?? t`Collapse all`))),
+    () => (val(props.summary) === false ? null : h("p", { class: "m-dep-sum", role: "status" }, statusLine)),
     () => {
       const b = built();
       return h(TreeView, {

@@ -1,5 +1,6 @@
 // Turkish texts of MindMap. English source → Turkish.
 const tr: Record<string, string> = {
+  "Central topic": "Merkez konu",
   "Mind map": "Zihin haritası",
   "New idea": "Yeni fikir",
   "Topic": "Konu",

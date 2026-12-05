@@ -21,7 +21,7 @@ let $plan: MindNode = { id: "trip", text: "Kapadokya gezisi", children: [
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `value` / `bind:value` | `MindNode` | | `{ id, text, children, color, collapsed, side }` |
+| `value` / `bind:value` | `MindNode` | one central topic | `{ id, text, children, color, collapsed, side }` |
 | `onChange` | `(tree) => void` | | after every edit (undo too) |
 | `readonly` | `boolean` | `false` | navigation, folding and zoom only |
 | `sides` | `both` · `right` · `left` | `both` | `both` balances branches by size; `side: 1 / -1` on a first-level topic pins it |
@@ -30,7 +30,7 @@ let $plan: MindNode = { id: "trip", text: "Kapadokya gezisi", children: [
 | `node` | `(node, state) => node` | its text | own topic content; `state`: depth, side, color, collapsed, hidden, active |
 | `size` | `(node, depth) => [w, h]` | by text length | a topic's box |
 | `controls` | `boolean` | `true` | the zoom bar |
-| `labels` | `{ map, newTopic, edit, expand(n), added(text), removed(text), undone, redone, hint }` | translated | every text |
+| `labels` | `{ map, central, newTopic, edit, expand(n), added(text), removed(text), undone, redone, hint }` | translated | every text |
 | `motion` | `boolean` | `true` | `false`: topics jump instead of gliding |
 | `class` | | | |
 

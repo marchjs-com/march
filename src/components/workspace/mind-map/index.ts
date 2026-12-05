@@ -40,6 +40,8 @@ export interface MindNodeState { depth: number; side: 1 | -1; color: string; col
 export interface MindMapLabels {
   /** The tree's name (default "Mind map"). */
   map?: string | undefined;
+  /** Text of the central topic when no tree is given (default "Central topic"). */
+  central?: string | undefined;
   /** Text of a new topic (default "New idea"). */
   newTopic?: string | undefined;
   /** The rename field's name (default "Topic"). */
@@ -56,8 +58,8 @@ export interface MindMapLabels {
 }
 
 export interface MindMapProps {
-  /** The tree: the central topic with its children; with `setValue` (`bind:value`) edits write back. @tr Ağaç: merkezdeki konu ve çocukları; `setValue` ile (`bind:value`) düzenlemeler geri yazılır. */
-  value: MaybeFn<MindNode>;
+  /** The tree: the central topic with its children; with `setValue` (`bind:value`) edits write back (default: one central topic to grow from). @tr Ağaç: merkezdeki konu ve çocukları; `setValue` ile (`bind:value`) düzenlemeler geri yazılır (varsayılan: büyütülecek tek bir merkez konu). */
+  value?: MaybeFn<MindNode | undefined>;
   /** Writes the edited tree back (`bind:value`). @tr Düzenlenen ağacı geri yazar (`bind:value`). */
   setValue?: ((tree: MindNode) => void) | undefined;
   /** Called with the tree after every edit. @tr Her düzenlemeden sonra ağaçla çağrılır. */
@@ -113,9 +115,11 @@ const sizeByText = (n: MindNode, depth: number): readonly [number, number] => {
 export function MindMap(props: MindMapProps): Element {
   const id = uid("m-mind");
   const L = (): MindMapLabels => props.labels ?? {};
-  const own = signal<MindNode>(untrack(() => val(props.value)));
-  const tree = (): MindNode => (props.setValue ? val(props.value) : own());
-  if (!props.setValue) effect(() => { const v = val(props.value); untrack(() => own.set(v)); });
+  // no tree given: one central topic to grow from
+  const given = (): MindNode => val(props.value) ?? { id: "root", text: L().central ?? t`Central topic` };
+  const own = signal<MindNode>(untrack(given));
+  const tree = (): MindNode => (props.setValue ? given() : own());
+  if (!props.setValue) effect(() => { const v = given(); untrack(() => own.set(v)); });
   const ro = (): boolean => !!val(props.readonly);
   // undo / redo: whole trees (small), the newest last
   const past: MindNode[] = [], future: MindNode[] = [];

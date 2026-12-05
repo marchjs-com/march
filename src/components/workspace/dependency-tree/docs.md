@@ -24,8 +24,8 @@ import { DependencyTree } from "march/workspace";
 | `statuses` | `Record<key, { label, tone }>` | ok, outdated, vulnerable, missing, dev | merged over the built-in ones; `tone` of the dot |
 | `filter` / `bind:filter` | `string` | | keeps the path to every hit, highlighted |
 | `onSelect` | `(pick) => void` | | `{ dependency, path, deduped, cycle }` |
-| `toolbar` | `boolean` | `true` | filter, expand all, collapse all |
-| `summary` | `boolean` | `true` | the counts line |
+| `toolbar` | `boolean` / accessor | `true` | filter, expand all, collapse all |
+| `summary` | `boolean` / accessor | `true` | the counts line |
 | `dedupe` | `boolean` | `true` | `false` repeats every package in full |
 | `height` | px · `"fill"` | `360` | the tree's height (it is virtual: thousands of rows stay fast) |
 | `meta` | `(dep, pick) => node` | version · note · status · flags | own row trail |
