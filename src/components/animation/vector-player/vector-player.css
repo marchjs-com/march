@@ -1,0 +1,11 @@
+/* March — VectorPlayer (src/components/animation/vector-player). The drawing fills its box at its own aspect ratio;
+   the optional bar holds play / pause, the scrub Slider and the time. Layers are moved with SVG transforms by the
+   motion clock (no CSS animation). */
+.m-vec { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-vec-stage { position: relative; display: grid; place-items: center; min-inline-size: 0; }
+.m-vec-svg { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--m-vec-height, none); overflow: visible; color: var(--m-text); }
+.m-vec-layer { transform-box: view-box; }
+.m-vec-bar { display: flex; align-items: center; gap: var(--m-space-2, 8px); }
+.m-vec-seek { flex: 1; min-inline-size: 6rem; }
+.m-vec-time { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-vec-error { margin: 0; padding: var(--m-space-3, 12px); border-radius: var(--m-radius-2, 8px); background: color-mix(in oklab, var(--m-danger) 10%, var(--m-surface)); color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm); }

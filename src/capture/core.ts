@@ -306,7 +306,7 @@ export interface DeviceTilt {
   readonly roll: Accessor<number>;
   /** Forward / back tilt in degrees (0 = upright, phone held like a camera). @tr İleri / geri eğim, derece (0 = dik, telefon kamera gibi tutulmuş). */
   readonly pitch: Accessor<number>;
-  /** Compass-like heading 0–360 (alpha). @tr Pusula benzeri yön 0–360 (alpha). */
+  /** Compass heading 0–360, clockwise from north (webkitCompassHeading, else 360 − alpha; absolute where the browser gives it). @tr Pusula yönü 0–360, kuzeyden saat yönünde (webkitCompassHeading, yoksa 360 − alpha; tarayıcı veriyorsa mutlak). */
   readonly heading: Accessor<number>;
   /** idle, live, blocked (policy), denied, unsupported. @tr idle, live, blocked (politika), denied, unsupported. */
   readonly status: Accessor<CaptureStatus>;
@@ -329,7 +329,10 @@ export function deviceTilt(): DeviceTilt {
     // screen-relative: in landscape the axes swap
     const b = e.beta, g = e.gamma;
     const [r, p] = angle === 90 ? [-b, g] : angle === 270 || angle === -90 ? [b, -g] : angle === 180 ? [-g, -b] : [g, b];
-    roll.set(r); pitch.set(p - 90); heading.set(e.alpha ?? 0);
+    roll.set(r); pitch.set(p - 90);
+    // a true compass heading where the device gives one (iOS webkitCompassHeading; absolute alpha counts the other way)
+    const own = (e as DeviceOrientationEvent & { webkitCompassHeading?: number }).webkitCompassHeading;
+    heading.set(own != null ? own : (360 - (e.alpha ?? 0)) % 360);
   };
   const self: DeviceTilt = {
     roll, pitch, heading, status, message,
@@ -341,7 +344,9 @@ export function deviceTilt(): DeviceTilt {
       if (typeof C.requestPermission === "function") {
         try { if ((await C.requestPermission()) !== "granted") return set("denied"); } catch { return set("denied"); }
       }
-      off = on<DeviceOrientationEvent>(globalThis as unknown as EventTarget, "deviceorientation", read);
+      // the absolute event (north-based alpha) where the browser has it, the plain one otherwise
+      const kind = "ondeviceorientationabsolute" in globalThis ? "deviceorientationabsolute" : "deviceorientation";
+      off = on<DeviceOrientationEvent>(globalThis as unknown as EventTarget, kind, read);
       return set("live");
     },
     stop() { off?.(); off = null; set("idle"); },

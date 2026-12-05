@@ -73,6 +73,9 @@ test("deviceTilt: reads deviceorientation as roll / pitch", async () => {
   globalThis.dispatchEvent(Object.assign(new globalThis.Event("deviceorientation"), { alpha: 10, beta: 90, gamma: -4 }));
   assert.equal(tilt.roll(), -4);
   assert.equal(tilt.pitch(), 0);
+  assert.equal(tilt.heading(), 350, "a compass heading: clockwise from north");
+  globalThis.dispatchEvent(Object.assign(new globalThis.Event("deviceorientation"), { alpha: 10, beta: 90, gamma: 0, webkitCompassHeading: 42 }));
+  assert.equal(tilt.heading(), 42, "iOS gives its own");
   tilt.stop();
 });
 

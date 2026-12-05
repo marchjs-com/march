@@ -1,0 +1,45 @@
+/* March — FileExplorer (src/components/files/file-explorer). A path bar and a view switch over a listbox of tiles
+   (grid) or rows (list); selected items take the accent, a folder under a dragged item lights up, files dragged in from
+   the system show a dashed veil. Logical properties throughout, so the grid and the rows mirror in RTL. */
+.m-fx { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-fx-bar { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-fx-crumbs { flex: 1; min-inline-size: 0; border-radius: var(--m-radius-2, 8px); transition: background-color var(--m-dur-fast) var(--m-ease); }
+.m-fx-crumbs li[data-m-drop] { border-radius: var(--m-radius-1, 4px); }
+.m-fx-body { position: relative; display: grid; gap: var(--m-space-2, 8px); padding: var(--m-space-2, 8px); min-block-size: 9rem; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3, 12px); background: var(--m-surface); outline: none; overflow: auto; align-content: start; }
+.m-fx-body.is-grid { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.m-fx-body.is-list { grid-template-columns: 1fr; gap: 0; padding-block: var(--m-space-1, 4px); }
+.m-fx-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1, 4px); padding: var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); color: var(--m-text); cursor: default; outline: none; touch-action: none; transition: background-color var(--m-dur-fast) var(--m-ease), box-shadow var(--m-dur-fast) var(--m-ease); }
+.m-fx-item:hover { background: var(--m-surface-2); }
+.m-fx-item:focus-visible { box-shadow: 0 0 0 2px var(--m-focus, var(--m-accent, var(--m-primary))); }
+.m-fx-item.is-selected { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); }
+.m-fx-item.is-drop { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 26%, transparent); box-shadow: inset 0 0 0 2px var(--m-accent, var(--m-primary)); }
+.m-fx-item.is-dragging { opacity: .45; }
+.m-fx-visual { display: grid; place-items: center; inline-size: 4rem; block-size: 3.25rem; border-radius: var(--m-radius-2, 8px); overflow: hidden; color: var(--m-text-2, var(--m-muted)); }
+.m-fx-icon { inline-size: 2.5rem; block-size: 2.5rem; stroke-width: 1.4; }
+.m-fx-item.is-folder .m-fx-icon { color: var(--m-brand-gold, var(--m-warning)); fill: color-mix(in oklab, var(--m-brand-gold, var(--m-warning)) 22%, transparent); }
+.m-fx-item.is-image .m-fx-icon { color: var(--m-brand-blue, var(--m-info)); }
+.m-fx-item.is-video .m-fx-icon, .m-fx-item.is-audio .m-fx-icon { color: var(--m-brand-purple, var(--m-primary)); }
+.m-fx-item.is-code .m-fx-icon, .m-fx-item.is-json .m-fx-icon { color: var(--m-brand-green, var(--m-success)); }
+.m-fx-item.is-pdf .m-fx-icon, .m-fx-item.is-archive .m-fx-icon { color: var(--m-brand-orange, var(--m-danger)); }
+.m-fx-thumb { inline-size: 100%; block-size: 100%; }
+.m-fx-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-fx-name { max-inline-size: 100%; min-inline-size: 0; font-size: var(--m-text-sm); text-align: center; }
+.m-fx-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-fx-body.is-grid .m-fx-label { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.m-fx-body.is-list .m-fx-item, .m-fx-head { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 6rem 10rem; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-1, 4px) var(--m-space-2, 8px); }
+.m-fx-body.is-list .m-fx-visual { inline-size: 2rem; block-size: 1.75rem; }
+.m-fx-body.is-list .m-fx-icon { inline-size: 1.25rem; block-size: 1.25rem; stroke-width: 1.8; }
+.m-fx-body.is-list .m-fx-name { text-align: start; }
+.m-fx-head { position: sticky; inset-block-start: calc(-1 * var(--m-space-1, 4px)); z-index: 1; background: var(--m-surface); border-block-end: var(--m-border-w, 1px) solid var(--m-border-subtle, var(--m-border)); font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-fx-head .m-fx-visual { block-size: auto; }
+.m-fx-size, .m-fx-date { font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-fx-size { text-align: end; }
+.m-fx-empty { grid-column: 1 / -1; display: grid; place-items: center; min-block-size: 7rem; }
+.m-fx-drop { position: absolute; inset: var(--m-space-1, 4px); display: grid; place-items: center; border: 2px dashed var(--m-accent, var(--m-primary)); border-radius: var(--m-radius-2, 8px); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface)); color: var(--m-accent, var(--m-primary)); font-weight: var(--m-weight-semibold, 600); pointer-events: none; }
+.m-fx-count { margin: 0; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-fx-ghost { display: inline-flex; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-1, 4px) var(--m-space-3, 12px); border-radius: var(--m-radius-full, 999px); background: var(--m-surface); box-shadow: var(--m-shadow-3); font-size: var(--m-text-sm); pointer-events: none; }
+.m-fx-ghost .m-fx-icon { inline-size: 1.25rem; block-size: 1.25rem; }
+@media (max-width: 40rem) {
+  .m-fx-body.is-list .m-fx-item, .m-fx-head { grid-template-columns: 2rem minmax(0, 1fr) 5rem; }
+  .m-fx-body.is-list .m-fx-date { display: none; }
+}

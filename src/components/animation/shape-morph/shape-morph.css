@@ -1,0 +1,7 @@
+/* March — ShapeMorph (src/components/animation/shape-morph). The element is clipped to a polygon that the motion
+   engine morphs; without children it is a field in its colour with a soft light across it. */
+.m-shape { --m-shape-c: var(--m-accent, var(--m-primary)); position: relative; display: inline-grid; place-items: center; overflow: hidden; max-inline-size: 100%; }
+.m-shape[data-m-color] { --m-shape-c: var(--m-color, var(--m-accent, var(--m-primary))); }
+.m-shape.is-fill { background: radial-gradient(circle at 30% 25%, color-mix(in oklab, var(--m-shape-c) 55%, var(--m-surface)), var(--m-shape-c) 60%, color-mix(in oklab, var(--m-shape-c) 70%, var(--m-text))); }
+.m-shape > :is(img, picture, video, .m-picture) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-shape .m-picture img { inline-size: 100%; block-size: 100%; object-fit: cover; }

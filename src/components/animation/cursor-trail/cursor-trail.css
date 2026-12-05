@@ -1,0 +1,12 @@
+/* March — CursorTrail (src/components/animation/cursor-trail). A layer over the area (or the page, in the fx layer) that
+   never takes the pointer; the pieces are moved with transforms by the motion clock and fade when the pointer leaves.
+   The layer keeps a left-to-right box: pointer positions are physical. */
+.m-trail { position: relative; display: block; }
+.m-trail.is-page { display: contents; }
+.m-trail-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--m-dur) var(--m-ease); z-index: 1; direction: ltr; }
+.m-trail-layer.is-page { position: fixed; }
+.m-trail-layer.is-active { opacity: 1; }
+.m-trail-dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; border-radius: 50%; background: var(--m-color, var(--m-accent, var(--m-primary))); will-change: transform; }
+.m-trail-dot.is-emoji { background: none; display: grid; place-items: center; line-height: 1; }
+.m-trail-line { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.m-trail-poly { fill: none; stroke: var(--m-accent, var(--m-primary)); stroke-linecap: round; stroke-linejoin: round; opacity: .75; }

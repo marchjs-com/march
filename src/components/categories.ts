@@ -44,6 +44,9 @@ export const CATEGORIES = [
   { id: "settings", title: "Settings", desc: "Settings screens: a searchable settings page, the sticky unsaved changes bar that warns on leave, per-field reset, settings import / export with a diff." },
   { id: "account", title: "Account", desc: "Account screens (UI only, every action a hook): sign in, sign up, forgot password, verify e-mail, magic link; account and workspace switcher, invites with roles, profile completion, download my data, account deletion, age gate, scroll-to-accept terms." },
   { id: "guide", title: "Guide", desc: "Guiding people through an app: keyboard shortcut sheet, idle-timeout warning, session expired screen, rate-limit countdown, onboarding checklist and new-feature beacon." },
+  { id: "files", title: "Files", desc: "Working with files: a file explorer (grid / list, drag to move, rename), a previewer for any file type, a zip content viewer, a drop and paste zone, print preview and a share sheet." },
+  { id: "device", title: "Device", desc: "The device under the page: battery and network status, a spirit level and a compass on the motion sensors (with a drawn stand-in), keep the screen awake, fullscreen and picture-in-picture buttons, the install-as-app prompt." },
+  { id: "animation", title: "Animation", desc: "Animated icons and drawings on the motion engine: morphing icons, a vector animation player with its own JSON format, path drawing, shape morphing, sprite sheets, a cursor trail, emoji and sticker bursts, the circular theme switch." },
 ] as const satisfies readonly Category[];
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

@@ -1,0 +1,5 @@
+/* March — PathDraw (src/components/animation/path-draw). The drawing fills its box; strokes are drawn by the motion
+   engine through their dash offset (drawPath), the fill fades in after them. */
+.m-draw { display: block; min-inline-size: 0; color: var(--m-text); }
+.m-draw > svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.m-draw-stroke { vector-effect: non-scaling-stroke; transition: fill-opacity var(--m-dur-slow) var(--m-ease-out); }

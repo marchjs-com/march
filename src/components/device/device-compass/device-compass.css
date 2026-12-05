@@ -1,0 +1,10 @@
+/* March — DeviceCompass (src/components/device/device-compass). The Compass dial, a guide line under it ("Turn 40°
+   right", "On course" in the success colour) and, in the demo, a grab cursor and a hint. */
+.m-dcompass { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-3, 12px); }
+.m-dcompass-dial { border-radius: 50%; outline: none; touch-action: none; }
+.m-dcompass-dial:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-focus, var(--m-accent, var(--m-primary))) 50%, transparent); }
+.m-dcompass.is-demo .m-dcompass-dial { cursor: grab; }
+.m-dcompass-guide { margin: 0; padding: var(--m-space-1, 4px) var(--m-space-3, 12px); border-radius: var(--m-radius-full, 999px); background: var(--m-surface-2); font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; transition: background-color var(--m-dur) var(--m-ease), color var(--m-dur) var(--m-ease); }
+.m-dcompass-guide[hidden] { display: none; }
+.m-dcompass-guide.is-on { background: color-mix(in oklab, var(--m-success) 18%, transparent); color: var(--m-success-text, var(--m-success)); }
+.m-dcompass-hint { margin: 0; max-inline-size: 20rem; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); text-align: center; }

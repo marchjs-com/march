@@ -1,0 +1,31 @@
+/* March — ImageHotspots (src/components/photo/image-hotspots). The picture with a layer of pins placed by share of its
+   width and height (physical: a picture does not mirror); a pin is a white dot with a pulsing ring, or a small tag with
+   the title and price; the card is a Popover panel. */
+.m-hot { position: relative; display: flex; flex-direction: column; gap: var(--m-space-2, 8px); margin: 0; min-inline-size: 0; }
+.m-hot-frame { position: relative; border-radius: var(--m-radius-3, 12px); overflow: hidden; }
+.m-hot-media, .m-hot-media img { display: block; inline-size: 100%; block-size: auto; }
+.m-hot-layer { position: absolute; inset: 0; direction: ltr; }
+.m-btn.m-hot-pin { --m-hot-c: var(--m-accent, var(--m-primary)); position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); min-inline-size: 0; block-size: auto; padding: 0; border: 0; border-radius: var(--m-radius-full, 999px); background: transparent; box-shadow: none; }
+.m-hot[data-m-color] .m-btn.m-hot-pin { --m-hot-c: var(--m-color, var(--m-accent, var(--m-primary))); }
+.m-hot-dot { position: relative; display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%; background: var(--m-surface); color: var(--m-hot-c); box-shadow: 0 2px 8px color-mix(in oklab, black 35%, transparent), 0 0 0 2px color-mix(in oklab, var(--m-hot-c) 55%, transparent); transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-hot-dot .m-svg { inline-size: 1rem; block-size: 1rem; stroke-width: 3; transition: transform var(--m-dur) var(--m-ease-spring, var(--m-ease)); }
+.m-hot-ring { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1.75rem; block-size: 1.75rem; border-radius: 50%; background: var(--m-hot-c); opacity: 0; pointer-events: none; }
+.m-btn.m-hot-pin:hover .m-hot-dot, .m-btn.m-hot-pin:focus-visible .m-hot-dot { transform: scale(1.15); }
+.m-btn.m-hot-pin.is-open .m-hot-dot { background: var(--m-hot-c); color: var(--m-on-primary, var(--m-surface)); }
+.m-btn.m-hot-pin.is-open .m-hot-dot .m-svg { transform: rotate(45deg); }
+.m-btn.m-hot-pin.is-open .m-hot-ring { visibility: hidden; }
+.m-hot-label { display: none; align-items: center; gap: var(--m-space-1, 4px); padding: 2px var(--m-space-2, 8px); border-radius: var(--m-radius-full, 999px); background: color-mix(in oklab, var(--m-surface) 92%, transparent); color: var(--m-text); font-size: var(--m-text-xs); font-weight: var(--m-weight-semibold, 600); white-space: nowrap; box-shadow: 0 2px 8px color-mix(in oklab, black 25%, transparent); }
+.m-hot-label b { color: var(--m-hot-c); }
+.m-btn.m-hot-pin.is-tag .m-hot-label { display: inline-flex; }
+.m-btn.m-hot-pin.is-tag .m-hot-dot { inline-size: 1.1rem; block-size: 1.1rem; }
+.m-btn.m-hot-pin.is-tag .m-hot-dot .m-svg { inline-size: .7rem; block-size: .7rem; }
+.m-btn.m-hot-pin.is-tag .m-hot-ring { inline-size: 1.1rem; block-size: 1.1rem; }
+.m-hot-card { display: flex; gap: var(--m-space-3, 12px); align-items: flex-start; }
+.m-hot-img { inline-size: 4.5rem; block-size: 4.5rem; flex: none; border-radius: var(--m-radius-2, 8px); overflow: hidden; }
+.m-hot-img img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.m-hot-body { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.m-hot-title { overflow-wrap: anywhere; }
+.m-hot-price { font-weight: var(--m-weight-bold, 700); color: var(--m-accent, var(--m-primary)); }
+.m-hot-text { margin: 0; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-hot-cta { align-self: flex-start; margin-block-start: var(--m-space-1, 4px); }
+.m-hot-all { align-self: flex-start; }
