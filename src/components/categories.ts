@@ -38,6 +38,7 @@ export const CATEGORIES = [
   { id: "time", title: "Time", desc: "Booking, availability, time zones, recurrence, countdowns and timers." },
   { id: "entry", title: "Entry", desc: "Rich data entry: tags, mentions, emoji, calculator fields, colour palettes and bulk editing of records." },
   { id: "touch", title: "Touch", desc: "Phone and touch patterns: swipe actions on rows, one-handed mode and animated gesture hints." },
+  { id: "workspace", title: "Workspace", desc: "Selection and data work: bulk action bar, filter chips, A–Z index rail, grouped lists, search results, speed dial, org charts, mind maps, dependency and family trees, import and export, bento grids (on march/behaviors/sortable and march/behaviors/lasso)." },
   { id: "text", title: "Text", desc: "Reading and teaching: kinetic type, text on a path, hand-drawn marks, footnotes and sidenotes, glossary tips, spoilers, show-original translations, link previews, consent-gated embeds, code walkthroughs and terminal demos." },
 ] as const satisfies readonly Category[];
 

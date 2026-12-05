@@ -165,3 +165,69 @@ intervention). `setHapticDriver((kind, pattern) => native.impact(kind))` lets a 
 not silence haptics: vibration is not visual motion and often replaces a motion cue. Components take a `haptic` prop
 (`true` = their default kind, `false`, or a kind; `hapticOf(prop, fallback)`): SwipeActions (full swipe), ContextMenu
 (a hold opens it), Drawer (a new snap point), PullToRefresh (past the threshold). No Permissions-Policy is needed.
+
+## sortable — `march/behaviors/sortable`
+
+Generic drag and drop of items: reorder a list, a row or a wrapped grid, move items between containers that share a
+`group`, and nested containers (the innermost container under the pointer takes the drop; an item never drops into its
+own subtree). The pointer side is the drag behavior (threshold, capture, Escape, edge auto-scroll, long press on touch);
+the keyboard side is Space / Enter to lift a focused item, the arrows to move it (the side arrows of a vertical list go
+to the previous / next container of the group), Home / End, Space to drop and Escape (or Tab) to put it back, every step
+said through the announcer. The behavior never moves DOM nodes your app owns: a ghost follows the pointer, a line in the
+drag layer shows where the item would land, and `onDrop` reports the move for you to change your data; the items then
+glide from their old boxes to the new ones (FLIP on the motion engine; `motion: false` or reduced motion: no glide).
+
+```ts
+import { sortable, reorder, applyDrop } from "march/behaviors/sortable";
+
+// one list: items are the elements with data-key inside it
+<ul use:sortable={{ onDrop: (d) => $tasks = reorder($tasks, d.fromIndex, d.index) }}>…<li data-key={t.id}>…</li>…</ul>
+
+// a board: lists of one group trade items; lists keyed by container id
+const onDrop = (d) => $lists = applyDrop($lists, d, (t) => t.id);
+<ul data-sort-id="todo" use:sortable={{ group: "board", onDrop }}>…</ul>
+<ul data-sort-id="done" use:sortable={{ group: "board", onDrop, accepts: (it) => it.key !== "locked" }}>…</ul>
+```
+
+| Option | | |
+|---|---|---|
+| `onDrop(d)` | | `{ key, from, to, fromIndex, index, keyboard }`; `index` counts the target's items without the moved one. Called on the target, and on the source too when it has its own handler |
+| `id`, `group` | `data-sort-id`, none | the container's id in drops; containers with the same group trade items |
+| `items`, `key`, `handle` | `[data-key]`, its `data-key`, the whole item | which elements are items, their key, the part that starts a pointer drag |
+| `axis` | `"y"` (default), `"x"`, `"grid"` | how the drop position is read (x and grid mirror in RTL) |
+| `accepts(item)`, `disabled()` | | refuse an item; switch the container off |
+| `hold`, `scroll` | 200 ms, the container | touch long press; the container that auto-scrolls |
+| `ghost`, `motion` | clone, on | `false` or `(el) => node`; `false` turns the glide off |
+| `keyboard`, `label(el)`, `labels` | on, aria-label or text | `{ lifted, moved, dropped, cancelled, hint }` (functions of the item's name and position) |
+
+`reorder(list, from, to)`, `applyDrop(lists, d, keyOf)` and `applyTreeDrop(nodes, d, { key, children, with, root })` apply
+a drop to your data. Items get `tabindex="0"` and a short `aria-description` ("Press Space to move this item.") unless
+they have their own. Classes to restyle: `.m-sort-ghost`, `.m-sort-line`, `.is-sort-source`, `.is-sort-lifted`,
+`.is-sort-over`. GroupedList, ExportDialog (column order) and BentoGrid (edit mode) use it.
+
+## lasso — `march/behaviors/lasso`
+
+Marquee multi-select: a press on the empty space of a container and a drag draws a box; every item it touches is
+selected. Shift adds to the selection, Ctrl / ⌘ toggles, Escape mid-drag restores the selection it started from, a click
+on the empty space clears it, Ctrl / ⌘ + A selects all and Escape clears (while the container or an item has focus).
+Presses on items and controls never start a lasso, so an item's own click, drag (sortable) and checkbox keep working.
+
+```ts
+import { lasso } from "march/behaviors/lasso";
+
+let $sel: string[] = []
+<div tabindex="0" use:lasso={{ selected: () => $sel, onChange: (keys) => $sel = keys }}>…tiles with data-key…</div>
+<BulkActionBar count={$sel.length} onClear={() => $sel = []} actions={…} />
+```
+
+| Option | | |
+|---|---|---|
+| `onChange(keys)`, `selected()` | | the new selection (keys in DOM order); the current one |
+| `items`, `key`, `ignore` | `[data-key]`, its `data-key`, items and controls | which elements are items; presses that never start a lasso |
+| `live` | true | report while the box moves, or once when it is let go |
+| `clearOnClick`, `keyboard` | true, true | a click on the empty space clears; Ctrl / ⌘ + A and Escape |
+| `threshold`, `scroll`, `disabled`, `onStart`, `onEnd(keys, cancelled)` | 4 px, the container | |
+
+`boxesHit(boxes, rect)` and `combine(order, base, hit, mode)` are the pure parts. The box is `.m-lasso-box` (drag layer),
+the container has `.is-lassoing` and touched items `.is-lasso-hit` while it runs. Give the items a keyboard way to
+select too (checkboxes, Space on a focused tile): a lasso is a pointer shortcut.

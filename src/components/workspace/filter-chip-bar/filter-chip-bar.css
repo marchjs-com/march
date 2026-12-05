@@ -1,0 +1,18 @@
+/* March — FilterChipBar (src/components/workspace/filter-chip-bar). A row of Chips: scrolls with faded edges and scroll
+   buttons (default), wraps, or keeps the first chips and a "+N" menu; "Clear all" at the end. */
+.m-filter-bar { position: relative; display: flex; align-items: center; gap: var(--m-space-1, 4px); min-inline-size: 0; }
+.m-filter-bar-track { display: flex; align-items: center; gap: var(--m-space-1, 6px); flex: 1 1 auto; min-inline-size: 0;
+  padding-block: var(--m-space-1, 4px); padding-inline: 2px; }
+.m-filter-bar-scroll .m-filter-bar-track { overflow-x: auto; scrollbar-width: none; scroll-behavior: auto; overscroll-behavior-inline: contain; }
+.m-filter-bar-scroll .m-filter-bar-track::-webkit-scrollbar { display: none; }
+.m-filter-bar-wrap .m-filter-bar-track { flex-wrap: wrap; }
+/* faded edges where there is more to scroll */
+.m-filter-bar-scroll.is-end .m-filter-bar-track { mask-image: linear-gradient(to var(--m-filter-bar-end, right), black calc(100% - 2.5rem), transparent); }
+.m-filter-bar-scroll.is-start .m-filter-bar-track { mask-image: linear-gradient(to var(--m-filter-bar-start, left), black calc(100% - 2.5rem), transparent); }
+.m-filter-bar-scroll.is-start.is-end .m-filter-bar-track { mask-image: linear-gradient(to var(--m-filter-bar-end, right), transparent, black 2.5rem, black calc(100% - 2.5rem), transparent); }
+[dir="rtl"] .m-filter-bar, .m-filter-bar:dir(rtl) { --m-filter-bar-end: left; --m-filter-bar-start: right; }
+.m-filter-chip { flex: none; }
+.m-filter-chip-count { margin-inline-start: .35em; padding-inline: .4em; border-radius: var(--m-radius-full, 999px); font-size: .85em; font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, currentColor 12%, transparent); }
+.m-filter-bar-arrow { flex: none; }
+.m-filter-bar-more, .m-filter-bar-clear { flex: none; white-space: nowrap; }

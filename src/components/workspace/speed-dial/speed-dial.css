@@ -1,0 +1,35 @@
+/* March — SpeedDial (src/components/workspace/speed-dial). The trigger (a solid round IconButton) and the list of
+   actions stacked away from it (up, down, start, end) or on an arc (radial: each action at --m-dial-x / --m-dial-y from
+   the trigger's centre). Labels sit on the side away from the screen edge; logical properties mirror it in RTL. */
+.m-dial { position: relative; display: inline-flex; flex-direction: column-reverse; align-items: center; gap: var(--m-space-2, 10px); z-index: 3; }
+.m-dial-down { flex-direction: column; }
+.m-dial-end { flex-direction: row; }
+.m-dial-start { flex-direction: row-reverse; }
+.m-dial-at-bottom-end, .m-dial-at-bottom-start, .m-dial-at-top-end, .m-dial-at-top-start { position: fixed; z-index: 40; }
+.m-dial-at-bottom-end { inset-block-end: var(--m-space-5, 24px); inset-inline-end: var(--m-space-5, 24px); }
+.m-dial-at-bottom-start { inset-block-end: var(--m-space-5, 24px); inset-inline-start: var(--m-space-5, 24px); }
+.m-dial-at-top-end { inset-block-start: var(--m-space-5, 24px); inset-inline-end: var(--m-space-5, 24px); }
+.m-dial-at-top-start { inset-block-start: var(--m-space-5, 24px); inset-inline-start: var(--m-space-5, 24px); }
+.m-dial-trigger { position: relative; z-index: 1; box-shadow: var(--m-shadow-3); }
+.m-dial-trigger .m-svg, .m-dial-trigger .m-dial-icon { transition: rotate var(--m-dur-slow) var(--m-ease-spring); }
+.m-dial.is-open .m-dial-trigger .m-svg { rotate: 45deg; }
+.m-dial-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: inherit; align-items: center; gap: var(--m-space-2, 10px); }
+.m-dial-list[hidden] { display: none; }
+.m-dial-item { position: relative; display: flex; align-items: center; }
+.m-dial-btn { box-shadow: var(--m-shadow-2, var(--m-shadow-3)); }
+.m-dial-label { position: absolute; inset-inline-end: calc(100% + var(--m-space-2, 10px)); white-space: nowrap; pointer-events: none;
+  padding-block: var(--m-space-1, 4px); padding-inline: var(--m-space-2, 8px); border-radius: var(--m-radius-2, 8px); font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-medium, 500);
+  background: var(--m-surface, var(--m-bg)); color: var(--m-text); box-shadow: var(--m-shadow-2, var(--m-shadow-3)); }
+.m-dial-at-bottom-start .m-dial-label, .m-dial-at-top-start .m-dial-label { inset-inline-end: auto; inset-inline-start: calc(100% + var(--m-space-2, 10px)); }
+.m-dial-start .m-dial-label, .m-dial-end .m-dial-label { inset-inline-end: auto; inset-block-end: calc(100% + var(--m-space-1, 6px)); }
+.m-dial.is-bare .m-dial-label { display: none; }
+.m-dial.is-hover-labels .m-dial-label { opacity: 0; transition: opacity var(--m-dur) var(--m-ease); }
+.m-dial.is-hover-labels .m-dial-item:hover .m-dial-label, .m-dial.is-hover-labels .m-dial-item:focus-within .m-dial-label { opacity: 1; }
+/* an arc: every action sits on the trigger's centre, moved to its place */
+.m-dial-radial .m-dial-list { position: absolute; inset: 0; display: block; }
+.m-dial-radial .m-dial-item { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; translate: calc(-50% + var(--m-dial-x, 0px)) calc(-50% + var(--m-dial-y, 0px)); }
+.m-dial-radial .m-dial-label { inset-inline-end: auto; inset-inline-start: 50%; inset-block-end: calc(100% + 4px); translate: -50% 0; font-size: var(--m-text-xs, .75rem); }
+.m-dial-scrim { position: fixed; inset: 0; z-index: 0; background: color-mix(in oklab, var(--m-bg, var(--m-surface)) 55%, transparent); backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none; transition: opacity var(--m-dur-slow) var(--m-ease); }
+.m-dial-scrim.is-shown { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .m-dial-trigger .m-svg, .m-dial-scrim, .m-dial-label { transition: none; } }

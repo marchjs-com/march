@@ -1,0 +1,15 @@
+/* March — BulkActionBar (src/components/workspace/bulk-action-bar). A raised bar pinned to the bottom of its scroll
+   area (floating) or a strip in the flow (inline): count, select all, clear, then the actions (OverflowToolbar). */
+.m-bulk-bar { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; box-sizing: border-box;
+  padding-block: var(--m-space-1, 4px); padding-inline: var(--m-space-2, 8px); border-radius: var(--m-radius-3, 12px);
+  background: var(--m-surface, var(--m-bg)); color: var(--m-text); border: 1px solid var(--m-border); }
+.m-bulk-bar[hidden] { display: none; }
+.m-bulk-bar-floating { position: sticky; inset-block-end: var(--m-space-3, 12px); z-index: 2; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100% - 2 * var(--m-space-3, 12px));
+  box-shadow: var(--m-shadow-3); }
+.m-bulk-bar-inline { inline-size: 100%; background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 8%, var(--m-surface, var(--m-bg)));
+  border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 30%, var(--m-border)); }
+.m-bulk-bar-count { display: flex; align-items: center; gap: var(--m-space-1, 4px); flex: none; }
+.m-bulk-bar-num { display: inline-flex; align-items: baseline; gap: .3em; font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; white-space: nowrap; padding-inline-end: var(--m-space-1, 4px); }
+.m-bulk-bar-word { font-weight: var(--m-weight-regular, 400); color: var(--m-muted, var(--m-text)); }
+.m-bulk-bar-actions { flex: 1 1 auto; min-inline-size: 0; }
+.m-bulk-bar-count + .m-bulk-bar-actions { border-inline-start: 1px solid var(--m-border); padding-inline-start: var(--m-space-2, 8px); }

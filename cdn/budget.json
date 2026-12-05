@@ -948,6 +948,50 @@
   "march/components/text/terminal-demo": {
    "limit": 32768,
    "why": "types on the motion engine's clock (animateValue: pause all and global speed reach it) and wears the Terminal's palette stylesheet and ANSI parser instead of copying them, plus IconButton and CopyButton (measured 30.3 KB, 5 Dec 2026)"
+  },
+  "march/workspace": {
+   "limit": 163328,
+   "why": "the workspace category barrel (BulkActionBar, FilterChipBar, IndexRail, GroupedList, SearchResults, SpeedDial, OrgChart, MindMap, DependencyTree, FamilyTree, ImportWizard, ExportDialog, BentoGrid; outside march/ui): every component at once with the sortable behavior, ZoomPan, TreeView, Dialog and the motion engine; ImportWizard's review editor (BulkEditTable on DataGrid) and both Excel modules are lazy parts, not in it (195.3 KB before that). Pages import march/components/workspace/<name>: its weight is its job (measured 150.1 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/bulk-action-bar": {
+   "limit": 53760,
+   "why": "its actions are an OverflowToolbar (Menu, command bindings, fit measuring: 53.5 KB alone, its own limit 55 KB) and the count is a CountRoll; the bar adds only its own layout and motion: its weight is its job (measured 49.4 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/export-dialog": {
+   "limit": 59392,
+   "why": "a Dialog with ChoicePicker (format, scope, separators), Checkbox, TextInput, Toggle, a CodeView preview and the sortable behavior for the column order; the .xlsx writer is a lazy part: its weight is its job (measured 54.7 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/import-wizard": {
+   "limit": 46080,
+   "why": "Steps, FileUpload, Textarea, Select, Toggle, Alert and Progress around the typed reader of BulkEditTable (coerce.ts); the review editor (BulkEditTable on DataGrid, about 104 KB) and the .xlsx reader load lazily when they are needed: its weight is its job (measured 42.0 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/dependency-tree": {
+   "limit": 49664,
+   "why": "composed on TreeView (keyboard tree, expand / collapse, its own limit 55 KB) with SearchBox for the filter, Breadcrumbs for the path and Badge / StatusDot rows: its weight is its job (measured 45.3 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/org-chart": {
+   "limit": 45568,
+   "why": "cards drawn inside ZoomPan (pan, zoom, fit on a motion-engine spring) with the tidy-tree layout, Avatar, Badge, SearchBox and the drag behavior for re-parenting; nodes glide on the motion engine: its weight is its job (measured 41.6 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/mind-map": {
+   "limit": 43008,
+   "why": "topics inside ZoomPan (pan, zoom, fit) with the two-sided tree layout, inline renaming, undo history and the motion engine for every glide: its weight is its job (measured 39.6 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/family-tree": {
+   "limit": 39424,
+   "why": "couples and generations inside ZoomPan (pan, zoom, fit) with the tidy-tree layout, Avatar and the motion engine for folding: its weight is its job (measured 36.0 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/search-results": {
+   "limit": 39424,
+   "why": "SearchBox, ListRow, FilterChipBar (type tabs), Chip (saved searches), Skeleton and Empty states, with the folded-text highlighter and the edit-distance suggestion: its weight is its job (measured 36.2 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/grouped-list": {
+   "limit": 34816,
+   "why": "ListRow rows, IndexRail (A–Z jump) and the sortable behavior (reorder within and between groups), sticky headers that fold on the motion engine: its weight is its job (measured 32.0 KB, 5 Dec 2026)"
+  },
+  "march/components/workspace/filter-chip-bar": {
+   "limit": 32256,
+   "why": "Chip toggles with counts, roving focus, a Menu for the +N overflow and IconButton scroll buttons; chips glide on the motion engine when they reorder: its weight is its job (measured 29.5 KB, 5 Dec 2026)"
   }
  }
 }

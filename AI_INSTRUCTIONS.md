@@ -490,6 +490,25 @@ One interaction, written once, attached to any element; each behavior is its own
   menu, a new snap point, a pull past its threshold); `setHapticDriver(fn)` for a native shell, `setHaptics(false)` is
   the user's saved switch; silent where the browser has no vibration. Components take a `haptic` prop (true / false /
   kind). Never call navigator.vibrate yourself.
+- **sortable** — `sortable(container, { onDrop, group, axis: "y|x|grid", accepts, handle })` + `reorder`, `applyDrop`,
+  `applyTreeDrop`: drag and drop of items in lists, rows, grids, between containers of one group and nested ones;
+  keyboard lift / move / drop announced; ghost, drop line and a FLIP glide after the drop. The app changes its data in
+  `onDrop`. NEVER write your own HTML5 draggable / dragover reorder code or a second sortable.
+- **lasso** — `lasso(container, { selected, onChange })`: marquee multi-select (Shift adds, Ctrl / ⌘ toggles, Escape
+  restores, Ctrl / ⌘ + A, click on empty space clears); pair it with `BulkActionBar` (march/workspace).
+
+### 15a4. Selection and data work (march/workspace)
+Outside the ui barrel: import from `march/workspace` (or `march/components/workspace/<name>`).
+- Selection: `<BulkActionBar count total actions onSelectAll onClear>` for any selection (checkboxes, lasso, long press).
+- Lists and search: `<FilterChipBar options bind:value removable overflow="scroll|wrap|menu">`, `<IndexRail available
+  onPick>` (+ `indexLetter`, `alphabetOf`), `<GroupedList items groupBy index selection sortable>`, `<SearchResults
+  bind:query results vocabulary saved>` (+ `highlight`, `didYouMean`), `<SpeedDial actions direction="up|start|radial">`.
+- Structure: `<OrgChart data>`, `<MindMap bind:value>`, `<DependencyTree data>`, `<FamilyTree data>` on one tidy-tree
+  layout (`tidyTree`, `mindLayout`, `elbowPath`, `curvePath`, `nearestBox`).
+- Data: `<ImportWizard schema onImport>` (CSV, TSV, paste, .xlsx; column mapping, fix in place on BulkEditTable),
+  `<ExportDialog columns rows onExport>` (CSV, TSV, JSON, .xlsx), `<BentoGrid tiles editable>`.
+Never hand-roll chip filters, an A–Z rail, sticky group headers, search-hit marking, a FAB menu, tree layouts, a CSV
+import mapper or an export dialog.
 
 ## 15a. Websites (march/landing)
 
@@ -1351,6 +1370,24 @@ March must stay faster and smaller than the other libraries in the site's compar
 | GestureHint | experimental | An animated finger (own drawing) showing a gesture on a target: tap, double tap, long press, swipe, drag, pinch, scroll; ripple, trail, caption, closes on first interaction, "don't show again". | Button |
 | OneHanded | experimental | One-handed mode for phone layouts: the app slides down into the thumb's reach (edge swipe, double tap, button, bind:active), optional thumb-side narrowing and a thumb-zone heat guide. | IconButton |
 | SwipeActions | experimental | A row that slides aside to show leading / trailing actions (RTL mirrored): full swipe runs the outermost with a stretch and a haptic, snap on the motion engine, one open per group, the same actions in a keyboard menu. | Button, Menu |
+
+### Workspace — `march/workspace`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| BentoGrid | experimental | A grid of tiles of different sizes (1×1, 2×1, 2×2 … any span) packed densely, as many columns as fit; tiles with media, icon, title and body rise in one after another and lift or tilt under the pointer; edit mode reorders them by drag or keyboard and resizes them by the corner handle or Shift + arrows. | Card, IconButton |
+| BulkActionBar | experimental | The bar of a selection: how many are selected (rolling count, announced), select all N, clear (Escape too) and the actions, which collapse into a More menu when they do not fit; slides in with the first selection, floating or inline. | OverflowToolbar, Button, IconButton, CountRoll |
+| DependencyTree | experimental | What a package or task depends on as an indented tree with guide lines: name, version, note and status per row, repeats marked deduped (a jump to the first), cycles flagged, a summary of counts, a filter that keeps the path to hits, the chosen row's path from the root, expand / collapse all. | TreeView, SearchBox, StatusDot, Badge, Button, Breadcrumbs |
+| ExportDialog | experimental | The export window of a table: CSV, TSV, JSON or Excel .xlsx; which columns in which order (drag or keyboard), all / filtered / selected rows, file name, header row, separator and decimal mark, and a live preview of the file's first rows. | Dialog, ChoicePicker, Checkbox, TextInput, Toggle, Button, CodeView |
+| FamilyTree | experimental | Generations top-down in a zoomable view: a person and their partners side by side, children below the couple, photo or initials with the years; choosing someone lights up their ancestors and descendants, branches fold with gliding cards, a person can be brought into view. | ZoomPan, Avatar, Badge |
+| FilterChipBar | experimental | A row of filter chips with icons and counts: one or many on (bind:value), clear all, removable applied filters that can move to the front, scroll with faded edges and buttons, wrap or a "+N" menu; chips pop in and glide (FLIP), one Tab stop with arrow keys. | Chip, Button, IconButton, Menu |
+| GroupedList | experimental | A long list in groups with sticky headers: grouped by a key (first letter by default) or given groups, headers fold their group with a count, an A–Z IndexRail that jumps and follows the scroll, ListRow rows or your own, single or multiple selection, drag to reorder within and between groups. | ListRow, Badge, Empty, IndexRail |
+| ImportWizard | experimental | Import rows from CSV, TSV, Excel .xlsx or pasted cells into records of a schema in four steps: upload (separator and header row found), match columns (auto-matched by name, required fields checked), review and fix the bad cells in place, import with progress and a summary of what was skipped. | Steps, FileUpload, Textarea, Toggle, Select, BulkEditTable, Alert, Progress, Button |
+| IndexRail | experimental | The A–Z rail beside a long list on a phone: press or slide a finger to jump, a bubble shows the letter, a haptic tick per letter; the locale's alphabet (Turkish under tr), letters without entries dimmed and skipped, folds into dots when short; one slider for the keyboard and screen readers. | — |
+| MindMap | experimental | A central topic with coloured branches on both sides and curved connectors in a zoomable view; edits like an outliner (Enter sibling, Tab child, F2 rename, Delete, Space fold, Ctrl+Z), arrows move by direction, every change glides; bind:value, readonly. | ZoomPan, Badge, TextInput |
+| OrgChart | experimental | A people tree (photo, name, title, team, report count) top-down or left to right in a zoomable view: subtrees collapse and expand with gliding nodes, search brings people into view, the selected person's chain of managers lights up, drag a photo (or Ctrl+X, Enter) to change someone's manager. | ZoomPan, Avatar, Badge, Button, SearchBox |
+| SearchResults | experimental | A search page's results: field, type tabs with counts, saved searches, count line, "Did you mean" (given or from a vocabulary), the query's words marked in titles and snippets (accents and Turkish i folded), loading skeleton, empty state with tips, groups and load more; arrow keys walk the results. | SearchBox, ListRow, Chip, Button, Skeleton, Empty, FilterChipBar |
+| SpeedDial | experimental | A floating action button that fans out its actions with labels — up, down, start, end or on an arc — one after another on the motion engine, the + turning into ×; optional scrim, hover open, corner placement; a menu button with arrow keys, Escape and outside press to close. | IconButton |
 
 ### Text — `march/text`
 

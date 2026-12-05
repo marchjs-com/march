@@ -1,0 +1,19 @@
+/* March — IndexRail (src/components/workspace/index-rail). A narrow column of letters at the edge of a list; the bubble
+   beside the finger sits towards the inline start (it mirrors in RTL). */
+.m-index-rail { position: relative; display: flex; flex-direction: column; align-self: stretch; inline-size: 1.5rem; min-block-size: 0;
+  padding-block: var(--m-space-1, 4px); box-sizing: border-box; touch-action: none; user-select: none; cursor: pointer; border-radius: var(--m-radius-full, 999px); outline: none; }
+.m-index-rail:focus-visible { box-shadow: 0 0 0 2px var(--m-accent, var(--m-primary)); }
+.m-index-rail.is-scrubbing { background: color-mix(in oklab, var(--m-text) 6%, transparent); }
+.m-index-rail-letters { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-block-size: 0; }
+.m-index-rail-letter { flex: 1 1 0; display: grid; place-items: center; min-block-size: 0; inline-size: 100%; font-size: .68rem; line-height: 1; font-weight: var(--m-weight-semibold, 600);
+  color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); transition: color var(--m-dur-fast) var(--m-ease), scale var(--m-dur-fast) var(--m-ease); }
+.m-index-rail-letter.is-empty { color: var(--m-text-muted, var(--m-text)); opacity: .4; }
+.m-index-rail-letter.is-current { color: var(--m-text); }
+.m-index-rail-letter.is-active { scale: 1.35; color: var(--m-accent, var(--m-primary)); }
+.m-index-rail-dot { inline-size: 3px; block-size: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+.m-index-rail-bubble { position: absolute; inset-inline-end: calc(100% + var(--m-space-3, 12px)); inset-block-start: 0; translate: 0 -50%; display: none;
+  place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; pointer-events: none;
+  background: var(--m-accent, var(--m-primary)); box-shadow: var(--m-shadow-3); }
+.m-index-rail-bubble.is-shown { display: grid; }
+.m-index-rail-bubble > * , .m-index-rail-bubble { color: var(--m-on-accent-fill, var(--m-on-primary-fill, white)); font-size: 1.35rem; font-weight: var(--m-weight-bold, 700); }
+@media (prefers-reduced-motion: reduce) { .m-index-rail-letter { transition: none; } }

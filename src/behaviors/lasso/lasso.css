@@ -1,0 +1,6 @@
+/* March — lasso behavior (src/behaviors/lasso). The box drawn while dragging (in the drag layer, placed by the
+   behavior), the items it touches and the container while a lasso runs. Restyle any of them with these classes. */
+.m-lasso-box { position: fixed; inset: 0 auto auto 0; pointer-events: none; border-radius: var(--m-radius-1, 4px);
+  border: 1px solid var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 12%, transparent); }
+.is-lassoing { user-select: none; cursor: crosshair; }
+.is-lasso-hit { outline: 2px dashed color-mix(in oklab, var(--m-accent, var(--m-primary)) 70%, transparent); outline-offset: 1px; }

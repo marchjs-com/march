@@ -1,0 +1,22 @@
+/* March — DependencyTree (src/components/workspace/dependency-tree). A toolbar (filter, expand / collapse all), a
+   summary of counts, the TreeView (indent guides, rows with a status dot, name, version, note, status, flags) and
+   the chosen row's path as breadcrumbs. */
+.m-dep { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-dep-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px); }
+.m-dep-filter { flex: 1 1 14rem; max-inline-size: 22rem; margin-inline-end: auto; }
+.m-dep-sum { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-1, 4px) var(--m-space-3, 12px); margin: 0;
+  font-size: var(--m-text-sm, .875rem); color: var(--m-muted); }
+.m-dep-sum-item { display: inline-flex; align-items: center; gap: .3em; }
+.m-dep-sum-item:first-child { color: var(--m-text); font-weight: var(--m-weight-semibold, 600); }
+.m-dep-meta { display: inline-flex; align-items: center; gap: var(--m-space-2, 8px); white-space: nowrap; }
+.m-dep-ver { font-family: var(--m-font-mono, ui-monospace, monospace); font-size: var(--m-text-xs, .75rem); color: var(--m-muted);
+  padding-inline: .35em; border-radius: var(--m-radius-1, 4px); background: color-mix(in oklab, var(--m-text) 6%, transparent); }
+.m-dep-note { font-size: var(--m-text-xs, .75rem); color: var(--m-muted); }
+.m-dep-status { font-size: var(--m-text-xs, .75rem); font-weight: var(--m-weight-semibold, 600); }
+.m-dep-warn { color: var(--m-warn-text, var(--m-warn, var(--m-text))); }
+.m-dep-danger { color: var(--m-danger-text, var(--m-danger)); }
+.m-dep-info { color: var(--m-info-text, var(--m-info)); }
+.m-dep-success { color: var(--m-success-text, var(--m-success)); }
+.m-dep-flag.m-btn { min-block-size: 0; padding: 0 .3em; font-size: var(--m-text-xs, .75rem); font-style: italic; }
+.m-dep-dot { flex: none; }
+.m-dep-path { font-size: var(--m-text-sm, .875rem); }

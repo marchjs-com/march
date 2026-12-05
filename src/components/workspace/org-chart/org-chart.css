@@ -1,0 +1,43 @@
+/* March — OrgChart (src/components/workspace/org-chart). The chart sits in a ZoomPan: a canvas the size of the layout
+   with the connector lines (SVG) under absolutely placed cards. A card's place is a transform set every frame while it
+   glides (index.ts); the cards keep their size from the layout. */
+.m-orgc { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); min-inline-size: 0; block-size: 30rem; }
+.m-orgc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px); }
+.m-orgc-search { flex: 1 1 14rem; max-inline-size: 22rem; }
+.m-orgc-found { font-size: var(--m-text-sm, .875rem); color: var(--m-muted); }
+.m-orgc-gap { flex: 1 1 auto; }
+.m-orgc-view.m-zp { flex: 1 1 auto; min-block-size: 0; }
+.m-orgc-view .m-zp-layer { box-shadow: none; }
+.m-orgc-view .m-zp-layer > * { pointer-events: auto; }
+.m-orgc-canvas { position: relative; }
+.m-orgc-links { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+.m-orgc-link { fill: none; stroke: color-mix(in oklab, var(--m-text) 22%, transparent); stroke-width: 1.5; }
+.m-orgc-link.is-path { stroke: var(--m-accent, var(--m-primary)); stroke-width: 2.5; }
+.m-orgc-nodes { position: absolute; inset: 0; }
+/* physical left: cards are placed by a transform from the canvas's top-left corner in every writing direction */
+.m-orgc-node { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--m-space-2, 8px);
+  padding-block: var(--m-space-2, 8px); padding-inline: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px);
+  background: var(--m-surface, var(--m-bg)); color: var(--m-text); border: 1px solid var(--m-border);
+  border-block-start: 3px solid var(--m-accent, color-mix(in oklab, var(--m-text) 18%, transparent));
+  box-shadow: var(--m-shadow-1); cursor: pointer; outline: none; will-change: transform;
+  transition: box-shadow var(--m-dur) var(--m-ease), border-color var(--m-dur) var(--m-ease), background-color var(--m-dur) var(--m-ease); }
+.m-orgc-node:not([data-m-color]) { border-block-start-color: color-mix(in oklab, var(--m-text) 16%, transparent); }
+.m-orgc-node:hover { box-shadow: var(--m-shadow-2); }
+.m-orgc-node:focus-visible { box-shadow: 0 0 0 3px var(--m-focus, var(--m-accent, var(--m-primary))); }
+.m-orgc-node.is-selected { border-color: var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 9%, var(--m-surface, var(--m-bg))); }
+.m-orgc-node.is-path { border-color: color-mix(in oklab, var(--m-accent, var(--m-primary)) 55%, var(--m-border)); }
+.m-orgc-node.is-match { box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-warning, var(--m-accent)) 45%, transparent), var(--m-shadow-1); }
+.m-orgc-node.is-moving { opacity: .45; }
+.m-orgc-node.is-drop { border-color: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--m-accent, var(--m-primary)) 30%, transparent); }
+.m-orgc-photo { flex: none; display: inline-flex; border-radius: var(--m-radius-full, 999px); }
+.m-orgc-photo.is-grip { cursor: grab; touch-action: none; }
+.m-orgc-text { display: flex; flex-direction: column; min-inline-size: 0; flex: 1 1 auto; line-height: 1.25; }
+.m-orgc-name { font-weight: var(--m-weight-semibold, 600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-orgc-title, .m-orgc-team { font-size: var(--m-text-sm, .875rem); color: var(--m-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-orgc-team { font-size: var(--m-text-xs, .75rem); }
+/* the count badge sits on the edge toward the reports */
+.m-orgc-count { position: absolute; inset-block-end: -.75rem; inset-inline-start: 50%; translate: -50% 0; z-index: 1; }
+.m-orgc-right .m-orgc-count { inset-block-end: auto; inset-block-start: 50%; inset-inline-start: auto; inset-inline-end: -.85rem; translate: 0 -50%; }
+.m-orgc-ghost { position: fixed; inset: 0 auto auto 0; margin: 0; pointer-events: none; box-shadow: var(--m-shadow-3); rotate: -1.5deg; opacity: .95; }
+.m-orgc.is-moving .m-orgc-node:not(.is-moving) { cursor: copy; }
+@media (prefers-reduced-motion: reduce) { .m-orgc-node { transition: none; } .m-orgc-ghost { rotate: none; } }
