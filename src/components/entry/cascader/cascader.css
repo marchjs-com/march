@@ -1,0 +1,28 @@
+/* March — Cascader (src/components/entry/cascader). The field (a Button with the joined labels and a clear button over
+   its end) and the panel: a search, then the columns side by side (one OptionList each), scrolling sideways when they
+   do not fit. */
+.m-casc { position: relative; display: flex; inline-size: 100%; min-inline-size: 0; }
+.m-casc-trigger { flex: 1 1 auto; min-inline-size: 0; justify-content: space-between; text-align: start; font-weight: var(--m-weight-regular, 400); }
+.m-casc-trigger .m-btn-label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-casc .m-popover { display: flex; flex: 1 1 auto; min-inline-size: 0; }
+.m-casc.is-invalid .m-casc-trigger { border-color: var(--m-danger); }
+.m-casc-placeholder { color: var(--m-muted); }
+.m-casc-text { font-variant-numeric: tabular-nums; }
+/* the clear button sits over the end of the field, before the arrow; the label leaves room for it */
+.m-casc-clear { position: absolute; inset-block-start: 50%; inset-inline-end: calc(var(--m-space-2, 8px) + 1.25rem); translate: 0 -50%; }
+.m-casc:has(.m-casc-clear) .m-casc-trigger { padding-inline-end: calc(var(--m-space-3, 12px) + 2.5rem); }
+.m-casc-panel { min-inline-size: 12rem; }
+.m-casc-pop { display: flex; flex-direction: column; min-inline-size: 0; max-block-size: inherit; }
+.m-casc-search { margin: var(--m-space-2, 8px); margin-block-end: var(--m-space-1, 4px); inline-size: auto; }
+.m-casc-cols { display: flex; align-items: stretch; overflow-x: auto; overscroll-behavior-inline: contain; scroll-behavior: smooth; }
+.m-casc-col { flex: none; inline-size: 12rem; max-inline-size: 80vw; max-block-size: 18rem; overflow-y: auto; }
+.m-casc-col + .m-casc-col { border-inline-start: var(--m-border-w, 1px) solid var(--m-border); }
+.m-casc-list .m-option-list-row { gap: var(--m-space-2, 8px); }
+.m-casc-list .m-option-list-row .m-listrow-trail { color: var(--m-muted); }
+.m-casc-arrow { display: inline-flex; }
+.m-casc-panel:dir(rtl) .m-casc-arrow { scale: -1 1; }
+.m-casc-wait { display: flex; align-items: center; justify-content: center; min-block-size: 6rem; }
+.m-casc-error { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--m-space-2, 8px); min-block-size: 6rem;
+  padding: var(--m-space-3, 12px); color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm); text-align: center; }
+.m-casc-results { inline-size: min(28rem, calc(100vw - 32px)); max-block-size: 18rem; overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) { .m-casc-cols { scroll-behavior: auto; } }

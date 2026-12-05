@@ -1,0 +1,39 @@
+/* March — SettingsPage (src/components/settings/settings-page). Top: header + search. Main: the section nav (a sticky
+   side column, tabs on top, or a select) and the sections of rows (label + description | control + reset). */
+.m-setp { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-setp-top { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-setp-search { max-inline-size: 28rem; }
+.m-setp-main { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-setp-side .m-setp-main { display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); align-items: start; gap: var(--m-space-5, 24px); }
+.m-setp-nav { min-inline-size: 0; }
+.m-setp-nav-side { position: sticky; inset-block-start: var(--m-space-3, 12px); }
+.m-setp-nav-side .m-tabs-bar { flex-direction: column; align-items: stretch; }
+.m-setp-nav-side .m-tab { justify-content: flex-start; }
+.m-setp-nav-tabs { position: sticky; inset-block-start: 0; z-index: 2; background: var(--m-bg); overflow-x: auto; }
+.m-setp-own .m-setp-main { min-block-size: 0; }
+.m-setp-body { display: flex; flex-direction: column; gap: var(--m-space-5, 24px); min-inline-size: 0; }
+.m-setp-own .m-setp-body { overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--m-space-1, 4px); }
+.m-setp-sec { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-setp-sec[hidden], .m-setp-row[hidden] { display: none; }
+.m-setp-sec-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--m-space-2, 8px); }
+.m-setp-sec-head > :not(.m-setp-sec-icon) { grid-column: 2; }
+.m-setp-sec-head:not(:has(.m-setp-sec-icon)) > * { grid-column: 1 / -1; }
+.m-setp-sec-icon { color: var(--m-accent, var(--m-primary)); }
+.m-setp-sec-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); }
+.m-setp-sec-desc { margin: 0; color: var(--m-muted, var(--m-text)); font-size: var(--m-text-sm, .875rem); }
+.m-setp-rows { display: flex; flex-direction: column; border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px); background: var(--m-surface, var(--m-bg)); }
+.m-setp-row { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2, 8px) var(--m-space-4, 16px);
+  padding-block: var(--m-space-3, 12px); padding-inline: var(--m-space-3, 12px); border-block-end: 1px solid var(--m-border); scroll-margin-block: var(--m-space-6, 32px); }
+.m-setp-row:last-child { border-block-end: 0; }
+.m-setp-flash { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); }
+.m-setp-row:first-child .m-setp-flash { border-start-start-radius: var(--m-radius-3, 12px); border-start-end-radius: var(--m-radius-3, 12px); }
+.m-setp-row:last-child .m-setp-flash { border-end-start-radius: var(--m-radius-3, 12px); border-end-end-radius: var(--m-radius-3, 12px); }
+.m-setp-row.is-target { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: -2px; z-index: 1; }
+.m-setp-text { position: relative; display: flex; flex-direction: column; gap: 2px; flex: 1 1 14rem; min-inline-size: 0; }
+.m-setp-label { display: flex; align-items: center; gap: var(--m-space-1, 4px); font-weight: var(--m-weight-medium, 500); overflow-wrap: anywhere; }
+.m-setp-desc { color: var(--m-muted, var(--m-text)); font-size: var(--m-text-sm, .875rem); overflow-wrap: anywhere; }
+.m-setp-row.is-changed .m-setp-name { color: var(--m-accent-text, var(--m-primary-text, var(--m-text))); }
+.m-setp-control { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: var(--m-space-1, 4px); flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; margin-inline-start: auto; }
+.m-setp-control .m-input, .m-setp-control .m-select { min-inline-size: 10rem; }
+.m-setp-empty { padding-block: var(--m-space-5, 24px); }

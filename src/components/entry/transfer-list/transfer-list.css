@@ -1,0 +1,37 @@
+/* March — TransferList (src/components/entry/transfer-list). Two lists (OptionList rows with a drawn Checkbox) and the
+   move buttons between them; below 36rem of its own width the lists stack and the arrows point down. */
+.m-tfl { --m-tfl-h: 280px; container-type: inline-size; min-inline-size: 0; }
+.m-tfl-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--m-space-3, 12px); align-items: stretch; }
+.m-tfl-list { display: flex; flex-direction: column; min-inline-size: 0; border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3, 12px);
+  background: var(--m-surface, var(--m-bg)); overflow: hidden; transition: border-color var(--m-dur-fast) var(--m-ease); }
+.m-tfl.is-invalid .m-tfl-list { border-color: var(--m-danger); }
+.m-tfl-list.is-sort-over { border-color: var(--m-accent, var(--m-primary)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-accent, var(--m-primary)) 18%, transparent); }
+.m-tfl-head { display: flex; align-items: center; gap: var(--m-space-2, 8px); padding-block: var(--m-space-2, 8px); padding-inline: var(--m-space-3, 12px);
+  border-block-end: var(--m-border-w, 1px) solid var(--m-border); background: var(--m-surface-2, var(--m-surface)); }
+.m-tfl-title { font-weight: var(--m-weight-semibold, 600); min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-tfl-count { margin-inline-start: auto; flex: none; font-size: var(--m-text-sm); color: var(--m-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-tfl-list.is-full .m-tfl-count { color: var(--m-warning-text, var(--m-muted)); }
+.m-tfl-search { margin-block: var(--m-space-2, 8px) 0; margin-inline: var(--m-space-2, 8px); inline-size: auto; }
+.m-tfl-body { block-size: var(--m-tfl-h); overflow-y: auto; overscroll-behavior: contain; }
+.m-tfl-options { min-block-size: 100%; box-sizing: border-box; }
+.m-tfl-sm .m-tfl-head { padding-block: var(--m-space-1, 4px); }
+/* the row's box is drawn, not pressed: the row is the option (a click anywhere on it toggles) */
+.m-tfl-mark { display: inline-flex; pointer-events: none; }
+.m-tfl-mark .m-choice { margin: 0; }
+.m-tfl-options .m-option-list-row { gap: var(--m-space-2, 8px); }
+.m-tfl-options .m-option-list-row.is-selected { background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 10%, var(--m-surface, var(--m-bg))); }
+.m-tfl-options .m-option-list-row.is-sort-source { opacity: .4; }
+.m-tfl-options .m-option-list-row.is-sort-lifted { outline: 2px solid var(--m-accent, var(--m-primary)); }
+.m-tfl-empty { padding-block: var(--m-space-4, 16px); }
+/* the move buttons: a column between the lists; the arrows mirror in right-to-left */
+.m-tfl-moves { display: flex; flex-direction: column; justify-content: center; gap: var(--m-space-2, 8px); }
+.m-tfl-dbl { display: inline-flex; }
+.m-tfl-dbl > .m-svg + .m-svg { margin-inline-start: -.55em; }
+.m-tfl:dir(rtl) .m-tfl-move .m-svg { scale: -1 1; }
+.m-tfl.is-locked .m-tfl-options { opacity: .7; }
+@container (max-width: 36rem) {
+  .m-tfl-grid { grid-template-columns: minmax(0, 1fr); }
+  .m-tfl-moves { flex-direction: row; justify-content: center; }
+  .m-tfl .m-tfl-move .m-svg, .m-tfl:dir(rtl) .m-tfl-move .m-svg { rotate: 90deg; scale: 1; }
+  .m-tfl-body { block-size: min(var(--m-tfl-h), 14rem); }
+}

@@ -1,0 +1,26 @@
+/* March — DeleteAccount (src/components/account/delete-account). A danger-framed panel: heading with its icon, what
+   goes and what stays side by side (stacked when narrow), the reason, feedback, the typed confirmation and the danger
+   button; then the grace state with days left and the undo. */
+.m-del { min-inline-size: 0; color: var(--m-text); border: 1px solid color-mix(in oklab, var(--m-danger) 45%, var(--m-border));
+  border-radius: var(--m-radius-3, 12px); background: var(--m-surface, var(--m-bg)); padding: var(--m-space-4, 16px); }
+.m-del.is-scheduled { border-color: color-mix(in oklab, var(--m-warn) 55%, var(--m-border)); background: color-mix(in oklab, var(--m-warn) 6%, var(--m-surface, var(--m-bg))); }
+.m-del-body, .m-del-form, .m-del-grace { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); min-inline-size: 0; }
+.m-del-head { display: flex; align-items: flex-start; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-del-head-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--m-space-1, 4px); min-inline-size: 0; flex: 1 1 auto; }
+.m-del-icon { flex: none; inline-size: 2.5rem; block-size: 2.5rem; display: grid; place-items: center; border-radius: 50%;
+  color: var(--m-danger-text, var(--m-danger)); background: color-mix(in oklab, var(--m-danger) 12%, transparent); }
+.m-del.is-scheduled .m-del-icon { color: var(--m-warn-text, var(--m-warn)); background: color-mix(in oklab, var(--m-warn) 16%, transparent); }
+.m-del-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-del-lead, .m-del-keeps p { margin: 0; color: var(--m-muted, var(--m-text)); font-size: var(--m-text-sm, .875rem); overflow-wrap: anywhere; }
+.m-del-left { margin: 0; font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; color: var(--m-warn-text, var(--m-text)); }
+.m-del-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--m-space-3, 12px); }
+.m-del-block { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); padding: var(--m-space-3, 12px); border-radius: var(--m-radius-2, 8px);
+  background: color-mix(in oklab, var(--m-text) 4%, transparent); min-inline-size: 0; }
+.m-del-sub { margin: 0; font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-semibold, 600); }
+.m-del-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--m-space-1, 4px); font-size: var(--m-text-sm, .875rem); }
+.m-del-list li { display: flex; align-items: flex-start; gap: var(--m-space-2, 8px); overflow-wrap: anywhere; }
+.m-del-bullet { flex: none; color: var(--m-danger-text, var(--m-danger)); margin-block-start: .15em; }
+.m-del-reason { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-del-type { font-family: var(--m-font-mono, monospace); }
+.m-del-actions { display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px); align-items: center; }
+.m-del-export { padding-inline: 0; }

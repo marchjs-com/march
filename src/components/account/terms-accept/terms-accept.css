@@ -1,0 +1,25 @@
+/* March — TermsAccept (src/components/account/terms-accept). Heading with version and tools, the reading line, the
+   scroll box (focusable, so the keys scroll it) with its end sentinel, then the hint, Accept or the checkbox, and the
+   accepted note. */
+.m-terms { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; color: var(--m-text); }
+.m-terms-head { display: flex; align-items: flex-start; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-terms-head-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-inline-size: 0; }
+.m-terms-title { margin: 0; font-size: var(--m-text-lg, 1.125rem); font-weight: var(--m-weight-semibold, 600); overflow-wrap: anywhere; }
+.m-terms-meta { font-size: var(--m-text-sm, .875rem); color: var(--m-muted, var(--m-text)); }
+.m-terms-tools { display: flex; gap: var(--m-space-1, 4px); flex: none; }
+.m-terms-read { margin-block-end: calc(-1 * var(--m-space-2, 8px)); }
+.m-terms-box { block-size: var(--m-terms-h, 18rem); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding-block: var(--m-space-3, 12px); padding-inline: var(--m-space-4, 16px); border: 1px solid var(--m-border); border-radius: var(--m-radius-3, 12px);
+  background: var(--m-surface, var(--m-bg)); font-size: var(--m-text-sm, .875rem); line-height: 1.6; overflow-wrap: anywhere; }
+.m-terms-box:focus-visible { outline: 2px solid var(--m-accent, var(--m-primary)); outline-offset: 2px; }
+.m-terms-section + .m-terms-section { margin-block-start: var(--m-space-3, 12px); }
+.m-terms-section h4 { margin-block: 0 var(--m-space-1, 4px); font-size: var(--m-text-sm, .875rem); font-weight: var(--m-weight-semibold, 600); }
+.m-terms-section p { margin: 0; }
+.m-terms-end { display: block; block-size: 1px; }
+.m-terms-foot { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); }
+.m-terms-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--m-space-2, 8px);
+  font-size: var(--m-text-sm, .875rem); color: var(--m-muted, var(--m-text)); }
+.m-terms-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--m-space-2, 8px); }
+.m-terms-done { display: flex; align-items: center; gap: var(--m-space-2, 8px); margin: 0; font-weight: var(--m-weight-semibold, 600);
+  color: var(--m-success-text, var(--m-success)); }
+.m-terms-done-icon { flex: none; }

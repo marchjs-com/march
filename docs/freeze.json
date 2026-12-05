@@ -229,7 +229,7 @@
    "paths": [
     "src/components/forms/combobox"
    ],
-   "hash": "04e6aebab68e43d3b6e15033422e8a3c"
+   "hash": "3dcf7e568451e9849b06eb62af2cbd5c"
   },
   "CommandPalette": {
    "frozen": "2026-11-20",
@@ -6135,6 +6135,18 @@
    "name": "AppUI",
    "what": "refresh",
    "reason": "ai-in-app: the AI panel gets Ask | Create (an agent builds in the host's files; replacing a file waits for an ActionApproval)"
+  },
+  {
+   "at": "2026-12-05",
+   "name": "Combobox",
+   "what": "refresh",
+   "reason": "options keep their group: rows with the same group follow one heading (OptionList already draws it), used by TimeZonePicker's regions and recent picks"
+  },
+  {
+   "at": "2026-12-05",
+   "name": "Combobox",
+   "what": "refresh",
+   "reason": "options keep their group: rows with the same group follow one heading (OptionList already draws it), used by TimeZonePicker's regions and recent picks"
   }
  ]
 }

@@ -1,0 +1,39 @@
+/* March — SlideToConfirm (src/components/confirm/slide-to-confirm). A pill track (a size container: the thumb's travel
+   is 100cqi minus the thumb, no measuring to draw it), a trail in the tone up to the thumb, the label that fades as
+   the thumb moves, the thumb (a slider) and a screen-reader button. --m-slide-p (0–1) is set by the component. */
+.m-slide { --m-slide-h: 3.25rem; --m-slide-pad: 4px; --m-slide-t: calc(var(--m-slide-h) - 2 * var(--m-slide-pad));
+  position: relative; container-type: inline-size; box-sizing: border-box; inline-size: 100%; min-inline-size: 12rem; block-size: var(--m-slide-h);
+  padding: var(--m-slide-pad); border-radius: 999px; overflow: hidden; isolation: isolate; -webkit-touch-callout: none;
+  background: var(--m-surface-2, var(--m-surface)); border: 1px solid var(--m-border); color: var(--m-text);
+  transition: background-color var(--m-dur-slow) var(--m-ease), border-color var(--m-dur-slow) var(--m-ease); }
+.m-slide-sm { --m-slide-h: 2.5rem; }
+.m-slide-lg { --m-slide-h: 3.75rem; }
+.m-slide-trail { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: calc(100cqi + var(--m-slide-pad)); z-index: -1; border-radius: inherit;
+  background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 20%, transparent);
+  transform: translateX(calc((var(--m-slide-p, 0) - 1) * (100cqi - var(--m-slide-t)))); }
+.m-slide:dir(rtl) .m-slide-trail { transform: translateX(calc((1 - var(--m-slide-p, 0)) * (100cqi - var(--m-slide-t)))); }
+.m-slide-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-inline: calc(var(--m-slide-h) + var(--m-space-2, 8px));
+  font-weight: var(--m-weight-medium, 500); font-size: var(--m-text-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  color: var(--m-text-2, var(--m-text)); opacity: calc(1 - var(--m-slide-p, 0) * 1.8); }
+.m-slide.is-busy .m-slide-text, .m-slide.is-done .m-slide-text { opacity: 1; padding-inline: calc(var(--m-slide-h) + var(--m-space-2, 8px)) var(--m-space-3, 12px); }
+.m-slide.is-error .m-slide-text { color: var(--m-danger-text, var(--m-danger)); }
+.m-slide-thumb { position: absolute; inset-block-start: var(--m-slide-pad); inset-inline-start: var(--m-slide-pad); z-index: 1; display: grid; place-items: center;
+  inline-size: var(--m-slide-t); block-size: var(--m-slide-t); border-radius: 50%; cursor: grab; touch-action: none; box-sizing: border-box;
+  background: var(--m-accent, var(--m-primary)); color: var(--m-on-accent, var(--m-on-primary-fill)); box-shadow: var(--m-shadow-2);
+  transform: translateX(calc(var(--m-slide-p, 0) * (100cqi - var(--m-slide-t)))); }
+.m-slide:dir(rtl) .m-slide-thumb { transform: translateX(calc(var(--m-slide-p, 0) * (var(--m-slide-t) - 100cqi))); }
+.m-slide:dir(rtl) .m-slide-arrow { transform: scaleX(-1); }
+.m-slide.is-dragging .m-slide-thumb { cursor: grabbing; }
+.m-slide-thumb:focus-visible { outline: 2px solid var(--m-focus, var(--m-accent, var(--m-primary))); outline-offset: 2px; }
+.m-slide.is-ready:not(.is-done) .m-slide-thumb { box-shadow: var(--m-shadow-3, var(--m-shadow-2)); }
+.m-slide.is-done { background: var(--m-accent, var(--m-primary)); border-color: var(--m-accent, var(--m-primary)); }
+.m-slide.is-done .m-slide-text { color: var(--m-on-accent, var(--m-on-primary-fill)); }
+.m-slide.is-done .m-slide-thumb { background: var(--m-surface, var(--m-bg)); color: var(--m-accent-text, var(--m-accent, var(--m-primary))); cursor: default; }
+.m-slide.is-busy .m-slide-thumb { cursor: progress; }
+.m-slide.is-disabled { opacity: .55; }
+.m-slide.is-disabled .m-slide-thumb { cursor: not-allowed; box-shadow: none; }
+/* the screen-reader button: out of sight until it has focus */
+.m-btn.m-slide-alt { position: absolute; inset-block-start: var(--m-slide-pad); inset-inline-end: var(--m-slide-pad); z-index: 2; block-size: var(--m-slide-t); border-radius: 999px;
+  clip-path: inset(50%); }
+.m-btn.m-slide-alt:focus-visible { clip-path: none; background: var(--m-surface, var(--m-bg)); }
+.m-slide-check { color: inherit; }

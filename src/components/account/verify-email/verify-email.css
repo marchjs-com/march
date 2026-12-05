@@ -1,0 +1,5 @@
+/* March — VerifyEmail (src/components/account/verify-email): the card comes from ../auth-shell.css; here the code
+   boxes centred (they read left to right in every language) and the success state. */
+.m-verify-code { display: flex; justify-content: center; }
+.m-verify-code .m-otp { max-inline-size: 100%; }
+.m-verify-done-text { margin: 0; color: var(--m-muted); }

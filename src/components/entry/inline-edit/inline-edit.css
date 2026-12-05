@@ -1,0 +1,36 @@
+/* March — InlineEdit (src/components/entry/inline-edit). The text and the editor share one grid cell: the text keeps
+   sizing the cell while the editor is open (hidden, not removed), so the width does not jump. The text has the
+   editor's padding and a transparent border, so the words stay where they are when the editor appears. */
+.m-inedit { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--m-space-1, 4px); max-inline-size: 100%; vertical-align: middle; }
+.m-inedit.is-multiline { display: flex; align-items: stretch; }
+.m-inedit-row { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); max-inline-size: 100%; }
+.m-inedit.is-multiline .m-inedit-row { display: flex; align-items: flex-start; }
+.m-inedit-field { display: inline-grid; min-inline-size: var(--m-inedit-min, 6ch); max-inline-size: 100%; }
+.m-inedit.is-multiline .m-inedit-field { display: grid; flex: 1 1 auto; }
+.m-inedit-field > * { grid-area: 1 / 1; min-inline-size: 0; }
+
+.m-inedit-text { display: inline-flex; align-items: center; gap: var(--m-space-1, 4px); box-sizing: border-box; min-block-size: var(--m-control-h);
+  padding: var(--m-space-2) var(--m-space-3); border: var(--m-border-w, 1px) solid transparent; border-radius: var(--m-radius);
+  font-size: var(--m-text-md); color: var(--m-text); cursor: text; overflow-wrap: anywhere;
+  transition: background-color var(--m-dur-fast) var(--m-ease), border-color var(--m-dur-fast) var(--m-ease); }
+.m-inedit.is-multiline .m-inedit-text { align-items: flex-start; white-space: pre-wrap; }
+.m-inedit-text:hover { background: var(--m-surface-2); }
+.m-inedit-text:focus-visible { outline: none; border-color: var(--m-accent, var(--m-focus)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-accent, var(--m-focus)) 22%, transparent); }
+.m-inedit.is-editing .m-inedit-text { visibility: hidden; }
+.m-inedit.is-disabled .m-inedit-text { color: var(--m-muted); cursor: not-allowed; }
+.m-inedit.is-disabled .m-inedit-text:hover { background: transparent; }
+.m-inedit-value { min-inline-size: 0; }
+.m-inedit-value.is-empty { color: var(--m-faint); font-style: italic; }
+.m-inedit-pen { display: inline-flex; flex: none; color: var(--m-muted); opacity: 0; transition: opacity var(--m-dur-fast) var(--m-ease); }
+.m-inedit-pen > svg, .m-inedit-pen > .m-svg { inline-size: .9em; block-size: .9em; }
+.m-inedit-text:hover .m-inedit-pen, .m-inedit-text:focus-visible .m-inedit-pen { opacity: 1; }
+@media (hover: none) { .m-inedit-pen { opacity: .6; } }
+
+.m-inedit-editor { display: flex; align-items: center; position: relative; min-inline-size: 0; }
+.m-inedit:not(.is-editing) .m-inedit-editor { pointer-events: none; }
+.m-inedit-editor > :not(.m-inedit-busy) { flex: 1 1 auto; min-inline-size: 0; inline-size: 100%; }
+.m-inedit.is-busy .m-inedit-input { padding-inline-end: calc(var(--m-space-3) + 1.25rem); }
+.m-inedit-busy { position: absolute; inset-inline-end: var(--m-space-2); }
+.m-inedit-buttons { display: inline-flex; gap: 2px; flex: none; }
+.m-inedit-error { color: var(--m-danger-text); font-size: var(--m-text-xs); inline-size: max-content; max-inline-size: min(24rem, 100%); }
+.m-inedit-error[hidden] { display: none; }

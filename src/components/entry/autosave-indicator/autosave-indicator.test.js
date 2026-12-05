@@ -1,0 +1,116 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render, signal, createRoot } = await import("../../../index.ts");
+const { AutosaveIndicator, autosave } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+const { setReducedMotion } = await import("../../../motion/env.ts");
+locale.set("en");
+setReducedMotion(true);
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const mounted = [];
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); mounted.push(dispose); return { el, dispose }; };
+test.afterEach(() => { for (const d of mounted.splice(0)) d(); });
+const NOON = new Date(2026, 5, 15, 12, 0);
+const text = (el) => [...el.querySelectorAll(".m-autosave-face")].filter((f) => !f.classList.contains("is-leaving")).map((f) => f.querySelector(".m-autosave-text").textContent).join("|");
+
+test("AutosaveIndicator: every state from the status prop; saved time is relative to the injected clock and stays live", async () => {
+  const st = signal("idle"), now = signal(NOON), retried = [];
+  const m = mount(() => h(AutosaveIndicator, { status: st, savedAt: new Date(2026, 5, 15, 11, 58), error: new Error("Disk full"), now, onRetry: () => retried.push(1) }));
+  const root = m.el.querySelector(".m-autosave");
+  assert.equal(text(m.el), "");
+  st.set("dirty"); await tick();
+  assert.equal(text(m.el), "Unsaved changes");
+  assert.ok(m.el.querySelector(".m-autosave-dot"));
+  st.set("saving"); await tick();
+  assert.equal(text(m.el), "Saving…");
+  assert.ok(m.el.querySelector(".m-autosave-spin"), "a spinner while saving");
+  st.set("saved"); await tick();
+  assert.equal(text(m.el), "Saved · 2 minutes ago");
+  assert.equal(m.el.querySelector(".m-live-status").textContent, "Saved");
+  now.set(new Date(2026, 5, 15, 13, 0)); await tick();
+  assert.equal(text(m.el), "Saved · 1 hour ago", "the time follows the clock");
+  st.set("error"); await tick();
+  assert.equal(text(m.el), "Couldn't save");
+  assert.equal(m.el.querySelector(".m-autosave-text").getAttribute("title"), "Disk full");
+  const retry = m.el.querySelector(".m-autosave-retry");
+  assert.equal(retry.textContent, "Retry");
+  retry.click();
+  assert.deepEqual(retried, [1]);
+  st.set("offline"); await tick();
+  assert.equal(text(m.el), "Offline · changes queued");
+  assert.ok(root.classList.contains("is-offline"));
+  assert.equal(m.el.querySelectorAll(".m-autosave-face").length, 1, "motion off: the old state goes at once");
+  m.dispose();
+});
+
+test("AutosaveIndicator: labels, compact, own icons, own motion", async () => {
+  const st = signal("saved"), seen = [];
+  const m = mount(() => h(AutosaveIndicator, { status: st, now: () => NOON, savedAt: NOON, compact: true, icons: { saved: "✓" },
+    labels: { saved: (ago) => `Kaydedildi (${ago})`, justNow: "şimdi", dirty: "Değişti" }, motion: (el, s) => { seen.push(s); } }));
+  const root = m.el.querySelector(".m-autosave");
+  assert.equal(text(m.el), "Kaydedildi (şimdi)");
+  assert.ok(m.el.querySelector(".m-autosave-text").classList.contains("m-sr-only"));
+  assert.equal(root.getAttribute("title"), "Kaydedildi (şimdi)");
+  assert.equal(m.el.querySelector(".m-autosave-icon").textContent, "✓");
+  setReducedMotion(false);
+  st.set("dirty"); await tick();
+  setReducedMotion(true);
+  assert.equal(text(m.el), "Değişti");
+  assert.deepEqual(seen, ["dirty"]);
+  m.dispose();
+});
+
+test("autosave(): debounced save of the latest value, error kept with retry, offline queue, flush", async () => {
+  const doc = signal("a"), online = signal(true), calls = [];
+  let fail = false;
+  const s = createRoot(() => autosave(() => doc(), async (v) => { calls.push(v); if (fail) throw new Error("nope"); }, { delay: 20, online, now: () => NOON, flushOnHide: false }));
+  assert.equal(s.status(), "idle");
+  doc.set("ab"); doc.set("abc");
+  await tick();
+  assert.equal(s.status(), "dirty");
+  assert.equal(s.pending(), true);
+  await tick(40);
+  assert.deepEqual(calls, ["abc"], "one save for the burst, with the last value");
+  assert.equal(s.status(), "saved");
+  assert.equal(s.savedAt().getTime(), NOON.getTime());
+  fail = true;
+  doc.set("abcd");
+  s.flush();
+  await tick();
+  assert.equal(s.status(), "error");
+  assert.equal(s.error().message, "nope");
+  fail = false;
+  s.retry();
+  await tick();
+  assert.equal(s.status(), "saved");
+  assert.equal(s.error(), null);
+  online.set(false);
+  doc.set("offline text");
+  s.flush();
+  await tick();
+  assert.equal(s.status(), "offline");
+  online.set(true);
+  await tick();
+  assert.equal(s.status(), "saved");
+  assert.deepEqual(calls, ["abc", "abcd", "abcd", "offline text"]);
+  s.dispose();
+});
+
+test("AutosaveIndicator reads an autosave() state; its Retry calls retry", async () => {
+  const doc = signal("x");
+  let fail = true;
+  const m = mount(() => {
+    const s = autosave(() => doc(), async () => { if (fail) throw new Error("down"); }, { delay: 5, now: () => NOON, online: () => true });
+    return [h(AutosaveIndicator, { autosave: s, now: () => NOON }), h("button", { class: "edit", onClick: () => doc.set(doc() + "!") })];
+  });
+  m.el.querySelector(".edit").click();
+  await tick(20);
+  assert.equal(text(m.el), "Couldn't save");
+  fail = false;
+  m.el.querySelector(".m-autosave-retry").click();
+  await tick();
+  assert.equal(text(m.el), "Saved · just now");
+  m.dispose();
+});

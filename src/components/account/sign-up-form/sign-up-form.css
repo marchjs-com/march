@@ -1,0 +1,14 @@
+/* March — SignUpForm (src/components/account/sign-up-form): the card comes from ../auth-shell.css; here the strength
+   meter and the rules checklist under the password, and the consent line. */
+.m-signup-pass { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-signup-meter { display: flex; align-items: center; gap: var(--m-space-2); }
+.m-signup-bar { flex: 1 1 auto; min-inline-size: 0; }
+.m-signup-level { flex: none; min-inline-size: 5em; text-align: end; font-size: var(--m-text-xs); color: var(--m-muted); }
+.m-signup-meter[data-score="4"] .m-signup-level { color: var(--m-success-text); }
+.m-signup-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--m-space-1) var(--m-space-3); margin: 0; padding: 0; list-style: none; }
+.m-signup-rule { display: flex; align-items: center; gap: var(--m-space-1); font-size: var(--m-text-sm); color: var(--m-muted); transition: color var(--m-dur) var(--m-ease); }
+.m-signup-rule.is-met { color: var(--m-text); }
+.m-signup-rule .m-checkmark.is-partial { opacity: .55; }
+.m-signup-consent { display: flex; flex-direction: column; gap: var(--m-space-1); font-size: var(--m-text-sm); }
+.m-signup-consent .m-auth-link.m-btn { padding: 0; min-block-size: 0; vertical-align: baseline; }
+.m-signup-consent-error { margin: 0; }

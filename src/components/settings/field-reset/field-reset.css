@@ -1,0 +1,7 @@
+/* March — FieldReset (src/components/settings/field-reset). The small reset button beside a field: quiet until hovered,
+   invisible (its room kept) while the value is the default. */
+.m-freset { flex: none; color: var(--m-muted, var(--m-text)); transition: opacity var(--m-dur-fast) var(--m-ease), color var(--m-dur-fast) var(--m-ease); }
+.m-freset:hover, .m-freset:focus-visible { color: var(--m-accent, var(--m-primary)); }
+.m-freset.is-idle { visibility: hidden; opacity: 0; pointer-events: none; }
+.m-freset.is-gone, .m-freset[hidden] { display: none; }
+.m-freset svg { transform-origin: 50% 50%; }

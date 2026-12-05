@@ -1,0 +1,24 @@
+/* March — UnsavedChangesBar (src/components/settings/unsaved-changes-bar). A raised bar pinned to the bottom of its
+   scroll area (floating) or a strip in the flow (inline): the message, then Discard and Save. */
+.m-unsaved { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2, 8px) var(--m-space-3, 12px); box-sizing: border-box; min-inline-size: 0;
+  padding-block: var(--m-space-2, 8px); padding-inline: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px);
+  background: var(--m-surface, var(--m-bg)); color: var(--m-text); border: 1px solid var(--m-border);
+  transition: border-color var(--m-dur) var(--m-ease), box-shadow var(--m-dur) var(--m-ease); }
+.m-unsaved[hidden] { display: none; }
+.m-unsaved-floating { position: sticky; inset-block-end: var(--m-space-3, 12px); z-index: 3; margin-inline: auto; inline-size: min(40rem, calc(100% - 2 * var(--m-space-3, 12px)));
+  box-shadow: var(--m-shadow-3); }
+.m-unsaved-inline { inline-size: 100%; background: color-mix(in oklab, var(--m-warning, var(--m-accent, var(--m-primary))) 8%, var(--m-surface, var(--m-bg)));
+  border-color: color-mix(in oklab, var(--m-warning, var(--m-accent, var(--m-primary))) 35%, var(--m-border)); }
+.m-unsaved-msg { display: flex; align-items: center; gap: var(--m-space-2, 8px); flex: 1 1 12rem; min-inline-size: 0; font-weight: var(--m-weight-medium, 500); }
+.m-unsaved-msg::before { content: ""; flex: none; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--m-warning, var(--m-accent, var(--m-primary))); }
+.m-unsaved.is-saved .m-unsaved-msg::before, .m-unsaved.is-error .m-unsaved-msg::before { display: none; }
+.m-unsaved-icon { flex: none; color: var(--m-muted, var(--m-text)); }
+.m-unsaved.is-saved .m-unsaved-icon { color: var(--m-success); }
+.m-unsaved.is-error .m-unsaved-icon { color: var(--m-danger); }
+.m-unsaved-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.m-unsaved-extra { display: flex; align-items: center; gap: var(--m-space-1, 4px); color: var(--m-muted, var(--m-text)); font-size: var(--m-text-sm, .875rem); }
+.m-unsaved-error { flex: 1 0 100%; order: 3; margin: 0; color: var(--m-danger-text, var(--m-danger)); font-size: var(--m-text-sm, .875rem); }
+.m-unsaved-actions { display: flex; align-items: center; gap: var(--m-space-1, 4px); flex: none; margin-inline-start: auto; }
+.m-unsaved.is-alert { border-color: var(--m-warning, var(--m-accent, var(--m-primary)));
+  box-shadow: var(--m-shadow-3), 0 0 0 3px color-mix(in oklab, var(--m-warning, var(--m-accent, var(--m-primary))) 35%, transparent); }
+@media (max-width: 30rem) { .m-unsaved-actions { inline-size: 100%; justify-content: flex-end; } }

@@ -3,9 +3,13 @@
 export * from "./availability-grid/index.ts";
 export * from "./countdown/index.ts";
 export * from "./free-slot-finder/index.ts";
+export * from "./month-picker/index.ts";
 export * from "./pomodoro/index.ts";
 export * from "./recurrence-editor/index.ts";
+export * from "./relative-time/index.ts";
 export * from "./stage-timer/index.ts";
 export * from "./time-tracker/index.ts";
 export * from "./time-zone-converter/index.ts";
+export * from "./time-zone-picker/index.ts";
+export * from "./week-picker/index.ts";
 export type { TimeRange } from "./availability-grid/index.ts";

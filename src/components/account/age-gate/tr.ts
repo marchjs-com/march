@@ -1,0 +1,25 @@
+// Turkish texts of AgeGate. English source → Turkish.
+const tr: Record<string, string> = {
+  "Sorry, you can't view this": "Üzgünüz, bunu görüntüleyemezsin",
+  "Enter your full date of birth.": "Doğum tarihinin tamamını gir.",
+  "That is not a real date.": "Bu gerçek bir tarih değil.",
+  "That date is in the future.": "Bu tarih gelecekte.",
+  "Day": "Gün",
+  "Month": "Ay",
+  "Year": "Yıl",
+  "Date of birth": "Doğum tarihi",
+  "YYYY": "YYYY",
+  "MM": "AA",
+  "DD": "GG",
+  "Age check": "Yaş doğrulama",
+  "Are you {0} or older?": "{0} yaşında ya da daha büyük müsün?",
+  "This content is for people {0} and older. Enter your date of birth.": "Bu içerik {0} yaş ve üstü içindir. Doğum tarihini gir.",
+  "Yes, I am": "Evet, öyleyim",
+  "No": "Hayır",
+  "Continue": "Devam et",
+  "We don't store your date of birth.": "Doğum tarihini saklamıyoruz.",
+  "You must be {0} or older to see this content.": "Bu içeriği görmek için en az {0} yaşında olmalısın.",
+  "Leave": "Ayrıl",
+  "I entered it wrong": "Yanlış girdim",
+};
+export default tr;

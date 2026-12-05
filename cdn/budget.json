@@ -478,8 +478,8 @@
    "why": "a full tool built from many components (editor, grid, canvas, player…): its weight is its job"
   },
   "march/ui": {
-   "limit": 536576,
-   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026); 524 KB since LanguagePicker gained its 'search' look: only the glue that loads it on first use is in the barrel (about 150 bytes; the look itself, its CSS and the SearchBox / OptionList it uses are a lazy part), measured 523.1 KB, 4 Dec 2026"
+   "limit": 537600,
+   "why": "a barrel: every component or feature it exports at once (no tree-shaking in a browser); a page that needs one imports march/components/<category>/<name>; 523 KB since the comms family (comments, polls, presence, live cursors, notification center, inbox, QR code) joined it (measured 518.7 KB alone, 521.5 KB together with the media library family, 4 Dec 2026); 524 KB since LanguagePicker gained its 'search' look: only the glue that loads it on first use is in the barrel (about 150 bytes; the look itself, its CSS and the SearchBox / OptionList it uses are a lazy part), measured 523.1 KB, 4 Dec 2026; 525 KB since the forms, account and settings family: no new code in the barrel apart from Combobox keeping its options' group (a few bytes), but the 37 new entries split the shared code into more chunks, and the barrel loads 4 more of them (+~440 bytes of chunk overhead; measured 524.0 KB, 5 Dec 2026)"
   },
   "march/components/forms/knob": {
    "limit": 26624,
@@ -842,8 +842,8 @@
    "why": "the location category barrel: MapView, SeatPicker, TrRegionPicker and AddressAutocomplete with their geo, cluster, heat and seat-plan helpers in one entry; pages use the per-component entries (measured 79.4 KB, 4 Dec 2026)"
   },
   "march/time": {
-   "limit": 128512,
-   "why": "the time category barrel: Countdown, StageTimer, Pomodoro, TimeTracker, AvailabilityGrid, FreeSlotFinder, TimeZoneConverter and RecurrenceEditor with the RRULE and time-zone helpers in one entry; pages use the per-component entries (measured 118.2 KB, 4 Dec 2026)"
+   "limit": 141824,
+   "why": "the time category barrel (Countdown, StageTimer, Pomodoro, TimeTracker, AvailabilityGrid, FreeSlotFinder, TimeZoneConverter, RecurrenceEditor, MonthPicker, WeekPicker, TimeZonePicker, RelativeTime) with the RRULE and time-zone helpers in one entry; pages use the per-component entries: its weight is its job (measured 129.3 KB, 5 Dec 2026)"
   },
   "march/components/location/address-autocomplete": {
    "limit": 27648,
@@ -918,8 +918,8 @@
    "why": "five drawn, gently moving illustrations (SVG built in code) on Empty, with SearchBox, Disclosure + CodeView for the details and CopyButton for the request id (measured 27.4 KB, 4 Dec 2026)"
   },
   "march/entry": {
-   "limit": 73728,
-   "why": "the entry category barrel (TagInput, MentionInput, EmojiPicker, CalcInput, PaletteBuilder; outside march/ui): every component it exports at once; pages import march/components/entry/<name> (measured 68.0 KB, 4 Dec 2026)"
+   "limit": 143872,
+   "why": "the entry category barrel (TagInput, MentionInput, EmojiPicker, CalcInput, PaletteBuilder, TransferList, Cascader, TreeSelect, InlineEdit, ShortcutRecorder, CharCounter, AutosaveIndicator, FieldRepeater; outside march/ui): every component at once with TreeView, Popover and OptionList; pages import march/components/entry/<name>: its weight is its job (measured 131.2 KB, 5 Dec 2026)"
   },
   "march/components/entry/bulk-edit-table": {
    "limit": 106496,
@@ -992,6 +992,114 @@
   "march/components/workspace/filter-chip-bar": {
    "limit": 32256,
    "why": "Chip toggles with counts, roving focus, a Menu for the +N overflow and IconButton scroll buttons; chips glide on the motion engine when they reorder: its weight is its job (measured 29.5 KB, 5 Dec 2026)"
+  },
+  "march/components/account/account-switcher": {
+   "limit": 35840,
+   "why": "a Popover of accounts and workspaces with Avatar, Badge, ListRow, SearchBox (when many), Spinner, Alert, Empty and CheckMark, type-ahead and roving keys: its weight is its job (measured 32.3 KB, 5 Dec 2026)"
+  },
+  "march/components/account/age-gate": {
+   "limit": 45568,
+   "why": "three locale-ordered TextInput fields in Field labels or a DatePicker (with its Calendar), and the storage manager for a remembered pass: its weight is its job (measured 41.1 KB, 5 Dec 2026)"
+  },
+  "march/components/account/data-export-request": {
+   "limit": 44544,
+   "why": "Checkbox categories, a ChoicePicker for the format, Progress, Alert, Badge and LiveStatus; the expiry Countdown is a lazy part (61.4 KB before): its weight is its job (measured 40.5 KB, 5 Dec 2026)"
+  },
+  "march/components/account/delete-account": {
+   "limit": 45056,
+   "why": "Field, TextInput, Textarea and ChoicePicker for the reason and the typed confirmation, Progress for the grace period, Alert, LiveStatus; the confirm Dialog loads on first use: its weight is its job (measured 41.1 KB, 5 Dec 2026)"
+  },
+  "march/components/account/invite-members": {
+   "limit": 55808,
+   "why": "TagInput (on Combobox) for the addresses, ChoicePicker roles, Textarea, CopyButton (with its toast) for the invite link, Avatar, ListRow, Badge, Progress, PanelHeader, Empty: its weight is its job (measured 50.7 KB, 5 Dec 2026)"
+  },
+  "march/components/account/profile-completion": {
+   "limit": 36864,
+   "why": "ProgressRing or Progress that glide, CheckMark per step, Button actions and Badge weights on the motion engine: its weight is its job (measured 33.4 KB, 5 Dec 2026)"
+  },
+  "march/components/account/sign-in-form": {
+   "limit": 29696,
+   "why": "the auth card (Card, Alert, Divider), Field with EmailInput and PasswordInput, Checkbox and provider Buttons: its weight is its job (measured 27.0 KB, 5 Dec 2026)"
+  },
+  "march/components/account/sign-up-form": {
+   "limit": 33792,
+   "why": "the auth card, TextInput, EmailInput, PasswordInput with a Progress strength meter and a CheckMark per rule, Checkbox consent: its weight is its job (measured 30.5 KB, 5 Dec 2026)"
+  },
+  "march/components/account/terms-accept": {
+   "limit": 27648,
+   "why": "a scroll box with a Progress reading line, Button / IconButton, Checkbox mode, Alert and LiveStatus: its weight is its job (measured 25.2 KB, 5 Dec 2026)"
+  },
+  "march/components/account/verify-email": {
+   "limit": 32768,
+   "why": "the auth card with CodeInput, CheckMark and the resend countdown: its weight is its job (measured 29.9 KB, 5 Dec 2026)"
+  },
+  "march/components/entry/cascader": {
+   "limit": 32768,
+   "why": "a Popover of OptionList columns, a SearchBox across every path, Spinner rows for lazy children, Button / IconButton: its weight is its job (measured 29.5 KB, 5 Dec 2026)"
+  },
+  "march/components/entry/char-counter": {
+   "limit": 32256,
+   "why": "a ProgressRing look and LiveStatus announcements (grapheme counting is Intl.Segmenter, no table): its weight is its job (measured 29.0 KB, 5 Dec 2026)"
+  },
+  "march/components/entry/field-repeater": {
+   "limit": 32256,
+   "why": "RowTools, IconButton, Button, Empty and LiveStatus with the sortable behavior for drag reordering: its weight is its job (measured 29.4 KB, 5 Dec 2026)"
+  },
+  "march/components/entry/transfer-list": {
+   "limit": 41472,
+   "why": "two OptionList listboxes with SearchBox, Checkbox marks, IconButton moves, Empty and the sortable behavior: its weight is its job (measured 37.7 KB, 5 Dec 2026)"
+  },
+  "march/components/entry/tree-select": {
+   "limit": 50176,
+   "why": "TreeView (keyboard tree, its own limit 55 KB) in a Popover with SearchBox, Checkbox marks, Chip / Badge and Buttons: its weight is its job (measured 45.4 KB, 5 Dec 2026)"
+  },
+  "march/components/guide/idle-warning": {
+   "limit": 47104,
+   "why": "a Dialog (whose module brings Field, TextInput, Textarea and Select for prompt / askReason) with ProgressRing and LiveStatus, on the idle manager: its weight is its job (measured 42.8 KB, 5 Dec 2026)"
+  },
+  "march/components/guide/onboarding-checklist": {
+   "limit": 37376,
+   "why": "ProgressRing, ListRow rows, CheckMark that draws, Button / IconButton and the fold to a pill on the motion engine: its weight is its job (measured 33.9 KB, 5 Dec 2026)"
+  },
+  "march/components/guide/rate-limit-notice": {
+   "limit": 38912,
+   "why": "Alert, Progress and ProgressRing countdowns and LiveStatus: its weight is its job (measured 35.2 KB, 5 Dec 2026)"
+  },
+  "march/components/guide/session-expired": {
+   "limit": 33280,
+   "why": "Empty, Card, Alert, Button and a Dialog for the overlay look, with the drawn illustration in code: its weight is its job (measured 29.9 KB, 5 Dec 2026)"
+  },
+  "march/components/guide/shortcut-sheet": {
+   "limit": 37888,
+   "why": "a Dialog with SearchBox, Kbd and Empty on the hotkey manager; the command registry loads only when asked: its weight is its job (measured 34.4 KB, 5 Dec 2026)"
+  },
+  "march/components/settings/settings-page": {
+   "limit": 52736,
+   "why": "SearchBox, Tabs, Select, Toggle, Segmented, TextInput, NumberInput, FieldReset, StatusDot, Empty and the scroll manager's spy: its weight is its job (measured 47.7 KB, 5 Dec 2026)"
+  },
+  "march/components/settings/settings-transfer": {
+   "limit": 39424,
+   "why": "FileUpload, Textarea, Checkbox, Badge, Alert, Empty and march/diff's structural JSON diff: its weight is its job (measured 35.7 KB, 5 Dec 2026)"
+  },
+  "march/components/settings/unsaved-changes-bar": {
+   "limit": 44032,
+   "why": "a Button bar on the dirty manager (its leave confirmation is a Dialog) and the hotkey manager for Ctrl+S: its weight is its job (measured 39.9 KB, 5 Dec 2026)"
+  },
+  "march/components/time/time-zone-picker": {
+   "limit": 28160,
+   "why": "Combobox of every Intl zone with IconButton detect and the converter's zone maths; the search tables load on first focus: its weight is its job (measured 25.5 KB, 5 Dec 2026)"
+  },
+  "march/settings": {
+   "limit": 93184,
+   "why": "the settings category barrel (SettingsPage, UnsavedChangesBar, FieldReset, SettingsTransfer; outside march/ui) with the dirty and hotkey managers and march/diff; pages use the per-component entries: its weight is its job (measured 84.7 KB, 5 Dec 2026)"
+  },
+  "march/account": {
+   "limit": 137728,
+   "why": "the account category barrel (sign-in, sign-up, forgot password, verify e-mail, magic link, account switcher, invites, profile completion, data export, account deletion, age gate, terms; outside march/ui); pages use the per-component entries: its weight is its job (measured 125.5 KB, 5 Dec 2026)"
+  },
+  "march/guide": {
+   "limit": 86528,
+   "why": "the guide category barrel (ShortcutSheet, IdleWarning, SessionExpired, RateLimitNotice, OnboardingChecklist, FeatureBeacon; outside march/ui) with Dialog, Popover and the idle / hotkey managers; pages use the per-component entries: its weight is its job (measured 78.5 KB, 5 Dec 2026)"
   }
  }
 }

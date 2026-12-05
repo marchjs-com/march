@@ -1,0 +1,27 @@
+/* March — InviteMembers (src/components/account/invite-members). The fields (addresses, role, message), the foot
+   (seats, why Send is off, Send), then the results, the invite link and the pending invitations. */
+.m-invite { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-invite-bad { text-decoration: underline wavy var(--m-danger-text); text-underline-offset: 3px; }
+.m-invite-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px) var(--m-space-3, 12px); }
+.m-invite-seats { display: flex; flex-direction: column; gap: var(--m-space-1, 4px); min-inline-size: 8rem; flex: 0 1 12rem; }
+.m-invite-seats-text { font-size: var(--m-text-sm, .875rem); color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.m-invite-why { flex: 1 1 10rem; margin: 0; font-size: var(--m-text-sm, .875rem); color: var(--m-muted); min-inline-size: 0; }
+.m-invite-why.is-warn { color: var(--m-warn-text, var(--m-danger-text)); }
+.m-invite-send { margin-inline-start: auto; }
+.m-invite-error { margin: 0; font-size: var(--m-text-sm, .875rem); color: var(--m-danger-text); }
+.m-invite-icon { display: inline-flex; }
+.m-invite-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.m-invite-results, .m-invite-link, .m-invite-pending { display: flex; flex-direction: column; gap: var(--m-space-1, 4px);
+  border-block-start: 1px solid var(--m-border); padding-block-start: var(--m-space-2, 8px); }
+.m-invite-result.is-failed .m-listrow-title { color: var(--m-danger-text); }
+.m-invite-link-row { display: flex; align-items: center; gap: var(--m-space-2, 8px); min-inline-size: 0; }
+.m-invite-link-url { flex: 1 1 auto; min-inline-size: 0; }
+.m-invite-link-row input { font-family: var(--m-font-mono, monospace); font-size: var(--m-text-sm, .875rem); }
+.m-invite-expires { margin: 0; font-size: var(--m-text-xs, .75rem); color: var(--m-muted); }
+.m-invite-row-actions { display: inline-flex; flex-wrap: wrap; gap: var(--m-space-1, 4px); justify-content: flex-end; }
+.m-invite-pending-row .m-listrow-sub { color: var(--m-muted); }
+.m-invite-empty { padding-block: var(--m-space-2, 8px); }
+@media (max-width: 30rem) {
+  .m-invite-link-row { flex-wrap: wrap; }
+  .m-invite-send { inline-size: 100%; }
+}

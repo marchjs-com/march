@@ -1,0 +1,5 @@
+/* March — RelativeTime (src/components/time/relative-time): "3 minutes ago" in a <time> element; the number rolls
+   (CountRoll) when it changes, so its width stays steady with tabular figures. */
+.m-reltime { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.m-reltime-num, .m-reltime-own { display: inline-flex; }

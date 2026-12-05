@@ -1,0 +1,25 @@
+/* March — the shell of the account screens (src/components/account/auth-shell.ts): a centred card with the logo, the
+   heading and its line, the error, the body and a footer; shared by SignInForm, SignUpForm, ForgotPasswordForm,
+   VerifyEmail and MagicLinkWait. */
+.m-auth { inline-size: 100%; max-inline-size: 26rem; margin-inline: auto; box-sizing: border-box; }
+.m-auth-head { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); text-align: center; margin-block-end: var(--m-space-4); }
+.m-auth-logo { display: flex; justify-content: center; margin-block-end: var(--m-space-2); font-size: var(--m-text-2xl); color: var(--m-accent, var(--m-primary)); }
+.m-auth-title { margin: 0; font-size: var(--m-text-xl); font-weight: var(--m-weight-semibold); line-height: 1.25; overflow-wrap: anywhere; }
+.m-auth-sub { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); overflow-wrap: anywhere; }
+.m-auth-error { margin-block-end: var(--m-space-3); }
+.m-auth-body, .m-auth-form { display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
+.m-auth-form .m-field { margin: 0; }
+.m-auth-providers { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.m-auth-or { margin-block: var(--m-space-1); color: var(--m-muted); }
+.m-auth-row { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-2); flex-wrap: wrap; }
+.m-auth-foot { text-align: center; font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-auth-link.m-btn { font-size: inherit; }
+.m-auth-email { font-weight: var(--m-weight-semibold); color: var(--m-text); overflow-wrap: anywhere; unicode-bidi: isolate; }
+.m-auth-note { margin: 0; text-align: center; font-size: var(--m-text-sm); color: var(--m-muted); }
+.m-auth-actions { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1); }
+/* the round mark of a state screen (inbox, verified): a soft disc in the accent */
+.m-auth-mark { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; margin-inline: auto; border-radius: 50%;
+  background: var(--m-primary-soft); color: var(--m-accent, var(--m-primary)); font-size: var(--m-text-2xl); }
+.m-auth-mark.is-success { background: var(--m-success-soft); color: var(--m-success); }
+.m-auth-mark .m-checkmark { font-size: var(--m-text-2xl); }
+.m-auth-done { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-2); text-align: center; }
