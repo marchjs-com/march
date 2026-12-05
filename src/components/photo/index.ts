@@ -6,6 +6,7 @@ export * from "./curve-editor/index.ts";
 export * from "./filter-strip/index.ts";
 export * from "./image-editor/index.ts";
 export * from "./image-histogram/index.ts";
+export * from "./image-hotspots/index.ts";
 export * from "./image-view/index.ts";
 export * from "./tool-rail/index.ts";
 export * from "./zoom-pan/index.ts";

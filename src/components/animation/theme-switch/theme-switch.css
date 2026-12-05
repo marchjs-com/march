@@ -1,0 +1,25 @@
+/* March — ThemeSwitch (src/components/animation/theme-switch). The switch: a day sky that turns to a night with stars,
+   the thumb a sun that becomes a moon with craters (gradients and shadows on the Toggle parts). The icon: a sun whose
+   rays shrink away while a shadow slides over it into a crescent. Token transitions, none under reduced motion. */
+.m-tswitch { display: inline-flex; align-items: center; }
+.m-tswitch-toggle .m-switch { position: relative; inline-size: 3.6rem; block-size: 2rem; border: 0; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--m-brand-blue) 70%, white), color-mix(in oklab, var(--m-brand-blue) 40%, white));
+  transition: box-shadow var(--m-dur) var(--m-ease); }
+.m-tswitch-toggle .m-switch::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity var(--m-dur-slow) var(--m-ease);
+  background: radial-gradient(circle at 22% 30%, white 0 1px, transparent 1.5px), radial-gradient(circle at 38% 68%, white 0 1px, transparent 1.5px), radial-gradient(circle at 55% 28%, white 0 .8px, transparent 1.3px), linear-gradient(180deg, color-mix(in oklab, var(--m-brand-purple) 55%, black), color-mix(in oklab, var(--m-brand-blue) 35%, black)); }
+.m-tswitch.is-dark .m-tswitch-toggle .m-switch::before { opacity: 1; }
+.m-tswitch-toggle .m-switch-thumb { position: relative; z-index: 1; inline-size: 1.6rem; block-size: 1.6rem;
+  background: radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--m-brand-gold) 60%, white), var(--m-brand-gold) 70%);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-brand-gold) 35%, transparent), 0 0 12px color-mix(in oklab, var(--m-brand-gold) 70%, transparent);
+  transition: transform var(--m-dur-slow) var(--m-ease-spring, var(--m-ease-out)), box-shadow var(--m-dur-slow) var(--m-ease); }
+.m-tswitch.is-dark .m-tswitch-toggle .m-switch-thumb {
+  background: radial-gradient(circle at 30% 35%, color-mix(in oklab, white 70%, transparent) 0 2px, transparent 2.5px), radial-gradient(circle at 62% 62%, color-mix(in oklab, black 18%, transparent) 0 3px, transparent 3.5px), radial-gradient(circle at 60% 28%, color-mix(in oklab, black 15%, transparent) 0 2px, transparent 2.5px), radial-gradient(circle at 40% 40%, color-mix(in oklab, white 92%, var(--m-brand-blue)), color-mix(in oklab, white 70%, var(--m-brand-blue)));
+  box-shadow: 0 0 10px color-mix(in oklab, white 45%, transparent); }
+.m-tswitch-art { inline-size: 1.25rem; block-size: 1.25rem; overflow: visible; }
+.m-tswitch-body { fill: currentColor; transform-origin: 12px 12px; transition: transform var(--m-dur-slow) var(--m-ease-spring, var(--m-ease-out)); }
+.m-tswitch.is-dark .m-tswitch-body { transform: scale(1.35); }
+.m-tswitch-shade { transform: translate(10px, -10px); transition: transform var(--m-dur-slow) var(--m-ease-out); }
+.m-tswitch.is-dark .m-tswitch-shade { transform: translate(-3px, 2px); }
+.m-tswitch-rays { stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-origin: 12px 12px; transition: transform var(--m-dur-slow) var(--m-ease-spring, var(--m-ease-out)), opacity var(--m-dur) var(--m-ease); }
+.m-tswitch.is-dark .m-tswitch-rays { transform: rotate(45deg) scale(.4); opacity: 0; }
+.m-tswitch.is-still :is(.m-switch, .m-switch::before, .m-switch-thumb, .m-tswitch-shade, .m-tswitch-rays, .m-tswitch-body) { transition: none; }

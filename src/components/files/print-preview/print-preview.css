@@ -1,0 +1,25 @@
+/* March — PrintPreview (src/components/files/print-preview). A bar of paper, orientation and margins over a grey desk
+   of white sheets at the paper's real size, zoomed to fit; each sheet shows its slice of the content (a copy moved up)
+   with the header and footer in its margins. While printing only the sheets show, one per page, at full size. */
+.m-pp { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-pp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2, 8px) var(--m-space-3, 12px); }
+.m-pp-opts { display: flex; flex-wrap: wrap; gap: var(--m-space-2, 8px); flex: 1; min-inline-size: 0; }
+.m-pp-count { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); font-variant-numeric: tabular-nums; }
+.m-pp-stage { position: relative; overflow: auto; max-block-size: var(--m-pp-height, 36rem); padding: var(--m-space-4, 16px); border-radius: var(--m-radius-3, 12px); background: color-mix(in oklab, var(--m-text) 8%, var(--m-surface-2)); }
+.m-pp-scale { display: flex; justify-content: center; }
+.m-pp-pages { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-4, 16px); zoom: var(--m-pp-scale, 1); }
+.m-pp-sheet { position: relative; flex: none; overflow: hidden; background: var(--m-pp-paper, white); color: var(--m-pp-ink, black); box-shadow: 0 1px 2px color-mix(in oklab, black 20%, transparent), 0 8px 24px color-mix(in oklab, black 12%, transparent); border-radius: 2px; }
+.m-pp-window { position: absolute; overflow: hidden; }
+.m-pp-copy { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+.m-pp-header, .m-pp-footer { position: absolute; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--m-space-2, 8px); box-sizing: border-box; font-size: 11px; color: color-mix(in oklab, var(--m-pp-ink, black) 55%, transparent); }
+.m-pp-header { inset-block-start: 0; }
+.m-pp-footer { inset-block-end: 0; align-items: flex-start; justify-content: center; }
+.m-pp-flow { position: absolute; inset-block-start: 0; inset-inline-start: -100000px; visibility: hidden; pointer-events: none; }
+@media print {
+  html.m-pp-printing body * { visibility: hidden !important; }
+  html.m-pp-printing .m-pp-print .m-pp-pages, html.m-pp-printing .m-pp-print .m-pp-pages * { visibility: visible !important; }
+  html.m-pp-printing .m-pp-print .m-pp-stage { position: static; overflow: visible; max-block-size: none; padding: 0; background: none; }
+  html.m-pp-printing .m-pp-print .m-pp-pages { position: absolute; inset-block-start: 0; inset-inline-start: 0; gap: 0; zoom: 1; }
+  html.m-pp-printing .m-pp-sheet { box-shadow: none; border-radius: 0; break-after: page; }
+  html.m-pp-printing .m-pp-sheet:last-child { break-after: auto; }
+}

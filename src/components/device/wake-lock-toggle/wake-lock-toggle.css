@@ -1,0 +1,7 @@
+/* March — WakeLockToggle (src/components/device/wake-lock-toggle). A switch or an icon button with a line under it;
+   while the lock is held the sun glows softly in the accent. */
+.m-wake { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--m-space-1, 4px); }
+.m-wake-hint { margin: 0; max-inline-size: 22rem; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-wake-hint[hidden] { display: none; }
+.m-wake.is-unsupported .m-wake-hint { color: var(--m-warning-text, var(--m-text-2, var(--m-muted))); }
+.m-icon-btn.m-wake-btn.is-held { color: var(--m-accent, var(--m-primary)); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 14%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--m-accent, var(--m-primary)) 12%, transparent); transition: box-shadow var(--m-dur) var(--m-ease), background-color var(--m-dur) var(--m-ease); }

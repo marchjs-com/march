@@ -1,0 +1,5 @@
+/* March — FullscreenButton (src/components/device/fullscreen-button). An IconButton whose glyph turns from maximize to
+   minimize; pressed while its target is in full screen. */
+.m-icon-btn.m-fs-btn .m-svg { transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-icon-btn.m-fs-btn:hover:not(:disabled) .m-svg { transform: scale(1.12); }
+.m-icon-btn.m-fs-btn.is-full:hover .m-svg { transform: scale(.9); }

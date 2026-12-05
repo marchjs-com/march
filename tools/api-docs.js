@@ -88,6 +88,8 @@ export const MD_PENDING = new Set([
   "march/workspace", "march/behaviors/sortable", "march/behaviors/lasso",
   // the forms / account / settings family (confirm buttons, settings kit, account screens, guidance): its pages come next
   "march/confirm", "march/settings", "march/account", "march/guide",
+  // the files / device / animation family (file explorer and previews, device sensors and buttons, animated icons and drawings): its pages come next
+  "march/files", "march/device", "march/animation",
 ]);
 /** Raw bytes per docs file, about (a file is fetched whole: neighbours in package order share one; gzip ≈ 1/4). */
 const GROUP_BYTES = 75_000;

@@ -510,6 +510,26 @@ Outside the ui barrel: import from `march/workspace` (or `march/components/works
 Never hand-roll chip filters, an A–Z rail, sticky group headers, search-hit marking, a FAB menu, tree layouts, a CSV
 import mapper or an export dialog.
 
+### 15a5. Files, device, animation (march/files, march/device, march/animation)
+Outside the ui barrel: import from `march/files`, `march/device`, `march/animation`.
+- Files: `<FileExplorer items bind:folder onOpen onRename onMove onFiles>` (grid / list, flat items with parent ids,
+  F2 rename, drag onto a folder or a crumb), `<FilePreview file>` (any kind: Media, CodeView, JsonView, CSV table, zip,
+  font samples, hex; `previewers` for your own), `<ZipViewer src>` (`zipEntries` / `zipEntryBytes`: one zip reader, also
+  ImportWizard's), `<DropZone onFiles onText onUrl page paste>`, `<PrintPreview paper orientation margins header footer>`
+  (prints exactly its sheets), `<ShareSheet bind:open data targets>` (`share()` = the system sheet first).
+- Device: `<DeviceStatus>` (battery + connection), `<SpiritLevel source="device|demo">` and `<DeviceCompass
+  source="device|demo" bearing>` (motion sensors through deviceTilt with a readable fallback where the page's
+  Permissions-Policy does not allow them; the demo is driven by drag and keys), `<WakeLockToggle>`, `<FullscreenButton
+  target>`, `<PipButton video>`, `<InstallPrompt>` (call `installPrompt()` at start-up). Every one feature-detects and
+  disables or hides itself where the browser cannot.
+- Animation: `<MorphIcon name>` (MORPH_ICONS), `<VectorPlayer src>` (own JSON format "march.vector/v1": layers with
+  keyed x / y / scale / rotate / opacity / draw / d, theme colours, markers), `<PathDraw paths>`, `<ShapeMorph shapes>`,
+  `<SpriteAnimation src frameWidth frameHeight frames>`, `<CursorTrail>`, `<EmojiBurst>` / `emojiBurst(el)`,
+  `<ThemeSwitch>` (light / dark with the circular wave from the switch). `<WorldClock zones>` is in march/time,
+  `<ImageHotspots spots>` in march/photo; 360° photos are Video360 with a still `src`.
+Never hand-roll a file grid, a zip reader, a drop overlay, a print stylesheet, a share menu, sensor permission
+handling, a wake lock, fullscreen / PiP toggles, an install banner, icon swaps, a sprite loop or a cursor follower.
+
 ## 15a. Websites (march/landing)
 
 Blocks for product pages, home pages, portfolios and talks. Each is a folder in src/components/landing/ built from
@@ -558,7 +578,7 @@ Pure path tools (no DOM): `parsePath`, `flatten`, `pathSampler`, `resample`, `in
 ```ts
 morph(button, dialog); await morphBack(dialog, button).finished;   // container transform (clip + move, no stretching)
 morph(thumb, big, { mode: "scale", hideSource: false });            // shared element FLIP
-morphIcon(pathEl, playing ? "pause" : "play");                      // MORPH_ICONS: play pause menu close plus check minus
+morphIcon(pathEl, playing ? "pause" : "play");                      // MORPH_ICONS: play pause menu close plus check minus arrowLeft arrowRight chevronDown chevronUp stop; <MorphIcon> (march/animation)
 shapeMorph(el, "star");                                             // circle square triangle diamond hexagon star blob flower
 usePageTransitions(circle, cube, wipe);                             // then meta: { transition: "cube" } per route
 // variants: circle wipe stack cube flipPage zoomThrough curtain blinds pixelDissolve morphPage (PAGE_VARIANTS = all)
@@ -1078,6 +1098,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | FilterStrip | experimental | Look picker: live thumbnails of your photo through each march/image look (drawn lazily when visible), hover / focus preview, roving-focus listbox, a gliding selection ring, strength slider. | AdjustSlider |
 | ImageEditor | experimental | A photo editor from the photo parts: the quick variant crops, applies a look at a strength and adjusts light and colour, one step at a time, with undo / redo, hold to compare and the predicted file size; Done hands back the encoded file and the edit. | ImageView, CropBox, FilterStrip, AdjustSlider, ToolRail, UndoRedo, Button, Chip |
 | ImageHistogram | experimental | Photo histogram on a canvas: RGB blended, luminance line, per-channel rows; clipping warnings as toggle buttons (onClip); bins morph on the motion engine; spoken tone summary. | IconButton |
+| ImageHotspots | experimental | A picture with tappable spots: shop-the-look product tags, machine parts, places on a map, people in a photo; pins sit at a share of the picture's size (they stay on their thing at any width), pulse on the motion engine or show as small tags with title and price; a press opens a Popover card with a picture, title, price, a line and a link; Show tags reveals every label; arrows walk the pins. | Popover, Picture, Button |
 | ImageView | experimental | Shows an image through a march/image edit list: CPU prefix cached, colour ops as one LUT on the GPU (Canvas 2D fallback, CSS preview while busy), preview resolution while dragging, crossfades, hold or split to compare with the original, optional zoom and pan (ZoomPan). | BeforeAfter, Badge, ZoomPan |
 | PhotoEditor | experimental | A complete photo editor on march/image/doc: layers with 27 blend modes, masks and styles, selections, 60+ tools with a pressure brush engine, transforms, type, adjustment layers from march/image, menus, dockable panels, history, PSD and export; shortcuts, touch, collaboration and plugins. | MenuBar, Tabs, DockLayout, StatusBar, Window, IconButton, Button, Segmented, NumberInput, Slider, Select, Toggle, Checkbox, ColorInput, TextInput, Textarea, SearchBox, Swatch, ListRow, Kbd, Popover, Menu, ContextMenu, Disclosure, SectionLabel, Empty, Spinner, Progress, Dialog, FileUpload, ColorPicker, GradientEditor, FontPicker, AdjustSlider, CurveEditor, ImageHistogram |
 | ToolRail | experimental | Editor tool picker: a toolbar of pressed tools with roving focus, global shortcuts (not while typing), a pill that glides to the active tool, names shown, in tooltips or flying out on hover; vertical or horizontal, RTL mirrored. | IconButton, Tooltip, Badge |
@@ -1355,6 +1376,7 @@ March must stay faster and smaller than the other libraries in the site's compar
 | TimeZoneConverter | experimental | Time zones on one 24-hour ruler: a cursor across every row (drag or keys), local times, offsets, the difference and +1 day to the home zone, night shading, a working-hours band; add by city search, remove, reorder; summer time from Intl. | Combobox, RowTools, Badge, PeriodNav |
 | TimeZonePicker | experimental | Choose an IANA time zone: a Combobox of every Intl zone grouped by region, each row with city, country flag, current UTC offset and local time; search by city, country, abbreviation (CET, PST) or offset ("+3", "GMT+3"); a Detect button for the device's zone and recent picks on top. Zone arithmetic shared with TimeZoneConverter. | Combobox, IconButton |
 | WeekPicker | experimental | Pick a whole week ("2026-W24", ISO 8601 with a Monday start): a field showing "Week 24 · 8–14 Jun" opens a Calendar whose rows light up and are picked as weeks, with a week-number column; first day from the locale or a prop, min / max weeks, the current week marked; inline too. | Calendar, Popover |
+| WorldClock | experimental | The time in several cities at once: analog dials (AnalogClock), flip cards (FlipClock) or big digits, each with its city, a sun or a moon for day and night, the date and the difference from your own zone (+3 h, tomorrow); a grid or a list; editable adds cities with TimeZonePicker and removes them; one second beat for the digits, cities pop in. | AnalogClock, FlipClock, TimeZonePicker, IconButton |
 
 ### Entry — `march/entry`
 
@@ -1461,4 +1483,40 @@ March must stay faster and smaller than the other libraries in the site's compar
 | RateLimitNotice | experimental | "Too many attempts. Try again in 0:42": counts down from retryAfter (seconds or a Date) or a rate quota on an injected clock, with a ring or a bar that runs down; the guarded action inside is disabled and described by it until then; clears itself with onReady and a polite announcement; inline or banner, tones. | Alert, Progress, ProgressRing, LiveStatus |
 | SessionExpired | experimental | The "your session has expired" screen: a small drawn illustration that moves on the motion engine, the reason (expired, signed in elsewhere, revoked), who was signed in, a note that unsaved work is kept and a Sign in again hook (promise, busy, error); full page, overlay Dialog or inline card; can appear by itself when the session manager says the session expired. | Empty, Button, Alert, Card, Dialog |
 | ShortcutSheet | experimental | The keyboard shortcut cheat sheet: "?" (or Ctrl+/, configurable, never while typing) opens a Dialog listing the shortcuts in groups from the HotkeyManager, the command registry or your own list, each with Kbd caps in the platform's notation (⌘ on a Mac); a search filters by action or key, the groups flow into the columns that fit; an inline look without a dialog. | Dialog, Kbd, SearchBox, Empty |
+
+### Files — `march/files`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| DropZone | experimental | One place that takes whatever people bring: files dropped or picked with Browse, files and screenshots pasted with Ctrl / ⌘ + V, text and links dropped or pasted (their own hooks); `page` turns the whole window into the target with a veil while files are dragged over it; wrong types and too-big files are refused with a reason, what was taken is said in words with a pop, a refusal shakes. | Button, Portal |
+| FileExplorer | experimental | Folders and files as tiles or rows: a breadcrumb path back up, folders first and sorted in the page's language, click / Ctrl / Shift selection, arrow keys over the measured grid, Enter opens, F2 or a slow second click renames in place, drag (one or a selection) onto a folder or a crumb to move, files dropped from the system land in the open folder; items pop in and glide on the motion engine. The data stays the app's: every change is a hook. | Breadcrumbs, Segmented, InlineEdit, Picture, Empty |
+| FilePreview | experimental | A look inside any file: pictures, video and sound (Media), text and code with colours and line numbers (CodeView), JSON as a tree (JsonView), CSV / TSV as a table of the first rows, a .zip as its contents (ZipViewer, a lazy part), a font as type samples, a PDF as a card that opens it, anything else as its first bytes in hex; a head with the name, size, type and Download; your own previewers come first. | Media, CodeView, JsonView, Button, Spinner, Empty |
+| PrintPreview | experimental | Your content on paper before it is printed: A4, A5, Letter or Legal sheets at their real size, portrait or landscape, four margin presets, cut into pages with your header and footer (page numbers) in the margins, zoomed to fit; Print prints exactly these sheets through an @page rule from a constructed stylesheet (no inline style, CSP safe); sheets slide in on the motion engine. | Segmented, Button |
+| ShareSheet | experimental | Share done well everywhere: the system share sheet first where it exists (files too), and where it does not or fails, a bottom sheet of our own with a preview card, the link with Copy, e-mail, text message, a QR code to scan with another device and your own targets; share() is the same without the sheet. No third-party scripts or brand buttons: targets are links you choose. | Drawer, CopyButton, QrCode, Button |
+| ZipViewer | experimental | What is inside a .zip without unpacking it: the central directory read in the browser, folders as a FileExplorer list (name, size, date, a path back up), a summary of files, unpacked size and how much the archive saves; opening a file inflates only that entry (DecompressionStream) into a FilePreview with its own download. | FileExplorer, FilePreview, Button, Spinner, Empty |
+
+### Device — `march/device`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| DeviceCompass | experimental | The Compass dial driven by where the device points: the motion sensors' compass heading (a readable fallback where the page or browser does not allow them), or a stand-in you turn by dragging around the dial or with the arrow keys; with a bearing it guides you ("Turn 40° right", then "On course" with a short buzz). | Compass, Button |
+| DeviceStatus | experimental | The battery and the connection at a glance, like a phone's status bar: signal bars with the connection's name (Wi-Fi, wired, 4G … offline with a slash) and a data-saver mark beside a BatteryGauge that springs to the level and shows charging; values from the device manager or your props, "unknown" where the browser does not tell; a detail view lists speed and latency. | BatteryGauge |
+| FullscreenButton | experimental | One button for full screen and back, for any element (a player, a map, a deck, a board) or the whole page: it follows the real state (Escape, F11, the system's controls), uses the prefixed API where only that exists and a video's own full screen on iPhone, and is disabled or hidden where full screen is not available. | IconButton |
+| InstallPrompt | experimental | "Install this app" at the right moment: the browser's install event is caught and held back, and a card, a band or a single button offers it with the app's icon, name, a line and its benefits; Install opens the browser's dialog; Safari on iPhone and iPad gets the two steps (Share, Add to Home Screen) instead; nothing once installed; "Not now" is remembered for some days; it rises in on the motion engine. | Button, IconButton, Picture |
+| PipButton | experimental | Picture in picture for a video: it keeps playing in a small floating window while people use other tabs or apps; the button follows the real state (the window's own close, another video taking over), uses Safari's presentation mode where only that exists, and is disabled or hidden where the browser, the page or the video does not allow it. | IconButton |
+| SpiritLevel | experimental | A bubble level: a round bullseye for a phone lying flat or a tube for one on its edge; the glassy bubble runs to the high side and glides there, snaps to the centre within the tolerance, takes the accent, glows once and buzzes; angles from the device's motion sensors (a readable fallback where the page or browser does not allow them), from a stand-in you tilt with the pointer or the arrow keys, or from your own values. | Button |
+| WakeLockToggle | experimental | "Keep the screen on" for a recipe, a map, a talk or a timer: a switch (Toggle) or a pressed icon button that holds a screen wake lock, asks again when the tab comes back (the browser drops it while hidden), says when the browser cannot or will not, and lets go when it is turned off or leaves the page. | Toggle, IconButton |
+
+### Animation — `march/animation`
+
+| Component | Status | What | Composed of |
+|---|---|---|---|
+| CursorTrail | experimental | A playful trail that follows the pointer over an area or the whole page: dots in the HADİ colours, a ribbon line or emoji; the head chases the pointer and each piece the one before it on one motion-clock loop (transforms only) that sleeps when settled; never for touch, off under reduced motion; decoration that never takes the pointer. | Portal |
+| EmojiBurst | experimental | Emoji or stickers bursting out of something (a like, a sent message, a level up): it wraps its child and bursts when it is pressed or each time a value changes, or emojiBurst(el) from code; each piece flies its own arc with spread, distance, gravity and spin in the fx layer and cleans up; a light buzz; skipped under reduced motion. | — |
+| MorphIcon | experimental | An icon that turns into another instead of swapping: menu ↔ close, play ↔ pause, plus ↔ check, minus, arrows, chevrons, stop, or your own shapes with the same commands; the outline tweens point by point on the motion engine (spring, interruptible), at once under reduced motion; put it in an IconButton or a Button, or give it a label alone. | — |
+| PathDraw | experimental | Line art that draws itself: a signature, a route, a logo, a hand-drawn underline; strokes draw in one after another on the motion engine (drawPath: normalized length, no measuring), a fill fades in after them; it draws once in view, on mount, on hover or on a signal, or loops (draw, hold, erase); paths given as data or your own <svg>; drawn at once under reduced motion. | — |
+| ShapeMorph | experimental | A picture, an avatar or a colour field whose outline flows from one shape into the next (circle, square, triangle, diamond, hexagon, star, blob, flower): the clip-path morphs on the motion engine and an interrupted morph goes on from the outline on screen; it cycles through a list while on screen, follows a shape you set, or takes a shape on hover. | — |
+| SpriteAnimation | experimental | Frame-by-frame animation from a sprite sheet (frames in a grid): the sheet moves under a frame-sized window with a transform on the motion clock (global speed and Stop all apply); loop, ping-pong or once, at any frame rate; plays while on screen, on hover, always or when you say; bind:frame scrubs it; pixel-art scaling stays crisp. | — |
+| ThemeSwitch | experimental | The light / dark switch with the circular reveal: the new look grows as a circle from the switch itself (themeWave; or drip, spray, sweep, splat); as a switch a day sky turns to a starry night and the sun becomes a moon, as an icon button the rays draw away and a shadow makes a crescent; it sets the page theme or one of your own. | Toggle, IconButton |
+| VectorPlayer | experimental | Plays vector animations in March's own JSON format (march.vector/v1): layers of paths and shapes with keyframed position, scale, rotation, opacity, stroke drawing and path morphing, theme colours; the SVG is built once and each frame of the motion clock writes only what changed; plays while on screen, loops, named markers (play "intro", loop "idle"), speed, bind:time / bind:playing, optional play / pause and scrub bar; reduced motion shows the poster frame. | IconButton, MorphIcon, Slider |
 <!-- components:end -->

@@ -1,0 +1,36 @@
+/* March — SpiritLevel (src/components/device/spirit-level). A glass vial (a round bullseye or a tube) with rings and a
+   cross; the bubble is placed with transform from --m-spirit-x / --m-spirit-y (−1 … 1 of the vial's radius) and glides
+   there with a token transition; level, it takes the accent and the rings light up. */
+.m-spirit { --m-spirit-size: 13rem; --m-spirit-c: var(--m-accent, var(--m-primary)); display: flex; flex-direction: column; align-items: center; gap: var(--m-space-3, 12px); }
+.m-spirit[data-m-color] { --m-spirit-c: var(--m-color, var(--m-accent, var(--m-primary))); }
+.m-spirit-face { border-radius: var(--m-radius-full, 999px); outline: none; touch-action: none; }
+.m-spirit.is-bar .m-spirit-face { border-radius: var(--m-radius-full, 999px); }
+.m-spirit-face:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-focus, var(--m-spirit-c)) 50%, transparent); }
+.m-spirit.is-demo .m-spirit-face { cursor: grab; }
+.m-spirit-vial { --m-spirit-r: calc(var(--m-spirit-size) / 2 - 1.5rem); position: relative; display: grid; place-items: center; inline-size: var(--m-spirit-size); block-size: var(--m-spirit-size); border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--m-brand-green) 22%, var(--m-surface)), color-mix(in oklab, var(--m-brand-green) 48%, var(--m-surface-2)) 70%, color-mix(in oklab, var(--m-brand-green) 60%, var(--m-text)) 100%);
+  box-shadow: inset 0 2px 8px color-mix(in oklab, var(--m-text) 30%, transparent), inset 0 -3px 10px color-mix(in oklab, var(--m-surface) 60%, transparent), 0 1px 0 var(--m-border); }
+.m-spirit.is-bar .m-spirit-vial { --m-spirit-r: calc(var(--m-spirit-size) / 2 - 1.75rem); block-size: 3.25rem; border-radius: var(--m-radius-full, 999px); }
+.m-spirit-ring { position: absolute; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--m-text) 45%, transparent); transition: border-color var(--m-dur) var(--m-ease); }
+.m-spirit-ring.is-outer { inline-size: 62%; block-size: 62%; }
+.m-spirit-ring.is-inner { inline-size: 26%; block-size: 26%; }
+.m-spirit.is-bar .m-spirit-ring { border-radius: 0; inline-size: 0; block-size: 70%; border-width: 0 0 0 2px; }
+.m-spirit.is-bar .m-spirit-ring.is-outer { transform: translateX(-1.6rem); }
+.m-spirit.is-bar .m-spirit-ring.is-inner { transform: translateX(1.6rem); }
+.m-spirit-cross { position: absolute; background: color-mix(in oklab, var(--m-text) 22%, transparent); }
+.m-spirit-cross.is-h { inline-size: 100%; block-size: 1px; }
+.m-spirit-cross.is-v { inline-size: 1px; block-size: 100%; }
+.m-spirit.is-bar .m-spirit-cross.is-v { display: none; }
+.m-spirit-bubble { position: absolute; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--m-surface) 96%, transparent), color-mix(in oklab, var(--m-surface) 55%, transparent) 55%, color-mix(in oklab, var(--m-brand-green) 30%, transparent));
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--m-text) 30%, transparent), inset 0 -2px 4px color-mix(in oklab, var(--m-brand-green) 35%, transparent);
+  transform: translate(calc(var(--m-spirit-x, 0) * var(--m-spirit-r)), calc(var(--m-spirit-y, 0) * var(--m-spirit-r)));
+  transition: transform var(--m-dur-slow) var(--m-ease-spring, var(--m-ease-out)); }
+.m-spirit.is-bar .m-spirit-bubble { inline-size: 3.2rem; block-size: 1.9rem; border-radius: var(--m-radius-full, 999px); }
+.m-spirit.is-still .m-spirit-bubble { transition: none; }
+.m-spirit.is-level .m-spirit-ring { border-color: var(--m-spirit-c); }
+.m-spirit.is-level .m-spirit-bubble { box-shadow: 0 0 0 3px color-mix(in oklab, var(--m-spirit-c) 60%, transparent), 0 1px 3px color-mix(in oklab, var(--m-text) 30%, transparent); }
+.m-spirit-glow { position: absolute; inline-size: 40%; block-size: 40%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--m-spirit-c) 70%, transparent), transparent 70%); opacity: 0; pointer-events: none; }
+.m-spirit-read { margin: 0; font-size: var(--m-text-lg); font-weight: var(--m-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.m-spirit.is-level .m-spirit-read { color: var(--m-spirit-c); }
+.m-spirit-hint { margin: 0; max-inline-size: 20rem; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); text-align: center; }

@@ -113,6 +113,11 @@ export const MORPH_ICONS = {
   plus: icon(bar(4, 12, 20, 12, 2.4), bar(12, 4, 12, 20, 2.4), dot(12, 12)),
   check: icon(bar(4.5, 12.5, 9.5, 17.5, 2.4), bar(8.6, 17.5, 19.5, 6.5, 2.4), dot(12, 12)),
   minus: icon(bar(4, 12, 20, 12, 2.4), bar(12, 12, 12, 12, 2.4), dot(12, 12)),
+  arrowLeft: icon(bar(5, 12, 19, 12, 2.4), bar(5.8, 12.6, 11.5, 6.5, 2.4), bar(5.8, 11.4, 11.5, 17.5, 2.4)),
+  arrowRight: icon(bar(19, 12, 5, 12, 2.4), bar(18.2, 12.6, 12.5, 6.5, 2.4), bar(18.2, 11.4, 12.5, 17.5, 2.4)),
+  chevronDown: icon(bar(6, 9, 12.8, 15.8, 2.4), bar(11.2, 15.8, 18, 9, 2.4), dot(12, 15)),
+  chevronUp: icon(bar(6, 15, 12.8, 8.2, 2.4), bar(11.2, 8.2, 18, 15, 2.4), dot(12, 9)),
+  stop: icon([[6, 6], [18, 6], [18, 18], [6, 18]], dot(12, 12), dot(12, 12)),
 } as const;
 export type MorphIconName = keyof typeof MORPH_ICONS;
 

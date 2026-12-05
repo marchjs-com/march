@@ -1,0 +1,3 @@
+/* March — MorphIcon (src/components/animation/morph-icon). One filled path that follows the text's colour and size;
+   its shape is tweened by the motion engine. */
+.m-morph-icon { display: inline-block; inline-size: 1.25em; block-size: 1.25em; flex: none; vertical-align: -.25em; overflow: visible; }

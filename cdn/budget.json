@@ -842,8 +842,8 @@
    "why": "the location category barrel: MapView, SeatPicker, TrRegionPicker and AddressAutocomplete with their geo, cluster, heat and seat-plan helpers in one entry; pages use the per-component entries (measured 79.4 KB, 4 Dec 2026)"
   },
   "march/time": {
-   "limit": 141824,
-   "why": "the time category barrel (Countdown, StageTimer, Pomodoro, TimeTracker, AvailabilityGrid, FreeSlotFinder, TimeZoneConverter, RecurrenceEditor, MonthPicker, WeekPicker, TimeZonePicker, RelativeTime) with the RRULE and time-zone helpers in one entry; pages use the per-component entries: its weight is its job (measured 129.3 KB, 5 Dec 2026)"
+   "limit": 155648,
+   "why": "the time category barrel (Countdown, StageTimer, Pomodoro, TimeTracker, AvailabilityGrid, FreeSlotFinder, TimeZoneConverter, RecurrenceEditor, MonthPicker, WeekPicker, TimeZonePicker, RelativeTime, WorldClock) with the RRULE and time-zone helpers in one entry; pages use the per-component entries: its weight is its job (141.1 KB measured 5 Dec 2026, WorldClock added)"
   },
   "march/components/location/address-autocomplete": {
    "limit": 27648,
@@ -1100,6 +1100,42 @@
   "march/guide": {
    "limit": 86528,
    "why": "the guide category barrel (ShortcutSheet, IdleWarning, SessionExpired, RateLimitNotice, OnboardingChecklist, FeatureBeacon; outside march/ui) with Dialog, Popover and the idle / hotkey managers; pages use the per-component entries: its weight is its job (measured 78.5 KB, 5 Dec 2026)"
+  },
+  "march/files": {
+   "limit": 98304,
+   "why": "the files category barrel (FileExplorer, FilePreview, ZipViewer, DropZone, PrintPreview, ShareSheet) in one entry: the explorer's InlineEdit / Breadcrumbs / drag, the previewer's CodeView and JsonView, the share sheet's Drawer and QrCode; pages use the per-component entries (88.7 KB measured 5 Dec 2026)"
+  },
+  "march/components/files/file-explorer": {
+   "limit": 67584,
+   "why": "a file manager: Breadcrumbs (path), Segmented (view), InlineEdit (rename in place, with TextInput), Picture (thumbnails), Empty, the drag behavior with its ghost, the dropzone behavior and animateList on the motion engine: its weight is its job (60.9 KB measured 5 Dec 2026)"
+  },
+  "march/components/files/file-preview": {
+   "limit": 36864,
+   "why": "a previewer for every file kind: CodeView (colours, line numbers), JsonView (tree), Media, Button, Spinner, Empty; ZipViewer stays a lazy part (32.7 KB measured 5 Dec 2026)"
+  },
+  "march/components/files/share-sheet": {
+   "limit": 28672,
+   "why": "Drawer (the bottom sheet with drag-to-close), CopyButton and QrCode (the QR encoder) for the fallback sheet (25.6 KB measured 5 Dec 2026)"
+  },
+  "march/components/files/zip-viewer": {
+   "limit": 83968,
+   "why": "FileExplorer (the listing) and FilePreview (an opened entry, with CodeView and JsonView) in one entry, plus the zip reader (76.0 KB measured 5 Dec 2026); its weight is the two components it is made of"
+  },
+  "march/components/device/device-compass": {
+   "limit": 40960,
+   "why": "Compass (on Gauge with CountRoll) plus deviceTilt from march/capture, the drag and haptic behaviors and the motion clock (36.4 KB measured 5 Dec 2026)"
+  },
+  "march/components/device/device-status": {
+   "limit": 30720,
+   "why": "BatteryGauge (with CountRoll) and the device manager (battery, connection) (27.3 KB measured 5 Dec 2026)"
+  },
+  "march/components/animation/vector-player": {
+   "limit": 38912,
+   "why": "the player with its own format: path interpolation (resampling for morphs), named easings incl. springs, MorphIcon, IconButton and Slider for the controls, the motion clock (34.9 KB measured 5 Dec 2026)"
+  },
+  "march/components/time/world-clock": {
+   "limit": 61440,
+   "why": "three clock faces (AnalogClock on Gauge, FlipClock on Odometer and SplitFlap) and TimeZonePicker for adding cities, with the zone maths (55.4 KB measured 5 Dec 2026)"
   }
  }
 }

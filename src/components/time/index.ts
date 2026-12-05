@@ -12,4 +12,5 @@ export * from "./time-tracker/index.ts";
 export * from "./time-zone-converter/index.ts";
 export * from "./time-zone-picker/index.ts";
 export * from "./week-picker/index.ts";
+export * from "./world-clock/index.ts";
 export type { TimeRange } from "./availability-grid/index.ts";

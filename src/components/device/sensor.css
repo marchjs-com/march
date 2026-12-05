@@ -1,0 +1,7 @@
+/* March — the sensor panel of the device components (src/components/device/sensor.ts): why the motion sensors are not
+   live, with Start and Use the demo. */
+.m-sensor { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); text-align: center; }
+.m-sensor[hidden] { display: none; }
+.m-sensor-msg { margin: 0; max-inline-size: 28rem; font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); }
+.m-sensor-msg:empty { display: none; }
+.m-sensor-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--m-space-2, 8px); }

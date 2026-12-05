@@ -2581,7 +2581,8 @@
   "swatch": "Fotoğraf yokken bir görünümün ne yaptığını gösteren renk örnekleği üretir (yatayda tonlar, aşağıda açıktan koyuya).",
   "thumbOf": "Bir raster'ın `px` × `px` kare, ortalanmış kesitini verir (küçük resimler).",
   "ToolRail": "Araçları dikey bir şerit olarak listeler ve seçileni bağlar: `<ToolRail tools={TOOLS} bind:value={$tool} />`.",
-  "ZoomPan": "İçeriği yakınlaştırıp kaydırmayı sağlar: `<ZoomPan bind:zoom={$zoom}><Picture src={url} alt=\"\" /></ZoomPan>`."
+  "ZoomPan": "İçeriği yakınlaştırıp kaydırmayı sağlar: `<ZoomPan bind:zoom={$zoom}><Picture src={url} alt=\"\" /></ZoomPan>`.",
+  "ImageHotspots": "Üzerinde dokunulabilir noktalar olan görsel: ürün etiketleri, parçalar, yerler; iğneler görselin oranında durur, atar ya da etiket olarak görünür, basınca görsel, başlık, fiyat ve bağlantılı bir kart açılır."
  },
  "march/photo-editor": {
   "Editor": "PhotoEditor'ın denetleyicisi: açık belgeler (sekmeler), etkin araç ve seçenekleri, ön/arka plan renkleri, tercihler, çalışma alanları, komut listesi, eklentiler ve betik yüzü (`editor.doc.layers.add(…)`).",
@@ -3632,7 +3633,9 @@
   "weekOf": "Bir günün düştüğü haftayı verir (Pazartesi + minDays 4 = ISO 8601).",
   "WeekPicker": "Bütün bir haftayı seçen takvim: satır tek bant olur, hafta numaraları, ISO hafta değeri ve alanda haftanın tarih aralığı.",
   "weekValue": "Bir yıl ve hafta numarasından \"2026-W24\" hafta değerini yazar.",
-  "zoneOptions": "Bir an için saat dilimi satırlarını verir: önce son seçilenler, sonra bölge ve şehre göre (testler ve kendi listelerin için)."
+  "zoneOptions": "Bir an için saat dilimi satırlarını verir: önce son seçilenler, sonra bölge ve şehre göre (testler ve kendi listelerin için).",
+  "WorldClock": "Birden çok şehrin saati: analog kadranlar, çevrilen kartlar ya da büyük rakamlar; gündüz / gece, tarih ve kendi diliminize göre fark; şehir ekleme ve kaldırma.",
+  "zoneDiff": "Bir saat diliminin bir andaki referans dilime göre farkını verir: ileri saat (kesirli olabilir) ve takvim günü farkı."
  },
  "march/managers/accessibility": {
   "COLOR_FILTERS": "Erişilebilirlik yöneticisinin tüm sayfaya uygulayabildiği renk filtreleri, seçicideki sırasıyla: none, protanopia, deuteranopia, tritanopia, grayscale, contrast.",
@@ -3843,5 +3846,65 @@
   "resetBeacon": "Bir özelliğin görüldü bilgisini unutur (nokta bir sonraki çizimde geri gelir).",
   "SessionExpired": "\"Oturumunuz sona erdi\" ekranı: küçük hareketli çizim, neden (süre doldu, başka yerde giriş, erişim kaldırıldı), yeniden giriş kancası; sayfa, katman ya da satır içi.",
   "ShortcutSheet": "Klavye kısayolları sayfası: ? ile açılır, gruplar, platforma göre tuşlar, eyleme ya da tuşa göre arama, genişliğe sığan sütunlar; pencere ya da satır içi."
+ },
+ "march/files": {
+  "canShareNative": "Bu tarayıcının verilen veri için sistem paylaşım sayfasını açıp açamayacağını söyler (dosyalar için navigator.canShare).",
+  "codeLang": "Bir dosya adının CodeView dilini verir (uzantısı tanınmazsa \"text\").",
+  "DropZone": "Getirilen her şeyi alan alan: bırakılan ya da seçilen dosyalar, yapıştırılan dosya ve ekran görüntüleri, metin ve bağlantılar; sayfa geneli bırakma perdesi, nedenli reddetme.",
+  "extOf": "Bir dosya adının uzantısını küçük harfle ve noktasız verir.",
+  "FileExplorer": "Klasör ve dosyaları kutucuk ya da satır olarak gösteren gezgin: yol, seçim, klavye, yerinde yeniden adlandırma, sürükleyerek taşıma, sistemden dosya bırakma.",
+  "fileKind": "Bir dosyanın türünü adından ve MIME türünden bulur (image, video, audio, text, code, json, csv, pdf, archive, font, other).",
+  "FilePreview": "Her türden dosyanın önizlemesi: görsel, video, ses, renkli kod, JSON ağacı, CSV tablosu, zip içeriği, yazı tipi örnekleri, PDF kartı, onaltılık baytlar.",
+  "kindIcon": "Bir dosya türünün simgesini verir.",
+  "PAPER": "Kâğıt boyutları, milimetre (A4, A5, Letter, Legal; dikey).",
+  "PRINT_MARGINS": "Kenar boşluğu hazırları, milimetre (yok, dar, normal, geniş).",
+  "PrintPreview": "İçeriği yazdırmadan önce kâğıt üzerinde gösterir: kâğıt boyutu, yön, kenar boşlukları, sayfalara bölme, üst ve alt bilgi, tam bu sayfaları yazdırma.",
+  "share": "Sistem paylaşım sayfasını açar ve nasıl bittiğini söyler: \"shared\", \"cancelled\" ya da \"unsupported\".",
+  "ShareSheet": "Paylaşım: önce sistem paylaşım sayfası, yoksa önizleme kartı, bağlantıyı kopyala, e-posta, mesaj, QR kod ve kendi hedeflerinle alttan açılan sayfa.",
+  "sheetSize": "Bir kâğıdın CSS pikseli olarak genişliğini, yüksekliğini ve kenar boşluğunu verir.",
+  "sortFiles": "Bir klasörün öğelerini sıralar: önce klasörler, sonra ada (sayfanın diliyle, sayılar değere göre), boyuta, tarihe ya da türe göre.",
+  "sourceBytes": "Bir önizleme kaynağının (File, Blob, metin, bayt ya da adres) baytlarını verir.",
+  "splitCsv": "CSV / TSV metnini hücre satırlarına böler (tırnaklar, çift tırnak, tırnak içinde satır sonu).",
+  "zipEntries": "Bir zip arşivinin girdilerini merkez dizininden verir: ad, klasör mü, boyutlar, yöntem, tarih.",
+  "zipEntryBytes": "Bir zip girdisinin açılmış baytlarını verir (saklanmış ve deflate girdiler, tarayıcının DecompressionStream'iyle).",
+  "zipItems": "Zip girdilerini FileExplorer öğelerine çevirir (yalnız yolların ima ettiği klasörler dahil).",
+  "ZipViewer": "Bir zip arşivinin içini açmadan gösterir: klasörler gezginde, özet, bir dosyayı yalnız o girdiyi açarak önizleme."
+ },
+ "march/device": {
+  "canFullscreen": "Bir öğenin burada tam ekrana geçip geçemeyeceğini söyler (standart, önekli ya da iPhone'da videonun kendi tam ekranı).",
+  "canPip": "Bir videonun burada resim içinde resim oynayıp oynayamayacağını söyler.",
+  "DeviceCompass": "Aygıtın baktığı yöne göre dönen pusula: hareket algılayıcıları (okunabilir yedekli) ya da sürükleyerek döndürülen deneme; bir hedef yöne yönlendirir.",
+  "DeviceStatus": "Pil ve bağlantı bir bakışta: sinyal çubukları, bağlantı adı, veri tasarrufu, pil göstergesi; ayrıntı görünümünde hız ve gecikme.",
+  "FullscreenButton": "Herhangi bir öğe ya da sayfa için tam ekran düğmesi: gerçek durumu izler, önekli API ve iPhone videosunu kullanır, olmayan yerde kapalı ya da gizli.",
+  "fullscreenElement": "Şu an tam ekranda olan öğeyi verir (standart ya da önekli), yoksa null.",
+  "inPip": "Bir videonun şu an resim içinde resimde olup olmadığını söyler.",
+  "installPrompt": "Sayfanın yükleme durumunu ilk çağrıdan itibaren yakalar: state() ve tarayıcının yükleme penceresini açan prompt().",
+  "InstallPrompt": "\"Uygulamayı yükle\" kartı, şeridi ya da düğmesi: tarayıcının yükleme olayını tutar, iPhone'da iki adımı gösterir, \"Şimdi değil\"i hatırlar.",
+  "PipButton": "Bir video için resim içinde resim düğmesi: gerçek durumu izler, Safari'nin sunum kipini kullanır, olmayan yerde kapalı ya da gizli.",
+  "screenWakeLock": "Bir ekran uyanık tutma kilidi verir: request(), release() ve canlı held().",
+  "signalBars": "Bir bağlantı için sinyal çubuğu sayısını verir (0 çevrimdışı … 4 Wi-Fi / kablolu).",
+  "SpiritLevel": "Su terazisi: düz yatan telefon için yuvarlak, kenarındaki için tüp; kabarcık yüksek tarafa kayar, düzken parlar ve titrer; algılayıcılar, deneme ya da kendi değerlerin.",
+  "toggleFullscreen": "Bir öğeyi tam ekrana alır ya da tam ekransa çıkarır; yeni durumla çözülür.",
+  "togglePip": "Bir videoyu resim içinde resme alır ya da geri getirir; yeni durumla çözülür.",
+  "turnTo": "Bir yönden bir hedef yöne en kısa dönüşü verir (−180 … 180, + sağa).",
+  "wakeLockSupported": "Bu tarayıcının ekranı açık tutabilip tutamayacağını söyler.",
+  "WakeLockToggle": "\"Ekranı açık tut\" anahtarı ya da düğmesi: ekran kilidini tutar, sekme geri gelince yeniden ister, desteklenmeyen yerde nedenini söyler."
+ },
+ "march/animation": {
+  "CursorTrail": "İşaretçiyi bir alanda ya da tüm sayfada izleyen oyunbaz iz: HADİ renklerinde noktalar, şerit çizgi ya da emojiler; dokunmatikte ve azaltılmış harekette yok.",
+  "emojiBurst": "Bir öğeden ya da noktadan emoji / çıkartma patlatır; son parça gidince çözülür.",
+  "EmojiBurst": "Çocuğuna basılınca ya da bir değer değişince içinden fışkıran emojiler ve çıkartmalar: her parça kendi yayında uçar, döner ve kaybolur.",
+  "MorphIcon": "Değişmek yerine biçim değiştiren ikon: menü ↔ kapat, oynat ↔ duraklat, artı ↔ onay, oklar, köşeli oklar, dur ya da kendi şekillerin.",
+  "morphShape": "Bir şekil adının yolunu verir: önce kendi ikonların, sonra MORPH_ICONS, başka her şey `d` sayılır.",
+  "PathDraw": "Kendini çizen çizgi sanatı: imza, rota, logo; çizgiler sırayla çizilir, dolgu ardından belirir; görününce, üzerine gelince, bir değerle ya da döngüyle.",
+  "sampleKeys": "Bir anahtar kare izinin t anındaki değerini verir (yumuşatmalı; ilk anahtardan önce ve sonuncudan sonra sabit).",
+  "sampleLayer": "Bir vektör katmanının t anındaki görünüşünü verir: konum, ölçek, dönüş, opaklık, çizim ve yol.",
+  "ShapeMorph": "Ana hatları bir şekilden ötekine akan görsel, avatar ya da renk alanı: daire, kare, üçgen, karo, altıgen, yıldız, damla, çiçek.",
+  "SHAPES": "Tüm şekil adları, döngü için hoş bir sırayla.",
+  "SpriteAnimation": "Sprite sayfasından kare kare animasyon: döngü, ileri-geri ya da bir kez; ekrandayken, üzerine gelince ya da istenince oynar; kareye sarılabilir.",
+  "ThemeSwitch": "Açık / koyu anahtarı: yeni görünüm anahtarın kendisinden bir daire olarak büyür; gündüz göğü yıldızlı geceye, güneş aya döner.",
+  "validateVector": "Bir march.vector/v1 belgesini denetler ve sorunların listesini verir (sorunsuzsa boş).",
+  "vectorColor": "Vektör biçiminin bir rengini CSS'e çevirir: tema belirteçleri (\"accent\", \"cat-3\") CSS değişkenine dönüşür.",
+  "VectorPlayer": "March'ın kendi JSON biçimindeki (march.vector/v1) vektör animasyonlarını oynatır: konum, ölçek, dönüş, opaklık, çizgi çizimi ve yol dönüşümü; işaretler, hız, sarma çubuğu."
  }
 }

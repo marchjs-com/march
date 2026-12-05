@@ -1,0 +1,4 @@
+/* March — PipButton (src/components/device/pip-button). An IconButton with a picture-in-picture glyph; pressed while
+   its video plays in the floating window. */
+.m-icon-btn.m-pip-btn .m-svg { transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)); }
+.m-icon-btn.m-pip-btn:hover:not(:disabled) .m-svg { transform: translate(1px, -1px); }

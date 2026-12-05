@@ -1,0 +1,10 @@
+/* March — ZipViewer (src/components/files/zip-viewer). The archive's name and a summary over a FileExplorer of its
+   folders; an opened entry swaps in a FilePreview with a way back. */
+.m-zip { display: flex; flex-direction: column; gap: var(--m-space-3, 12px); min-inline-size: 0; }
+.m-zip-head { display: flex; align-items: center; gap: var(--m-space-3, 12px); }
+.m-zip-icon { inline-size: 2rem; block-size: 2rem; color: var(--m-brand-orange); flex: none; }
+.m-zip-name { display: block; overflow-wrap: anywhere; }
+.m-zip-sum { margin: 0; font-size: var(--m-text-xs); color: var(--m-text-2, var(--m-muted)); }
+.m-zip-open { display: flex; flex-direction: column; gap: var(--m-space-2, 8px); align-items: stretch; }
+.m-zip-back { align-self: flex-start; }
+.m-zip-wait { display: grid; place-items: center; min-block-size: 8rem; }

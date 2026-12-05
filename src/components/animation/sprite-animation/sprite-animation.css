@@ -1,0 +1,6 @@
+/* March — SpriteAnimation (src/components/animation/sprite-animation). A window the size of one frame over the whole
+   sheet; the sheet moves with a transform each frame (compositor only). The sheet is anchored at the physical top-left
+   in every writing direction: the frame offsets are physical. */
+.m-sprite { position: relative; display: inline-block; overflow: hidden; flex: none; max-inline-size: 100%; direction: ltr; }
+.m-sprite-sheet { position: absolute; inset-block-start: 0; inset-inline-start: 0; max-inline-size: none; user-select: none; pointer-events: none; }
+.m-sprite.is-pixelated .m-sprite-sheet { image-rendering: pixelated; }

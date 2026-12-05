@@ -1,0 +1,18 @@
+/* March — ShareSheet (src/components/files/share-sheet). A bottom sheet (Drawer): a preview card of what is shared, the
+   link with Copy, a row of round targets (e-mail, message, QR code, yours) and the QR code that opens under them. */
+.m-share { display: flex; flex-direction: column; gap: var(--m-space-4, 16px); padding-block-end: var(--m-space-2, 8px); }
+.m-share-card { display: flex; align-items: center; gap: var(--m-space-3, 12px); padding: var(--m-space-3, 12px); border-radius: var(--m-radius-3, 12px); background: var(--m-surface-2); min-inline-size: 0; }
+.m-share-card-icon { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; flex: none; border-radius: var(--m-radius-2, 8px); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, transparent); color: var(--m-accent, var(--m-primary)); }
+.m-share-card-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.m-share-card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-share-card-url { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-share-link { display: flex; align-items: center; gap: var(--m-space-2, 8px); padding: var(--m-space-1, 4px) var(--m-space-1, 4px) var(--m-space-1, 4px) var(--m-space-3, 12px); border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-full, 999px); min-inline-size: 0; }
+.m-share-url { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--m-text-sm); direction: ltr; text-align: start; }
+.m-share-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: var(--m-space-2, 8px); }
+.m-btn.m-share-target { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-1, 4px); block-size: auto; padding: var(--m-space-2, 8px) var(--m-space-1, 4px); white-space: normal; }
+.m-share-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--m-radius-full, 999px); background: var(--m-surface-2); color: var(--m-text); transition: transform var(--m-dur-fast) var(--m-ease-spring, var(--m-ease)), background-color var(--m-dur-fast) var(--m-ease); }
+.m-share-target:hover .m-share-icon { transform: translateY(-2px); background: color-mix(in oklab, var(--m-accent, var(--m-primary)) 16%, var(--m-surface-2)); }
+.m-share-icon .m-svg, .m-share-icon .m-icon { inline-size: 1.35rem; block-size: 1.35rem; }
+.m-share-label { font-size: var(--m-text-xs); text-align: center; overflow-wrap: anywhere; }
+.m-share-qr { display: flex; flex-direction: column; align-items: center; gap: var(--m-space-2, 8px); margin: 0; }
+.m-share-qr figcaption { font-size: var(--m-text-sm); color: var(--m-text-2, var(--m-muted)); text-align: center; }

@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { installDom, Event } from "../../../testing/dom.ts";
+const { document } = installDom({ url: "http://localhost/" });
+const { h, render } = await import("../../../index.ts");
+const { DropZone } = await import("./index.ts");
+const { locale } = await import("../../../core/i18n.ts");
+const { setReducedMotion } = await import("../../../motion/env.ts");
+locale.set("en");
+setReducedMotion(true);
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+const mount = (fn) => { const el = document.createElement("div"); document.body.appendChild(el); const dispose = render(fn, el); return { el, dispose }; };
+const file = (name, type, size = 10) => ({ name, type, size });
+const dragEvent = (type, data) => { const e = new Event(type, { bubbles: true, cancelable: true }); Object.assign(e, { dataTransfer: data }); return e; };
+const files = (list) => ({ types: ["Files"], files: list, getData: () => "" });
+const textData = (map) => ({ types: Object.keys(map), files: [], getData: (k) => map[k] ?? "" });
+
+test("DropZone: dropped files pass accept and maxSize; refusals say why; the status is spoken", async () => {
+  const got = [], rejected = [];
+  const m = mount(() => h(DropZone, { accept: "image/*", maxSize: 100, onFiles: (f) => got.push(...f.map((x) => x.name)), onReject: (f, why) => rejected.push([f[0].name, why]) }));
+  const zone = m.el.querySelector(".m-dz");
+  assert.equal(zone.getAttribute("role"), "group");
+  assert.equal(zone.getAttribute("aria-label"), "Drop files here");
+  zone.dispatchEvent(dragEvent("dragenter", files([])));
+  assert.ok(zone.classList.contains("is-over"));
+  assert.equal(zone.querySelector(".m-dz-title").textContent, "Drop to add");
+  zone.dispatchEvent(dragEvent("drop", files([file("a.png", "image/png"), file("b.pdf", "application/pdf"), file("c.jpg", "image/jpeg", 500)])));
+  await tick();
+  assert.deepEqual(got, ["a.png"]);
+  assert.deepEqual(rejected, [["b.pdf", "type"], ["c.jpg", "size"]]);
+  assert.equal(zone.querySelector("[role=status]").textContent, "1 file added");
+  assert.ok(zone.classList.contains("is-taken"));
+  zone.dispatchEvent(dragEvent("drop", files([file("only.pdf", "application/pdf")])));
+  assert.equal(zone.querySelector("[role=status]").textContent, "only.pdf is not a file this place takes");
+  m.dispose();
+});
+
+test("DropZone: paste files, text and links; dropped links; multiple false; Browse is a button", async () => {
+  const got = [], texts = [], urls = [];
+  const m = mount(() => h(DropZone, { multiple: false, onFiles: (f) => got.push(...f.map((x) => x.name)), onText: (t) => texts.push(t), onUrl: (u) => urls.push(u) }));
+  const zone = m.el.querySelector(".m-dz");
+  const paste = (data) => { const e = new Event("paste", { bubbles: true, cancelable: true }); Object.assign(e, { clipboardData: data }); zone.dispatchEvent(e); return e; };
+  paste({ files: [file("shot.png", "image/png"), file("two.png", "image/png")], getData: () => "" });
+  assert.deepEqual(got, ["shot.png"], "only the first with multiple false");
+  paste({ files: [], getData: () => "  hello there " });
+  assert.deepEqual(texts, ["hello there"]);
+  paste({ files: [], getData: () => "https://example.com/a" });
+  assert.deepEqual(urls, ["https://example.com/a"]);
+  assert.equal(zone.querySelector("[role=status]").textContent, "Link added");
+  zone.dispatchEvent(dragEvent("drop", textData({ "text/uri-list": "# comment\nhttps://marchjs.com", "text/plain": "https://marchjs.com" })));
+  assert.deepEqual(urls, ["https://example.com/a", "https://marchjs.com"]);
+  const browse = [...zone.querySelectorAll("button")].find((b) => b.textContent === "Browse");
+  assert.ok(browse);
+  assert.equal(zone.querySelector("input[type=file]").getAttribute("aria-hidden"), "true");
+  m.dispose();
+});
+
+test("DropZone: disabled takes nothing; page veil appears when files enter the window", async () => {
+  const got = [];
+  const m = mount(() => h(DropZone, { disabled: true, onFiles: (f) => got.push(f.length) }));
+  m.el.querySelector(".m-dz").dispatchEvent(dragEvent("drop", files([file("a.png", "image/png")])));
+  assert.deepEqual(got, []);
+  assert.equal(m.el.querySelector(".m-dz").getAttribute("tabindex"), "-1");
+  m.dispose();
+  const p = mount(() => h(DropZone, { page: true, onFiles: (f) => got.push(f.length) }));
+  window.dispatchEvent(dragEvent("dragenter", files([])));
+  await tick();
+  const veil = document.querySelector(".m-dz-veil");
+  assert.ok(veil, "the veil covers the page");
+  veil.dispatchEvent(dragEvent("drop", files([file("a.png", "image/png"), file("b.png", "image/png")])));
+  await tick();
+  assert.deepEqual(got, [2]);
+  assert.equal(document.querySelector(".m-dz-veil"), null);
+  p.dispose();
+});

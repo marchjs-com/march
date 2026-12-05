@@ -1,0 +1,6 @@
+/* March — EmojiBurst (src/components/animation/emoji-burst). The wrapper keeps its child as it is; the pieces fly in a
+   layer of the fx band (fixed, above the page), each on its own keyframed arc (physical offsets: direction ltr). */
+.m-eburst { display: inline-flex; position: relative; }
+.m-eburst-layer { position: fixed; inline-size: 0; block-size: 0; pointer-events: none; direction: ltr; }
+.m-eburst-piece { position: absolute; inset-block-start: 0; inset-inline-start: 0; line-height: 1; will-change: transform, opacity; user-select: none; }
+.m-eburst-piece.is-sticker { object-fit: contain; filter: drop-shadow(0 2px 3px color-mix(in oklab, var(--m-text) 25%, transparent)); }
