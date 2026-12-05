@@ -84,6 +84,8 @@ test("DataExportRequest: the app's request drives the screen: preparing with pro
   assert.ok(root.textContent.includes("Your archive is ready"));
   assert.ok(root.textContent.includes("12 MB · CSV"));
   assert.ok(root.textContent.includes("Available until"));
+  // the countdown is a lazy part: wait for its module (slower on some Node versions)
+  for (let i = 0; i < 200 && !root.querySelector(".m-cd"); i++) await new Promise((r) => setTimeout(r, 10));
   assert.equal(root.querySelector(".m-cd").getAttribute("role"), "timer");
   button(root, "Download").click();
   await tick();
